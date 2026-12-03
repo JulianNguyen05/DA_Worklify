@@ -12,7 +12,10 @@
  * có bước nào ở đây ghi thẳng vào DB.
  */
 
-const safeValue = (extractedField) => extractedField?.value || "";
+import { toSafeText } from "./safeText";
+
+// Chữ đọc từ file người dùng tải lên -> bỏ HTML + escape (template render bằng innerHTML)
+const safeValue = (extractedField) => toSafeText(extractedField?.value);
 
 /** Ghép start_date/end_date thành 1 chuỗi duration, bỏ qua phần rỗng. */
 const formatDuration = (startDate, endDate) => {
@@ -30,7 +33,7 @@ const mapEducations = (educations = []) =>
     // để hiển thị bằng cấp/chuyên ngành trích xuất được.
     major: safeValue(edu.degree),
     gpa: "",
-    description: edu.raw_text || "",
+    description: toSafeText(edu.raw_text),
   }));
 
 const mapExperiences = (experiences = []) =>
@@ -38,12 +41,12 @@ const mapExperiences = (experiences = []) =>
     duration: formatDuration(exp.start_date, exp.end_date),
     company: safeValue(exp.company),
     role: safeValue(exp.job_title),
-    description: exp.raw_text || "",
+    description: toSafeText(exp.raw_text),
   }));
 
 const mapSkills = (skills = []) =>
   skills.map((skill) => ({
-    name: skill.name || "",
+    name: toSafeText(skill.name),
     description: "",
   }));
 
@@ -85,7 +88,7 @@ export const mapParsedCvToCvData = (parsedCv) => {
       jobTitle: "",
     },
     contactInfo: mapContactInfo(parsedCv.contact, parsedCv.location),
-    objective: parsedCv.summary_text || "",
+    objective: toSafeText(parsedCv.summary_text),
     education: mapEducations(parsedCv.educations),
     experience: mapExperiences(parsedCv.experiences),
     skills: mapSkills(parsedCv.skills),
@@ -102,3 +105,15 @@ export const mapParsedCvToCvData = (parsedCv) => {
 };
 
 export default mapParsedCvToCvData;
+/**
+ * Thông báo hiển thị cố định trong CV Builder sau khi đọc CV trơn: nhắc người dùng kiểm tra lại,
+ * kèm MỌI cảnh báo của backend-ml (OCR, thiếu họ tên, thiếu kinh nghiệm...).
+ */
+export const buildParsedCvNotice = (parsedCv) => ({
+  title:
+    "Nội dung được hệ thống tự đọc từ file CV nên có thể sai hoặc thiếu. Hãy kiểm tra lại từng mục trước khi lưu.",
+  items: [
+    ...(parsedCv?.warnings || []),
+    "Dự án, chứng chỉ, hoạt động và giải thưởng chưa được đọc tự động, bạn cần tự thêm nếu có.",
+  ],
+});

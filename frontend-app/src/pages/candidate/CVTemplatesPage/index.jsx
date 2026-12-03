@@ -17,6 +17,9 @@ import { mapProfileToCvData } from "../../../components/cv-builder/shared/mapPro
 import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
 import { HARVARD_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/HarvardTemplate";
 import { PROFESSIONAL_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/ProfessionalTemplate";
+import mapImportedCvJson, {
+  UnrecognizedCvJsonError,
+} from "../../../components/cv-builder/shared/mapExternalCvJson";
 
 // Tra config (defaultData/defaultSettings/defaultLayout) theo id mẫu — dùng để build
 // prefillData đúng schema của TỪNG mẫu (không phải object tự chế như trước).
@@ -167,21 +170,23 @@ const CVTemplatesPage = () => {
 
     try {
       const apiResponse = await candidateService.importDigitalPdf(userId, file);
-      const { rawText } = apiResponse.data; // bóc payload khỏi ApiResponse wrapper
-      const parsedCvData = JSON.parse(rawText); // {settings, layout, data}
+      // JSON của Worklify dùng nguyên; JSON của trình tạo CV khác được chuyển sang dữ liệu Worklify
+      const { data, notice } = mapImportedCvJson(apiResponse.data);
 
       setIsSourceModalOpen(false);
       navigate("/candidate/cv-builder", {
         state: {
-          prefillData: parsedCvData.data,
+          prefillData: data,
           prefillTemplate: selectedTemplate.id,
+          importNotice: notice,
         },
       });
     } catch (err) {
       console.error("Lỗi khi import PDF:", err);
       const message =
         err?.response?.data?.message ||
-        "Không thể đọc file này. Chỉ hỗ trợ file PDF tải trực tiếp từ Worklify.";
+        (err instanceof UnrecognizedCvJsonError && err.message) ||
+        "Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).";
 
       // Đóng modal chọn nguồn trước — không để nó đứng yên như "không phản hồi".
       setIsSourceModalOpen(false);
@@ -316,10 +321,10 @@ const CVTemplatesPage = () => {
             </span>
             <span>
               <span className="block font-semibold text-slate-800">
-                {isImporting ? "Đang xử lý..." : "Nhập từ file PDF Worklify"}
+                {isImporting ? "Đang xử lý..." : "Nhập từ PDF có dữ liệu CV"}
               </span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                Chỉ áp dụng cho PDF tải xuống trực tiếp từ Worklify
+                PDF tải từ Worklify, hoặc từ trình tạo CV khác có kèm dữ liệu JSON
               </span>
             </span>
           </button>

@@ -1280,9 +1280,11 @@ public class CandidateServiceImpl implements CandidateService {
     public CvDigitalImportResponse importCvFromDigitalPdf(Long userId, MultipartFile file) {
         log.info("userId={} yêu cầu khôi phục CV từ file PDF số: {}", userId, file.getOriginalFilename());
         try {
-            String rawTextJson = cvPdfImportPort.extractEmbeddedCvJson(file.getBytes());
+            CvPdfImportPort.EmbeddedCvJson embedded = cvPdfImportPort.extractEmbeddedCvJson(file.getBytes());
             return CvDigitalImportResponse.builder()
-                    .rawText(rawTextJson)
+                    .rawText(embedded.json())
+                    .source(embedded.source().name())
+                    .embeddedFileName(embedded.fileName())
                     .build();
         } catch (IOException e) {
             throw new CvPdfImportException("Không thể đọc file đã tải lên.", e);

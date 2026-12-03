@@ -80,7 +80,10 @@ Cấu hình: `application.yml` (`ddl-auto: none`) và `application-dev.yml` (`dd
 - `src/features/<domain>/<domain>Service.js`: object gom các hàm gọi API, trả về `response.data`.
 - `src/pages/<role>/<PageName>/index.jsx`: trang theo vai trò (`public`, `auth`, `candidate`, `employer`, `admin`); `src/router/index.jsx`: định tuyến.
 - AI matching: `features/matching/matchingService.js`, `components/shared/MatchScore` (`MatchScoreBadge`, `MatchScoreCard`) và `components/shared/CvAdvicePanel` (trợ lý sửa hồ sơ, mở trong modal), dùng ở `pages/public/JobDetailPage` và `pages/employer/ApplicationListPage`.
-- Đọc CV từ file: nút "Nhập từ CV có sẵn" ở `pages/candidate/CVBuilderPage` → `candidateService.extractCv` → `mapParsedCvToCvData` (JSON snake_case). Nút "Nhập từ file PDF Worklify" ở `CVTemplatesPage` là luồng khác (đọc JSON nhúng trong PDF do Worklify xuất).
+- Nhập CV từ file, hai luồng:
+  - CV trơn (không có dữ liệu ẩn): nút "Nhập từ CV có sẵn" ở `pages/candidate/CVBuilderPage` → `candidateService.extractCv` → backend-ml `/parser/extract` → `mapParsedCvToCvData` (JSON snake_case).
+  - PDF có JSON nhúng: nút "Nhập từ PDF có dữ liệu CV" (`CVTemplatesPage`, `CVManagerPage`) → `/cvs/import-digital-pdf` (`PdfBoxCvJsonExtractorAdapter`: `source` = `WORKLIFY` nếu có marker `WORKLIFY_CV_V1` + `cv-data.json`, ngược lại `EXTERNAL` với file `.json` nhúng đầu tiên) → `mapExternalCvJson.js` (dùng nguyên `data` của Worklify; JSON Resume, Reactive Resume và định dạng khác được đọc theo tên trường).
+  - Cả hai luồng hiện `ImportNoticeBanner` (cảnh báo cố định tới khi đóng/lưu). Template render bằng `dangerouslySetInnerHTML`, nên dữ liệu từ file phải qua `shared/safeText.js` (`toSafeText` bỏ HTML + escape; `sanitizeDeep` dùng DOMPurify cho JSON dạng Worklify vì marker có thể giả).
 - `src/components/common/*`: UI dùng chung (Button, Input, Modal, Table…); `components/layout/*`: layout theo vai trò; `components/cv-builder/*`: trình tạo CV (dnd-kit, react-grid-layout, TipTap).
 - Form: react-hook-form + zod. State: Redux Toolkit. Thông báo: react-hot-toast. Icon: lucide-react.
 - `pages/candidate/CvPrintPage` được backend (Playwright) mở để xuất PDF, nên thay đổi trang này ảnh hưởng tới file CV export.

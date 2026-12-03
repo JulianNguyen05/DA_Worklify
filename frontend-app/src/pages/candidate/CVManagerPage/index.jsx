@@ -5,6 +5,9 @@ import Modal from "../../../components/common/Modal";
 import Toast from "../../../components/common/Toast";
 import candidateService from "../../../features/candidate/candidateService";
 import authService from "../../../features/auth/authService";
+import mapImportedCvJson, {
+  UnrecognizedCvJsonError,
+} from "../../../components/cv-builder/shared/mapExternalCvJson";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -567,30 +570,32 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
 
   const handleSubmit = async () => {
     if (!file) {
-      setError("Vui lòng chọn file PDF đã tải xuống từ Worklify.");
+      setError("Vui lòng chọn file PDF có dữ liệu CV.");
       return;
     }
     setIsImporting(true);
     setError("");
     try {
       const apiResponse = await candidateService.importDigitalPdf(userId, file);
-      const { rawText } = apiResponse.data; // bóc payload khỏi ApiResponse wrapper
-      const parsedCvData = JSON.parse(rawText); // {settings, layout, data}
+      // JSON của Worklify dùng nguyên; JSON của trình tạo CV khác được chuyển sang dữ liệu Worklify
+      const { data, notice } = mapImportedCvJson(apiResponse.data);
 
       resetState();
       onClose();
 
       navigate("/candidate/cv-builder", {
         state: {
-          prefillData: parsedCvData.data,
+          prefillData: data,
           prefillTemplate: selectedTemplate,
+          importNotice: notice,
         },
       });
     } catch (err) {
       console.error("Lỗi khi import PDF:", err);
       const message =
         err?.response?.data?.message ||
-        "Không thể đọc file này. Chỉ hỗ trợ file PDF tải trực tiếp từ Worklify.";
+        (err instanceof UnrecognizedCvJsonError && err.message) ||
+        "Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).";
       setError(message);
     } finally {
       setIsImporting(false);
@@ -601,9 +606,11 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
     <Modal isOpen={isOpen} onClose={handleClose} title="Nhập CV từ file PDF">
       <div className="wl-import-body">
         <p className="wl-import-hint">
-          Chỉ áp dụng cho file PDF <strong>tải xuống trực tiếp từ Worklify</strong>{" "}
-          (không hỗ trợ PDF từ nguồn khác). Chọn mẫu bạn muốn dùng, nội dung CV
-          sẽ được điền lại — bạn có thể chỉnh sửa trước khi lưu.
+          Dùng cho file PDF <strong>tải xuống từ Worklify</strong>, hoặc PDF của
+          trình tạo CV khác có kèm dữ liệu JSON (vd JSON Resume, Reactive Resume).
+          Chọn mẫu bạn muốn dùng, nội dung CV sẽ được điền lại — bạn có thể chỉnh
+          sửa trước khi lưu. CV thông thường (không có dữ liệu ẩn) hãy dùng nút
+          "Nhập từ CV có sẵn" trong trình tạo CV.
         </p>
 
         <div className="wl-tpl-grid">

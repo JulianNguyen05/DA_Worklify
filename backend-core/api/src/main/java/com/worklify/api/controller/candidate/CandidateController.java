@@ -564,7 +564,7 @@ public class CandidateController {
     }
 
     @PostMapping(value = "/{userId}/cvs/import-digital-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Khôi phục dữ liệu CV từ file PDF số do Worklify tạo ra (đọc JSON ẩn) — KHÔNG lưu vào DB")
+    @Operation(summary = "Khôi phục dữ liệu CV từ JSON ẩn trong PDF (của Worklify hoặc trình tạo CV khác) — KHÔNG lưu vào DB")
     public ApiResponse<CvDigitalImportResponse> importDigitalPdf(
             @PathVariable("userId") Long userId,
             @RequestParam("file") MultipartFile file) {

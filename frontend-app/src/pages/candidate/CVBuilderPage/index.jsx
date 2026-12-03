@@ -14,7 +14,10 @@ import {
 import { DndContext, closestCenter, DragOverlay } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { captureCvThumbnailAsFile } from "../../../components/cv-builder/shared/captureCvThumbnail";
-import mapParsedCvToCvData from "../../../components/cv-builder/shared/mapParsedCvToCvData";
+import mapParsedCvToCvData, {
+  buildParsedCvNotice,
+} from "../../../components/cv-builder/shared/mapParsedCvToCvData";
+import ImportNoticeBanner from "../../../components/cv-builder/shared/ImportNoticeBanner";
 
 import TabPanel from "../../../components/cv-builder/sidebar/TabPanel";
 import DraggableItem from "../../../components/cv-builder/sidebar/DraggableItem";
@@ -139,6 +142,8 @@ const CVBuilderPage = () => {
   const [totalPages, setTotalPages] = useState(1);
   const paperRef = useRef(null);
   const cvUploadInputRef = useRef(null);
+  // Thông báo "nội dung do máy đọc, hãy kiểm tra lại" sau khi nhập CV từ file; ẩn khi đóng hoặc lưu CV
+  const [importNotice, setImportNotice] = useState(null);
 
   const [cvTitle, setCvTitle] = useState("CV chưa có tên");
   const [initialDataStr, setInitialDataStr] = useState("");
@@ -235,6 +240,8 @@ const CVBuilderPage = () => {
             data: { ...tplConfig.defaultData, ...prefillData },
           };
           setCvData(initialCvData);
+          // Nhập từ JSON của trình tạo CV khác: trang trước gửi kèm thông báo cần kiểm tra lại
+          setImportNotice(location.state?.importNotice || null);
           // Xóa location.state để F5 lại trang không bị điền lại dữ liệu cũ ngoài ý muốn
           window.history.replaceState({}, document.title);
         }
@@ -351,16 +358,14 @@ const CVBuilderPage = () => {
       const parsedCv = apiResponse.data; // bóc payload khỏi ApiResponse wrapper
 
       const prefillData = mapParsedCvToCvData(parsedCv);
-      setCvData((prev) => ({ ...prev, data: prefillData }));
+      // Giữ các trường của mẫu đang dùng (sectionTitles, ảnh đại diện...) mà dữ liệu đọc được không có
+      setCvData((prev) => ({
+        ...prev,
+        data: { ...prev.data, ...prefillData },
+      }));
       setIsDirty(true);
-
-      if (parsedCv.warnings?.length) {
-        showToastMsg(parsedCv.warnings[0], "warning");
-      } else {
-        showToastMsg(
-          "Đã điền dữ liệu từ CV, vui lòng kiểm tra lại trước khi lưu.",
-        );
-      }
+      setImportNotice(buildParsedCvNotice(parsedCv));
+      showToastMsg("Đã điền dữ liệu từ CV, hãy kiểm tra lại.", "warning");
     } catch (error) {
       console.error("Lỗi khi trích xuất CV:", error);
       const message =
@@ -435,6 +440,7 @@ const CVBuilderPage = () => {
       // không còn cần client tự tạo/upload PDF ở đây nữa.
       setInitialDataStr(JSON.stringify({ title: cvTitle, data: cvData }));
       setIsDirty(false);
+      setImportNotice(null);
 
       if (thumbnailOk) {
         showToastMsg("Lưu CV và tạo ảnh thu nhỏ thành công!");
@@ -833,6 +839,8 @@ const CVBuilderPage = () => {
           </button>
         </div>
       </header>
+
+      <ImportNoticeBanner notice={importNotice} onClose={() => setImportNotice(null)} />
 
       <div className="flex flex-1 overflow-hidden relative">
         <div className="wl-sidebar w-[150px] z-20 shadow-sm flex flex-col items-center py-4 gap-3">

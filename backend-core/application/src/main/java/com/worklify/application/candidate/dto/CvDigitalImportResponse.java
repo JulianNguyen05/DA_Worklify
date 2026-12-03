@@ -6,7 +6,10 @@ import lombok.Data;
 @Data
 @Builder
 public class CvDigitalImportResponse {
-    // JSON gốc {settings, layout, data} trích từ PDF — FE tự JSON.parse,
-    // KHÔNG cần map/transform gì thêm (khác hẳn ParsedCvResponse của flow OCR/NLP cũ).
+    // JSON nhúng trong PDF. source = WORKLIFY: đúng {settings, layout, data}, FE JSON.parse là dùng được.
+    // source = EXTERNAL: JSON của trình tạo CV khác (vd JSON Resume), FE chuyển sang dữ liệu Worklify
+    // (components/cv-builder/shared/mapExternalCvJson.js).
     private String rawText;
+    private String source;
+    private String embeddedFileName;
 }
