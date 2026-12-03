@@ -2,19 +2,20 @@ import React, { useState } from 'react';
 import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
-// import authService from '../../../features/auth/authService';
+import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
+import authService from '../../../features/auth/authService';
 
+// Trước đây trang này chỉ giả lập (userId cố định = 2, API bị comment). Giờ gọi API thật:
+// đổi mật khẩu (PUT /auth/{userId}/password) và bật/tắt xác thực 2 lớp qua MfaSettingsCard.
 export default function SettingsPage() {
-  const userId = 2; // Mock ID người dùng hiện tại
+  const currentUser = authService.getCurrentUser();
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
-  
-  const [isMfaEnabled, setIsMfaEnabled] = useState(false); // Trạng thái MFA giả định
   const [statusMsg, setStatusMsg] = useState({ type: null, message: '' });
-  const [isLoading, setIsLoading] = useState({ password: false, mfa: false });
+  const [isLoading, setIsLoading] = useState(false);
 
   const handlePasswordChange = (e) => {
     setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
@@ -26,123 +27,82 @@ export default function SettingsPage() {
       setStatusMsg({ type: 'error', message: 'Mật khẩu xác nhận không khớp!' });
       return;
     }
+    if (!currentUser?.userId) {
+      setStatusMsg({ type: 'error', message: 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.' });
+      return;
+    }
 
-    setIsLoading(prev => ({ ...prev, password: true }));
+    setIsLoading(true);
     setStatusMsg({ type: null, message: '' });
-
     try {
-      // Giả lập gọi API đổi mật khẩu
-      // await authService.changePassword(userId, passwordForm);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      await authService.changePassword(currentUser.userId, {
+        oldPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
       setStatusMsg({ type: 'success', message: 'Đổi mật khẩu thành công!' });
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) {
-      setStatusMsg({ type: 'error', message: 'Mật khẩu hiện tại không đúng hoặc có lỗi xảy ra.' });
+      setStatusMsg({
+        type: 'error',
+        message: err?.response?.data?.message || 'Mật khẩu hiện tại không đúng hoặc có lỗi xảy ra.',
+      });
     } finally {
-      setIsLoading(prev => ({ ...prev, password: false }));
-    }
-  };
-
-  const handleEnableMfa = async () => {
-    setIsLoading(prev => ({ ...prev, mfa: true }));
-    setStatusMsg({ type: null, message: '' });
-
-    try {
-      // Gọi API kích hoạt MFA theo đặc tả Backend
-      // await authService.enableMfa(userId);
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      setIsMfaEnabled(true);
-      setStatusMsg({ type: 'success', message: 'Kích hoạt Xác thực đa yếu tố (MFA) thành công!' });
-    } catch (err) {
-      setStatusMsg({ type: 'error', message: 'Không thể kích hoạt MFA lúc này.' });
-    } finally {
-      setIsLoading(prev => ({ ...prev, mfa: false }));
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="max-w-4xl space-y-6">
       <h2 className="text-xl font-bold text-slate-800">Cài đặt tài khoản</h2>
-      
-      {statusMsg.type && <Toast type={statusMsg.type} message={statusMsg.message} />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Box Đổi mật khẩu */}
         <div className="card p-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4">Đổi mật khẩu</h3>
+          {statusMsg.type && (
+            <div className="mb-4">
+              <Toast
+                type={statusMsg.type}
+                message={statusMsg.message}
+                onClose={() => setStatusMsg({ type: null, message: '' })}
+              />
+            </div>
+          )}
           <form onSubmit={submitPasswordChange} className="flex flex-col gap-4">
-            <Input 
-              label="Mật khẩu hiện tại" 
-              type="password" 
-              name="currentPassword" 
-              value={passwordForm.currentPassword} 
-              onChange={handlePasswordChange} 
-              required 
+            <Input
+              label="Mật khẩu hiện tại"
+              type="password"
+              name="currentPassword"
+              value={passwordForm.currentPassword}
+              onChange={handlePasswordChange}
+              required
             />
-            <Input 
-              label="Mật khẩu mới" 
-              type="password" 
-              name="newPassword" 
-              value={passwordForm.newPassword} 
-              onChange={handlePasswordChange} 
-              required 
+            <Input
+              label="Mật khẩu mới"
+              type="password"
+              name="newPassword"
+              value={passwordForm.newPassword}
+              onChange={handlePasswordChange}
+              minLength={6}
+              required
             />
-            <Input 
-              label="Xác nhận mật khẩu mới" 
-              type="password" 
-              name="confirmPassword" 
-              value={passwordForm.confirmPassword} 
-              onChange={handlePasswordChange} 
-              required 
+            <Input
+              label="Xác nhận mật khẩu mới"
+              type="password"
+              name="confirmPassword"
+              value={passwordForm.confirmPassword}
+              onChange={handlePasswordChange}
+              minLength={6}
+              required
             />
-            <Button type="submit" isLoading={isLoading.password} className="mt-2">
+            <Button type="submit" isLoading={isLoading} className="mt-2">
               Cập nhật mật khẩu
             </Button>
           </form>
         </div>
 
-        <div className="space-y-6">
-          {/* Box Bảo mật 2 lớp (MFA) */}
-          <div className="card p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">Bảo mật nâng cao</h3>
-            <p className="text-sm text-slate-600 mb-4">
-              Xác thực đa yếu tố (MFA) giúp tăng cường bảo mật cho tài khoản của bạn bằng cách yêu cầu mã xác nhận khi đăng nhập.
-            </p>
-            
-            {isMfaEnabled ? (
-              <div className="flex items-center gap-2 text-green-600 font-medium bg-green-50 p-3 rounded-md border border-green-200">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                Đã kích hoạt MFA
-              </div>
-            ) : (
-              <Button 
-                variant="outline" 
-                onClick={handleEnableMfa} 
-                isLoading={isLoading.mfa}
-                className="w-full border-brand-600 text-brand-600 hover:bg-brand-50"
-              >
-                Kích hoạt MFA ngay
-              </Button>
-            )}
-          </div>
-
-          {/* Box Tùy chỉnh thông báo */}
-          <div className="card p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4">Tùy chỉnh thông báo</h3>
-            <div className="space-y-3">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" className="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500" defaultChecked />
-                <span className="text-sm text-slate-700">Nhận email khi có ứng viên mới nộp hồ sơ</span>
-              </label>
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" className="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500" defaultChecked />
-                <span className="text-sm text-slate-700">Nhận bản tin hệ thống từ SmartMatch</span>
-              </label>
-            </div>
-          </div>
-        </div>
+        {/* Bảo mật 2 lớp: mã đăng nhập gửi qua email */}
+        <MfaSettingsCard />
       </div>
     </div>
   );

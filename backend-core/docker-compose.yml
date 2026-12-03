@@ -37,6 +37,18 @@ services:
     networks:
       - worklify-network
 
+  # Hộp thư giả cho dev: nhận mọi email backend gửi (quên mật khẩu, mã đăng nhập 2 lớp) ở SMTP :1025,
+  # xem thư tại http://localhost:8025. Không gửi ra Internet.
+  mailpit:
+    image: axllent/mailpit:v1.21.0
+    container_name: worklify-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - worklify-network
+
 networks:
   worklify-network:
     driver: bridge

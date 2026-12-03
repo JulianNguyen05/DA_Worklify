@@ -338,10 +338,20 @@ CREATE TABLE system_logs (
     CONSTRAINT fk_log_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE demo_products (
-    id     BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name   VARCHAR(255) NOT NULL,
-    price  DOUBLE
+-- Mã dùng một lần: link đặt lại mật khẩu (PASSWORD_RESET) và mã đăng nhập 2 lớp gửi qua email (LOGIN_MFA).
+-- Chỉ lưu SHA-256 của mã, không lưu mã gốc.
+CREATE TABLE one_time_codes (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id          BIGINT NOT NULL,
+    purpose          VARCHAR(30) NOT NULL COMMENT 'PASSWORD_RESET, LOGIN_MFA',
+    token_hash       CHAR(64) NOT NULL UNIQUE,
+    code_hash        CHAR(64),
+    expires_at       DATETIME NOT NULL,
+    used_at          DATETIME,
+    failed_attempts  INT NOT NULL DEFAULT 0,
+    created_at       DATETIME NOT NULL,
+    INDEX idx_otc_user_purpose (user_id, purpose),
+    CONSTRAINT fk_otc_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

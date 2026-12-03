@@ -1,0 +1,109 @@
+import React, { useState } from 'react';
+import { ShieldCheck, ShieldOff } from 'lucide-react';
+import Button from '../../common/Button';
+import Input from '../../common/Input';
+import Toast from '../../common/Toast';
+import authService from '../../../features/auth/authService';
+
+/**
+ * Bật / tắt xác thực 2 lớp. Khi bật, mỗi lần đăng nhập (sau khi nhập đúng mật khẩu) hệ thống gửi
+ * mã 6 số qua email; phải nhập mã mới vào được. Tắt phải nhập lại mật khẩu.
+ * Trạng thái đọc từ phiên đăng nhập (AuthResponse.mfaEnabled).
+ */
+export default function MfaSettingsCard() {
+  const currentUser = authService.getCurrentUser();
+  const [enabled, setEnabled] = useState(Boolean(currentUser?.mfaEnabled));
+  const [confirmingDisable, setConfirmingDisable] = useState(false);
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(null);
+
+  const errorMessage = (err, fallback) => err?.response?.data?.message || fallback;
+
+  const handleEnable = async () => {
+    setIsLoading(true);
+    setStatus(null);
+    try {
+      const res = await authService.enableMfa(currentUser.userId);
+      authService.setMfaEnabledInSession(true);
+      setEnabled(true);
+      setStatus({ type: 'success', message: res?.message || 'Đã bật xác thực 2 lớp.' });
+    } catch (err) {
+      setStatus({ type: 'error', message: errorMessage(err, 'Không bật được xác thực 2 lớp lúc này.') });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDisable = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setStatus(null);
+    try {
+      await authService.disableMfa(currentUser.userId, password);
+      authService.setMfaEnabledInSession(false);
+      setEnabled(false);
+      setConfirmingDisable(false);
+      setPassword('');
+      setStatus({ type: 'success', message: 'Đã tắt xác thực 2 lớp.' });
+    } catch (err) {
+      setStatus({ type: 'error', message: errorMessage(err, 'Không tắt được xác thực 2 lớp lúc này.') });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (!currentUser?.userId) return null;
+
+  return (
+    <div className="card p-6 space-y-4">
+      <div>
+        <h3 className="text-lg font-semibold text-slate-800">Xác thực 2 lớp (MFA)</h3>
+        <p className="text-sm text-slate-600 mt-1">
+          Khi bật, sau khi nhập đúng mật khẩu bạn phải nhập thêm mã 6 số được gửi tới email{' '}
+          <strong>{currentUser.email}</strong>. Người khác biết mật khẩu cũng không đăng nhập được.
+        </p>
+      </div>
+
+      {status && <Toast type={status.type} message={status.message} onClose={() => setStatus(null)} />}
+
+      {enabled ? (
+        <>
+          <div className="flex items-center gap-2 text-emerald-700 font-medium bg-emerald-50 p-3 rounded-md border border-emerald-200">
+            <ShieldCheck className="w-5 h-5" />
+            Đang bật: mỗi lần đăng nhập cần mã gửi qua email
+          </div>
+          {confirmingDisable ? (
+            <form onSubmit={handleDisable} className="space-y-3">
+              <Input
+                label="Nhập mật khẩu hiện tại để tắt"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <div className="flex gap-2">
+                <Button type="submit" variant="danger-outline" isLoading={isLoading}>
+                  Xác nhận tắt
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => { setConfirmingDisable(false); setPassword(''); }}>
+                  Huỷ
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <Button variant="outline" onClick={() => setConfirmingDisable(true)} className="w-full">
+              <ShieldOff className="w-4 h-4" />
+              Tắt xác thực 2 lớp
+            </Button>
+          )}
+        </>
+      ) : (
+        <Button onClick={handleEnable} isLoading={isLoading} className="w-full">
+          <ShieldCheck className="w-4 h-4" />
+          Bật xác thực 2 lớp
+        </Button>
+      )}
+    </div>
+  );
+}

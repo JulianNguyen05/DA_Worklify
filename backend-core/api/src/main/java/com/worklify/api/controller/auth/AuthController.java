@@ -34,12 +34,34 @@ public class AuthController {
         return ApiResponse.success(response, "Đăng nhập thành công");
     }
 
+    @PostMapping("/login/mfa")
+    @Operation(summary = "Bước 2 khi đăng nhập tài khoản bật MFA: gửi mfaToken + mã 6 số nhận qua email để lấy JWT")
+    public ApiResponse<AuthResponse> verifyMfa(@Valid @RequestBody MfaVerifyRequest request) {
+        return ApiResponse.success(authService.verifyMfa(request), "Đăng nhập thành công");
+    }
+
     @PostMapping("/{userId}/mfa/enable")
     @PreAuthorize("isAuthenticated() and @accessControl.isSelf(#userId, authentication.name)")
-    @Operation(summary = "Kích hoạt xác thực đa yếu tố (MFA)")
-    public ApiResponse<Void> enableMfa(@PathVariable("userId") Long userId) { // <--- THÊM "userId" VÀO ĐÂY
+    @Operation(summary = "Bật xác thực 2 lớp: từ lần đăng nhập sau phải nhập mã gửi qua email")
+    public ApiResponse<Void> enableMfa(@PathVariable("userId") Long userId) {
         authService.enableMfa(userId);
-        return ApiResponse.success(null, "Kích hoạt MFA thành công");
+        return ApiResponse.success(null, "Đã bật xác thực 2 lớp. Lần đăng nhập sau bạn sẽ nhận mã qua email.");
+    }
+
+    @PostMapping("/{userId}/mfa/disable")
+    @PreAuthorize("isAuthenticated() and @accessControl.isSelf(#userId, authentication.name)")
+    @Operation(summary = "Tắt xác thực 2 lớp (phải nhập lại mật khẩu)")
+    public ApiResponse<Void> disableMfa(@PathVariable("userId") Long userId,
+                                        @Valid @RequestBody DisableMfaRequest request) {
+        authService.disableMfa(userId, request);
+        return ApiResponse.success(null, "Đã tắt xác thực 2 lớp.");
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Đặt mật khẩu mới bằng mã trong link email quên mật khẩu")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ApiResponse.success(null, "Đặt lại mật khẩu thành công, vui lòng đăng nhập bằng mật khẩu mới.");
     }
 
     // ========== BỔ SUNG API QUÊN MẬT KHẨU ==========
@@ -55,7 +77,7 @@ public class AuthController {
         // Gọi xuống tầng Service để xử lý
         authService.forgotPassword(email);
 
-        return ApiResponse.success(null, "Yêu cầu khôi phục mật khẩu đã được xử lý");
+        return ApiResponse.success(null, "Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.");
     }
 
     // ========== BỔ SUNG API ĐỔI MẬT KHẨU ==========

@@ -61,11 +61,25 @@ services:
       ML_BASE_URL: http://backend-ml:8000
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-only-change-me}
       CV_PRINT_BASE_URL: http://frontend-app:5173/cv-print
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      FRONTEND_BASE_URL: http://localhost:5173
     volumes:
       - uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Hộp thư giả: nhận email quên mật khẩu / mã đăng nhập 2 lớp, xem tại http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.21.0
+    container_name: worklify-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
   # LLM cho agent gợi ý sửa CV. Lần đầu: docker compose exec ollama ollama pull qwen2.5:3b
   ollama:

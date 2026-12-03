@@ -23,7 +23,7 @@ const ForgotPasswordPage = () => {
       setToast({ 
         show: true,
         type: 'success', 
-        message: 'Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (hoặc Spam) của bạn để đặt lại mật khẩu.' 
+        message: 'Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu (hiệu lực 30 phút). Hãy kiểm tra cả thư mục Spam.'
       });
       setEmail('');
 
@@ -94,7 +94,7 @@ const ForgotPasswordPage = () => {
 
         {/* Nút Submit Đăng Ký - Đồng bộ style Nút MainLayout */}
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
-          {isLoading ? 'Đang gửi mã...' : 'Gửi yêu cầu xác thực'}
+          {isLoading ? 'Đang gửi...' : 'Gửi liên kết đặt lại mật khẩu'}
         </Button>
       </form>
 

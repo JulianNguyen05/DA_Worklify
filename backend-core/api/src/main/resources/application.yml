@@ -33,6 +33,24 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+  # Email quên mật khẩu + mã đăng nhập 2 lớp. Mặc định gửi vào Mailpit (backend-core/docker-compose.yml),
+  # xem thư tại http://localhost:8025. Gửi thật (vd Gmail) thì đặt MAIL_HOST/MAIL_PORT/MAIL_USERNAME/
+  # MAIL_PASSWORD/MAIL_SMTP_AUTH=true/MAIL_STARTTLS=true bằng biến môi trường, không ghi mật khẩu vào file.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 server:
   port: 8080
   error:
@@ -77,3 +95,12 @@ worklify:
   cv-export:
     print-base-url: ${CV_PRINT_BASE_URL:http://localhost:5173/cv-print}
     render-timeout-ms: 30000
+
+  # Link trong email đặt lại mật khẩu trỏ về trang frontend này
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  mail:
+    from: ${MAIL_FROM:Worklify <no-reply@worklify.local>}
+  auth:
+    password-reset-minutes: 30   # hiệu lực link đặt lại mật khẩu
+    mfa-code-minutes: 5          # hiệu lực mã đăng nhập 2 lớp gửi qua email

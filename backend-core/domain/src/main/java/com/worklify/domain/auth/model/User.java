@@ -25,6 +25,14 @@ public class User {
         this.isMfaEnabled = true;
     }
 
+    // Business Behavior: Tắt MFA
+    public void disableMfa() {
+        if (!this.isMfaEnabled) {
+            throw new IllegalStateException("MFA chưa được kích hoạt cho tài khoản này.");
+        }
+        this.isMfaEnabled = false;
+    }
+
     // Business Behavior: Khóa tài khoản
     public void ban() {
         if (this.status == UserStatus.BANNED) {

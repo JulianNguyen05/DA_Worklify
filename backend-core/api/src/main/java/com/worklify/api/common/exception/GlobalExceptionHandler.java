@@ -3,6 +3,7 @@ package com.worklify.api.common.exception;
 import com.worklify.api.common.response.ApiResponse;
 import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.exception.CvPdfImportException;
+import com.worklify.application.common.exception.EmailDeliveryException;
 import com.worklify.application.common.exception.ForbiddenOperationException;
 import com.worklify.application.common.exception.ReferenceValueSuggestionPendingException;
 import com.worklify.application.common.exception.ResourceNotFoundException; // Nhớ import file này nhé!
@@ -199,6 +200,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AiServiceException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE) // HTTP 503
     public ApiResponse<Void> handleAiServiceException(AiServiceException ex) {
+        return ApiResponse.error(503, ex.getMessage());
+    }
+
+    /** 6b. Máy chủ email (SMTP) không gửi được, vd chưa bật Mailpit khi đăng nhập tài khoản có MFA. */
+    @ExceptionHandler(EmailDeliveryException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE) // HTTP 503
+    public ApiResponse<Void> handleEmailDeliveryException(EmailDeliveryException ex) {
+        log.error("Không gửi được email", ex);
         return ApiResponse.error(503, ex.getMessage());
     }
 

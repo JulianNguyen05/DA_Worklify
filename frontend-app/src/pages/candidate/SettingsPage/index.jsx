@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import authService from '../../../features/auth/authService';
+import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 
 export default function SettingsPage() {
     const [oldPassword, setOldPassword] = useState('');
@@ -118,6 +119,11 @@ export default function SettingsPage() {
                         {isLoading ? 'Đang xử lý...' : 'Lưu mật khẩu mới'}
                     </button>
                 </form>
+            </div>
+
+            {/* Bảo mật 2 lớp: mã đăng nhập gửi qua email */}
+            <div style={{ marginTop: '24px' }}>
+                <MfaSettingsCard />
             </div>
         </div>
     );
