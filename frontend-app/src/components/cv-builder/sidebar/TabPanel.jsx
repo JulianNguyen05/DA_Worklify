@@ -11,6 +11,7 @@ import {
 import LayoutSidebar from "./LayoutSidebar";
 import TextFormatToolbar from "./TextFormatToolbar";
 import { CV_FONT_SIZES } from "../templates/cvTemplateCore";
+import { TEMPLATE_LIST } from "../templates/registry";
 
 const FONT_OPTIONS = [
   "Roboto",
@@ -288,38 +289,20 @@ const TabPanel = ({
 
           {activeTab === "template" && (
             <div className="animate-fadeIn space-y-3">
-              {/* Mẫu Tiêu Chuẩn */}
-              <button
-                onClick={() => handleTemplateChange("simple")}
-                className={`block w-full p-4 rounded-xl font-medium border-2 transition-all text-left hover:shadow-sm ${cvData.settings.template === "simple" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-700 hover:border-brand-600"}`}
-              >
-                <div className="font-bold mb-1 text-sm">Mẫu Tiêu Chuẩn</div>
-                <div className="text-[11px] text-slate-500 font-normal">
-                  Thiết kế tối giản, chuyên nghiệp.
-                </div>
-              </button>
-
-              {/* Mẫu Harvard */}
-              <button
-                onClick={() => handleTemplateChange("harvard")}
-                className={`block w-full p-4 rounded-xl font-medium border-2 transition-all text-left hover:shadow-sm ${cvData.settings.template === "harvard" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-700 hover:border-brand-600"}`}
-              >
-                <div className="font-bold mb-1 text-sm">Mẫu Harvard</div>
-                <div className="text-[11px] text-slate-500 font-normal">
-                  Phong cách học thuật, thanh lịch và truyền thống.
-                </div>
-              </button>
-
-              {/* Mẫu Professional */}
-              <button
-                onClick={() => handleTemplateChange("professional")}
-                className={`block w-full p-4 rounded-xl font-medium border-2 transition-all text-left hover:shadow-sm ${cvData.settings.template === "professional" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-700 hover:border-brand-600"}`}
-              >
-                <div className="font-bold mb-1 text-sm">Mẫu Chuyên Nghiệp</div>
-                <div className="text-[11px] text-slate-500 font-normal">
-                  Thiết kế hiện đại, tinh tế cho môi trường doanh nghiệp.
-                </div>
-              </button>
+              {/* Danh sách mẫu lấy từ templates/registry.js */}
+              {TEMPLATE_LIST.map((tpl) => {
+                const active = cvData.settings.template === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    onClick={() => handleTemplateChange(tpl.id)}
+                    className={`block w-full p-4 rounded-xl font-medium border-2 transition-all text-left hover:shadow-sm ${active ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-700 hover:border-brand-600"}`}
+                  >
+                    <div className="font-bold mb-1 text-sm">{tpl.name}</div>
+                    <div className="text-[11px] text-slate-500 font-normal">{tpl.description}</div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

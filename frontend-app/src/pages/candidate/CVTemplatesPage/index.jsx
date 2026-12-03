@@ -12,11 +12,13 @@ import {
   Upload,
   UserRound,
   FilePlus2,
+  Sparkles,
+  Minus,
+  Feather,
 } from "lucide-react";
 import { mapProfileToCvData } from "../../../components/cv-builder/shared/mapProfileToCvData";
-import SimpleTemplate, { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
-import HarvardTemplate, { HARVARD_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/HarvardTemplate";
-import ProfessionalTemplate, { PROFESSIONAL_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/ProfessionalTemplate";
+import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
+import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import TemplatePreview from "../../../components/cv-builder/shared/TemplatePreview";
 import mapImportedCvJson, {
   UnrecognizedCvJsonError,
@@ -24,45 +26,29 @@ import mapImportedCvJson, {
 
 // Tra config (defaultData/defaultSettings/defaultLayout) theo id mẫu — dùng để build
 // prefillData đúng schema của TỪNG mẫu (không phải object tự chế như trước).
-const TEMPLATE_CONFIG_REGISTRY = {
-  simple: SIMPLE_TEMPLATE_CONFIG,
-  professional: PROFESSIONAL_TEMPLATE_CONFIG,
-  harvard: HARVARD_TEMPLATE_CONFIG,
+const TEMPLATE_CONFIG_REGISTRY = Object.fromEntries(TEMPLATE_LIST.map((t) => [t.id, t.config]));
+
+// 1. DANH SÁCH MẪU lấy từ templates/registry.js. Ảnh xem trước được vẽ trực tiếp từ component của
+// mẫu với dữ liệu mẫu (TemplatePreview), nên luôn khớp giao diện thật.
+const TEMPLATES = TEMPLATE_LIST.map((t) => ({ ...t, categories: [t.category] }));
+
+// Biểu tượng cho từng nhóm mẫu (nhóm mới chưa khai báo thì dùng biểu tượng chung)
+const CATEGORY_ICONS = {
+  "Tiêu chuẩn": LayoutTemplate,
+  "Chuyên nghiệp": Briefcase,
+  Harvard: GraduationCap,
+  "Hiện đại": Sparkles,
+  "Tối giản": Minus,
+  "Thanh lịch": Feather,
 };
 
-// 1. CẤU HÌNH 3 MẪU CV. Ảnh xem trước được vẽ trực tiếp từ component của mẫu với dữ liệu mẫu
-// (TemplatePreview), nên luôn khớp giao diện thật. Trước đây trỏ tới /uploads/templates/*.png
-// không tồn tại nên ảnh bị vỡ.
-const TEMPLATES = [
-  {
-    id: "simple",
-    name: "Mẫu Tiêu Chuẩn",
-    categories: ["Tiêu chuẩn"],
-    component: SimpleTemplate,
-    config: SIMPLE_TEMPLATE_CONFIG,
-  },
-  {
-    id: "professional",
-    name: "Mẫu Chuyên Nghiệp",
-    categories: ["Chuyên nghiệp"],
-    component: ProfessionalTemplate,
-    config: PROFESSIONAL_TEMPLATE_CONFIG,
-  },
-  {
-    id: "harvard",
-    name: "Mẫu Harvard",
-    categories: ["Harvard"],
-    component: HarvardTemplate,
-    config: HARVARD_TEMPLATE_CONFIG,
-  },
-];
-
-// Danh mục bộ lọc
+// Danh mục bộ lọc: "Tất cả" + mỗi nhóm có trong registry
 const CATEGORIES = [
   { id: "Tất cả", icon: LayoutGrid },
-  { id: "Tiêu chuẩn", icon: LayoutTemplate },
-  { id: "Chuyên nghiệp", icon: Briefcase },
-  { id: "Harvard", icon: GraduationCap },
+  ...[...new Set(TEMPLATE_LIST.map((t) => t.category))].map((id) => ({
+    id,
+    icon: CATEGORY_ICONS[id] || LayoutTemplate,
+  })),
 ];
 
 const CVTemplatesPage = () => {

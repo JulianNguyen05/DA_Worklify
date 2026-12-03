@@ -24,29 +24,14 @@ import DraggableItem from "../../../components/cv-builder/sidebar/DraggableItem"
 import authService from "../../../features/auth/authService";
 import candidateService from "../../../features/candidate/candidateService";
 
-import SimpleTemplate, {
-  SIMPLE_TEMPLATE_CONFIG,
-} from "../../../components/cv-builder/templates/SimpleTemplate";
+import SimpleTemplate from "../../../components/cv-builder/templates/SimpleTemplate";
 import {
   CV_PAGE_WIDTH_PX,
   CV_PAGE_HEIGHT_PX,
   applyCvPageBreaks,
 } from "../../../components/cv-builder/templates/cvTemplateCore";
-import HarvardTemplate, {
-  HARVARD_TEMPLATE_CONFIG,
-} from "../../../components/cv-builder/templates/HarvardTemplate";
-import ProfessionalTemplate, {
-  PROFESSIONAL_TEMPLATE_CONFIG,
-} from "../../../components/cv-builder/templates/ProfessionalTemplate";
-
-const TEMPLATE_REGISTRY = {
-  simple: { component: SimpleTemplate, config: SIMPLE_TEMPLATE_CONFIG },
-  harvard: { component: HarvardTemplate, config: HARVARD_TEMPLATE_CONFIG },
-  professional: {
-    component: ProfessionalTemplate,
-    config: PROFESSIONAL_TEMPLATE_CONFIG,
-  },
-};
+// Danh sách mẫu dùng chung toàn ứng dụng (thêm mẫu mới ở registry.js)
+import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 
 const wlBuilderStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');

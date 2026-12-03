@@ -5,6 +5,7 @@ import Modal from "../../../components/common/Modal";
 import Toast from "../../../components/common/Toast";
 import candidateService from "../../../features/candidate/candidateService";
 import authService from "../../../features/auth/authService";
+import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
@@ -530,11 +531,15 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
 // [MỚI] Modal "Nhập CV từ file PDF" — chỉ áp dụng cho PDF tải xuống trực tiếp
 // từ Worklify. Cùng cơ chế prefillData/prefillTemplate với ProfileToCvPicker:
 // CVBuilderPage tự merge vào defaultData/defaultLayout của template đã chọn.
-const IMPORT_TEMPLATES = [
-  { key: "simple", icon: "📄", name: "Simple" },
-  { key: "harvard", icon: "🎓", name: "Harvard" },
-  { key: "professional", icon: "💼", name: "Professional" },
-];
+const TEMPLATE_ICONS = {
+  simple: "📄", harvard: "🎓", professional: "💼", modern: "✨", minimal: "▫️", elegant: "🖋️",
+};
+// Lấy từ danh sách mẫu chung (templates/registry.js) để mẫu mới tự có ở đây
+const IMPORT_TEMPLATES = TEMPLATE_LIST.map((t) => ({
+  key: t.id,
+  icon: TEMPLATE_ICONS[t.id] || "📄",
+  name: t.name.replace(/^Mẫu\s+/, ""),
+}));
 
 const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("simple");

@@ -1,16 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import SimpleTemplate, { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
-import HarvardTemplate, { HARVARD_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/HarvardTemplate";
-import ProfessionalTemplate, { PROFESSIONAL_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/ProfessionalTemplate";
+import SimpleTemplate from "../../../components/cv-builder/templates/SimpleTemplate";
 import { CV_PAGE_WIDTH_PX, CV_PAGE_HEIGHT_PX, applyCvPageBreaks } from "../../../components/cv-builder/templates/cvTemplateCore";
-
-// Trùng TEMPLATE_REGISTRY của CVBuilderPage — nếu sau này thêm template mới,
-// nhớ sửa cả 2 chỗ (hoặc tách ra file dùng chung, vd templates/templateRegistry.js).
-const TEMPLATE_REGISTRY = {
-  simple: { component: SimpleTemplate, config: SIMPLE_TEMPLATE_CONFIG },
-  harvard: { component: HarvardTemplate, config: HARVARD_TEMPLATE_CONFIG },
-  professional: { component: ProfessionalTemplate, config: PROFESSIONAL_TEMPLATE_CONFIG },
-};
+// Cùng danh sách mẫu với trình tạo CV, nên mẫu mới xuất PDF được ngay
+import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 
 /**
  * Route "trần" — không header/sidebar/auth. CHỈ để PlaywrightCvPdfExportAdapter
