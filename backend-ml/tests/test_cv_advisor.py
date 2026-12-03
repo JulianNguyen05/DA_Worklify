@@ -189,3 +189,60 @@ def test_api_returns_503_when_llm_is_down(monkeypatch):
         resp = client.post("/agent/cv-advice", json=make_request().model_dump(by_alias=True))
         assert resp.status_code == 503
         assert "Ollama" in resp.json()["detail"]
+
+
+PAYMENT_JD = JD + " Tham gia phát triển hệ thống thanh toán cho ngân hàng, phục vụ 1 triệu người dùng."
+
+
+def test_details_copied_from_jd_are_stripped():
+    request = make_request().model_copy(update={"jd": JdInput(text=PAYMENT_JD)})
+    leaky = {
+        "key": "experience:11",
+        "suggested": ("- Phát triển web cho công ty bằng Java và MySQL\n"
+                      "- Xây dựng REST API, tối ưu hiệu năng hệ thống\n"
+                      "- Phát triển hệ thống thanh toán cho ngân hàng"),
+        "reason": "Sát JD",
+    }
+    result = make_advisor(FakeLlm({"suggestions": [leaky]})).advise(request)
+
+    suggested = result.suggestions[0].suggested
+    assert "thanh toán" not in suggested and "ngân hàng" not in suggested
+    assert "REST API" in suggested  # thuật ngữ chuyên môn chung của JD vẫn được dùng
+    assert "thanh toán" in result.suggestions[0].reason
+
+
+def test_invented_numbers_trigger_rewrite_with_feedback():
+    request = make_request().model_copy(update={"jd": JdInput(text=PAYMENT_JD)})
+    inflated = {"key": "summary", "suggested": "Lập trình viên Java phục vụ 1 triệu người dùng", "reason": "x"}
+    honest = {"key": "summary", "suggested": "Lập trình viên Java, MySQL thích học hỏi", "reason": "y"}
+    llm = FakeLlm({"suggestions": [inflated]}, {"suggestions": [honest]})
+    result = make_advisor(llm).advise(request)
+
+    assert len(llm.prompts) == 2
+    feedback = llm.prompts[1].split("LẦN TRƯỚC")[1]
+    assert "1" in feedback and "triệu" in feedback
+    assert [s.suggested for s in result.suggestions] == [honest["suggested"]]
+
+
+def test_numbers_from_profile_are_allowed():
+    honest = {"key": "summary", "suggested": "Lập trình viên Java với 2 năm kinh nghiệm", "reason": "x"}
+    result = make_advisor(FakeLlm({"suggestions": [honest]})).advise(make_request())  # years_of_experience=2
+    assert [s.suggested for s in result.suggestions] == [honest["suggested"]]
+
+
+def test_one_to_one_rewrite_keeps_original_line_instead_of_dropping_it():
+    request = make_request()
+    original = ("- Phát triển chức năng quản lý đơn hàng bằng Java\n"
+                "- Viết truy vấn MySQL, sửa lỗi chậm")
+    request.sections[1] = request.sections[1].model_copy(update={"text": original})
+    request = request.model_copy(update={"jd": JdInput(text=PAYMENT_JD)})
+    leaky = {"key": "experience:11", "reason": "x",
+             "suggested": ("- Phát triển hệ thống thanh toán bằng Java\n"
+                           "- Tối ưu hiệu năng truy vấn MySQL, khắc phục truy vấn chậm")}
+    llm = FakeLlm({"suggestions": [leaky]})
+    result = make_advisor(llm).advise(request)
+
+    assert len(llm.prompts) == 1
+    assert result.suggestions[0].suggested == (
+        "- Phát triển chức năng quản lý đơn hàng bằng Java\n"     # dòng bịa -> giữ dòng gốc
+        "- Tối ưu hiệu năng truy vấn MySQL, khắc phục truy vấn chậm")

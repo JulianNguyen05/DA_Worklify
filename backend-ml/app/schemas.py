@@ -125,3 +125,57 @@ class CvAdviceResponse(CamelModel):
     discarded_suggestions: int = Field(..., description="Số gợi ý của LLM bị loại khi kiểm chứng")
     llm_model: str
     scoring_model: str
+
+
+# ---------------------------------------------------------------------------
+# Đọc CV từ file (/parser/extract)
+# JSON dùng snake_case (không phải CamelModel) vì ParsedCvResponse bên Java và
+# mapParsedCvToCvData.js bên frontend đọc theo tên snake_case.
+# ---------------------------------------------------------------------------
+
+class ExtractedField(BaseModel):
+    value: str
+    confidence: float = Field(..., ge=0, le=1)
+    source: str = "RULE_BASED"
+
+
+class ContactInfo(BaseModel):
+    email: ExtractedField | None = None
+    phone: ExtractedField | None = None
+    linkedin_url: ExtractedField | None = None
+    github_url: ExtractedField | None = None
+    website_url: ExtractedField | None = None
+
+
+class ParsedEducationItem(BaseModel):
+    school: ExtractedField | None = None
+    degree: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    raw_text: str = ""
+
+
+class ParsedExperienceItem(BaseModel):
+    job_title: ExtractedField | None = None
+    company: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    raw_text: str = ""
+
+
+class ParsedSkillItem(BaseModel):
+    name: str
+    matched_skill_id: int | None = None
+    confidence: float = Field(..., ge=0, le=1)
+
+
+class ParsedCvResponse(BaseModel):
+    raw_text: str
+    contact: ContactInfo
+    full_name: ExtractedField | None = None
+    location: ExtractedField | None = None
+    educations: list[ParsedEducationItem]
+    experiences: list[ParsedExperienceItem]
+    skills: list[ParsedSkillItem]
+    summary_text: str = ""
+    warnings: list[str]

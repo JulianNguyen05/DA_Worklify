@@ -7,6 +7,7 @@ Nguồn: danh sách có sẵn bên dưới + danh mục SKILL chuẩn hoá của
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from collections.abc import Iterable
@@ -14,7 +15,7 @@ from collections.abc import Iterable
 import httpx
 
 from app.config import Settings
-from app.services.text_utils import normalize_skill, tokenize
+from app.services.text_utils import normalize_skill, tokenize, tokenize_with_spans
 
 logger = logging.getLogger("worklify.skills")
 
@@ -99,3 +100,59 @@ def find_skills(text: str, dictionary: dict[str, str]) -> list[str]:
             if key in dictionary and key not in found:
                 found[key] = dictionary[key]
     return list(found.values())
+
+
+# Chữ nối hai kỹ năng thay thế được cho nhau: "MySQL hoặc PostgreSQL", "Vue/React", "AWS or GCP".
+# Dấu phẩy KHÔNG tính: "Java, Spring Boot, MySQL" là ba yêu cầu riêng.
+_ALTERNATIVE_CONNECTORS = {"hoặc", "or", "/", "|", "hay", "hoặclà", "hoặc/"}
+
+
+def find_skill_groups(text: str, dictionary: dict[str, str]) -> list[list[str]]:
+    """
+    Tìm kỹ năng trong text và gom các kỹ năng nối bằng "hoặc" / "or" / "/" thành một nhóm:
+    ứng viên chỉ cần có MỘT kỹ năng trong nhóm là đạt yêu cầu đó.
+
+    "Java, MySQL hoặc PostgreSQL" -> [["Java"], ["MySQL", "PostgreSQL"]]
+
+    Khác find_skills: ở mỗi vị trí chỉ lấy cụm dài nhất ("Spring Boot" chứ không thêm "Spring").
+    Kỹ năng đã là yêu cầu bắt buộc riêng ở chỗ khác trong text thì nhóm chứa nó bị bỏ (đã đủ chặt).
+    """
+    spans = tokenize_with_spans(text)
+    matches: list[tuple[str, int, int]] = []   # (tên hiển thị, vị trí bắt đầu, vị trí kết thúc)
+    i = 0
+    while i < len(spans):
+        for n in range(min(_MAX_NGRAM, len(spans) - i), 0, -1):
+            key = normalize_skill("".join(t for t, _, _ in spans[i:i + n]))
+            if key in dictionary:
+                matches.append((dictionary[key], spans[i][1], spans[i + n - 1][2]))
+                i += n
+                break
+        else:
+            i += 1
+
+    groups: list[list[str]] = []
+    for idx, (name, start, _) in enumerate(matches):
+        gap = text[matches[idx - 1][2]:start] if idx else ""
+        joined = re.sub(r"[\s,]+", "", gap.lower())
+        if idx and joined in _ALTERNATIVE_CONNECTORS:
+            groups[-1].append(name)
+        else:
+            groups.append([name])
+
+    # Bỏ trùng: kỹ năng lặp lại trong nhóm, nhóm lặp lại, nhóm chứa kỹ năng đã bắt buộc riêng
+    result: list[list[str]] = []
+    seen: set[frozenset[str]] = set()
+    for group in groups:
+        unique = list(dict.fromkeys(group))
+        keys = frozenset(normalize_skill(s) for s in unique)
+        if keys not in seen:
+            seen.add(keys)
+            result.append(unique)
+    required_alone = {next(iter(k)) for k in seen if len(k) == 1}
+    return [g for g in result
+            if len(g) == 1 or not any(normalize_skill(s) in required_alone for s in g)]
+
+
+def describe_group(group: list[str]) -> str:
+    """Tên hiển thị của một yêu cầu: "MySQL" hoặc "MySQL hoặc PostgreSQL"."""
+    return " hoặc ".join(group)

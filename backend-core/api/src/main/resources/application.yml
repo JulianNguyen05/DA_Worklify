@@ -75,5 +75,5 @@ worklify:
     api-key: ${INTERNAL_API_KEY:local-dev-only-change-me}
 
   cv-export:
-    print-base-url: http://localhost:5173/cv-print
+    print-base-url: ${CV_PRINT_BASE_URL:http://localhost:5173/cv-print}
     render-timeout-ms: 30000

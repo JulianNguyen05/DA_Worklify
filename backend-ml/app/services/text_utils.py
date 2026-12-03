@@ -52,3 +52,13 @@ def chunk_text(text: str, max_chars: int = 400) -> list[str]:
     if current:
         chunks.append(current)
     return chunks or [""]
+
+
+def tokenize_with_spans(text: str) -> list[tuple[str, int, int]]:
+    """Như tokenize() nhưng giữ vị trí (start, end) trong text, để xem chữ nối giữa hai từ."""
+    result = []
+    for m in _TOKEN_RE.finditer(text or ""):
+        token = m.group().strip(".").lower()
+        if token:
+            result.append((token, m.start(), m.end()))
+    return result

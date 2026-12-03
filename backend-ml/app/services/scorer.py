@@ -17,7 +17,7 @@ import re
 from app.config import Settings
 from app.schemas import CvInput, CvJdScoreRequest, CvJdScoreResponse, JdInput, ScoreBreakdown
 from app.services.embedder import Embedder
-from app.services.skills import SkillDictionary, find_skills
+from app.services.skills import SkillDictionary, describe_group, find_skill_groups, find_skills
 from app.services.text_utils import clean_text, normalize_skill
 
 _NUM = r"(\d+(?:[.,]\d+)?)"
@@ -68,24 +68,31 @@ class CvJdScorer:
 
         semantics = [self._calibrate(raw) for raw in self._embedder.similarities(jd_text, cv_texts)]
         dictionary = self._skills.build(extra=[*jd.required_skills, *(s for cv in cvs for s in cv.skills)])
-        jd_skills = jd.required_skills or find_skills(jd_text, dictionary)
+        # Mỗi nhóm là một yêu cầu; nhóm nhiều kỹ năng ("MySQL hoặc PostgreSQL") chỉ cần có một
+        jd_groups = [[s] for s in jd.required_skills] or find_skill_groups(jd_text, dictionary)
         required_years = jd.min_years_of_experience
         if required_years is None:
             required_years = extract_required_years(jd_text)
 
         return [
-            self._score_one(cv, cv_text, semantic, jd_skills, required_years, dictionary)
+            self._score_one(cv, cv_text, semantic, jd_groups, required_years, dictionary)
             for cv, cv_text, semantic in zip(cvs, cv_texts, semantics)
         ]
 
-    def _score_one(self, cv: CvInput, cv_text: str, semantic: float, jd_skills: list[str],
+    def _score_one(self, cv: CvInput, cv_text: str, semantic: float, jd_groups: list[list[str]],
                    required_years: float | None, dictionary: dict[str, str]) -> CvJdScoreResponse:
         # 2. Kỹ năng
         cv_skill_keys = {normalize_skill(s) for s in cv.skills}
         cv_skill_keys |= {normalize_skill(s) for s in find_skills(cv_text, dictionary)}
-        matched = [s for s in jd_skills if normalize_skill(s) in cv_skill_keys]
-        missing = [s for s in jd_skills if normalize_skill(s) not in cv_skill_keys]
-        skills = len(matched) / len(jd_skills) if jd_skills else None
+        matched, missing, satisfied = [], [], 0
+        for group in jd_groups:
+            have = [s for s in group if normalize_skill(s) in cv_skill_keys]
+            if have:
+                satisfied += 1
+                matched.extend(have)
+            else:
+                missing.append(describe_group(group))
+        skills = satisfied / len(jd_groups) if jd_groups else None
 
         # 3. Kinh nghiệm
         cv_years = cv.years_of_experience or 0.0
@@ -112,19 +119,19 @@ class CvJdScorer:
             matched_skills=matched,
             missing_skills=missing,
             required_years_of_experience=required_years,
-            explanation=self._explain(score, matched, missing, required_years, cv_years),
+            explanation=self._explain(score, satisfied, missing, required_years, cv_years),
             model_version=self.model_version,
         )
 
     @staticmethod
-    def _explain(score: float, matched: list[str], missing: list[str],
+    def _explain(score: float, satisfied: int, missing: list[str],
                  required_years: float | None, cv_years: float) -> str:
         level = "cao" if score >= 75 else "trung bình" if score >= 50 else "thấp"
         sentences = [f"Mức độ phù hợp {level} ({score:g}/100)."]
 
-        total_skills = len(matched) + len(missing)
+        total_skills = satisfied + len(missing)
         if total_skills:
-            sentences.append(f"CV đáp ứng {len(matched)}/{total_skills} kỹ năng mà JD yêu cầu.")
+            sentences.append(f"CV đáp ứng {satisfied}/{total_skills} yêu cầu kỹ năng của JD.")
         if missing:
             listed = ", ".join(missing[:_MAX_LISTED_MISSING])
             more = f" và {len(missing) - _MAX_LISTED_MISSING} kỹ năng khác" if len(missing) > _MAX_LISTED_MISSING else ""

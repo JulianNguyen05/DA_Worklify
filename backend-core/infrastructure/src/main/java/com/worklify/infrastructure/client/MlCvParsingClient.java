@@ -22,9 +22,8 @@ import java.io.IOException;
 import java.time.Duration;
 
 /**
- * Gọi sang backend-ml POST /parser/extract. Không cần header API key —
- * endpoint này không permitAll-protected phía ML (khác /api/internal/**
- * bên backend-core mà InternalReferenceValueController đang bảo vệ).
+ * Gọi sang backend-ml POST /parser/extract (đọc CV từ file PDF/ảnh), xác thực bằng header
+ * X-Internal-Api-Key như các endpoint ML khác.
  */
 @Slf4j
 @Component
@@ -35,6 +34,9 @@ public class MlCvParsingClient implements CvParsingPort {
 
     @Value("${worklify.ml.base-url}")
     private String mlBaseUrl;
+
+    @Value("${worklify.internal.api-key:local-dev-only-change-me}")
+    private String internalApiKey;
 
     public MlCvParsingClient(RestTemplateBuilder builder, ObjectMapper objectMapper) {
         // Timeout dài hơn các call nội bộ khác vì OCR ảnh/PDF scan + inference
@@ -50,6 +52,7 @@ public class MlCvParsingClient implements CvParsingPort {
     public ParsedCvResponse extractCv(MultipartFile file) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.set("X-Internal-Api-Key", internalApiKey);
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", toResource(file));

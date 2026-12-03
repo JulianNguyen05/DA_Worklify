@@ -1,9 +1,16 @@
-version: '3.8'
+# Chạy TOÀN BỘ Worklify bằng Docker (chạy ở thư mục gốc repo):
+#   docker compose up -d --build
+#   docker compose exec ollama ollama pull qwen2.5:3b     # lần đầu, cho agent gợi ý sửa CV
+# Mở http://localhost:5173 (frontend), http://localhost:8080/swagger-ui.html (API), http://localhost:8089 (phpMyAdmin).
+#
+# Khi lập trình hằng ngày nên dùng backend-core/docker-compose.yml (chỉ hạ tầng + backend-ml) và chạy
+# backend-core, frontend trên máy. HAI FILE DÙNG CHUNG TÊN CONTAINER (worklify-mysql, worklify-ml...)
+# nên chỉ chạy một trong hai: muốn đổi thì `docker compose down` ở bên đang chạy trước.
+#
+# Hạn chế khi chạy bằng file này: xuất CV ra PDF (backend-core mở trang /cv-print bằng Playwright) chưa chạy
+# được trong container vì image Java dùng Alpine, Playwright cần trình duyệt Chromium + thư viện glibc.
 
 services:
-  # ============================================================
-  # 1. MYSQL DATABASE
-  # ============================================================
   mysql:
     image: mysql:8.4
     container_name: worklify-mysql
@@ -17,18 +24,13 @@ services:
       - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
-      - worklify-network
+      - ./backend-core/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # ============================================================
-  # 2. PHPMYADMIN
-  # ============================================================
   phpmyadmin:
     image: phpmyadmin:5.2
     container_name: worklify-phpmyadmin
@@ -43,56 +45,29 @@ services:
       PMA_PASSWORD: root123
     ports:
       - "8089:80"
-    networks:
-      - worklify-network
 
-  # ============================================================
-  # 3. JAVA BACKEND (Spring Boot)
-  # ============================================================
   backend-core:
     build:
       context: ./backend-core
-      dockerfile: Dockerfile
     container_name: worklify-java-backend
     restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      # Database
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: worklify
       SPRING_DATASOURCE_PASSWORD: worklify_password
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      
-      # Server
-      SERVER_PORT: 8080
-      SPRING_APPLICATION_NAME: worklify-api
-      
-      # File Upload
-      FILE_UPLOAD_DIR: /app/uploads
-      FILE_MAX_SIZE: 52428800 # 50MB
-
       # Dịch vụ AI
       ML_BASE_URL: http://backend-ml:8000
-      INTERNAL_API_KEY: local-dev-only-change-me
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-only-change-me}
+      CV_PRINT_BASE_URL: http://frontend-app:5173/cv-print
     volumes:
-      - ./uploads:/app/uploads
+      - uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - worklify-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
 
-  # ============================================================
-  # 4a. OLLAMA (LLM cho agent gợi ý sửa CV)
-  #     Lần đầu: docker compose exec ollama ollama pull qwen2.5:3b
-  # ============================================================
+  # LLM cho agent gợi ý sửa CV. Lần đầu: docker compose exec ollama ollama pull qwen2.5:3b
   ollama:
     image: ollama/ollama:0.40.18
     container_name: worklify-ollama
@@ -103,33 +78,27 @@ services:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
       - ollama_models:/root/.ollama
-    networks:
-      - worklify-network
 
-  # ============================================================
-  # 4. PYTHON BACKEND (FastAPI ML)
-  # ============================================================
   backend-ml:
     build:
       context: ./backend-ml
-      dockerfile: Dockerfile
-    container_name: worklify-python-backend
+    image: worklify-ml
+    container_name: worklify-ml
     restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
       CORE_BASE_URL: http://backend-core:8080
-      INTERNAL_API_KEY: local-dev-only-change-me
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-only-change-me}
+      SEMANTIC_SIM_LOW: ${SEMANTIC_SIM_LOW:-0.15}
+      SEMANTIC_SIM_HIGH: ${SEMANTIC_SIM_HIGH:-0.75}
       OLLAMA_BASE_URL: http://ollama:11434
-      OLLAMA_MODEL: qwen2.5:3b
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
     volumes:
-      - ./backend-ml/app:/app/app
-      - ./backend-ml/models:/app/models
+      - ./backend-ml/models:/app/models:ro
       - ml_model_cache:/app/.cache   # giữ model đã tải từ Hugging Face giữa các lần chạy
     depends_on:
       - ollama
-    networks:
-      - worklify-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -137,87 +106,22 @@ services:
       retries: 3
       start_period: 300s
 
-  # ============================================================
-  # 5. NODE.JS PDF SERVICE (Puppeteer) ✨ NEW
-  # ============================================================
-  backend-pdf:
-    build:
-      context: ./backend-pdf
-      dockerfile: Dockerfile
-    container_name: worklify-pdf-service
-    restart: unless-stopped
-    ports:
-      - "5000:5000"
-    environment:
-      # Node environment
-      NODE_ENV: production
-      PORT: 5000
-      
-      # CORS
-      CORS_ORIGIN: "http://localhost:5173"
-      
-      # Puppeteer
-      PUPPETEER_HEADLESS: "new"
-      PUPPETEER_SKIP_DOWNLOAD: "false"
-      
-      # Logging
-      LOG_LEVEL: "info"
-      
-      # Optional: API Integration (nếu cần)
-      JAVA_API_URL: "http://backend-core:8080"
-      ML_API_URL: "http://backend-ml:8000"
-    volumes:
-      - ./backend-pdf/logs:/app/logs
-      - ./backend-pdf/uploads:/app/uploads
-    depends_on:
-      backend-core:
-        condition: service_healthy
-    networks:
-      - worklify-network
-    healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-
-  # ============================================================
-  # 6. REACT FRONTEND (Vite)
-  # ============================================================
   frontend-app:
     build:
       context: ./frontend-app
-      dockerfile: Dockerfile
     container_name: worklify-frontend
     restart: unless-stopped
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: "http://localhost:8080/api/v1"
-      VITE_ML_API_URL: "http://localhost:8000"
-      VITE_PDF_SERVICE_URL: "http://localhost:5000"
-    volumes:
-      - ./frontend-app/src:/app/src
+      # Trình duyệt gọi API qua cổng 8080 của máy host
+      VITE_API_BASE_URL: http://localhost:8080/api/v1
     depends_on:
       - backend-core
-      - backend-pdf
-    networks:
-      - worklify-network
 
-# ============================================================
-# Networks
-# ============================================================
-networks:
-  worklify-network:
-    driver: bridge
-
-# ============================================================
-# Volumes
-# ============================================================
 volumes:
   mysql_data:
-    driver: local
+  uploads:
   ml_model_cache:
-    driver: local
   ollama_models:
-    name: worklify-ollama-models
+    name: worklify-ollama-models   # dùng chung model Ollama đã tải với backend-ml/docker-compose.yml

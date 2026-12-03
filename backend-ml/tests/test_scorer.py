@@ -7,7 +7,7 @@ from app.config import settings
 from app.schemas import CvInput, CvJdScoreRequest, JdInput
 from app.services.embedder import BagOfWordsEmbedder
 from app.services.scorer import CvJdScorer, extract_required_years
-from app.services.skills import SkillDictionary, find_skills
+from app.services.skills import SkillDictionary, find_skill_groups, find_skills
 from app.services.text_utils import clean_text, normalize_skill
 
 TEST_SETTINGS = replace(settings, embedding_backend="bow", core_base_url="", require_api_key=False)
@@ -91,7 +91,6 @@ def test_api_uses_camel_case(monkeypatch):
         assert resp.status_code == 200
         body = resp.json()
         assert {"score", "breakdown", "matchedSkills", "missingSkills", "explanation", "modelVersion"} <= body.keys()
-        assert client.post("/parser/extract").status_code == 501
 
         # Client Java gửi null cho các trường danh sách không có dữ liệu
         with_nulls = client.post("/scoring/cv-jd", json={
@@ -107,3 +106,30 @@ def test_api_uses_camel_case(monkeypatch):
         assert batch.status_code == 200
         assert len(batch.json()["results"]) == 2
         assert client.post("/scoring/cv-jd/batch", json={"jd": {"text": JD}, "cvs": []}).status_code == 422
+
+
+def test_skill_groups_understand_alternatives():
+    dictionary = SkillDictionary(TEST_SETTINGS).build()
+    text = "Yêu cầu Java, Spring Boot, MySQL hoặc PostgreSQL; biết Vue/React hay Angular; triển khai CI/CD trên AWS or GCP"
+    assert find_skill_groups(text, dictionary) == [
+        ["Java"], ["Spring Boot"], ["MySQL", "PostgreSQL"], ["Vue", "React", "Angular"], ["CI/CD"], ["AWS", "GCP"],
+    ]
+
+
+def test_skill_group_dropped_when_member_is_required_alone():
+    dictionary = SkillDictionary(TEST_SETTINGS).build()
+    text = "Bắt buộc MySQL. Ưu tiên MySQL hoặc PostgreSQL"
+    assert find_skill_groups(text, dictionary) == [["MySQL"]]
+
+
+def test_alternative_requirement_needs_only_one_skill(scorer):
+    jd = JdInput(text="Tuyển Backend: Java, MySQL hoặc PostgreSQL")
+    result = scorer.score(CvJdScoreRequest(cv=CvInput(text="Java, PostgreSQL"), jd=jd))
+    assert result.breakdown.skills == 100
+    assert result.matched_skills == ["Java", "PostgreSQL"]
+    assert result.missing_skills == []
+
+    weak = scorer.score(CvJdScoreRequest(cv=CvInput(text="Java"), jd=jd))
+    assert weak.breakdown.skills == 50
+    assert weak.missing_skills == ["MySQL hoặc PostgreSQL"]
+    assert "1/2 yêu cầu kỹ năng" in weak.explanation

@@ -7,8 +7,8 @@ Worklify: nền tảng tuyển dụng việc làm với 3 vai trò `CANDIDATE`, 
 
 - `backend-core/`: Java 21 + Spring Boot, Maven multi-module (DDD + Hexagonal).
 - `frontend-app/`: React 18 + Vite 5 + Tailwind 4 (JavaScript/JSX, không dùng TypeScript).
-- `backend-ml/`: Python 3.11 + FastAPI, dịch vụ AI (chấm điểm CV–JD, agent gợi ý sửa CV dùng LLM chạy trên máy qua Ollama (`qwen2.5:3b`, đổi bằng `OLLAMA_MODEL`); `/parser/extract` chưa triển khai). Chỉ backend-core gọi vào, xác thực bằng header `X-Internal-Api-Key`; không kết nối thẳng DB. Xem `backend-ml/README.md`.
-- `docker-compose.yml` (gốc): stack đầy đủ, còn tham chiếu `backend-pdf/` (Node/Puppeteer) **không có trong repo**, nên `docker-compose up` ở gốc sẽ lỗi build.
+- `backend-ml/`: Python 3.11 + FastAPI, dịch vụ AI (chấm điểm CV–JD, agent gợi ý sửa CV dùng LLM chạy trên máy qua Ollama (`qwen2.5:3b`, đổi bằng `OLLAMA_MODEL`), `/parser/extract` đọc CV từ PDF/ảnh bằng pypdfium2 + OCR Tesseract). Chỉ backend-core gọi vào, xác thực bằng header `X-Internal-Api-Key`; không kết nối thẳng DB. Xem `backend-ml/README.md`.
+- `docker-compose.yml` (gốc): stack đầy đủ (MySQL, phpMyAdmin, backend-core, backend-ml, Ollama, frontend dev server). Dùng chung tên container với file của backend-core nên chỉ chạy một trong hai; xuất CV ra PDF (Playwright) không chạy trong container Alpine. Thư mục `.mvn/` bị gitignore nên Dockerfile backend-core build bằng image `maven`, không dùng `mvnw`.
 - `backend-core/docker-compose.yml`: hạ tầng cho dev (MySQL 3307, phpMyAdmin 8089) và `include` `backend-ml/docker-compose.yml` (backend-ml 8000, Ollama 11434 — lần đầu phải `docker compose exec ollama ollama pull qwen2.5:3b`). Đây là file dùng khi chạy backend trên IDE. backend-ml chỉ được định nghĩa ở `backend-ml/docker-compose.yml`, sửa ở đó.
 - `worklify_db.sql`, `backend-core/init.sql`: schema + dữ liệu mẫu.
 - `backend-core/scripts/`: `seed-demo-data.mjs` tạo dữ liệu demo qua API (3 công ty, 6 tin, 8 ứng viên, 17 đơn; tài khoản `@demo.worklify.test`), `clean-demo-data.sql` xoá dữ liệu đó. Xem `backend-core/scripts/README.md`.
@@ -37,7 +37,7 @@ npm run build
 
 backend-ml: `docker compose up -d --build` (trong `backend-ml/`, hoặc `backend-core/` để chạy cùng hạ tầng); test chạy bằng `pytest` trong `backend-ml/` (máy dev không có Python thì chạy trong container `python:3.11-slim`).
 
-Backend Java và frontend **chưa có test** và chưa có linter. Cách kiểm tra thay đổi: build backend (`./mvnw -q compile`), chạy `npm run build` cho frontend, rồi thử trên giao diện hoặc Swagger.
+Test: `./mvnw test` trong `backend-core/` (JUnit 5 + AssertJ + Mockito, khai báo ở pom gốc nên module nào cũng dùng được; test nằm ở `<module>/src/test/java`), `npm test` trong `frontend-app/` (Vitest, file ở `src/__tests__/`, alias `@/` dùng được). Chưa có linter. Ngoài test, kiểm tra thay đổi bằng `./mvnw -q compile`, `npm run build`, rồi thử trên giao diện hoặc Swagger.
 
 ## Backend: kiến trúc và quy ước
 
@@ -49,7 +49,7 @@ Package gốc `com.worklify.<module>`. Chiều phụ thuộc: `api → applicati
   - `persistence/entity` (JPA entity) + `persistence/mapper` (MapStruct) + `persistence/repository` (Spring Data) + `persistence/adapter` (`XxxRepositoryAdapter` implement interface repository của domain).
   - `security/` (JWT, `JwtAuthenticationFilter`), `config/SecurityConfig.java` (danh sách endpoint public).
   - `pdf/`: PDFBox đọc JSON nhúng trong CV PDF; Playwright render `/cv-print` của frontend ra PDF.
-  - `client/`: gọi backend-ml (`worklify.ml.base-url`) — `MlCvParsingClient` (`/parser/extract`), `MlCvJdScoringClient` (`/scoring/cv-jd` và `/scoring/cv-jd/batch`, gửi `worklify.internal.api-key`). Lỗi từ ML ném `AiServiceException` → HTTP 503. DTO gửi sang ML phải có `@JsonInclude(NON_NULL)` (Pydantic không nhận `null` cho field danh sách).
+  - `client/`: gọi backend-ml (`worklify.ml.base-url`), mọi client đều gửi `X-Internal-Api-Key` — `MlCvParsingClient` (`/parser/extract`, chuyển nguyên lỗi 4xx của ML bằng `ResponseStatusException`, được `GlobalExceptionHandler` giữ đúng mã), `MlCvJdScoringClient` (`/scoring/cv-jd` và `/scoring/cv-jd/batch`, gửi `worklify.internal.api-key`). Lỗi từ ML ném `AiServiceException` → HTTP 503. DTO gửi sang ML phải có `@JsonInclude(NON_NULL)` (Pydantic không nhận `null` cho field danh sách).
   - `storage/LocalFileStorageService`: lưu file upload, phục vụ qua `/uploads/**`.
 - **api**: controller theo nghiệp vụ, `GlobalExceptionHandler`, `ApiResponse`.
 
@@ -80,6 +80,7 @@ Cấu hình: `application.yml` (`ddl-auto: none`) và `application-dev.yml` (`dd
 - `src/features/<domain>/<domain>Service.js`: object gom các hàm gọi API, trả về `response.data`.
 - `src/pages/<role>/<PageName>/index.jsx`: trang theo vai trò (`public`, `auth`, `candidate`, `employer`, `admin`); `src/router/index.jsx`: định tuyến.
 - AI matching: `features/matching/matchingService.js`, `components/shared/MatchScore` (`MatchScoreBadge`, `MatchScoreCard`) và `components/shared/CvAdvicePanel` (trợ lý sửa hồ sơ, mở trong modal), dùng ở `pages/public/JobDetailPage` và `pages/employer/ApplicationListPage`.
+- Đọc CV từ file: nút "Nhập từ CV có sẵn" ở `pages/candidate/CVBuilderPage` → `candidateService.extractCv` → `mapParsedCvToCvData` (JSON snake_case). Nút "Nhập từ file PDF Worklify" ở `CVTemplatesPage` là luồng khác (đọc JSON nhúng trong PDF do Worklify xuất).
 - `src/components/common/*`: UI dùng chung (Button, Input, Modal, Table…); `components/layout/*`: layout theo vai trò; `components/cv-builder/*`: trình tạo CV (dnd-kit, react-grid-layout, TipTap).
 - Form: react-hook-form + zod. State: Redux Toolkit. Thông báo: react-hot-toast. Icon: lucide-react.
 - `pages/candidate/CvPrintPage` được backend (Playwright) mở để xuất PDF, nên thay đổi trang này ảnh hưởng tới file CV export.

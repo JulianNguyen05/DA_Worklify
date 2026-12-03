@@ -9,6 +9,7 @@ import {
   Loader,
   CheckCircle2,
   ArrowLeft,
+  FileUp,
 } from "lucide-react";
 import { DndContext, closestCenter, DragOverlay } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -336,7 +337,7 @@ const CVBuilderPage = () => {
 
     if (isDirty) {
       const confirmOverwrite = window.confirm(
-        "Dữ liệu từ ảnh CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?",
+        "Dữ liệu đọc từ file CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?",
       );
       if (!confirmOverwrite) return;
     }
@@ -780,6 +781,31 @@ const CVBuilderPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Đọc CV có sẵn (PDF hoặc ảnh) bằng backend-ml rồi điền vào trình tạo CV để người dùng sửa lại */}
+          <input
+            ref={cvUploadInputRef}
+            type="file"
+            accept="application/pdf,image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleUploadCvImage(file);
+            }}
+          />
+          <button
+            onClick={() => cvUploadInputRef.current?.click()}
+            disabled={uiState.isExtracting}
+            title="Đọc CV có sẵn (PDF hoặc ảnh) và điền vào mẫu này"
+            className="flex items-center gap-2 px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
+          >
+            {uiState.isExtracting ? (
+              <Loader size={18} className="animate-spin" />
+            ) : (
+              <FileUp size={18} />
+            )}
+            {uiState.isExtracting ? "Đang đọc CV..." : "Nhập từ CV có sẵn"}
+          </button>
+
           <button
             onClick={() => setIsPreviewOpen(true)}
             className="flex items-center gap-2 px-4 py-2 text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg text-sm font-semibold transition-colors"

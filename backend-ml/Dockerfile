@@ -9,8 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# curl cho healthcheck trong docker-compose
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+# curl cho healthcheck trong docker-compose; tesseract (+ gói tiếng Việt) để OCR ảnh / PDF scan ở /parser/extract
+RUN apt-get update && apt-get install -y --no-install-recommends curl tesseract-ocr tesseract-ocr-vie \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements-ml.txt ./

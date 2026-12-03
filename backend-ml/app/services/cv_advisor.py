@@ -5,9 +5,12 @@ Quy trình (mỗi bước dùng một "công cụ" và kết quả của bước
   1. Đánh giá   - CvJdScorer chấm hồ sơ hiện tại: điểm, kỹ năng khớp / còn thiếu.
   2. Đề xuất    - LLM (Ollama) viết lại phần giới thiệu và mô tả kinh nghiệm/dự án cho sát JD,
                   chỉ được diễn đạt lại thông tin có sẵn và chỉ nhắc tới kỹ năng ứng viên thật sự có.
-  3. Tự sửa     - gợi ý nào tự thêm kỹ năng ứng viên không có (bịa đặt): cắt bỏ câu/dòng chứa kỹ năng đó;
+  3. Tự sửa     - gợi ý nào tự thêm thông tin hồ sơ không có (bịa đặt) thì cắt bỏ câu/dòng chứa thông tin đó;
                   nếu cắt xong không còn gì dùng được thì gửi lại LLM kèm phản hồi "không được nhắc tới X"
-                  để viết lại, tối đa MAX_REVISIONS lần.
+                  để viết lại, tối đa MAX_REVISIONS lần. "Bịa đặt" gồm:
+                    - kỹ năng ứng viên không có;
+                    - chi tiết chép từ JD mà hồ sơ không có (vd JD nói "hệ thống thanh toán", hồ sơ thì không);
+                    - con số không có trong hồ sơ (số năm, số người dùng, phần trăm...).
   4. Kiểm chứng - ghép từng gợi ý vào hồ sơ rồi chấm lại bằng CvJdScorer. Loại gợi ý trỏ tới mục không tồn
                   tại, không thay đổi gì, vẫn còn bịa kỹ năng, hoặc làm điểm giảm. Tính điểm dự kiến khi
                   áp dụng mọi gợi ý còn lại.
@@ -17,7 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.schemas import (
     CvAdviceRequest,
@@ -43,6 +46,7 @@ MAX_REVISIONS = 1              # số lần gửi lại LLM để sửa gợi ý
 MAX_STRIPPED_RATIO = 1 / 3     # cắt câu bịa kỹ năng tối đa 1/3 số câu, nhiều hơn thì cho LLM viết lại
 MIN_CONTENT_COVERAGE = 0.4     # bản viết lại phải giữ >= 40% từ ngữ nội dung của bản gốc
 MIN_TOKENS_FOR_COVERAGE = 8    # bản gốc ngắn hơn thì không kiểm tra (vd phần giới thiệu 1 câu)
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 # Từ phổ biến không mang nội dung, bỏ qua khi so độ giữ ý (tiếng Việt tách theo âm tiết)
 STOPWORDS = {
@@ -50,13 +54,33 @@ STOPWORDS = {
     "bằng", "từ", "theo", "như", "lên", "ra", "vào", "về", "the", "and", "for", "with", "of", "to", "in",
 }
 
+# Từ ngữ chuyên môn chung, được phép lấy từ JD để diễn đạt lại việc ứng viên đã làm ("xây dựng REST API",
+# "tối ưu hiệu năng"). Từ nào của JD không nằm ở đây và hồ sơ không có (vd "thanh toán", "ngân hàng")
+# là chi tiết về lĩnh vực / sản phẩm của nhà tuyển dụng, đưa vào CV là bịa. So theo âm tiết vì tokenize tách vậy.
+GENERIC_TERMS = """
+phát triển xây dựng thiết kế triển khai tối ưu hiệu năng hiệu suất hiệu quả cải thiện nâng cao bảo trì vận hành
+quản lý kiểm thử kiểm tra sửa lỗi xử lý tích hợp phân tích nghiên cứu hỗ trợ phối hợp làm việc nhóm tham gia
+thực hiện đảm bảo chất lượng ổn định mở rộng bảo mật an toàn hệ thống ứng dụng chức năng tính năng mô đun dịch vụ
+sản phẩm dữ liệu cơ sở giao diện người dùng khách hàng dự án yêu cầu nghiệp vụ tài liệu quy trình công nghệ kỹ thuật
+kỹ năng kinh nghiệm năm lập trình viên kỹ sư chuyên viên nhân viên vị trí ứng tuyển công việc mã nguồn truy vấn
+kiến trúc cấu trúc mô hình theo dõi giám sát lỗi tài nguyên tốc độ thời gian phản hồi chuẩn hoá thành thạo nắm vững
+kiến thức hiểu biết khả năng giao tiếp trách nhiệm chủ động đội ngũ hiện đại chuyên nghiệp nhanh chóng chính cao tốt
+mới sạch rõ ràng
+backend frontend fullstack full stack developer engineer senior junior intern web website mobile server client api
+rest restful endpoint code source module service system application feature database data user customer product
+project team work experience develop design build deploy implement optimize performance maintain support integrate
+test review scalable secure clean architecture query bug fix log
+"""
+GENERIC_SYLLABLES = set(GENERIC_TERMS.split())
+
 SECTION_LABELS = {"summary": "Giới thiệu bản thân", "experience": "Kinh nghiệm", "project": "Dự án"}
 
 SYSTEM_PROMPT = """Bạn là chuyên gia tư vấn tuyển dụng, giúp ứng viên viết lại CV cho phù hợp với một tin tuyển dụng.
 QUY TẮC BẮT BUỘC:
 - Chỉ diễn đạt lại, sắp xếp lại, nhấn mạnh thông tin ĐÃ CÓ trong CV. TUYỆT ĐỐI KHÔNG bịa thêm công ty, chức danh, con số, năm kinh nghiệm, dự án hay kỹ năng mà CV không nhắc tới.
 - Chỉ được nhắc tới các kỹ năng/công nghệ nằm trong danh sách "KỸ NĂNG ĐƯỢC PHÉP NHẮC TỚI". Các kỹ năng trong danh sách "CẤM NHẮC TỚI" không được xuất hiện trong nội dung viết lại dưới bất kỳ hình thức nào.
-- Ưu tiên dùng đúng thuật ngữ của tin tuyển dụng cho những việc ứng viên đã làm (vd "xây dựng REST API", "tối ưu hiệu năng").
+- Ưu tiên dùng đúng thuật ngữ của tin tuyển dụng cho những việc ứng viên ĐÃ làm (vd "xây dựng REST API", "tối ưu hiệu năng").
+- KHÔNG chép lĩnh vực, sản phẩm, khách hàng hay con số của tin tuyển dụng vào CV. Vd JD nói "hệ thống thanh toán", "ngân hàng", "1 triệu người dùng" mà CV không nói thì không được viết những cụm đó.
 - Kỹ năng ứng viên còn thiếu chỉ được đưa vào "skill_advice" dưới dạng lời khuyên.
 - Viết tiếng Việt, ngắn gọn, chuyên nghiệp. Mô tả kinh nghiệm/dự án viết thành các gạch đầu dòng bắt đầu bằng "- ".
 - Viết lại THEO TỪNG Ý: nội dung gốc có bao nhiêu ý (gạch đầu dòng hoặc câu) thì bản viết lại có đúng bấy nhiêu gạch đầu dòng, cùng thứ tự, mỗi gạch đầu dòng tương ứng một ý gốc. Không gộp, không bỏ, không thêm ý mới.
@@ -75,6 +99,59 @@ RESPONSE_SCHEMA = {
     "suggestions": [{"key": "một key trong danh sách mục", "suggested": "nội dung viết lại", "reason": "vì sao sửa"}],
     "skill_advice": ["lời khuyên về kỹ năng còn thiếu"],
 }
+
+
+@dataclass
+class _Guard:
+    """Phát hiện thông tin bịa trong nội dung LLM viết lại (so với hồ sơ gốc và JD)."""
+
+    skill_map: dict[str, str]
+    known_keys: set[str]       # kỹ năng ứng viên thật sự có (khoá chuẩn hoá)
+    source_tokens: set[str]    # mọi từ trong hồ sơ gốc
+    jd_text: str
+    jd_tokens: set[str] = field(init=False)
+    jd_bigrams: set[tuple[str, str]] = field(init=False)
+
+    def __post_init__(self):
+        jd = tokenize(self.jd_text)
+        self.jd_tokens = set(jd)
+        self.jd_bigrams = set(zip(jd, jd[1:]))
+
+    def problems(self, text: str) -> list[str]:
+        """Danh sách thông tin bịa trong text: kỹ năng không có, cụm từ chép từ JD, con số lạ."""
+        found = [s for s in find_skills(text, self.skill_map) if normalize_skill(s) not in self.known_keys]
+        run: list[str] = []
+        for token in [*tokenize(text), None]:
+            if token is not None and self._borrowed(token):
+                run.append(token)
+                continue
+            # Gom các từ bịa liền nhau thành một cụm ("thanh toán"); bỏ cụm là tên kỹ năng (đã xét ở trên)
+            if self._is_problem(run) and normalize_skill("".join(run)) not in self.skill_map:
+                found.append(" ".join(run))
+            run = []
+        return list(dict.fromkeys(found))
+
+    def _is_problem(self, run: list[str]) -> bool:
+        """
+        Tiếng Việt tách theo âm tiết nên một âm tiết trùng JD chưa chắc là chép (vd "khắc phục" và "phục vụ"
+        cùng có "phục"). Chỉ coi là chép khi cụm có hai âm tiết liền nhau giống JD ("thanh toán"),
+        hoặc là con số, hoặc là một từ tiếng Anh dài (vd "fintech").
+        """
+        if not run:
+            return False
+        if any(_NUMBER_RE.fullmatch(t) for t in run):
+            return True
+        if any(pair in self.jd_bigrams for pair in zip(run, run[1:])):
+            return True
+        return len(run) == 1 and run[0].isascii() and len(run[0]) >= 4
+
+    def _borrowed(self, token: str) -> bool:
+        if token in self.source_tokens:
+            return False
+        if _NUMBER_RE.fullmatch(token):
+            return True    # con số hồ sơ không có: số năm, số người dùng...
+        return (token in self.jd_tokens and len(token) >= 2
+                and token not in GENERIC_SYLLABLES and token not in STOPWORDS)
 
 
 @dataclass
@@ -119,12 +196,16 @@ class CvAdvisor:
         known_names = list(dict.fromkeys([*request.skills, *find_skills(base_cv.text, skill_map)]))
         known_keys = {normalize_skill(s) for s in known_names}
         forbidden = [s for s in current.missing_skills if normalize_skill(s) not in known_keys]
+        source_tokens = set(tokenize(base_cv.text))
+        if request.years_of_experience is not None:
+            source_tokens |= {f"{request.years_of_experience:g}", str(round(request.years_of_experience))}
+        guard = _Guard(skill_map, known_keys, source_tokens, clean_text(request.jd.text))
 
         # 2. LLM đề xuất
         editable = self._pick_sections(sections)
         raw = self._llm.chat_json(SYSTEM_PROMPT, self._build_prompt(request, editable, current, known_names, forbidden))
         candidates, invalid = self._parse_suggestions(raw, editable)
-        honest, fabricated = self._split_fabricated(candidates, skill_map, known_keys)
+        honest, fabricated = self._split_fabricated(candidates, guard)
 
         # 3. Tự sửa: gửi lại những gợi ý bịa kỹ năng kèm phản hồi cụ thể
         fabricated_count, recovered = len(fabricated), 0
@@ -132,14 +213,14 @@ class CvAdvisor:
             if not fabricated:
                 break
             retry_sections = [c.section for c, _ in fabricated]
-            feedback = sorted({skill for _, skills in fabricated for skill in skills})
+            feedback = sorted({item for _, items in fabricated for item in items})
             raw_retry = self._llm.chat_json(
                 SYSTEM_PROMPT,
                 self._build_prompt(request, retry_sections, current, known_names, forbidden,
                                    retry=True, feedback=feedback),
             )
             retried, _ = self._parse_suggestions(raw_retry, retry_sections)
-            honest_retry, fabricated = self._split_fabricated(retried, skill_map, known_keys)
+            honest_retry, fabricated = self._split_fabricated(retried, guard)
             honest += honest_retry
             recovered += len(honest_retry)
 
@@ -197,12 +278,12 @@ class CvAdvisor:
             f"CÁC MỤC TRONG CV CÓ THỂ VIẾT LẠI:\n{json.dumps(items, ensure_ascii=False, indent=1)}",
         ]
         if retry:
-            problem = (f"tự thêm kỹ năng ứng viên không có ({', '.join(feedback)})" if feedback
+            problem = (f"tự thêm thông tin hồ sơ không có ({', '.join(feedback)})" if feedback
                        else "làm mất các ý chính của nội dung hiện tại")
             parts.append(
                 f"LẦN TRƯỚC bạn đã viết lại các mục trên nhưng {problem}. Hãy viết lại: GIỮ ĐỦ mọi ý trong "
-                "nội dung hiện tại (chỉ diễn đạt lại cho chuyên nghiệp, sát JD hơn) và KHÔNG nhắc tới kỹ năng "
-                "trong danh sách CẤM."
+                "nội dung hiện tại (chỉ diễn đạt lại cho chuyên nghiệp, sát JD hơn), KHÔNG nhắc tới kỹ năng "
+                "trong danh sách CẤM và KHÔNG thêm chi tiết, con số mà nội dung hiện tại không có."
             )
         else:
             parts.append(
@@ -237,20 +318,30 @@ class CvAdvisor:
         return candidates, invalid
 
     @staticmethod
-    def _invented_skills(text: str, skill_map: dict[str, str], known_keys: set[str]) -> list[str]:
-        return [s for s in find_skills(text, skill_map) if normalize_skill(s) not in known_keys]
+    def _strip_problems(text: str, guard: _Guard, original: str = "") -> str | None:
+        """
+        Bỏ các dòng / câu có thông tin bịa. Trả về None nếu phải bỏ quá MAX_STRIPPED_RATIO số câu:
+        khi đó phần còn lại thường mất ý chính, nên để LLM viết lại.
 
-    @classmethod
-    def _strip_invented(cls, text: str, skill_map: dict[str, str], known_keys: set[str]) -> str | None:
+        Nếu LLM viết lại đúng 1-1 theo từng dòng (cùng số dòng với bản gốc) thì dòng bịa được thay bằng
+        dòng gốc tương ứng thay vì xoá, để không mất ý của dòng đó.
         """
-        Bỏ các dòng / câu có nhắc tới kỹ năng ứng viên không có. Trả về None nếu phải bỏ quá
-        MAX_STRIPPED_RATIO số câu: khi đó phần còn lại thường mất ý chính, nên để LLM viết lại.
-        """
+        lines = [line for line in text.splitlines() if line.strip(" -•")]
+        orig_lines = [line.strip() for line in clean_text(original).splitlines() if line.strip(" -•")]
+        if len(orig_lines) > 1 and len(lines) == len(orig_lines):
+            fixed = []
+            for line, orig in zip(lines, orig_lines):
+                if guard.problems(line):
+                    bullet = line.lstrip().startswith(("-", "•")) and not orig.startswith(("-", "•"))
+                    line = f"- {orig}" if bullet else orig
+                fixed.append(line)
+            return "\n".join(fixed).strip()
+
         kept_lines, total, removed = [], 0, 0
         for line in text.splitlines():
             sentences = [s for s in re.split(r"(?<=[.!?;])\s+", line) if s.strip(" -•")]
             total += len(sentences)
-            kept = [s for s in sentences if not cls._invented_skills(s, skill_map, known_keys)]
+            kept = [s for s in sentences if not guard.problems(s)]
             removed += len(sentences) - len(kept)
             if kept:
                 kept_lines.append(" ".join(kept).strip())
@@ -271,24 +362,24 @@ class CvAdvisor:
         return len(orig & cls._content_tokens(suggested)) / len(orig) >= MIN_CONTENT_COVERAGE
 
     @classmethod
-    def _split_fabricated(cls, candidates: list[_Candidate], skill_map: dict[str, str], known_keys: set[str]):
+    def _split_fabricated(cls, candidates: list[_Candidate], guard: _Guard):
         """
         Chia gợi ý thành (dùng được, cần LLM viết lại). Cần viết lại khi:
-        - tự thêm kỹ năng ứng viên không có và không cắt gọn được (phải bỏ quá nhiều câu);
+        - tự thêm thông tin hồ sơ không có và không cắt gọn được (phải bỏ quá nhiều câu);
         - làm mất ý chính của bản gốc (giữ lại quá ít từ ngữ nội dung).
         """
         honest, rejected = [], []
         for c in candidates:
-            invented = cls._invented_skills(c.suggested, skill_map, known_keys)
+            invented = guard.problems(c.suggested)
             text, reason = c.suggested, c.reason
             if invented:
-                logger.info("Gợi ý %s tự thêm kỹ năng: %s", c.key, invented)
-                stripped = cls._strip_invented(c.suggested, skill_map, known_keys)
-                if not stripped or stripped == clean_text(c.section.text):
+                logger.info("Gợi ý %s tự thêm thông tin: %s", c.key, invented)
+                stripped = cls._strip_problems(c.suggested, guard, c.section.text)
+                if not stripped or tokenize(stripped) == tokenize(clean_text(c.section.text)):
                     rejected.append((c, invented))
                     continue
                 text = stripped
-                reason += f" (Đã bỏ phần nhắc tới {', '.join(invented)} vì hồ sơ của bạn chưa có kỹ năng này.)"
+                reason += f" (Đã bỏ phần nhắc tới {', '.join(invented)} vì hồ sơ của bạn chưa có thông tin này.)"
             if not cls._keeps_content(c.section.text, text):
                 logger.info("Gợi ý %s làm mất ý chính của bản gốc", c.key)
                 rejected.append((c, invented))

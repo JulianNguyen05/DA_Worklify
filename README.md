@@ -432,11 +432,13 @@ npm run dev
 
 ### 🐳 Khởi Động Bằng Docker Compose (Khuyến Nghị)
 
-Để khởi động toàn bộ hệ thống (MySQL + Backend Core + Frontend) chỉ với một lệnh:
+Để khởi động toàn bộ hệ thống (MySQL + Backend Core + dịch vụ AI + Ollama + Frontend) chỉ với một lệnh:
 
 ```bash
 # Ở thư mục gốc của dự án
-docker-compose up --build -d
+docker compose up --build -d
+# Lần đầu: tải model LLM cho agent gợi ý sửa CV (~1,9GB)
+docker compose exec ollama ollama pull qwen2.5:3b
 ```
 
 Truy cập các service:
@@ -446,6 +448,20 @@ Truy cập các service:
 | 🌐 Frontend App | `http://localhost:5173` |
 | 📡 Backend Core API | `http://localhost:8080` |
 | 📚 Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
+| 🤖 Dịch vụ AI (backend-ml) | `http://localhost:8000/docs` |
+| 🗄️ phpMyAdmin | `http://localhost:8089` |
+
+Lưu ý: file này và `backend-core/docker-compose.yml` dùng chung tên container, chỉ chạy một trong hai.
+Xuất CV ra PDF (Playwright) chưa chạy được khi backend-core nằm trong container; khi cần chức năng này hãy chạy
+backend-core trên máy như hướng dẫn ở trên.
+
+### 🧪 Chạy test
+
+```bash
+cd backend-core && ./mvnw test      # JUnit 5 + Mockito (domain, phân quyền, xử lý lỗi)
+cd frontend-app && npm test         # Vitest
+cd backend-ml && pytest             # hoặc chạy trong container python:3.11-slim
+```
 
 ---
 

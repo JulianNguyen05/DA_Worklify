@@ -1,0 +1,112 @@
+package com.worklify.domain.job.model;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.LocalDateTime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class JobPostingTest {
+
+    private static final LocalDateTime IN_30_DAYS = LocalDateTime.now().plusDays(30);
+
+    private static JobPosting newJob(String salaryRange, Integer min, Integer max) {
+        return JobPosting.createNewJob(1L, "Backend Developer", "Mô tả", "Yêu cầu", salaryRange, min, max,
+                "Hà Nội", "FULL_TIME", IN_30_DAYS);
+    }
+
+    @Test
+    void tinMoiChoDuyetVaChuaNhanHoSo() {
+        JobPosting job = newJob("15 - 25 triệu", null, null);
+        assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
+        assertThat(job.isOpenForApplications(LocalDateTime.now())).isFalse();
+    }
+
+    @Test
+    void tinDaDuyetNhanHoSoDenKhiHetHan() {
+        JobPosting job = newJob(null, 10, 20);
+        job.publish();
+        assertThat(job.isOpenForApplications(LocalDateTime.now())).isTrue();
+        assertThat(job.isOpenForApplications(IN_30_DAYS.plusMinutes(1))).isFalse();
+    }
+
+    @Test
+    void tinDaDongKhongNhanHoSoVaKhongSuaDuoc() {
+        JobPosting job = newJob(null, 10, 20);
+        job.publish();
+        job.closeJob();
+        assertThat(job.isOpenForApplications(LocalDateTime.now())).isFalse();
+        assertThatThrownBy(job::closeJob).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> job.extendExpirationDate(7)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> job.updateDetails("Tiêu đề mới", "", "", null, null, null, "", "", IN_30_DAYS))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void suaTinDaDuyetThiPhaiDuyetLai() {
+        JobPosting job = newJob(null, 10, 20);
+        job.publish();
+        job.updateDetails("Senior Backend", "Mô tả", "Yêu cầu", null, 20, 30, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
+        assertThat(job.getSalaryMin()).isEqualTo(20);
+    }
+
+    @Test
+    void chiDuyetHoacTuChoiTinDangChoDuyet() {
+        JobPosting job = newJob(null, null, null);
+        job.reject();
+        assertThat(job.getStatus()).isEqualTo(JobStatus.REJECTED);
+        assertThatThrownBy(job::publish).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void kiemTraDuLieuKhiTaoTin() {
+        assertThatThrownBy(() -> JobPosting.createNewJob(1L, " ", null, null, null, null, null, null, null, IN_30_DAYS))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> JobPosting.createNewJob(1L, "Dev", null, null, null, null, null, null, null,
+                LocalDateTime.now().minusDays(1)))
+                .hasMessageContaining("Hạn nộp");
+        assertThatThrownBy(() -> newJob(null, 30, 10)).hasMessageContaining("tối thiểu");
+        assertThatThrownBy(() -> newJob(null, -1, 10)).hasMessageContaining("âm");
+    }
+
+    @Test
+    void giaHanTinPhaiLonHon0Ngay() {
+        JobPosting job = newJob(null, null, null);
+        assertThatThrownBy(() -> job.extendExpirationDate(0)).isInstanceOf(IllegalArgumentException.class);
+        job.extendExpirationDate(5);
+        assertThat(job.getExpiresAt()).isEqualTo(IN_30_DAYS.plusDays(5));
+    }
+
+    @Test
+    void luongTuDoDuocDocTuChuoiKhiKhongNhapSo() {
+        JobPosting job = newJob("15 - 25 triệu", null, null);
+        assertThat(job.getSalaryMin()).isEqualTo(15);
+        assertThat(job.getSalaryMax()).isEqualTo(25);
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {
+            "'15 - 25 triệu',     15,   25",
+            "'25-15 triệu',       15,   25",
+            "'Lên đến 30 triệu',  null, 30",
+            "'Từ 10 triệu',       10,   null",
+            "'12,5 triệu',        13,   13",
+            "'15000000 - 20000000', 15, 20",
+    })
+    void docKhoangLuong(String text, Integer min, Integer max) {
+        assertThat(JobPosting.parseSalaryRange(text)).containsExactly(min, max);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"Thoả thuận", "1000 - 2000 USD", "$1500"})
+    void boQuaLuongKhongDocDuoc(String text) {
+        assertThat(JobPosting.parseSalaryRange(text)).isNull();
+    }
+}

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
@@ -24,6 +25,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
@@ -217,5 +219,19 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN) // HTTP 403
     public ApiResponse<Void> handleAccessDeniedException(AccessDeniedException ex) {
         return ApiResponse.error(403, "Bạn không có quyền thực hiện thao tác này.");
+    }
+
+    /**
+     * 9. Lỗi đã kèm sẵn mã HTTP và thông điệp (vd MlCvParsingClient chuyển nguyên lỗi 413/415 của backend-ml:
+     * "File CV vượt quá 10MB"). Không bắt riêng thì rơi vào handler chung → 500.
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<Void>> handleResponseStatusException(ResponseStatusException ex) {
+        int status = ex.getStatusCode().value();
+        if (status >= 500) {
+            log.warn("ResponseStatusException {}: {}", status, ex.getReason(), ex);
+        }
+        String message = ex.getReason() != null ? ex.getReason() : "Yêu cầu không thực hiện được.";
+        return ResponseEntity.status(status).body(ApiResponse.error(status, message));
     }
 }

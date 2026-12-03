@@ -15,7 +15,7 @@ Frontend ──► backend-core (Spring, :8080) ──HTTP──► backend-ml (
 | POST | `/scoring/cv-jd` | Chấm điểm mức độ phù hợp CV–JD (cần API key) |
 | POST | `/scoring/cv-jd/batch` | Chấm nhiều CV với cùng một JD, JD chỉ embed một lần (cần API key) |
 | POST | `/agent/cv-advice` | Agent gợi ý viết lại CV cho sát JD, dùng LLM qua Ollama (cần API key) |
-| POST | `/parser/extract` | Phân tích file CV, **chưa triển khai** (trả 501) |
+| POST | `/parser/extract` | Đọc CV từ file PDF hoặc ảnh, trả dữ liệu có cấu trúc để điền vào CV Builder (cần API key) |
 
 Tài liệu tương tác: http://localhost:8000/docs
 
@@ -31,6 +31,10 @@ Ví dụ `POST /scoring/cv-jd`:
 Kết quả gồm điểm tổng (0–100), điểm thành phần (`semantic`, `skills`, `experience`),
 kỹ năng khớp/còn thiếu và câu giải thích. Cách tính nằm trong `app/services/scorer.py`.
 
+Kỹ năng nối bằng "hoặc" / "or" / "/" (vd "MySQL hoặc PostgreSQL", "Vue/React") được tính là **một** yêu cầu, ứng viên
+chỉ cần có một trong số đó; khi thiếu, `missingSkills` ghi "MySQL hoặc PostgreSQL". Dấu phẩy vẫn là các yêu cầu riêng
+(`find_skill_groups` trong `app/services/skills.py`).
+
 ## Agent gợi ý sửa CV (`/agent/cv-advice`)
 
 Code: `app/services/cv_advisor.py`. Quy trình:
@@ -38,16 +42,35 @@ Code: `app/services/cv_advisor.py`. Quy trình:
 1. **Đánh giá**: chấm hồ sơ hiện tại bằng scorer (điểm, kỹ năng khớp/thiếu).
 2. **Đề xuất**: LLM viết lại phần giới thiệu, mô tả kinh nghiệm/dự án theo từng ý (giữ đủ số ý và thứ tự).
    Prompt liệt kê rõ kỹ năng được phép nhắc tới, kỹ năng bị cấm (ứng viên chưa có), kèm một ví dụ mẫu.
-3. **Tự sửa**: gợi ý tự thêm kỹ năng ứng viên không có thì cắt câu chứa kỹ năng đó (tối đa 1/3 số câu);
-   gợi ý làm mất ý chính (giữ < 40% từ ngữ nội dung của bản gốc) hoặc cắt không được thì gửi lại LLM kèm
+3. **Tự sửa**: gợi ý có thông tin bịa thì cắt câu chứa thông tin đó (tối đa 1/3 số câu; nếu LLM viết lại
+   đúng 1-1 theo dòng thì thay dòng bịa bằng dòng gốc). "Bịa" gồm: kỹ năng ứng viên không có, cụm từ chép từ JD mà
+   hồ sơ không có (vd "hệ thống thanh toán"; từ chuyên môn chung như "tối ưu hiệu năng", "REST API" vẫn được dùng),
+   con số hồ sơ không có. Gợi ý làm mất ý chính (giữ < 40% từ ngữ nội dung của bản gốc) hoặc cắt không được thì gửi lại LLM kèm
    phản hồi cụ thể, tối đa 1 lần.
 4. **Kiểm chứng**: chấm lại hồ sơ với từng gợi ý, loại gợi ý làm điểm giảm; tính điểm dự kiến.
 
 **LLM**: chạy trên máy bằng Ollama (mặc định `qwen2.5:3b`), dữ liệu hồ sơ không rời khỏi máy. Code: `app/services/llm.py`.
 
-Hạn chế: bộ lọc chỉ bắt được *kỹ năng* bịa, không bắt được *chi tiết* bịa (vd tự gán bối cảnh "hệ thống thanh toán"
-lấy từ JD), nên giao diện yêu cầu ứng viên đọc kỹ trước khi áp dụng. Model 3B mắc lỗi này khá thường xuyên;
-`qwen2.5:7b` (khoảng 4,7GB) tuân thủ tốt hơn nhưng chậm gấp đôi trên CPU — đổi bằng `OLLAMA_MODEL` trong `.env`.
+Hạn chế: bộ lọc dựa trên từ ngữ, nên không bắt được chi tiết bịa mà cả hồ sơ lẫn JD đều không có (vd tự nghĩ ra
+"hệ thống CRM"), và không hiểu đồng nghĩa. Giao diện vẫn yêu cầu ứng viên đọc kỹ trước khi áp dụng. Model 3B hay bị
+bộ lọc cắt/viết lại (thể hiện ở `discardedSuggestions` và log `tự thêm thông tin`); `qwen2.5:7b` (khoảng 4,7GB) ít bị
+hơn nhưng chậm gấp đôi trên CPU — đổi bằng `OLLAMA_MODEL` trong `.env`.
+
+## Đọc CV từ file (`/parser/extract`)
+
+Code: `app/services/cv_parser.py`. Nhận multipart `file` (PDF hoặc PNG/JPG/WEBP, tối đa 10MB):
+
+1. **Lấy chữ**: PDF có lớp chữ đọc thẳng bằng pypdfium2; PDF scan và ảnh dùng OCR Tesseract (`vie+eng`,
+   Dockerfile đã cài sẵn). Chạy ngoài Docker thì phải tự cài Tesseract + gói tiếng Việt, nếu không ảnh trả 503.
+2. **Tách cấu trúc bằng luật**: email, số điện thoại, LinkedIn/GitHub/website (regex); họ tên (dòng đầu trông như
+   tên người); các mục theo tiêu đề (so không dấu vì OCR hay sai dấu); mỗi kinh nghiệm / học vấn bắt đầu ở dòng có
+   khoảng thời gian ("01/2022 - Hiện tại"); kỹ năng theo danh mục kỹ năng của scorer.
+
+JSON trả về dạng **snake_case** (`full_name`, `job_title`...) vì `ParsedCvResponse` bên Java và
+`mapParsedCvToCvData.js` đọc theo tên đó. Mỗi trường có `confidence`; `warnings` nhắc người dùng kiểm tra lại.
+Trên giao diện: nút **"Nhập từ CV có sẵn"** trong trình tạo CV.
+
+Lỗi: 415 sai định dạng, 413 quá 10MB, 400 không đọc được chữ, 503 thiếu Tesseract.
 
 **Chuẩn bị Ollama** (một lần, model khoảng 1,9GB):
 
@@ -122,6 +145,7 @@ app/
 ├── routers/           # scoring.py, agent.py, parser.py
 └── services/
     ├── cv_advisor.py  # agent gợi ý sửa CV
+    ├── cv_parser.py   # đọc CV từ file PDF / ảnh (OCR)
     ├── llm.py         # client Ollama
     ├── embedder.py    # model embedding (sentence-transformers / bag-of-words)
     ├── skills.py      # danh mục và trích xuất kỹ năng
