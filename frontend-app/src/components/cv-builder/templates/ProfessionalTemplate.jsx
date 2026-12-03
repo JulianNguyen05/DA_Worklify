@@ -4,7 +4,7 @@ import EditableTimelineList from '../shared/EditableTimelineList';
 import EditableRowList from '../shared/EditableRowList';
 import EditableTagList from '../shared/EditableTagList';
 import EditableParagraphList from '../shared/EditableParagraphList';
-import { getFileUrl } from '../../../utils/fileUrl'; // TODO: chỉnh lại path cho đúng cấu trúc thư mục thật
+import { DEFAULT_AVATAR_URL, avatarSrc } from '../shared/defaultAvatar';
 import {
   commonEditableClass,
   handleHTMLBlur,
@@ -44,7 +44,7 @@ export const PROFESSIONAL_TEMPLATE_CONFIG = {
 
   defaultData: {
     sectionTitles: {},
-    avatar: { url: "http://localhost:8080/uploads/logos/user.jpg" },
+    avatar: { url: DEFAULT_AVATAR_URL },
     personalInfo: { fullName: "", jobTitle: "" },
     contactInfo: [
       { label: "Số điện thoại", value: "" },
@@ -442,7 +442,7 @@ const SECTION_RENDERER = {
           onMouseLeave={() => setIsHovered(false)}
         >
           <img
-            src={getFileUrl(data?.url) || 'http://localhost:8080/uploads/logos/user.jpg'}
+            src={avatarSrc(data?.url)}
             alt="Avatar"
             style={{
               width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top',

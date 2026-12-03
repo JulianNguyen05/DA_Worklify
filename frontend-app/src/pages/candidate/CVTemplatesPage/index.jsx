@@ -14,9 +14,10 @@ import {
   FilePlus2,
 } from "lucide-react";
 import { mapProfileToCvData } from "../../../components/cv-builder/shared/mapProfileToCvData";
-import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
-import { HARVARD_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/HarvardTemplate";
-import { PROFESSIONAL_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/ProfessionalTemplate";
+import SimpleTemplate, { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
+import HarvardTemplate, { HARVARD_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/HarvardTemplate";
+import ProfessionalTemplate, { PROFESSIONAL_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/ProfessionalTemplate";
+import TemplatePreview from "../../../components/cv-builder/shared/TemplatePreview";
 import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
@@ -29,28 +30,30 @@ const TEMPLATE_CONFIG_REGISTRY = {
   harvard: HARVARD_TEMPLATE_CONFIG,
 };
 
-// 1. CẤU HÌNH DỮ LIỆU CHÍNH XÁC 3 MẪU CV (Đã bỏ mảng colors, chỉ giữ 1 màu mặc định)
+// 1. CẤU HÌNH 3 MẪU CV. Ảnh xem trước được vẽ trực tiếp từ component của mẫu với dữ liệu mẫu
+// (TemplatePreview), nên luôn khớp giao diện thật. Trước đây trỏ tới /uploads/templates/*.png
+// không tồn tại nên ảnh bị vỡ.
 const TEMPLATES = [
   {
     id: "simple",
     name: "Mẫu Tiêu Chuẩn",
     categories: ["Tiêu chuẩn"],
-    color: "#1f2937", // Màu mặc định: Đen xám
-    thumbnail: "http://localhost:8080/uploads/templates/simple.png",
+    component: SimpleTemplate,
+    config: SIMPLE_TEMPLATE_CONFIG,
   },
   {
     id: "professional",
     name: "Mẫu Chuyên Nghiệp",
     categories: ["Chuyên nghiệp"],
-    color: "#1e3a8a", // Màu mặc định: Xanh Navy
-    thumbnail: "http://localhost:8080/uploads/templates/professional.png",
+    component: ProfessionalTemplate,
+    config: PROFESSIONAL_TEMPLATE_CONFIG,
   },
   {
     id: "harvard",
     name: "Mẫu Harvard",
     categories: ["Harvard"],
-    color: "#000000", // Màu mặc định: Đen
-    thumbnail: "http://localhost:8080/uploads/templates/harvard.png",
+    component: HarvardTemplate,
+    config: HARVARD_TEMPLATE_CONFIG,
   },
 ];
 
@@ -251,11 +254,7 @@ const CVTemplatesPage = () => {
             <div className="group relative bg-slate-100 p-4 rounded-xl border border-slate-200 transition-all hover:border-brand-600 hover:shadow-md">
               {/* Thumbnail CV khổ A4 (Tỷ lệ 21/29.7) */}
               <div className="relative w-full aspect-[21/29.7] bg-white shadow-sm overflow-hidden border border-slate-200">
-                <img
-                  src={template.thumbnail}
-                  alt={template.name}
-                  className="w-full h-full object-cover object-top"
-                />
+                <TemplatePreview component={template.component} config={template.config} />
 
                 {/* Overlay khi Hover */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1px]">
