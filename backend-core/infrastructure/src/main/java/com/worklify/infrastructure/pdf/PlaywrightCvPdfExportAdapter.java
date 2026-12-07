@@ -73,6 +73,10 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
                     .setTimeout(10000)); // timeout riêng cho bước này — nếu treo, ném lỗi rõ ràng thay vì im lặng
             log.info("[cv-pdf] Bước 2 xong. Bước 3: bơm cvData...");
 
+            // Trang /cv-print được tải theo kiểu lazy (tách mã theo trang ở frontend), nên mã của nó có thể
+            // tới SAU sự kiện load: chờ hàm nhận dữ liệu xuất hiện rồi mới gọi, tránh lỗi "is not a function".
+            page.waitForFunction("typeof window.__WORKLIFY_SET_CV_DATA__ === 'function'",
+                    null, new Page.WaitForFunctionOptions().setTimeout(10000));
             page.evaluate("(json) => window.__WORKLIFY_SET_CV_DATA__(JSON.parse(json))", rawTextJson);
             log.info("[cv-pdf] Bước 3 xong. Bước 4: chờ CV_READY...");
 

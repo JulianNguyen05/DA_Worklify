@@ -1,0 +1,26 @@
+import React from 'react';
+import { Outlet, useNavigation } from 'react-router-dom';
+
+/**
+ * Khung gốc của mọi trang. Các trang được tải theo kiểu lazy (router/index.jsx): khi người dùng bấm
+ * sang trang chưa tải, React Router giữ trang hiện tại cho tới khi mã trang mới về. Thanh mảnh ở mép
+ * trên báo cho người dùng biết đang tải, nhất là trên mạng chậm.
+ */
+export default function RootShell() {
+  const navigation = useNavigation();
+  const loading = navigation.state === 'loading';
+
+  return (
+    <>
+      <div
+        role="progressbar"
+        aria-hidden={!loading}
+        aria-label="Đang tải trang"
+        className={`fixed top-0 left-0 right-0 z-[9999] h-0.5 overflow-hidden pointer-events-none transition-opacity duration-200 ${loading ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <div className="h-full w-1/3 bg-brand-600 animate-route-progress" />
+      </div>
+      <Outlet />
+    </>
+  );
+}

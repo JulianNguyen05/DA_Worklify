@@ -1,156 +1,116 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 // ==========================================
-// 1. IMPORT LAYOUTS
+// 1. LAYOUTS + KHUNG GỐC (nằm trong file JS chính, tải ngay)
 // ==========================================
+import RootShell from "../components/layout/RootShell";
+import PageLoader from "../components/layout/RootShell/PageLoader";
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 import AdminLayout from "../components/layout/AdminLayout";
 import EmployerLayout from "../components/layout/EmployerLayout";
-
-// ==========================================
-// 2. IMPORT PUBLIC PAGES
-// ==========================================
-import HomePage from "../pages/public/HomePage";
-import JobListPage from "../pages/public/JobListPage";
-import JobDetailPage from "../pages/public/JobDetailPage";
-import CompanyListPage from "../pages/public/CompanyListPage";
-import CompanyDetailPage from "../pages/public/CompanyDetailPage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 
 // ==========================================
-// 3. IMPORT AUTH PAGES
+// 2. TÁCH MÃ THEO TRANG (code splitting)
+// Mỗi trang là một file JS riêng, chỉ tải khi người dùng mở trang đó (dùng `lazy` của React Router).
+// Lần tải đầu giảm từ ~529 KB xuống ~116 KB gzip: người xem trang chủ không phải tải trình tạo CV,
+// trang quản trị... Khi bấm link, trang hiện tại giữ nguyên tới khi mã trang mới về (có thanh tiến
+// trình ở RootShell), không bị nháy trắng.
 // ==========================================
-import LoginPage from "../pages/auth/LoginPage";
-import RegisterPage from "../pages/auth/RegisterPage";
-import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
-import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
-
-// ==========================================
-// 4. IMPORT CANDIDATE PAGES
-// ==========================================
-import CandidateDashboard from "../pages/candidate/DashboardPage";
-import CVManagerPage from "../pages/candidate/CVManagerPage";
-import CVTemplatesPage from "../pages/candidate/CVTemplatesPage";
-import CVBuilderPage from "../pages/candidate/CVBuilderPage";
-import MyApplicationsPage from "../pages/candidate/MyApplicationsPage";
-import SavedJobsPage from "../pages/candidate/SavedJobsPage";
-import CandidateProfile from "../pages/candidate/ProfilePage";
-import CandidateSettings from "../pages/candidate/SettingsPage";
-import CvPrintPage from "../pages/candidate/CvPrintPage";
-
-// ==========================================
-// 5. IMPORT EMPLOYER PAGES
-// ==========================================
-import EmployerDashboard from "../pages/employer/DashboardPage";
-import CompanyProfilePage from "../pages/employer/CompanyProfilePage";
-import JobManagementPage from "../pages/employer/JobManagementPage";
-import JobCreatePage from "../pages/employer/JobCreatePage";
-import JobEditPage from "../pages/employer/JobEditPage";
-import ApplicationListPage from "../pages/employer/ApplicationListPage";
-import ApplicationDetailPage from "../pages/employer/ApplicationDetailPage";
-import CandidateSearchPage from "../pages/employer/CandidateSearchPage";
-import EmployerSettings from "../pages/employer/SettingsPage";
-import CandidateProfileViewPage from "../pages/employer/CandidateProfileViewPage";
-
-// ==========================================
-// 6. IMPORT ADMIN PAGES
-// ==========================================
-import AdminDashboard from "../pages/admin/DashboardPage";
-import UserManagementPage from "../pages/admin/UserManagementPage";
-import JobModerationPage from "../pages/admin/JobModerationPage";
-import CompanyModerationPage from "../pages/admin/CompanyModerationPage";
-import CategoryManagementPage from "../pages/admin/CategoryManagementPage";
-import ReportExportPage from "../pages/admin/ReportExportPage";
-import DemoProductManagementPage from "../pages/admin/DemoProductManagementPage";
-import SuggestionModerationPage from "../pages/admin/SuggestionModerationPage";
+const page = (load) => ({
+  lazy: async () => ({ Component: (await load()).default }),
+});
 
 // ==========================================
 // CONFIGURATION ROUTER
 // ==========================================
 export const router = createBrowserRouter([
-  // --- NHÓM 1: PUBLIC & CANDIDATE (Dùng chung MainLayout) ---
   {
-    path: "/",
-    element: <MainLayout />,
+    // Khung gốc: thanh tiến trình khi đang tải mã trang + <Outlet />
+    element: <RootShell />,
     errorElement: <NotFoundPage />,
+    hydrateFallbackElement: <PageLoader />,
     children: [
-      // Public Routes
-      { index: true, element: <HomePage /> },
-      { path: "jobs", element: <JobListPage /> },
-      { path: "jobs/:id", element: <JobDetailPage /> },
-      { path: "companies", element: <CompanyListPage /> },
-      { path: "companies/:id", element: <CompanyDetailPage /> },
+      // --- NHÓM 1: PUBLIC & CANDIDATE (Dùng chung MainLayout) ---
+      {
+        path: "/",
+        element: <MainLayout />,
+        errorElement: <NotFoundPage />,
+        children: [
+          // Public Routes
+          { index: true, ...page(() => import("../pages/public/HomePage")) },
+          { path: "jobs", ...page(() => import("../pages/public/JobListPage")) },
+          { path: "jobs/:id", ...page(() => import("../pages/public/JobDetailPage")) },
+          { path: "companies", ...page(() => import("../pages/public/CompanyListPage")) },
+          { path: "companies/:id", ...page(() => import("../pages/public/CompanyDetailPage")) },
 
-      // Candidate Routes
-      { path: "candidate/dashboard", element: <CandidateDashboard /> },
-      { path: "candidate/cv-manager", element: <CVManagerPage /> },
-      { path: "candidate/cv-templates", element: <CVTemplatesPage /> },
-      { path: "candidate/cv-builder", element: <CVBuilderPage /> },
-      { path: "candidate/cv-builder/:id", element: <CVBuilderPage /> },
-      { path: "candidate/applications", element: <MyApplicationsPage /> },
-      { path: "candidate/saved-jobs", element: <SavedJobsPage /> },
-      { path: "candidate/profile", element: <CandidateProfile /> },
-      { path: "candidate/settings", element: <CandidateSettings /> },
+          // Candidate Routes
+          { path: "candidate/dashboard", ...page(() => import("../pages/candidate/DashboardPage")) },
+          { path: "candidate/cv-manager", ...page(() => import("../pages/candidate/CVManagerPage")) },
+          { path: "candidate/cv-templates", ...page(() => import("../pages/candidate/CVTemplatesPage")) },
+          { path: "candidate/cv-builder", ...page(() => import("../pages/candidate/CVBuilderPage")) },
+          { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage")) },
+          { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage")) },
+          { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage")) },
+          { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage")) },
+          { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage")) },
+        ],
+      },
+
+      // --- NHÓM 2: AUTHENTICATION (Dùng AuthLayout) ---
+      {
+        path: "/auth",
+        element: <AuthLayout />,
+        children: [
+          { path: "login", ...page(() => import("../pages/auth/LoginPage")) },
+          { path: "register", ...page(() => import("../pages/auth/RegisterPage")) },
+          { path: "forgot-password", ...page(() => import("../pages/auth/ForgotPasswordPage")) },
+          { path: "reset-password", ...page(() => import("../pages/auth/ResetPasswordPage")) },
+        ],
+      },
+
+      // --- NHÓM 3: EMPLOYER (Dùng EmployerLayout) ---
+      {
+        path: "/employer",
+        element: <EmployerLayout />,
+        children: [
+          { index: true, element: <Navigate to="/employer/dashboard" replace /> },
+          { path: "dashboard", ...page(() => import("../pages/employer/DashboardPage")) },
+          { path: "profile", ...page(() => import("../pages/employer/CompanyProfilePage")) },
+          { path: "jobs", ...page(() => import("../pages/employer/JobManagementPage")) },
+          { path: "jobs/create", ...page(() => import("../pages/employer/JobCreatePage")) },
+          { path: "jobs/edit/:id", ...page(() => import("../pages/employer/JobEditPage")) },
+          { path: "applications", ...page(() => import("../pages/employer/ApplicationListPage")) },
+          { path: "applications/:id", ...page(() => import("../pages/employer/ApplicationDetailPage")) },
+          { path: "candidates/search", ...page(() => import("../pages/employer/CandidateSearchPage")) },
+          { path: "candidates/:userId", ...page(() => import("../pages/employer/CandidateProfileViewPage")) },
+          { path: "settings", ...page(() => import("../pages/employer/SettingsPage")) },
+        ],
+      },
+
+      // --- NHÓM 4: ADMIN (Dùng AdminLayout) ---
+      {
+        path: "/admin",
+        element: <AdminLayout />,
+        children: [
+          // Tự động chuyển hướng /admin thành /admin/dashboard
+          { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+          { path: "dashboard", ...page(() => import("../pages/admin/DashboardPage")) },
+          { path: "users", ...page(() => import("../pages/admin/UserManagementPage")) },
+          { path: "jobs-moderation", ...page(() => import("../pages/admin/JobModerationPage")) },
+          { path: "company-moderation", ...page(() => import("../pages/admin/CompanyModerationPage")) },
+          { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage")) },
+          { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage")) },
+          { path: "reports", ...page(() => import("../pages/admin/ReportExportPage")) },
+          { path: "demo-products", ...page(() => import("../pages/admin/DemoProductManagementPage")) },
+        ],
+      },
+
+      // --- NHÓM 5: CV PRINT (route trần, không layout/auth — chỉ để headless browser bên backend-core
+      // mở và chụp PDF, xem PlaywrightCvPdfExportAdapter; adapter chờ window.__WORKLIFY_SET_CV_DATA__
+      // xuất hiện rồi mới bơm dữ liệu, vì mã của trang này giờ tải sau) ---
+      { path: "/cv-print", ...page(() => import("../pages/candidate/CvPrintPage")) },
     ],
-  },
-
-  // --- NHÓM 2: AUTHENTICATION (Dùng AuthLayout) ---
-  {
-    path: "/auth",
-    element: <AuthLayout />,
-    children: [
-      { path: "login", element: <LoginPage /> },
-      { path: "register", element: <RegisterPage /> },
-      { path: "forgot-password", element: <ForgotPasswordPage /> },
-      { path: "reset-password", element: <ResetPasswordPage /> },
-    ],
-  },
-
-  // --- NHÓM 3: EMPLOYER (Dùng EmployerLayout) ---
-  {
-    path: "/employer",
-    element: <EmployerLayout />,
-    children: [
-      { index: true, element: <Navigate to="/employer/dashboard" replace /> },
-      { path: "dashboard", element: <EmployerDashboard /> },
-      { path: "profile", element: <CompanyProfilePage /> },
-      { path: "jobs", element: <JobManagementPage /> },
-      { path: "jobs/create", element: <JobCreatePage /> },
-      { path: "jobs/edit/:id", element: <JobEditPage /> },
-      { path: "applications", element: <ApplicationListPage /> },
-      { path: "applications/:id", element: <ApplicationDetailPage /> },
-      { path: "candidates/search", element: <CandidateSearchPage /> },
-      { path: "candidates/:userId", element: <CandidateProfileViewPage /> },
-      { path: "settings", element: <EmployerSettings /> },
-    ],
-  },
-
-  // --- NHÓM 4: ADMIN (Dùng AdminLayout) ---
-  {
-    path: "/admin",
-    element: <AdminLayout />,
-    children: [
-      // 1. Thêm dòng này: Tự động chuyển hướng /admin thành /admin/dashboard
-      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
-
-      // 2. Thêm dòng này: Khai báo rõ đường dẫn dashboard
-      { path: "dashboard", element: <AdminDashboard /> },
-
-      { path: "users", element: <UserManagementPage /> },
-      { path: "jobs-moderation", element: <JobModerationPage /> },
-      { path: "company-moderation", element: <CompanyModerationPage /> },
-      { path: "categories", element: <CategoryManagementPage /> },
-      { path: "suggestions", element: <SuggestionModerationPage /> },
-      { path: "reports", element: <ReportExportPage /> },
-      { path: "demo-products", element: <DemoProductManagementPage /> },
-    ],
-  },
-
-  // --- NHÓM 5: CV PRINT (route trần, không layout/auth — chỉ để headless
-  // browser bên backend-core mở và chụp PDF, xem PlaywrightCvPdfExportAdapter) ---
-  {
-    path: "/cv-print",
-    element: <CvPrintPage />,
   },
 ]);

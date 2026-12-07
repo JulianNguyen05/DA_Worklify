@@ -80,7 +80,7 @@ Cấu hình: `application.yml` (`ddl-auto: none`) và `application-dev.yml` (`dd
 - Alias `@/` → `src/` (xem `jsconfig.json`).
 - `src/services/axiosClient.js`: axios instance, tự gắn `Bearer` token lấy từ `localStorage.user.accessToken`. baseURL lấy từ `VITE_API_BASE_URL` (đã gồm `/api/v1`, đặt trong `.env.development`), nên service chỉ gọi đường dẫn như `/jobs/search`. Nhận 401 khi có gửi token → xoá phiên và về `/auth/login`.
 - `src/features/<domain>/<domain>Service.js`: object gom các hàm gọi API, trả về `response.data`.
-- `src/pages/<role>/<PageName>/index.jsx`: trang theo vai trò (`public`, `auth`, `candidate`, `employer`, `admin`); `src/router/index.jsx`: định tuyến.
+- `src/pages/<role>/<PageName>/index.jsx`: trang theo vai trò (`public`, `auth`, `candidate`, `employer`, `admin`); `src/router/index.jsx`: định tuyến. Mỗi trang được tải lazy (tách mã theo trang) qua helper `page(() => import(...))` dùng thuộc tính `lazy` của React Router; thêm trang mới cũng khai báo như vậy, đừng `import` tĩnh trong router (sẽ kéo trang vào file JS chính). Layout và `NotFoundPage` nằm trong file chính; `components/layout/RootShell` là route gốc (thanh tiến trình khi đang tải mã trang).
 - AI matching: `features/matching/matchingService.js`, `components/shared/MatchScore` (`MatchScoreBadge`, `MatchScoreCard`) và `components/shared/CvAdvicePanel` (trợ lý sửa hồ sơ, mở trong modal), dùng ở `pages/public/JobDetailPage` và `pages/employer/ApplicationListPage`.
 - Nhập CV từ file, hai luồng:
   - CV trơn (không có dữ liệu ẩn): nút "Nhập từ CV có sẵn" ở `pages/candidate/CVBuilderPage` → `candidateService.extractCv` → backend-ml `/parser/extract` → `mapParsedCvToCvData` (JSON snake_case).
@@ -89,7 +89,7 @@ Cấu hình: `application.yml` (`ddl-auto: none`) và `application-dev.yml` (`dd
 - Mẫu CV: danh sách duy nhất ở `components/cv-builder/templates/registry.js` (`TEMPLATE_LIST`, `TEMPLATE_REGISTRY`), được trình tạo CV, `CvPrintPage`, trang chọn mẫu, modal nhập PDF và tab "Mẫu CV" dùng chung. Simple/Professional/Harvard là component viết tay; Modern/Minimal/Elegant tạo bằng `createStyledTemplate(config, style)` (dải màu đầu trang, kiểu tiêu đề mục, cột bên tô nền hoặc kẻ ngăn...). Thêm mẫu mới: tạo config + style như `ModernTemplate.jsx` rồi thêm 1 dòng vào registry. Tránh font Georgia (Windows tách rời dấu tiếng Việt).
 - `src/components/common/*`: UI dùng chung (Button, Input, Modal, Table…); `components/layout/*`: layout theo vai trò; `components/cv-builder/*`: trình tạo CV (dnd-kit, react-grid-layout, TipTap).
 - Form: react-hook-form + zod. State: Redux Toolkit. Thông báo: react-hot-toast. Icon: lucide-react.
-- `pages/candidate/CvPrintPage` được backend (Playwright) mở để xuất PDF, nên thay đổi trang này ảnh hưởng tới file CV export.
+- `pages/candidate/CvPrintPage` được backend (Playwright) mở để xuất PDF, nên thay đổi trang này ảnh hưởng tới file CV export. Trang này tải lazy nên `PlaywrightCvPdfExportAdapter` chờ `window.__WORKLIFY_SET_CV_DATA__` xuất hiện rồi mới bơm dữ liệu.
 
 ## Lưu ý / bẫy đã biết
 
