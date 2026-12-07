@@ -1,5 +1,6 @@
 import React from "react";
 import { Trash2, Plus, MoveLeft, MoveRight } from "lucide-react";
+import { tx } from "@/i18n";
 
 const EditableTagList = ({
   items,
@@ -133,7 +134,7 @@ const EditableTagList = ({
             style={{ color: primaryColor }}
             onClick={handleAddFirst}
           >
-            <Plus size={14} /> Thêm tag
+            <Plus size={14} /> {tx("Thêm tag")}
           </div>
         )}
       </div>

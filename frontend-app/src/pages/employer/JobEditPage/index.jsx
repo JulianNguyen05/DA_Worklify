@@ -8,6 +8,7 @@ import Toast from '../../../components/common/Toast';
 import RichTextEditor from '../../../components/common/RichTextEditor';
 import JobPreviewCard from '../../../components/shared/JobPreviewCard';
 import SalaryRangeFields, { toSalaryNumber, validateSalaryRange } from '../../../components/shared/SalaryRangeFields';
+import { tx } from "@/i18n";
 
 // Loại bỏ thẻ HTML để kiểm tra rỗng — dùng cho validate vì
 // RichTextEditor lưu HTML nên input required native không còn tác dụng
@@ -97,11 +98,11 @@ export default function JobEditPage() {
             requirements: jobData.requirements || ''
           });
         } else if (isMounted) {
-          setStatusMsg({ type: 'error', message: 'Không tìm thấy dữ liệu tin tuyển dụng này.' });
+          setStatusMsg({ type: 'error', message: tx("Không tìm thấy dữ liệu tin tuyển dụng này.") });
         }
       } catch (error) {
         if (isMounted) {
-          setStatusMsg({ type: 'error', message: 'Không thể tải chi tiết tin tuyển dụng từ hệ thống.' });
+          setStatusMsg({ type: 'error', message: tx("Không thể tải chi tiết tin tuyển dụng từ hệ thống.") });
         }
       }
     };
@@ -111,7 +112,7 @@ export default function JobEditPage() {
   }, [id, navigate]);
 
   const handleMissingProfile = () => {
-    setStatusMsg({ type: 'error', message: 'Không tìm thấy Hồ sơ Doanh nghiệp của bạn!' });
+    setStatusMsg({ type: 'error', message: tx("Không tìm thấy Hồ sơ Doanh nghiệp của bạn!") });
     setTimeout(() => navigate('/employer/profile'), 3000);
   };
 
@@ -122,14 +123,14 @@ export default function JobEditPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.expiresAt) return setStatusMsg({ type: 'error', message: 'Vui lòng chọn Hạn nộp hồ sơ!' });
+    if (!formData.expiresAt) return setStatusMsg({ type: 'error', message: tx("Vui lòng chọn Hạn nộp hồ sơ!") });
 
     // Validate thủ công cho 2 field rich text (không còn dựa vào <textarea required>)
     if (!stripHtml(formData.description)) {
-      return setStatusMsg({ type: 'error', message: 'Mô tả công việc không được để trống.' });
+      return setStatusMsg({ type: 'error', message: tx("Mô tả công việc không được để trống.") });
     }
     if (!stripHtml(formData.requirements)) {
-      return setStatusMsg({ type: 'error', message: 'Yêu cầu công việc không được để trống.' });
+      return setStatusMsg({ type: 'error', message: tx("Yêu cầu công việc không được để trống.") });
     }
 
     setIsLoading(true);
@@ -152,10 +153,10 @@ export default function JobEditPage() {
       }
 
       await employerService.updateJobPosting(companyId, id, submitData);
-      setStatusMsg({ type: 'success', message: 'Cập nhật tin tuyển dụng thành công!' });
+      setStatusMsg({ type: 'success', message: tx("Cập nhật tin tuyển dụng thành công!") });
       setTimeout(() => navigate('/employer/jobs'), 2000);
     } catch (err) {
-      const errorMsg = err.response?.data?.message || 'Có lỗi xảy ra khi lưu thông tin. Vui lòng thử lại.';
+      const errorMsg = err.response?.data?.message || tx("Có lỗi xảy ra khi lưu thông tin. Vui lòng thử lại.");
       setStatusMsg({ type: 'error', message: errorMsg });
     } finally {
       setIsLoading(false);
@@ -172,12 +173,12 @@ export default function JobEditPage() {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-8 gap-4">
           <div>
-            <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight">Chỉnh sửa tin tuyển dụng</h2>
+            <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight">{tx("Chỉnh sửa tin tuyển dụng")}</h2>
             <p className="text-sm text-slate-500 mt-1.5 flex items-center gap-1.5">
               <svg className="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
-              Cập nhật lại nội dung chính xác để thu hút ứng viên nộp hồ sơ.
+              {tx("Cập nhật lại nội dung chính xác để thu hút ứng viên nộp hồ sơ.")}
             </p>
           </div>
           <button 
@@ -187,7 +188,7 @@ export default function JobEditPage() {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Quay lại danh sách
+            {tx("Quay lại danh sách")}
           </button>
         </div>
         
@@ -212,10 +213,10 @@ export default function JobEditPage() {
               
               {/* Nhóm 1: Thông tin chung */}
               <div className="space-y-6">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b pb-2">1. Thông tin chung</h3>
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b pb-2">{tx("1. Thông tin chung")}</h3>
                 
                 <Input 
-                  label="Tiêu đề công việc" 
+                  label={tx("Tiêu đề công việc")} 
                   name="title" 
                   value={formData.title} 
                   onChange={handleChange} 
@@ -226,16 +227,16 @@ export default function JobEditPage() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Input 
-                    label="Địa điểm làm việc" 
+                    label={tx("Địa điểm làm việc")} 
                     name="location" 
                     value={formData.location} 
                     onChange={handleChange} 
                     required 
                     maxLength={255} // Khớp cấu trúc DB VARCHAR(255)
-                    placeholder="VD: Tòa nhà AB, Quận 1, TP.HCM" 
+                    placeholder={tx("VD: Tòa nhà AB, Quận 1, TP.HCM")} 
                   />
                   <Input 
-                    label="Mức lương (Tùy chọn)" 
+                    label={tx("Mức lương (Tùy chọn)")} 
                     name="salaryRange" 
                     value={formData.salaryRange} 
                     onChange={handleChange} 
@@ -247,7 +248,7 @@ export default function JobEditPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="flex flex-col gap-2">
-                    <label className="text-sm font-semibold text-slate-700">Hình thức làm việc</label>
+                    <label className="text-sm font-semibold text-slate-700">{tx("Hình thức làm việc")}</label>
                     <select 
                       name="workType" 
                       value={formData.workType} 
@@ -255,15 +256,15 @@ export default function JobEditPage() {
                       required
                       className={inputClassName}
                     >
-                      <option value="FULL_TIME">Toàn thời gian (Full-time)</option>
-                      <option value="PART_TIME">Bán thời gian (Part-time)</option>
-                      <option value="INTERNSHIP">Thực tập sinh (Internship)</option>
-                      <option value="REMOTE">Làm việc từ xa (Remote)</option>
+                      <option value="FULL_TIME">{tx("Toàn thời gian (Full-time)")}</option>
+                      <option value="PART_TIME">{tx("Bán thời gian (Part-time)")}</option>
+                      <option value="INTERNSHIP">{tx("Thực tập sinh (Internship)")}</option>
+                      <option value="REMOTE">{tx("Làm việc từ xa (Remote)")}</option>
                     </select>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <label className="text-sm font-semibold text-slate-700">Hạn nộp hồ sơ <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-semibold text-slate-700">{tx("Hạn nộp hồ sơ")} <span className="text-red-500">*</span></label>
                     <input 
                       type="datetime-local" 
                       name="expiresAt" 
@@ -278,24 +279,24 @@ export default function JobEditPage() {
 
               {/* Nhóm 2: Chi tiết tin đăng */}
               <div className="space-y-6 pt-4">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b pb-2">2. Chi tiết tuyển dụng</h3>
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b pb-2">{tx("2. Chi tiết tuyển dụng")}</h3>
                 
                 <RichTextEditor
-                  label="Mô tả công việc (Job Description)"
+                  label={tx("Mô tả công việc (Job Description)")}
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
                   required
-                  placeholder="Mô tả chi tiết các công việc, nhiệm vụ hàng ngày ứng viên cần thực hiện..."
+                  placeholder={tx("Mô tả chi tiết các công việc, nhiệm vụ hàng ngày ứng viên cần thực hiện...")}
                 />
 
                 <RichTextEditor
-                  label="Yêu cầu ứng viên (Requirements)"
+                  label={tx("Yêu cầu ứng viên (Requirements)")}
                   name="requirements"
                   value={formData.requirements}
                   onChange={handleChange}
                   required
-                  placeholder="- Tốt nghiệp chuyên ngành CNTT hoặc liên quan&#10;- Có kinh nghiệm làm việc ở vị trí tương đương&#10;- Kỹ năng giao tiếp và làm việc nhóm tốt..."
+                  placeholder={tx("- Tốt nghiệp chuyên ngành CNTT hoặc liên quan\n- Có kinh nghiệm làm việc ở vị trí tương đương\n- Kỹ năng giao tiếp và làm việc nhóm tốt...")}
                 />
               </div>
 
@@ -307,14 +308,14 @@ export default function JobEditPage() {
                   className="px-6 py-3 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
                   disabled={isLoading}
                 >
-                  Hủy bỏ
+                  {tx("Hủy bỏ")}
                 </button>
                 <Button 
                   type="submit" 
                   isLoading={isLoading}
                   className="px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-raised transition-all font-semibold"
                 >
-                  Lưu thay đổi
+                  {tx("Lưu thay đổi")}
                 </Button>
               </div>
               

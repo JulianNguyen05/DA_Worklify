@@ -5,15 +5,16 @@ import authService from '../../../features/auth/authService';
 import Avatar from '../../common/Avatar';
 import { ROLE_HOME, ROLE_LABEL } from '../navConfig';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 const ROLE_ITEMS = {
   CANDIDATE: [
-    { name: 'Hồ sơ của tôi', path: '/candidate/profile', icon: UserRound },
-    { name: 'Cài đặt tài khoản', path: '/candidate/settings', icon: Settings },
+    { name: tx("Hồ sơ của tôi"), path: '/candidate/profile', icon: UserRound },
+    { name: tx("Cài đặt tài khoản"), path: '/candidate/settings', icon: Settings },
   ],
   EMPLOYER: [
-    { name: 'Hồ sơ công ty', path: '/employer/profile', icon: Building2 },
-    { name: 'Cài đặt tài khoản', path: '/employer/settings', icon: Settings },
+    { name: tx("Hồ sơ công ty"), path: '/employer/profile', icon: Building2 },
+    { name: tx("Cài đặt tài khoản"), path: '/employer/settings', icon: Settings },
   ],
   ADMIN: [],
 };
@@ -26,7 +27,7 @@ export default function UserMenu() {
 
   const currentUser = authService.getCurrentUser();
   const role = localStorage.getItem('userRole') || '';
-  const displayName = currentUser?.fullName || currentUser?.email?.split('@')[0] || 'bạn';
+  const displayName = currentUser?.fullName || currentUser?.email?.split('@')[0] || tx("bạn");
 
   useEffect(() => {
     const onDown = (e) => {
@@ -48,7 +49,7 @@ export default function UserMenu() {
   };
 
   const items = [
-    ...(ROLE_HOME[role] ? [{ name: 'Bảng điều khiển', path: ROLE_HOME[role], icon: LayoutDashboard }] : []),
+    ...(ROLE_HOME[role] ? [{ name: tx("Bảng điều khiển"), path: ROLE_HOME[role], icon: LayoutDashboard }] : []),
     ...(ROLE_ITEMS[role] || []),
   ];
 
@@ -99,7 +100,7 @@ export default function UserMenu() {
               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
             >
               <LogOut className="h-4 w-4" />
-              Đăng xuất
+              {tx("Đăng xuất")}
             </button>
           </div>
         </div>

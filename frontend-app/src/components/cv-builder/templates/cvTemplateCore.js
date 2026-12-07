@@ -2,12 +2,13 @@
  * cvTemplateCore.js
  */
 import { createContext, useContext } from 'react';
+import { tx } from "@/i18n";
 
 export const CV_FONT_SIZES = [
-  { label: 'Nhỏ',     value: 'small',  px: '10px' },
-  { label: 'Vừa',     value: 'medium', px: '13px' },
-  { label: 'Lớn',     value: 'large',  px: '16px' },
-  { label: 'Rất lớn', value: 'xlarge', px: '20px' },
+  { label: tx("Nhỏ"),     value: 'small',  px: '10px' },
+  { label: tx("Vừa"),     value: 'medium', px: '13px' },
+  { label: tx("Lớn"),     value: 'large',  px: '16px' },
+  { label: tx("Rất lớn"), value: 'xlarge', px: '20px' },
 ];
 
 // Kích thước 1 trang A4 chuẩn ở 96dpi. Đây là NGUỒN DUY NHẤT cho kích thước trang

@@ -13,6 +13,7 @@
  * Mọi chữ đều qua toSafeText (bỏ HTML + escape) vì dữ liệu đến từ file người dùng tải lên.
  */
 import { sanitizeDeep, toSafeText } from "./safeText";
+import { tx } from "@/i18n";
 
 export class UnrecognizedCvJsonError extends Error {}
 
@@ -277,20 +278,20 @@ export const mapImportedCvJson = (importResponse) => {
   try {
     json = JSON.parse(importResponse?.rawText ?? "");
   } catch {
-    throw new UnrecognizedCvJsonError("Dữ liệu CV ẩn trong file PDF bị hỏng.");
+    throw new UnrecognizedCvJsonError(tx("Dữ liệu CV ẩn trong file PDF bị hỏng."));
   }
   if (isWorklifyCv(json)) {
     return { data: sanitizeDeep(json.data), notice: null };
   }
   if (!isObj(json)) {
-    throw new UnrecognizedCvJsonError("Dữ liệu ẩn trong file PDF không phải dữ liệu CV.");
+    throw new UnrecognizedCvJsonError(tx("Dữ liệu ẩn trong file PDF không phải dữ liệu CV."));
   }
 
   const sections = findSections(json);
   const fullName = fullNameOf(json);
   if (!fullName && Object.keys(sections).length === 0) {
     throw new UnrecognizedCvJsonError(
-      "Không nhận ra dữ liệu CV trong file PDF này. Hãy dùng nút \"Nhập từ CV có sẵn\" trong trình tạo CV để hệ thống đọc nội dung.",
+      tx("Không nhận ra dữ liệu CV trong file PDF này. Hãy dùng nút \"Nhập từ CV có sẵn\" trong trình tạo CV để hệ thống đọc nội dung."),
     );
   }
 
@@ -324,21 +325,21 @@ export const mapImportedCvJson = (importResponse) => {
   const format = detectFormat(json);
   const items = [
     format
-      ? `Định dạng nhận ra: ${format}${importResponse.embeddedFileName ? ` (file ${importResponse.embeddedFileName})` : ""}.`
-      : "Định dạng không quen thuộc: hệ thống đọc theo tên các trường, có thể bỏ sót hoặc xếp nhầm mục.",
-    "Bố cục, màu sắc và ảnh đại diện của trình tạo CV gốc không được chuyển; CV dùng mẫu Worklify bạn đã chọn.",
+      ? tx("Định dạng nhận ra: {{format}}{{file}}.", { format, file: importResponse.embeddedFileName ? ` (file ${importResponse.embeddedFileName})` : "" })
+      : tx("Định dạng không quen thuộc: hệ thống đọc theo tên các trường, có thể bỏ sót hoặc xếp nhầm mục."),
+    tx("Bố cục, màu sắc và ảnh đại diện của trình tạo CV gốc không được chuyển; CV dùng mẫu Worklify bạn đã chọn."),
   ];
-  if (languages.length) items.push("Ngoại ngữ được đưa vào mục Kỹ năng vì mẫu Worklify không có mục riêng.");
+  if (languages.length) items.push(tx("Ngoại ngữ được đưa vào mục Kỹ năng vì mẫu Worklify không có mục riêng."));
   const empty = ["experience", "education", "skills"].filter((k) => !data[k].length);
   if (empty.length) {
-    const labels = { experience: "Kinh nghiệm", education: "Học vấn", skills: "Kỹ năng" };
-    items.push(`Không tìm thấy: ${empty.map((k) => labels[k]).join(", ")}.`);
+    const labels = { experience: tx("Kinh nghiệm"), education: tx("Học vấn"), skills: tx("Kỹ năng") };
+    items.push(tx("Không tìm thấy: {{v0}}.", { v0: empty.map((k) => labels[k]).join(", ") }));
   }
 
   return {
     data,
     notice: {
-      title: "CV được chuyển từ dữ liệu của một trình tạo CV khác. Hãy kiểm tra lại từng mục trước khi lưu.",
+      title: tx("CV được chuyển từ dữ liệu của một trình tạo CV khác. Hãy kiểm tra lại từng mục trước khi lưu."),
       items,
     },
   };

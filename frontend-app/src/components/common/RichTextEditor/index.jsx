@@ -4,6 +4,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Bold, Italic, List, ListOrdered, Undo, Redo } from 'lucide-react';
+import { tx } from "@/i18n";
 
 /**
  * Rich text editor dùng theme indigo hiện có của các trang Job
@@ -81,14 +82,14 @@ const RichTextEditor = ({
       >
         <div className="flex items-center gap-1 px-2 py-1.5 border-b border-gray-200 bg-gray-50/80">
           <ToolbarButton
-            title="In đậm"
+            title={tx("In đậm")}
             isActive={editor.isActive('bold')}
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
             <Bold size={15} />
           </ToolbarButton>
           <ToolbarButton
-            title="In nghiêng"
+            title={tx("In nghiêng")}
             isActive={editor.isActive('italic')}
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
@@ -96,14 +97,14 @@ const RichTextEditor = ({
           </ToolbarButton>
           <div className="w-px h-5 bg-gray-200 mx-1" />
           <ToolbarButton
-            title="Danh sách gạch đầu dòng"
+            title={tx("Danh sách gạch đầu dòng")}
             isActive={editor.isActive('bulletList')}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
           >
             <List size={15} />
           </ToolbarButton>
           <ToolbarButton
-            title="Danh sách đánh số"
+            title={tx("Danh sách đánh số")}
             isActive={editor.isActive('orderedList')}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
           >
@@ -111,14 +112,14 @@ const RichTextEditor = ({
           </ToolbarButton>
           <div className="w-px h-5 bg-gray-200 mx-1" />
           <ToolbarButton
-            title="Hoàn tác"
+            title={tx("Hoàn tác")}
             disabled={!editor.can().undo()}
             onClick={() => editor.chain().focus().undo().run()}
           >
             <Undo size={15} />
           </ToolbarButton>
           <ToolbarButton
-            title="Làm lại"
+            title={tx("Làm lại")}
             disabled={!editor.can().redo()}
             onClick={() => editor.chain().focus().redo().run()}
           >

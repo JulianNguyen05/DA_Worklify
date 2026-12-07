@@ -10,6 +10,7 @@ import {
   Type,
   Baseline,
 } from "lucide-react";
+import { tx } from "@/i18n";
 
 const FONT_SIZE_OPTIONS = [
   ...Array.from({ length: 15 }, (_, i) => 10 + i),
@@ -30,7 +31,7 @@ const TextFormatToolbar = () => {
     italic: false,
     underline: false,
     align: "left",
-    fontSize: "Cỡ chữ",
+    fontSize: tx("Cỡ chữ"),
     color: "#000000",
   });
 
@@ -94,9 +95,9 @@ const TextFormatToolbar = () => {
     const rawFontSize = computedStyle.fontSize; // Trả về dạng ví dụ: "16px"
     const rawColor = computedStyle.color;       // Trả về dạng ví dụ: "rgb(55, 65, 81)"
 
-    const fontSizePx = rawFontSize ? rawFontSize.replace("px", "") : "Cỡ chữ";
+    const fontSizePx = rawFontSize ? rawFontSize.replace("px", "") : tx("Cỡ chữ");
     // Làm tròn số nếu kích thước font bị lẻ (ví dụ 14.4px -> 14px)
-    const formattedFontSize = !isNaN(fontSizePx) ? Math.round(parseFloat(fontSizePx)).toString() : "Cỡ chữ";
+    const formattedFontSize = !isNaN(fontSizePx) ? Math.round(parseFloat(fontSizePx)).toString() : tx("Cỡ chữ");
 
     setActiveFormats({
       bold: isBold,
@@ -164,7 +165,7 @@ const TextFormatToolbar = () => {
   return (
     <div className="mb-6">
       <label className="block font-semibold text-sm text-slate-700 mb-3">
-        Định dạng văn bản
+        {tx("Định dạng văn bản")}
       </label>
 
       {/* Giữ nguyên preventDefault để tránh mất vùng bôi đen khi tương tác toolbar */}
@@ -182,7 +183,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 font-bold border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="In đậm"
+            title={tx("In đậm")}
           >
             <Bold size={16} />
           </button>
@@ -195,7 +196,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="In nghiêng"
+            title={tx("In nghiêng")}
           >
             <Italic size={16} />
           </button>
@@ -208,7 +209,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="Gạch chân"
+            title={tx("Gạch chân")}
           >
             <Underline size={16} />
           </button>
@@ -223,7 +224,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="Căn trái"
+            title={tx("Căn trái")}
           >
             <AlignLeft size={16} />
           </button>
@@ -234,7 +235,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="Căn giữa"
+            title={tx("Căn giữa")}
           >
             <AlignCenter size={16} />
           </button>
@@ -245,7 +246,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="Căn phải"
+            title={tx("Căn phải")}
           >
             <AlignRight size={16} />
           </button>
@@ -256,7 +257,7 @@ const TextFormatToolbar = () => {
                 ? "bg-brand-50 text-brand-600 border border-brand-200"
                 : "hover:bg-brand-50 hover:text-brand-600 text-slate-600"
             }`}
-            title="Căn đều"
+            title={tx("Căn đều")}
           >
             <AlignJustify size={16} />
           </button>
@@ -268,7 +269,7 @@ const TextFormatToolbar = () => {
         <div className="flex flex-col gap-2 mt-1">
           {/* Dropdown kích cỡ chữ tự động cập nhật text hiển thị */}
           <div className="flex items-center gap-2 mb-2">
-            <Baseline size={14} className="text-slate-500 w-5" title="Kích cỡ chữ" />
+            <Baseline size={14} className="text-slate-500 w-5" title={tx("Kích cỡ chữ")} />
             
             <div className="relative inline-block text-left">
               <button
@@ -309,7 +310,7 @@ const TextFormatToolbar = () => {
 
           {/* Chọn Màu sắc và làm nổi màu đang được active */}
           <div className="flex items-center gap-2">
-            <Type size={14} className="text-slate-500 w-5" title="Màu chữ" />
+            <Type size={14} className="text-slate-500 w-5" title={tx("Màu chữ")} />
             <div className="flex gap-1.5 flex-wrap">
               {TEXT_COLORS.map((color) => {
                 const isColorActive = activeFormats.color === color.toLowerCase();
@@ -323,7 +324,7 @@ const TextFormatToolbar = () => {
                         : "border-slate-300 hover:scale-110"
                     }`}
                     style={{ backgroundColor: color }}
-                    title={`Đổi màu: ${color}`}
+                    title={tx("Đổi màu: {{v0}}", { v0: color })}
                   />
                 );
               })}
@@ -333,7 +334,7 @@ const TextFormatToolbar = () => {
       </div>
 
       <p className="text-[11px] text-slate-400 mt-2 italic">
-        * Bôi đen chữ trên trang CV để xem trạng thái định dạng hoặc chỉnh sửa.
+        {tx("* Bôi đen chữ trên trang CV để xem trạng thái định dạng hoặc chỉnh sửa.")}
       </p>
     </div>
   );

@@ -22,6 +22,7 @@ import EmptyState from '../../../components/common/EmptyState';
 import { PageLoader } from '../../../components/common/Spinner';
 import { MatchScoreCard } from '../../../components/shared/MatchScore';
 import CvAdvicePanel from '../../../components/shared/CvAdvicePanel';
+import { tx, locale } from "@/i18n";
 
 export default function JobDetailPage() {
   const { id } = useParams();
@@ -119,7 +120,7 @@ export default function JobDetailPage() {
   const requireCandidate = (action) => {
     const user = authService.getCurrentUser();
     if (!user || user.role !== 'CANDIDATE') {
-      setStatusMsg({ type: 'error', message: `Vui lòng đăng nhập tài khoản Ứng viên để ${action}!` });
+      setStatusMsg({ type: 'error', message: tx("Vui lòng đăng nhập tài khoản Ứng viên để {{v0}}!", { v0: action }) });
       setTimeout(() => navigate('/auth/login'), 1500);
       return null;
     }
@@ -127,7 +128,7 @@ export default function JobDetailPage() {
   };
 
   const handleOpenApplyModal = async () => {
-    const user = requireCandidate('ứng tuyển');
+    const user = requireCandidate(tx("ứng tuyển"));
     if (!user) return;
 
     try {
@@ -135,13 +136,13 @@ export default function JobDetailPage() {
       setCvList(res.data || []);
       setIsApplyModalOpen(true);
     } catch (err) {
-      setStatusMsg({ type: 'error', message: 'Không thể tải danh sách CV của bạn.' });
+      setStatusMsg({ type: 'error', message: tx("Không thể tải danh sách CV của bạn.") });
     }
   };
 
   const handleApply = async () => {
     if (!selectedCvId) {
-      setStatusMsg({ type: 'error', message: 'Vui lòng chọn 1 CV để ứng tuyển!' });
+      setStatusMsg({ type: 'error', message: tx("Vui lòng chọn 1 CV để ứng tuyển!") });
       return;
     }
 
@@ -153,12 +154,12 @@ export default function JobDetailPage() {
         cvId: selectedCvId,
         coverLetter: coverLetter
       });
-      setStatusMsg({ type: 'success', message: '🎉 Đã nộp hồ sơ ứng tuyển thành công!' });
+      setStatusMsg({ type: 'success', message: tx("🎉 Đã nộp hồ sơ ứng tuyển thành công!") });
       setIsApplyModalOpen(false);
       setAlreadyApplied(true);
     } catch (err) {
       // Backend trả lý do cụ thể: đã nộp rồi, tin hết hạn/đã đóng, CV không hợp lệ...
-      const message = err.response?.data?.message || 'Ứng tuyển thất bại, vui lòng thử lại.';
+      const message = err.response?.data?.message || tx("Ứng tuyển thất bại, vui lòng thử lại.");
       setStatusMsg({ type: 'error', message });
       if (err.response?.status === 409) setAlreadyApplied(true);
     } finally {
@@ -167,32 +168,32 @@ export default function JobDetailPage() {
   };
 
   const toggleSaveJob = async () => {
-    if (!requireCandidate('lưu tin')) return;
+    if (!requireCandidate(tx("lưu tin"))) return;
     setIsSaving(true);
     try {
       if (isSaved) {
         await jobService.unsaveJob(job.id);
         setIsSaved(false);
-        setStatusMsg({ type: 'success', message: 'Đã bỏ lưu tin.' });
+        setStatusMsg({ type: 'success', message: tx("Đã bỏ lưu tin.") });
       } else {
         await jobService.saveJob(job.id);
         setIsSaved(true);
-        setStatusMsg({ type: 'success', message: 'Đã lưu tin tuyển dụng!' });
+        setStatusMsg({ type: 'success', message: tx("Đã lưu tin tuyển dụng!") });
       }
     } catch (err) {
-      setStatusMsg({ type: 'error', message: err.response?.data?.message || 'Không thể lưu tin, vui lòng thử lại.' });
+      setStatusMsg({ type: 'error', message: err.response?.data?.message || tx("Không thể lưu tin, vui lòng thử lại.") });
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (isLoading) return <PageLoader label="Đang tải chi tiết công việc..." />;
+  if (isLoading) return <PageLoader label={tx("Đang tải chi tiết công việc...")} />;
 
   if (!job) {
     return (
       <div className="page-container py-16">
         <Card>
-          <EmptyState icon={Briefcase} title="Không tìm thấy công việc này!" description="Tin có thể đã bị gỡ hoặc hết hạn." />
+          <EmptyState icon={Briefcase} title={tx("Không tìm thấy công việc này!")} description={tx("Tin có thể đã bị gỡ hoặc hết hạn.")} />
         </Card>
       </div>
     );
@@ -212,7 +213,7 @@ export default function JobDetailPage() {
     job.company?.name ||
     job.companyName ||
     job.company_name ||
-    `Công ty ID: ${job.companyId || job.company_id}`;
+    tx("Công ty ID: {{v0}}", { v0: job.companyId || job.company_id });
 
   const actualLogoUrl =
     job.company?.logoUrl ||
@@ -234,10 +235,10 @@ export default function JobDetailPage() {
   }
 
   const WORK_TYPE_LABEL = {
-    FULL_TIME: 'Toàn thời gian',
-    PART_TIME: 'Bán thời gian',
-    INTERNSHIP: 'Thực tập',
-    REMOTE: 'Làm từ xa',
+    FULL_TIME: tx("Toàn thời gian"),
+    PART_TIME: tx("Bán thời gian"),
+    INTERNSHIP: tx("Thực tập"),
+    REMOTE: tx("Làm từ xa"),
   };
   const workTypeLabel = WORK_TYPE_LABEL[job.workType] || job.workType;
   // Backend tính sẵn: tin ACTIVE và chưa quá hạn nộp
@@ -245,11 +246,11 @@ export default function JobDetailPage() {
   const isEmployerOrAdmin = currentUser && currentUser.role !== 'CANDIDATE';
 
   const overview = [
-    { icon: Wallet, label: 'Mức lương', value: actualSalaryRange || 'Thỏa thuận' },
-    { icon: MapPin, label: 'Địa điểm', value: job.location || 'Chưa cập nhật' },
-    { icon: Briefcase, label: 'Hình thức làm việc', value: workTypeLabel || '—' },
-    { icon: Calendar, label: 'Hạn nộp hồ sơ', value: job.expiresAt ? new Date(job.expiresAt).toLocaleDateString('vi-VN') : 'Đang mở' },
-    { icon: Clock, label: 'Ngày đăng tin', value: actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString('vi-VN') : 'Mới đây' },
+    { icon: Wallet, label: tx("Mức lương"), value: actualSalaryRange || tx("Thỏa thuận") },
+    { icon: MapPin, label: tx("Địa điểm"), value: job.location || tx("Chưa cập nhật") },
+    { icon: Briefcase, label: tx("Hình thức làm việc"), value: workTypeLabel || '—' },
+    { icon: Calendar, label: tx("Hạn nộp hồ sơ"), value: job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Đang mở") },
+    { icon: Clock, label: tx("Ngày đăng tin"), value: actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString(locale) : tx("Mới đây") },
   ];
 
   return (
@@ -277,10 +278,10 @@ export default function JobDetailPage() {
                 </button>
                 <div className="mt-3 flex flex-wrap gap-2 text-sm">
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
-                    <Wallet className="h-4 w-4" /> {actualSalaryRange || 'Thỏa thuận'}
+                    <Wallet className="h-4 w-4" /> {actualSalaryRange || tx("Thỏa thuận")}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-                    <MapPin className="h-4 w-4" /> {job.location || 'Chưa cập nhật'}
+                    <MapPin className="h-4 w-4" /> {job.location || tx("Chưa cập nhật")}
                   </span>
                   {workTypeLabel && (
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
@@ -301,16 +302,16 @@ export default function JobDetailPage() {
                 className={isSaved ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-50' : ''}
               >
                 <Heart className={`h-[18px] w-[18px] ${isSaved ? 'fill-rose-500' : ''}`} />
-                <span className="hidden sm:inline">{isSaved ? 'Đã lưu tin' : 'Lưu tin'}</span>
+                <span className="hidden sm:inline">{isSaved ? tx("Đã lưu tin") : tx("Lưu tin")}</span>
               </Button>
               {alreadyApplied ? (
                 <Button size="lg" variant="secondary" disabled className="flex-1 sm:flex-none sm:px-8">
-                  <CheckCircle2 className="h-[18px] w-[18px]" /> Đã ứng tuyển
+                  <CheckCircle2 className="h-[18px] w-[18px]" /> {tx("Đã ứng tuyển")}
                 </Button>
               ) : !isOpen ? (
                 <Button size="lg" variant="secondary" disabled className="flex-1 sm:flex-none sm:px-8">
                   <AlertCircle className="h-[18px] w-[18px]" />
-                  {job.status === 'ACTIVE' ? 'Đã hết hạn nộp' : 'Đã ngừng nhận hồ sơ'}
+                  {job.status === 'ACTIVE' ? tx("Đã hết hạn nộp") : tx("Đã ngừng nhận hồ sơ")}
                 </Button>
               ) : (
                 <Button
@@ -319,7 +320,7 @@ export default function JobDetailPage() {
                   disabled={isEmployerOrAdmin}
                   className="flex-1 sm:flex-none sm:px-8"
                 >
-                  <Send className="h-[18px] w-[18px]" /> Ứng tuyển ngay
+                  <Send className="h-[18px] w-[18px]" /> {tx("Ứng tuyển ngay")}
                 </Button>
               )}
             </div>
@@ -332,7 +333,7 @@ export default function JobDetailPage() {
         {/* Cột trái: chi tiết */}
         <Card className="p-6 sm:p-8 lg:col-span-2">
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Mô tả công việc</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{tx("Mô tả công việc")}</h2>
             <div
               className="prose prose-sm prose-slate mt-3 max-w-none leading-relaxed text-slate-600"
               dangerouslySetInnerHTML={renderHtml(job.description)}
@@ -341,7 +342,7 @@ export default function JobDetailPage() {
 
           {job.requirements && (
             <section className="mt-8 border-t border-slate-100 pt-8">
-              <h2 className="text-lg font-semibold text-slate-900">Yêu cầu ứng viên</h2>
+              <h2 className="text-lg font-semibold text-slate-900">{tx("Yêu cầu ứng viên")}</h2>
               <div
                 className="prose prose-sm prose-slate mt-3 max-w-none leading-relaxed text-slate-600"
                 dangerouslySetInnerHTML={renderHtml(job.requirements)}
@@ -360,14 +361,14 @@ export default function JobDetailPage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
                     <Sparkles className="h-4 w-4" />
                   </span>
-                  Mức độ phù hợp với bạn
+                  {tx("Mức độ phù hợp với bạn")}
                 </h3>
                 {match && (
                   <button
                     type="button"
                     onClick={handleCheckMatch}
                     disabled={isMatching}
-                    title="Chấm lại sau khi cập nhật hồ sơ"
+                    title={tx("Chấm lại sau khi cập nhật hồ sơ")}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-brand-600 disabled:opacity-50"
                   >
                     <RefreshCw className={`h-4 w-4 ${isMatching ? 'animate-spin' : ''}`} />
@@ -380,22 +381,22 @@ export default function JobDetailPage() {
                   <>
                     <MatchScoreCard match={match} />
                     <Button variant="outline" onClick={() => setIsAdviceOpen(true)} className="mt-4 w-full">
-                      <Sparkles className="h-4 w-4 text-brand-600" /> Nhờ AI gợi ý sửa hồ sơ
+                      <Sparkles className="h-4 w-4 text-brand-600" /> {tx("Nhờ AI gợi ý sửa hồ sơ")}
                     </Button>
                   </>
                 ) : (
                   <>
                     <p className="mb-4 text-sm leading-relaxed text-slate-500">
-                      AI so sánh hồ sơ online của bạn với yêu cầu của công việc này và chỉ ra kỹ năng còn thiếu.
+                      {tx("AI so sánh hồ sơ online của bạn với yêu cầu của công việc này và chỉ ra kỹ năng còn thiếu.")}
                     </p>
                     {matchError && (
                       <div className="mb-4 flex gap-2 rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-700">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>
                           {matchError}{' '}
-                          {matchError.includes('hồ sơ') && (
+                          {matchError.includes("hồ sơ") && (
                             <button type="button" className="font-semibold underline" onClick={() => navigate('/candidate/profile')}>
-                              Cập nhật hồ sơ
+                              {tx("Cập nhật hồ sơ")}
                             </button>
                           )}
                         </span>
@@ -404,11 +405,11 @@ export default function JobDetailPage() {
                     {currentUser ? (
                       <Button onClick={handleCheckMatch} isLoading={isMatching} className="w-full">
                         {!isMatching && <Sparkles className="h-4 w-4" />}
-                        {isMatching ? 'AI đang chấm điểm...' : 'Xem mức độ phù hợp'}
+                        {isMatching ? tx("AI đang chấm điểm...") : tx("Xem mức độ phù hợp")}
                       </Button>
                     ) : (
                       <Button variant="outline" onClick={() => navigate('/auth/login')} className="w-full">
-                        Đăng nhập tài khoản ứng viên để xem
+                        {tx("Đăng nhập tài khoản ứng viên để xem")}
                       </Button>
                     )}
                   </>
@@ -418,7 +419,7 @@ export default function JobDetailPage() {
           )}
 
           <Card className="p-5">
-            <h3 className="text-[15px] font-semibold text-slate-900">Tổng quan công việc</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">{tx("Tổng quan công việc")}</h3>
             <dl className="mt-4 space-y-4">
               {overview.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-3">
@@ -436,7 +437,7 @@ export default function JobDetailPage() {
             <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-5">
               <Avatar src={displayLogo} name={actualCompanyName} square />
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-500">Được đăng bởi</p>
+                <p className="text-xs text-slate-500">{tx("Được đăng bởi")}</p>
                 <p className="truncate text-sm font-semibold text-slate-900">{actualCompanyName}</p>
               </div>
               <Button variant="ghost" size="sm" onClick={() => navigate(companyPath)}>
@@ -448,7 +449,7 @@ export default function JobDetailPage() {
       </div>
 
       {/* ================= MODAL TRỢ LÝ AI SỬA HỒ SƠ ================= */}
-      <Modal isOpen={isAdviceOpen} onClose={handleCloseAdvice} size="xl" title="Trợ lý AI: gợi ý sửa hồ sơ cho công việc này">
+      <Modal isOpen={isAdviceOpen} onClose={handleCloseAdvice} size="xl" title={tx("Trợ lý AI: gợi ý sửa hồ sơ cho công việc này")}>
         {isAdviceOpen && <CvAdvicePanel jobId={id} onApplied={() => setHasAppliedAdvice(true)} />}
       </Modal>
 
@@ -457,12 +458,12 @@ export default function JobDetailPage() {
         isOpen={isApplyModalOpen}
         onClose={() => setIsApplyModalOpen(false)}
         size="md"
-        title="Ứng tuyển công việc này"
+        title={tx("Ứng tuyển công việc này")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setIsApplyModalOpen(false)}>Hủy</Button>
+            <Button variant="outline" onClick={() => setIsApplyModalOpen(false)}>{tx("Hủy")}</Button>
             <Button onClick={handleApply} isLoading={isApplying} disabled={cvList.length === 0}>
-              <Send className="h-4 w-4" /> Gửi hồ sơ
+              <Send className="h-4 w-4" /> {tx("Gửi hồ sơ")}
             </Button>
           </>
         }
@@ -471,36 +472,36 @@ export default function JobDetailPage() {
           <div className="flex items-start gap-3 rounded-lg border border-brand-100 bg-brand-50 p-3.5">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
             <p className="text-sm text-brand-900">
-              Bạn đang ứng tuyển vị trí <span className="font-semibold">{job.title}</span> tại{' '}
+              {tx("Bạn đang ứng tuyển vị trí")} <span className="font-semibold">{job.title}</span> {tx("tại")}{' '}
               <span className="font-semibold">{actualCompanyName}</span>.
             </p>
           </div>
 
           <div>
             <Select
-              label="Chọn CV của bạn"
+              label={tx("Chọn CV của bạn")}
               required
               name="apply-cv"
               onChange={(e) => setSelectedCvId(e.target.value)}
               value={selectedCvId}
             >
-              <option value="" disabled>-- Vui lòng chọn CV --</option>
+              <option value="" disabled>{tx("-- Vui lòng chọn CV --")}</option>
               {cvList.map(cv => (
                 <option key={cv.id} value={cv.id}>
-                  {cv.fileName || `CV tạo hệ thống (${new Date(cv.createdAt).toLocaleDateString('vi-VN')})`}
+                  {cv.fileName || tx("CV tạo hệ thống ({{v0}})", { v0: new Date(cv.createdAt).toLocaleDateString(locale) })}
                 </option>
               ))}
             </Select>
             {cvList.length === 0 && (
-              <p className="mt-1.5 text-sm text-rose-600">Bạn chưa có CV nào. Hãy vào trang cá nhân để Upload hoặc tạo CV nhé.</p>
+              <p className="mt-1.5 text-sm text-rose-600">{tx("Bạn chưa có CV nào. Hãy vào trang cá nhân để Upload hoặc tạo CV nhé.")}</p>
             )}
           </div>
 
           <Textarea
-            label="Thư giới thiệu (Cover Letter)"
+            label={tx("Thư giới thiệu (Cover Letter)")}
             name="apply-cover"
             rows={5}
-            placeholder="Viết vài lời giới thiệu điểm mạnh của bạn để thu hút nhà tuyển dụng..."
+            placeholder={tx("Viết vài lời giới thiệu điểm mạnh của bạn để thu hút nhà tuyển dụng...")}
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
           />

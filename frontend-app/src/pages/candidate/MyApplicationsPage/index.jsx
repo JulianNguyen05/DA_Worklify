@@ -17,15 +17,16 @@ import {
   Briefcase, Building2, Calendar, FileText, Search, Clock, CheckCircle2,
   XCircle, Eye, Users, ArrowUpRight, Inbox, AlertCircle, Undo2,
 } from 'lucide-react';
+import { tx, locale } from "@/i18n";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG = {
-  PENDING: { label: 'Chờ phản hồi', icon: Clock, tone: 'text-amber-600 bg-amber-50' },
-  REVIEWED: { label: 'Đã xem', icon: Eye, tone: 'text-sky-600 bg-sky-50' },
-  INTERVIEW_SCHEDULED: { label: 'Phỏng vấn', icon: Users, tone: 'text-violet-600 bg-violet-50' },
-  ACCEPTED: { label: 'Trúng tuyển', icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-50' },
-  REJECTED: { label: 'Từ chối', icon: XCircle, tone: 'text-rose-600 bg-rose-50' },
+  PENDING: { label: tx("Chờ phản hồi"), icon: Clock, tone: 'text-amber-600 bg-amber-50' },
+  REVIEWED: { label: tx("Đã xem"), icon: Eye, tone: 'text-sky-600 bg-sky-50' },
+  INTERVIEW_SCHEDULED: { label: tx("Phỏng vấn"), icon: Users, tone: 'text-violet-600 bg-violet-50' },
+  ACCEPTED: { label: tx("Trúng tuyển"), icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-50' },
+  REJECTED: { label: tx("Từ chối"), icon: XCircle, tone: 'text-rose-600 bg-rose-50' },
 };
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -58,7 +59,7 @@ const StatsBar = ({ applications }) => {
 
 const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
   const formattedDate = app.appliedAt
-    ? new Date(app.appliedAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    ? new Date(app.appliedAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
     : '—';
 
   return (
@@ -67,12 +68,12 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
         <Avatar src={app.companyLogo} name={app.companyName} size="lg" square className="rounded-xl" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">
-            {app.jobTitle || 'Vị trí không xác định'}
+            {app.jobTitle || tx("Vị trí không xác định")}
           </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-slate-500">
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
               <Building2 className="h-3.5 w-3.5 text-slate-400" />
-              {app.companyName || 'Công ty'}
+              {app.companyName || tx("Công ty")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-slate-400" />
@@ -102,7 +103,7 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
               onWithdraw(app);
             }}
           >
-            <Undo2 className="h-3.5 w-3.5" /> Rút đơn
+            <Undo2 className="h-3.5 w-3.5" /> {tx("Rút đơn")}
           </Button>
         )}
         <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand-600" />
@@ -138,7 +139,7 @@ const MyApplicationsPage = () => {
       setApplications(data);
       setTotalPages(res.data?.totalPages || 0);
     } catch (err) {
-      setError('Không thể tải dữ liệu. Vui lòng thử lại.');
+      setError(tx("Không thể tải dữ liệu. Vui lòng thử lại."));
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -149,14 +150,14 @@ const MyApplicationsPage = () => {
 
   const [withdrawingId, setWithdrawingId] = useState(null);
   const handleWithdraw = async (app) => {
-    if (!window.confirm(`Rút hồ sơ ứng tuyển vị trí "${app.jobTitle || "này"}"? Bạn có thể nộp lại sau nếu tin còn mở.`)) return;
+    if (!window.confirm(tx("Rút hồ sơ ứng tuyển vị trí \"{{v0}}\"? Bạn có thể nộp lại sau nếu tin còn mở.", { v0: app.jobTitle || tx("này") }))) return;
     setWithdrawingId(app.id);
     try {
       await applicationService.withdrawApplication(app.id);
-      toast.success("Đã rút hồ sơ ứng tuyển");
+      toast.success(tx("Đã rút hồ sơ ứng tuyển"));
       fetchApplications();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Không thể rút hồ sơ, vui lòng thử lại.");
+      toast.error(err.response?.data?.message || tx("Không thể rút hồ sơ, vui lòng thử lại."));
     } finally {
       setWithdrawingId(null);
     }
@@ -181,9 +182,9 @@ const MyApplicationsPage = () => {
         <Card>
           <EmptyState
             icon={Briefcase}
-            title="Bạn chưa đăng nhập"
-            description="Vui lòng đăng nhập để theo dõi hành trình ứng tuyển."
-            action={<Link to="/auth/login" className={buttonClasses()}>Đăng nhập</Link>}
+            title={tx("Bạn chưa đăng nhập")}
+            description={tx("Vui lòng đăng nhập để theo dõi hành trình ứng tuyển.")}
+            action={<Link to="/auth/login" className={buttonClasses()}>{tx("Đăng nhập")}</Link>}
           />
         </Card>
       </div>
@@ -192,7 +193,7 @@ const MyApplicationsPage = () => {
 
   const isFiltered = statusFilter !== 'ALL' || searchText.trim() !== '';
   const tabItems = [
-    { value: 'ALL', label: 'Tất cả' },
+    { value: 'ALL', label: tx("Tất cả") },
     ...Object.entries(STATUS_CONFIG).map(([key, val]) => ({ value: key, label: val.label })),
   ];
 
@@ -200,10 +201,10 @@ const MyApplicationsPage = () => {
     <div className="page-container py-8">
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
-        eyebrow="Ứng tuyển"
-        title="Lịch sử ứng tuyển"
-        description="Theo dõi tiến trình và trạng thái các đơn ứng tuyển của bạn."
-        actions={!isLoading && <span className="text-sm text-slate-500">{filteredData.length} kết quả</span>}
+        eyebrow={tx("Ứng tuyển")}
+        title={tx("Lịch sử ứng tuyển")}
+        description={tx("Theo dõi tiến trình và trạng thái các đơn ứng tuyển của bạn.")}
+        actions={!isLoading && <span className="text-sm text-slate-500">{filteredData.length} {tx("kết quả")}</span>}
       />
 
       {!isLoading && applications.length > 0 && <StatsBar applications={applications} />}
@@ -216,7 +217,7 @@ const MyApplicationsPage = () => {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Tìm công ty, vị trí..."
+            placeholder={tx("Tìm công ty, vị trí...")}
             value={searchText}
             onChange={e => setSearchText(e.target.value)}
             className="field-input h-9 pl-9"
@@ -227,7 +228,7 @@ const MyApplicationsPage = () => {
       {error && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4" /> {error}</span>
-          <Button size="xs" variant="danger-outline" onClick={fetchApplications}>Thử lại</Button>
+          <Button size="xs" variant="danger-outline" onClick={fetchApplications}>{tx("Thử lại")}</Button>
         </div>
       )}
 
@@ -253,11 +254,11 @@ const MyApplicationsPage = () => {
               <div className="card border-dashed">
                 <EmptyState
                   icon={Inbox}
-                  title={isFiltered ? 'Không tìm thấy kết quả' : 'Chưa có đơn ứng tuyển'}
+                  title={isFiltered ? tx("Không tìm thấy kết quả") : tx("Chưa có đơn ứng tuyển")}
                   description={isFiltered
-                    ? 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để xem thêm kết quả.'
-                    : 'Hãy khám phá các cơ hội việc làm và nộp đơn ứng tuyển ngay hôm nay!'}
-                  action={!isFiltered && <Link to="/jobs" className={buttonClasses()}>Tìm việc làm</Link>}
+                    ? tx("Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để xem thêm kết quả.")
+                    : tx("Hãy khám phá các cơ hội việc làm và nộp đơn ứng tuyển ngay hôm nay!")}
+                  action={!isFiltered && <Link to="/jobs" className={buttonClasses()}>{tx("Tìm việc làm")}</Link>}
                 />
               </div>
             )}

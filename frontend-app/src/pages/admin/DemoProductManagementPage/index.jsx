@@ -3,12 +3,13 @@ import demoProductService from "../../../features/admin/demoProductService";
 import Button from "../../../components/common/Button";
 import Modal from "../../../components/common/Modal";
 import Input from "../../../components/common/Input";
+import { tx, locale } from "@/i18n";
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 const formatVND = (n) =>
-  (Number(n) || 0).toLocaleString("vi-VN", { maximumFractionDigits: 0 }) + " đ";
+  (Number(n) || 0).toLocaleString(locale, { maximumFractionDigits: 0 }) + tx(" đ");
 
 const initials = (name = "") =>
   name
@@ -87,7 +88,7 @@ export default function DemoProductManagementPage() {
       setProducts(data);
     } catch (error) {
       console.error("Lỗi khi tải danh sách:", error);
-      push("error", "Không thể tải danh sách sản phẩm.");
+      push("error", tx("Không thể tải danh sách sản phẩm."));
     } finally {
       setIsLoading(false);
     }
@@ -153,16 +154,16 @@ export default function DemoProductManagementPage() {
 
       if (isEditMode) {
         await demoProductService.updateProduct(formData.id, payload);
-        push("success", `Đã cập nhật "${payload.name}".`);
+        push("success", tx("Đã cập nhật \"{{v0}}\".", { v0: payload.name }));
       } else {
         await demoProductService.createProduct(payload);
-        push("success", `Đã thêm "${payload.name}".`);
+        push("success", tx("Đã thêm \"{{v0}}\".", { v0: payload.name }));
       }
 
       setIsModalOpen(false);
       fetchProducts();
     } catch (error) {
-      push("error", "Có lỗi xảy ra khi lưu dữ liệu!");
+      push("error", tx("Có lỗi xảy ra khi lưu dữ liệu!"));
     } finally {
       setIsSaving(false);
     }
@@ -174,11 +175,11 @@ export default function DemoProductManagementPage() {
     setIsDeleting(true);
     try {
       await demoProductService.deleteProduct(pendingDelete.id);
-      push("success", `Đã xóa "${pendingDelete.name}".`);
+      push("success", tx("Đã xóa \"{{v0}}\".", { v0: pendingDelete.name }));
       setPendingDelete(null);
       fetchProducts();
     } catch (error) {
-      push("error", "Lỗi khi xóa!");
+      push("error", tx("Lỗi khi xóa!"));
     } finally {
       setIsDeleting(false);
     }
@@ -209,13 +210,13 @@ export default function DemoProductManagementPage() {
               Demo
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-              Quản lý sản phẩm
+              {tx("Quản lý sản phẩm")}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Thêm, sửa và theo dõi kho hàng của bạn.
+              {tx("Thêm, sửa và theo dõi kho hàng của bạn.")}
             </p>
           </div>
-          <Button onClick={handleOpenCreateModal}>+ Thêm sản phẩm</Button>
+          <Button onClick={handleOpenCreateModal}>{tx("+ Thêm sản phẩm")}</Button>
         </div>
 
         {/* Stat cards */}
@@ -226,7 +227,7 @@ export default function DemoProductManagementPage() {
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500">
-                Tổng sản phẩm
+                {tx("Tổng sản phẩm")}
               </p>
               <p className="text-xl font-bold text-slate-900">
                 {products.length}
@@ -235,11 +236,11 @@ export default function DemoProductManagementPage() {
           </div>
           <div className="card flex items-center gap-4 p-5">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 font-bold">
-              đ
+              {tx("đ")}
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500">
-                Tổng giá trị kho
+                {tx("Tổng giá trị kho")}
               </p>
               <p className="text-xl font-bold text-slate-900 tabular-nums">
                 {formatVND(totalValue)}
@@ -254,14 +255,14 @@ export default function DemoProductManagementPage() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm sản phẩm..."
+              placeholder={tx("Tìm sản phẩm...")}
             />
           </div>
           <button
             onClick={() => setSortDesc((s) => !s)}
             className="self-start text-xs font-semibold text-slate-500 hover:text-slate-800"
           >
-            Sắp xếp theo giá: {sortDesc ? "giảm dần" : "tăng dần"}
+            {tx("Sắp xếp theo giá:")} {sortDesc ? tx("giảm dần") : tx("tăng dần")}
           </button>
         </div>
 
@@ -271,13 +272,13 @@ export default function DemoProductManagementPage() {
             <thead className="bg-slate-50/70">
               <tr>
                 <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Sản phẩm
+                  {tx("Sản phẩm")}
                 </th>
                 <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Giá bán
+                  {tx("Giá bán")}
                 </th>
                 <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Hành động
+                  {tx("Hành động")}
                 </th>
               </tr>
             </thead>
@@ -304,12 +305,12 @@ export default function DemoProductManagementPage() {
                   <td colSpan="3" className="px-6 py-16 text-center">
                     <p className="text-sm font-medium text-slate-700">
                       {query
-                        ? "Không tìm thấy sản phẩm phù hợp"
-                        : "Chưa có dữ liệu. Hãy thêm mới!"}
+                        ? tx("Không tìm thấy sản phẩm phù hợp")
+                        : tx("Chưa có dữ liệu. Hãy thêm mới!")}
                     </p>
                     {query && (
                       <p className="mt-0.5 text-sm text-slate-400">
-                        Thử một từ khóa khác.
+                        {tx("Thử một từ khóa khác.")}
                       </p>
                     )}
                   </td>
@@ -344,13 +345,13 @@ export default function DemoProductManagementPage() {
                           onClick={() => handleOpenEditModal(item)}
                           className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50"
                         >
-                          Sửa
+                          {tx("Sửa")}
                         </button>
                         <button
                           onClick={() => setPendingDelete(item)}
                           className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
                         >
-                          Xóa
+                          {tx("Xóa")}
                         </button>
                       </div>
                     </td>
@@ -366,7 +367,7 @@ export default function DemoProductManagementPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={isEditMode ? "Sửa sản phẩm" : "Thêm sản phẩm mới"}
+        title={isEditMode ? tx("Sửa sản phẩm") : tx("Thêm sản phẩm mới")}
         icon={
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 font-bold">
             {isEditMode ? "✎" : "+"}
@@ -377,20 +378,20 @@ export default function DemoProductManagementPage() {
           <div>
             <Input
               ref={nameInputRef}
-              label="Tên sản phẩm"
+              label={tx("Tên sản phẩm")}
               type="text"
               required
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              placeholder="VD: Bàn phím cơ"
+              placeholder={tx("VD: Bàn phím cơ")}
             />
           </div>
           <div>
             <Input
-              label="Giá bán"
-              hint="Đơn vị: nghìn VNĐ"
+              label={tx("Giá bán")}
+              hint={tx("Đơn vị: nghìn VNĐ")}
               type="number"
               required
               min="0"
@@ -399,7 +400,7 @@ export default function DemoProductManagementPage() {
               onChange={(e) =>
                 setFormData({ ...formData, price: e.target.value })
               }
-              placeholder="Nhập 1 cho 1.000 đ"
+              placeholder={tx("Nhập 1 cho 1.000 đ")}
             />
             {formData.price !== "" && (
               <p className="mt-1.5 text-xs font-medium text-brand-600">
@@ -413,14 +414,14 @@ export default function DemoProductManagementPage() {
               variant="outline"
               onClick={() => setIsModalOpen(false)}
             >
-              Hủy
+              {tx("Hủy")}
             </Button>
             <Button
               type="submit"
               disabled={!isFormChanged}
               isLoading={isSaving}
             >
-              Lưu dữ liệu
+              {tx("Lưu dữ liệu")}
             </Button>
           </div>
         </form>
@@ -430,7 +431,7 @@ export default function DemoProductManagementPage() {
       <Modal
         isOpen={!!pendingDelete}
         onClose={() => setPendingDelete(null)}
-        title="Xóa sản phẩm"
+        title={tx("Xóa sản phẩm")}
         icon={
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 font-bold">
             !
@@ -439,22 +440,22 @@ export default function DemoProductManagementPage() {
       >
         <div className="px-6 py-5">
           <p className="text-sm text-slate-600">
-            Bạn có chắc muốn xóa{" "}
+            {tx("Bạn có chắc muốn xóa")}{" "}
             <span className="font-semibold text-slate-900">
               "{pendingDelete?.name}"
             </span>
-            ? Hành động này không thể hoàn tác.
+            {tx("? Hành động này không thể hoàn tác.")}
           </p>
           <div className="mt-5 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
             <Button variant="outline" onClick={() => setPendingDelete(null)}>
-              Hủy
+              {tx("Hủy")}
             </Button>
             <Button
               variant="danger"
               isLoading={isDeleting}
               onClick={confirmDelete}
             >
-              Xóa sản phẩm
+              {tx("Xóa sản phẩm")}
             </Button>
           </div>
         </div>

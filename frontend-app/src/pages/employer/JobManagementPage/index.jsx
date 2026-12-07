@@ -6,6 +6,7 @@ import Button from '../../../components/common/Button';
 import Badge from '../../../components/common/Badge';
 import PageHeader from '../../../components/common/PageHeader';
 import { Plus } from 'lucide-react';
+import { tx, locale } from "@/i18n";
 
 export default function JobManagementPage() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function JobManagementPage() {
       setJobs(result.data?.content || []);
     } catch (error) {
       console.error('Lỗi khi tải danh sách tin:', error.response?.data || error.message);
-      showToast('Không thể tải danh sách tin tuyển dụng từ hệ thống.');
+      showToast(tx("Không thể tải danh sách tin tuyển dụng từ hệ thống."));
     } finally {
       setLoading(false);
     }
@@ -75,32 +76,32 @@ export default function JobManagementPage() {
   // Đóng tin tuyển dụng (trước đây gọi nhầm API cập nhật trạng thái ĐƠN ứng tuyển → lỗi 500)
   const handleStatusChange = async (jobId, newStatus) => {
     if (!companyId || newStatus !== 'CLOSED') return;
-    if (!window.confirm('Đóng tin này? Ứng viên sẽ không thể nộp hồ sơ nữa.')) return;
+    if (!window.confirm(tx("Đóng tin này? Ứng viên sẽ không thể nộp hồ sơ nữa."))) return;
     try {
       await employerService.closeJob(companyId, jobId);
-      showToast('Đã đóng tin tuyển dụng.');
+      showToast(tx("Đã đóng tin tuyển dụng."));
       loadJobs();
     } catch (error) {
       console.error('Lỗi khi đóng tin:', error);
-      showToast(error.response?.data?.message || 'Có lỗi xảy ra khi đóng tin.');
+      showToast(error.response?.data?.message || tx("Có lỗi xảy ra khi đóng tin."));
     }
   };
 
   const renderStatusBadge = (status) => {
     switch (status) {
-      case 'ACTIVE': return <Badge variant="success">Đang hiển thị</Badge>;
-      case 'PENDING': return <Badge variant="warning">Chờ duyệt</Badge>;
-      case 'CLOSED': return <Badge variant="danger">Đã đóng</Badge>;
+      case 'ACTIVE': return <Badge variant="success">{tx("Đang hiển thị")}</Badge>;
+      case 'PENDING': return <Badge variant="warning">{tx("Chờ duyệt")}</Badge>;
+      case 'CLOSED': return <Badge variant="danger">{tx("Đã đóng")}</Badge>;
       default: return <Badge variant="primary">{status}</Badge>;
     }
   };
 
   const formatWorkType = (type) => {
     switch (type) {
-      case 'FULL_TIME': return 'Toàn thời gian';
-      case 'PART_TIME': return 'Bán thời gian';
-      case 'INTERNSHIP': return 'Thực tập sinh';
-      case 'REMOTE': return 'Làm việc từ xa';
+      case 'FULL_TIME': return tx("Toàn thời gian");
+      case 'PART_TIME': return tx("Bán thời gian");
+      case 'INTERNSHIP': return tx("Thực tập sinh");
+      case 'REMOTE': return tx("Làm việc từ xa");
       default: return type;
     }
   };
@@ -122,11 +123,11 @@ export default function JobManagementPage() {
         
         <PageHeader
           className="mb-6"
-          title="Tin tuyển dụng"
-          description="Theo dõi trạng thái hiển thị và hồ sơ ứng tuyển của các vị trí."
+          title={tx("Tin tuyển dụng")}
+          description={tx("Theo dõi trạng thái hiển thị và hồ sơ ứng tuyển của các vị trí.")}
           actions={
             <Button onClick={() => navigate('/employer/jobs/create')}>
-              <Plus className="h-4 w-4" /> Đăng tin mới
+              <Plus className="h-4 w-4" /> {tx("Đăng tin mới")}
             </Button>
           }
         />
@@ -168,9 +169,9 @@ export default function JobManagementPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </div>
-            <p className="text-slate-500 font-medium mb-4">Doanh nghiệp của bạn chưa đăng tin tuyển dụng nào.</p>
+            <p className="text-slate-500 font-medium mb-4">{tx("Doanh nghiệp của bạn chưa đăng tin tuyển dụng nào.")}</p>
             <Button onClick={() => navigate('/employer/jobs/create')} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors">
-              Tạo bài đăng đầu tiên
+              {tx("Tạo bài đăng đầu tiên")}
             </Button>
           </div>
         ) : (
@@ -179,11 +180,11 @@ export default function JobManagementPage() {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50/70 border-b border-slate-100">
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-2/5">Vị trí tuyển dụng</th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28">Trạng thái</th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-32">Hạn nộp hồ sơ</th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-center w-28">Hồ sơ đã nhận</th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-right w-36">Thao tác</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-2/5">{tx("Vị trí tuyển dụng")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28">{tx("Trạng thái")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-32">{tx("Hạn nộp hồ sơ")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-center w-28">{tx("Hồ sơ đã nhận")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-right w-36">{tx("Thao tác")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -206,7 +207,7 @@ export default function JobManagementPage() {
                       {renderStatusBadge(job.status)}
                     </td>
                     <td className="p-4 text-slate-500 font-medium">
-                      {job.expiresAt ? new Date(job.expiresAt).toLocaleDateString('vi-VN') : 'Không giới hạn'}
+                      {job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Không giới hạn")}
                     </td>
                     <td className="p-4 text-center">
                       <Link 
@@ -222,7 +223,7 @@ export default function JobManagementPage() {
                           to={`/employer/jobs/edit/${job.id}`} 
                           className="text-slate-600 hover:text-brand-600 font-semibold text-xs transition-colors"
                         >
-                          Chỉnh sửa
+                          {tx("Chỉnh sửa")}
                         </Link>
                         
                         {/* Chỉ hiện nút Đóng tin nếu trạng thái là ACTIVE */}
@@ -231,7 +232,7 @@ export default function JobManagementPage() {
                             onClick={() => handleStatusChange(job.id, 'CLOSED')}
                             className="text-slate-400 hover:text-red-600 font-semibold text-xs transition-colors"
                           >
-                            Đóng tin
+                            {tx("Đóng tin")}
                           </button>
                         )}
                       </div>

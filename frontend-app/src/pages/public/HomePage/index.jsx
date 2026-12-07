@@ -11,38 +11,39 @@ import Button, { buttonClasses } from '../../../components/common/Button';
 import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
+import { tx } from "@/i18n";
 
-const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Kế toán', 'Kinh doanh'];
+const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', tx("Kế toán"), 'Kinh doanh'];
 
 // Ngành nghề: bấm vào sẽ tìm việc theo từ khoá tương ứng
 const CATEGORIES = [
-  { icon: Code2, label: 'Công nghệ thông tin', keyword: 'Developer' },
-  { icon: Megaphone, label: 'Marketing & Truyền thông', keyword: 'Marketing' },
-  { icon: Palette, label: 'Thiết kế & Sáng tạo', keyword: 'Designer' },
-  { icon: Landmark, label: 'Tài chính & Kế toán', keyword: 'Kế toán' },
-  { icon: ShoppingBag, label: 'Kinh doanh & Bán hàng', keyword: 'Kinh doanh' },
-  { icon: Wrench, label: 'Kỹ thuật & Sản xuất', keyword: 'Kỹ thuật' },
-  { icon: HeartPulse, label: 'Y tế & Chăm sóc sức khỏe', keyword: 'Y tế' },
-  { icon: GraduationCap, label: 'Giáo dục & Đào tạo', keyword: 'Giáo dục' },
+  { icon: Code2, label: tx("Công nghệ thông tin"), keyword: 'Developer' },
+  { icon: Megaphone, label: tx("Marketing & Truyền thông"), keyword: 'Marketing' },
+  { icon: Palette, label: tx("Thiết kế & Sáng tạo"), keyword: 'Designer' },
+  { icon: Landmark, label: tx("Tài chính & Kế toán"), keyword: tx("Kế toán") },
+  { icon: ShoppingBag, label: tx("Kinh doanh & Bán hàng"), keyword: 'Kinh doanh' },
+  { icon: Wrench, label: tx("Kỹ thuật & Sản xuất"), keyword: tx("Kỹ thuật") },
+  { icon: HeartPulse, label: tx("Y tế & Chăm sóc sức khỏe"), keyword: tx("Y tế") },
+  { icon: GraduationCap, label: tx("Giáo dục & Đào tạo"), keyword: tx("Giáo dục") },
 ];
 
 const STEPS = [
-  { icon: UserRound, title: 'Tạo hồ sơ', desc: 'Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.' },
-  { icon: Target, title: 'Xem mức độ phù hợp', desc: 'AI chấm điểm hồ sơ của bạn với từng tin tuyển dụng và chỉ ra kỹ năng còn thiếu.' },
-  { icon: Send, title: 'Ứng tuyển & theo dõi', desc: 'Nộp CV trong vài giây và theo dõi trạng thái đơn ngay trên bảng điều khiển.' },
+  { icon: UserRound, title: tx("Tạo hồ sơ"), desc: tx("Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.") },
+  { icon: Target, title: tx("Xem mức độ phù hợp"), desc: tx("AI chấm điểm hồ sơ của bạn với từng tin tuyển dụng và chỉ ra kỹ năng còn thiếu.") },
+  { icon: Send, title: tx("Ứng tuyển & theo dõi"), desc: tx("Nộp CV trong vài giây và theo dõi trạng thái đơn ngay trên bảng điều khiển.") },
 ];
 
 const AI_FEATURES = [
-  { icon: Target, title: 'Chấm điểm CV – JD', desc: 'So sánh nội dung, kỹ năng và kinh nghiệm để ra điểm phù hợp 0–100.' },
-  { icon: Wand2, title: 'Trợ lý sửa hồ sơ', desc: 'Gợi ý viết lại phần giới thiệu, kinh nghiệm, dự án sát với yêu cầu công việc.' },
-  { icon: FileText, title: 'Trình tạo CV', desc: 'Kéo thả khối nội dung, chọn mẫu và xuất PDF chuẩn A4.' },
+  { icon: Target, title: tx("Chấm điểm CV – JD"), desc: tx("So sánh nội dung, kỹ năng và kinh nghiệm để ra điểm phù hợp 0–100.") },
+  { icon: Wand2, title: tx("Trợ lý sửa hồ sơ"), desc: tx("Gợi ý viết lại phần giới thiệu, kinh nghiệm, dự án sát với yêu cầu công việc.") },
+  { icon: FileText, title: tx("Trình tạo CV"), desc: tx("Kéo thả khối nội dung, chọn mẫu và xuất PDF chuẩn A4.") },
 ];
 
 const EMPLOYER_POINTS = [
-  'Đăng tin và quản lý trạng thái tuyển dụng tập trung',
-  'Xếp hạng hồ sơ ứng tuyển theo điểm phù hợp từ AI',
-  'Tìm kiếm ứng viên theo kỹ năng',
-  'Xem CV và hồ sơ chi tiết của ứng viên',
+  tx("Đăng tin và quản lý trạng thái tuyển dụng tập trung"),
+  tx("Xếp hạng hồ sơ ứng tuyển theo điểm phù hợp từ AI"),
+  tx("Tìm kiếm ứng viên theo kỹ năng"),
+  tx("Xem CV và hồ sơ chi tiết của ứng viên"),
 ];
 
 function SectionHeading({ eyebrow, title, description, align = 'center' }) {
@@ -104,13 +105,13 @@ export default function HomePage() {
 
         <div className="page-container relative py-16 text-center sm:py-24">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 shadow-xs">
-            <Sparkles className="h-3.5 w-3.5" /> Chấm điểm mức độ phù hợp CV bằng AI
+            <Sparkles className="h-3.5 w-3.5" /> {tx("Chấm điểm mức độ phù hợp CV bằng AI")}
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
-            Tìm công việc <span className="text-brand-600">thật sự phù hợp</span> với bạn
+            {tx("Tìm công việc")} <span className="text-brand-600">{tx("thật sự phù hợp")}</span> {tx("với bạn")}
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-500 sm:text-lg">
-            Worklify kết nối ứng viên với doanh nghiệp đã xác minh, và cho bạn biết hồ sơ khớp bao nhiêu với từng vị trí trước khi ứng tuyển.
+            {tx("Worklify kết nối ứng viên với doanh nghiệp đã xác minh, và cho bạn biết hồ sơ khớp bao nhiêu với từng vị trí trước khi ứng tuyển.")}
           </p>
 
           <form
@@ -121,7 +122,7 @@ export default function HomePage() {
               <Search className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"
-                placeholder="Chức danh, kỹ năng hoặc công ty..."
+                placeholder={tx("Chức danh, kỹ năng hoặc công ty...")}
                 value={searchParams.keyword}
                 onChange={(e) => setSearchParams((p) => ({ ...p, keyword: e.target.value }))}
                 className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
@@ -132,19 +133,19 @@ export default function HomePage() {
               <MapPin className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"
-                placeholder="Địa điểm"
+                placeholder={tx("Địa điểm")}
                 value={searchParams.location}
                 onChange={(e) => setSearchParams((p) => ({ ...p, location: e.target.value }))}
                 className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
               />
             </label>
             <Button type="submit" size="lg" className="w-full md:w-auto">
-              <Search className="h-4 w-4" /> Tìm kiếm
+              <Search className="h-4 w-4" /> {tx("Tìm kiếm")}
             </Button>
           </form>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-slate-400">Phổ biến:</span>
+            <span className="text-slate-400">{tx("Phổ biến:")}</span>
             {POPULAR_KEYWORDS.map((k) => (
               <button
                 key={k}
@@ -160,11 +161,11 @@ export default function HomePage() {
           <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white/70 py-4 backdrop-blur-sm">
             <div>
               <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.jobs ?? '—'}</dd>
-              <dt className="mt-0.5 text-xs text-slate-500">Việc làm đang mở</dt>
+              <dt className="mt-0.5 text-xs text-slate-500">{tx("Việc làm đang mở")}</dt>
             </div>
             <div>
               <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.companies ?? '—'}</dd>
-              <dt className="mt-0.5 text-xs text-slate-500">Doanh nghiệp đang tuyển</dt>
+              <dt className="mt-0.5 text-xs text-slate-500">{tx("Doanh nghiệp đang tuyển")}</dt>
             </div>
           </dl>
         </div>
@@ -173,9 +174,9 @@ export default function HomePage() {
       {/* ── VIỆC LÀM MỚI NHẤT ─────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading eyebrow="Việc làm" title="Việc làm mới nhất" align="left" />
+          <SectionHeading eyebrow={tx("Việc làm")} title={tx("Việc làm mới nhất")} align="left" />
           <Link to="/jobs" className={buttonClasses({ variant: 'outline' })}>
-            Xem tất cả <ArrowRight className="h-4 w-4" />
+            {tx("Xem tất cả")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -201,10 +202,10 @@ export default function HomePage() {
                   </div>
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-slate-500">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                      <Wallet className="h-3.5 w-3.5" /> {job.salaryRange || 'Thỏa thuận'}
+                      <Wallet className="h-3.5 w-3.5" /> {job.salaryRange || tx("Thỏa thuận")}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" /> {job.location || 'Toàn quốc'}
+                      <MapPin className="h-3.5 w-3.5 text-slate-400" /> {job.location || tx("Toàn quốc")}
                     </span>
                   </div>
                 </Link>
@@ -212,7 +213,7 @@ export default function HomePage() {
         </div>
         {!isLoadingJobs && latestJobs.length === 0 && (
           <div className="card mt-8 p-10 text-center text-sm text-slate-500">
-            <Briefcase className="mx-auto mb-3 h-6 w-6 text-slate-300" /> Chưa có tin tuyển dụng nào.
+            <Briefcase className="mx-auto mb-3 h-6 w-6 text-slate-300" /> {tx("Chưa có tin tuyển dụng nào.")}
           </div>
         )}
       </section>
@@ -221,9 +222,9 @@ export default function HomePage() {
       <section className="border-y border-slate-200 bg-white">
         <div className="page-container py-16 sm:py-20">
           <SectionHeading
-            eyebrow="Ngành nghề"
-            title="Khám phá theo lĩnh vực"
-            description="Chọn một lĩnh vực để xem các vị trí đang tuyển."
+            eyebrow={tx("Ngành nghề")}
+            title={tx("Khám phá theo lĩnh vực")}
+            description={tx("Chọn một lĩnh vực để xem các vị trí đang tuyển.")}
           />
           <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {CATEGORIES.map(({ icon: Icon, label, keyword }) => (
@@ -245,7 +246,7 @@ export default function HomePage() {
 
       {/* ── QUY TRÌNH ─────────────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
-        <SectionHeading eyebrow="Quy trình" title="Bắt đầu chỉ trong 3 bước" />
+        <SectionHeading eyebrow={tx("Quy trình")} title={tx("Bắt đầu chỉ trong 3 bước")} />
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, desc }, i) => (
             <li key={title} className="card relative p-6">
@@ -268,13 +269,13 @@ export default function HomePage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">Worklify AI</p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              Biết trước hồ sơ khớp bao nhiêu — và cách cải thiện
+              {tx("Biết trước hồ sơ khớp bao nhiêu — và cách cải thiện")}
             </h2>
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-400">
-              Mô hình AI đọc hồ sơ online của bạn và mô tả công việc, chấm điểm từng thành phần rồi gợi ý chỉnh sửa dựa trên chính thông tin bạn đã khai báo.
+              {tx("Mô hình AI đọc hồ sơ online của bạn và mô tả công việc, chấm điểm từng thành phần rồi gợi ý chỉnh sửa dựa trên chính thông tin bạn đã khai báo.")}
             </p>
             <Link to="/auth/register" className={buttonClasses({ size: 'lg', className: 'mt-8 bg-white text-slate-900 hover:bg-slate-100' })}>
-              Tạo tài khoản miễn phí <ArrowRight className="h-4 w-4" />
+              {tx("Tạo tài khoản miễn phí")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid gap-3">
@@ -298,9 +299,9 @@ export default function HomePage() {
         <div className="card grid items-center gap-10 overflow-hidden p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <SectionHeading
-              eyebrow="Nhà tuyển dụng"
-              title="Tìm đúng người, nhanh hơn"
-              description="Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất."
+              eyebrow={tx("Nhà tuyển dụng")}
+              title={tx("Tìm đúng người, nhanh hơn")}
+              description={tx("Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất.")}
               align="left"
             />
             <ul className="mt-6 space-y-2.5">
@@ -312,17 +313,17 @@ export default function HomePage() {
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/auth/register?role=employer" className={buttonClasses({ size: 'lg' })}>
-                Đăng tin tuyển dụng <ArrowRight className="h-4 w-4" />
+                {tx("Đăng tin tuyển dụng")} <ArrowRight className="h-4 w-4" />
               </Link>
               <Link to="/companies" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-                <Building2 className="h-4 w-4" /> Xem các công ty
+                <Building2 className="h-4 w-4" /> {tx("Xem các công ty")}
               </Link>
             </div>
           </div>
           <div className="hidden rounded-xl border border-slate-200 bg-slate-50 p-5 lg:block">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Hồ sơ ứng tuyển · xếp theo AI</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tx("Hồ sơ ứng tuyển · xếp theo AI")}</p>
             <ul className="mt-4 space-y-2">
-              {[['Ứng viên A', 86], ['Ứng viên B', 72], ['Ứng viên C', 48]].map(([name, score]) => (
+              {[[tx("Ứng viên A"), 86], [tx("Ứng viên B"), 72], [tx("Ứng viên C"), 48]].map(([name, score]) => (
                 <li key={name} className="card flex items-center gap-3 px-3 py-2.5">
                   <Avatar name={name.slice(-1)} size="sm" />
                   <span className="flex-1 text-sm font-medium text-slate-800">{name}</span>

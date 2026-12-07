@@ -13,22 +13,23 @@
 
 import React, { useRef } from 'react';
 import Input from '../common/Input';
+import { tx } from "@/i18n";
 
 // ────────────────────────────────────────────────────────────────────────────
 // CONSTANTS
 // ────────────────────────────────────────────────────────────────────────────
 
-export const SKILL_LEVELS = ['Cơ bản', 'Trung bình', 'Thành thạo', 'Chuyên gia'];
+export const SKILL_LEVELS = ["Cơ bản", "Trung bình", "Thành thạo", "Chuyên gia"];
 
 export const SKILL_CATEGORIES = [
-  'Lập trình',
-  'Thiết kế',
-  'Quản lý',
-  'Ngôn ngữ',
-  'Phân tích dữ liệu',
+  "Lập trình",
+  "Thiết kế",
+  "Quản lý",
+  "Ngôn ngữ",
+  "Phân tích dữ liệu",
   'DevOps',
   'Kinh doanh',
-  'Khác',
+  "Khác",
 ];
 
 export const LEVEL_STYLES = {
@@ -49,12 +50,12 @@ export const LEVEL_STYLES = {
 export const makeSkillBlock = (overrides = {}) => ({
   id:    `block-skill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
   type:  'SKILLS',
-  title: 'Kỹ năng mới',
+  title: tx("Kỹ năng mới"),
   color: '#f0f9ff',
   data: {
     skillName:   '',
-    level:       'Trung bình',
-    category:    'Lập trình',
+    level:       "Trung bình",
+    category:    "Lập trình",
     description: '',
   },
   ...overrides,
@@ -67,7 +68,7 @@ export const makeSkillBlock = (overrides = {}) => ({
 export const makeProfileBlock = (profileData = {}) => ({
   id:    'block-profile',
   type:  'PROFILE',
-  title: 'Thông tin cá nhân',
+  title: tx("Thông tin cá nhân"),
   color: '#ffffff',
   data: {
     fullName: profileData.fullName || '',
@@ -88,12 +89,12 @@ export const mapApiSkillsToBlocks = (skillsData = []) =>
   skillsData.map((s, index) => ({
     id:    `block-skill-${s.id || Date.now()}-${index}`,
     type:  'SKILLS',
-    title: s.skillName || 'Kỹ năng',
+    title: s.skillName || tx("Kỹ năng"),
     color: '#f0f9ff',
     data: {
       skillName:   s.skillName   || '',
-      level:       s.level       || 'Trung bình',
-      category:    s.category    || 'Lập trình',
+      level:       s.level       || "Trung bình",
+      category:    s.category    || tx("Lập trình"),
       description: s.description || '',
       remoteId:    s.id,
     },
@@ -163,7 +164,7 @@ export const useBlockEditor = (activeBlockId, setBlocks, setActiveBlockId, setTo
     setBlocks(prev =>
       prev.map(b =>
         b.id === activeBlockId
-          ? { ...b, title: value || 'Kỹ năng mới', data: { ...b.data, skillName: value } }
+          ? { ...b, title: value || tx("Kỹ năng mới"), data: { ...b.data, skillName: value } }
           : b
       )
     );
@@ -178,12 +179,12 @@ export const useBlockEditor = (activeBlockId, setBlocks, setActiveBlockId, setTo
   /** Xoá block (không cho xoá block profile hoặc khi chỉ còn 1 skill) */
   const handleDeleteBlock = (idToDelete, blocks) => {
     if (idToDelete === 'block-profile') {
-      setToast({ show: true, type: 'error', message: 'Không thể xóa khối Thông tin cá nhân.' });
+      setToast({ show: true, type: 'error', message: tx("Không thể xóa khối Thông tin cá nhân.") });
       return;
     }
     const skillBlocks = blocks.filter(b => b.type === 'SKILLS');
     if (skillBlocks.length <= 1) {
-      setToast({ show: true, type: 'error', message: 'Cần ít nhất một kỹ năng trong hồ sơ.' });
+      setToast({ show: true, type: 'error', message: tx("Cần ít nhất một kỹ năng trong hồ sơ.") });
       return;
     }
     setBlocks(prev => prev.filter(b => b.id !== idToDelete));
@@ -236,7 +237,7 @@ export const SectionLabel = ({ children }) => (
 );
 
 /** Spinner loading có text tuỳ chỉnh */
-export const LoadingSpinner = ({ text = 'Đang tải dữ liệu...' }) => (
+export const LoadingSpinner = ({ text = tx("Đang tải dữ liệu...") }) => (
   <div className="flex items-center justify-center py-20 gap-3 text-slate-400">
     <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -292,15 +293,15 @@ export const ProfileBlockCard = ({ profileBlock, activeBlockId, onSelect }) => {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-3 text-sm">
-          <ProfileField label="Họ và tên"  value={profileBlock.data.fullName} highlight />
-          <ProfileField label="Điện thoại" value={profileBlock.data.phone} />
+          <ProfileField label={tx("Họ và tên")}  value={profileBlock.data.fullName} highlight />
+          <ProfileField label={tx("Điện thoại")} value={profileBlock.data.phone} />
           <ProfileField label="Email"       value={profileBlock.data.email} />
-          <ProfileField label="Giới tính"  value={profileBlock.data.gender} />
-          <ProfileField label="Ngày sinh"  value={profileBlock.data.dob} />
-          <ProfileField label="Địa chỉ"    value={profileBlock.data.address} />
+          <ProfileField label={tx("Giới tính")}  value={tx(profileBlock.data.gender || "")} />
+          <ProfileField label={tx("Ngày sinh")}  value={profileBlock.data.dob} />
+          <ProfileField label={tx("Địa chỉ")}    value={profileBlock.data.address} />
           {profileBlock.data.summary && (
             <div className="col-span-2 md:col-span-3">
-              <span className="text-xs text-slate-400 font-medium">Giới thiệu bản thân</span>
+              <span className="text-xs text-slate-400 font-medium">{tx("Giới thiệu bản thân")}</span>
               <p className="text-slate-700 mt-0.5 leading-relaxed line-clamp-2">
                 {profileBlock.data.summary}
               </p>
@@ -362,12 +363,12 @@ export const SkillBlockCard = ({
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-bold text-slate-800 truncate">
                 {block.data.skillName || (
-                  <span className="text-slate-400 italic font-normal">Chưa đặt tên...</span>
+                  <span className="text-slate-400 italic font-normal">{tx("Chưa đặt tên...")}</span>
                 )}
               </h3>
               <span className={`text-xs border px-2 py-0.5 rounded-full font-medium
                 ${LEVEL_STYLES[block.data.level] || LEVEL_STYLES['Trung bình']}`}>
-                {block.data.level}
+                {tx(block.data.level || "")}
               </span>
               <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
                 {block.data.category}
@@ -397,13 +398,13 @@ export const SkillBlockCard = ({
  */
 export const ProfileEditorPanel = ({ data, handleDataChange }) => (
   <>
-    <SectionLabel>Thông tin liên hệ</SectionLabel>
+    <SectionLabel>{tx("Thông tin liên hệ")}</SectionLabel>
 
     <Input
-      label="Họ và tên *"
+      label={tx("Họ và tên *")}
       value={data.fullName}
       onChange={(e) => handleDataChange('fullName', e.target.value)}
-      placeholder="Nguyễn Văn A"
+      placeholder={tx("Nguyễn Văn A")}
     />
     <Input
       label="Email"
@@ -413,7 +414,7 @@ export const ProfileEditorPanel = ({ data, handleDataChange }) => (
       placeholder="email@example.com"
     />
     <Input
-      label="Số điện thoại"
+      label={tx("Số điện thoại")}
       value={data.phone}
       onChange={(e) => handleDataChange('phone', e.target.value)}
       placeholder="0912 345 678"
@@ -421,21 +422,21 @@ export const ProfileEditorPanel = ({ data, handleDataChange }) => (
 
     <div className="flex gap-3">
       <div className="flex-1">
-        <label className="block text-sm font-medium text-slate-700 mb-1">Giới tính</label>
+        <label className="block text-sm font-medium text-slate-700 mb-1">{tx("Giới tính")}</label>
         <select
           value={data.gender}
           onChange={(e) => handleDataChange('gender', e.target.value)}
           className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
             outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-white"
         >
-          <option>Nam</option>
-          <option>Nữ</option>
-          <option>Khác</option>
+          <option value="Nam">{tx("Nam")}</option>
+          <option value="Nữ">{tx("Nữ")}</option>
+          <option value="Khác">{tx("Khác")}</option>
         </select>
       </div>
       <div className="flex-1">
         <Input
-          label="Ngày sinh"
+          label={tx("Ngày sinh")}
           type="date"
           value={data.dob}
           onChange={(e) => handleDataChange('dob', e.target.value)}
@@ -444,21 +445,21 @@ export const ProfileEditorPanel = ({ data, handleDataChange }) => (
     </div>
 
     <Input
-      label="Địa chỉ"
+      label={tx("Địa chỉ")}
       value={data.address}
       onChange={(e) => handleDataChange('address', e.target.value)}
-      placeholder="Quận 1, TP. Hồ Chí Minh"
+      placeholder={tx("Quận 1, TP. Hồ Chí Minh")}
     />
 
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-1">
-        Giới thiệu bản thân
+        {tx("Giới thiệu bản thân")}
       </label>
       <textarea
         rows={4}
         value={data.summary}
         onChange={(e) => handleDataChange('summary', e.target.value)}
-        placeholder="Tóm tắt ngắn về bản thân, kinh nghiệm và mục tiêu nghề nghiệp..."
+        placeholder={tx("Tóm tắt ngắn về bản thân, kinh nghiệm và mục tiêu nghề nghiệp...")}
         className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
           outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 resize-none"
       />
@@ -484,33 +485,33 @@ export const SkillEditorPanel = ({
   showColorPicker = true,
 }) => (
   <>
-    <SectionLabel>Thông tin kỹ năng</SectionLabel>
+    <SectionLabel>{tx("Thông tin kỹ năng")}</SectionLabel>
 
     <Input
-      label="Tên kỹ năng *"
+      label={tx("Tên kỹ năng *")}
       value={data.skillName}
       onChange={(e) => handleSkillNameChange(e.target.value)}
-      placeholder="VD: ReactJS, Quản lý dự án, Python..."
+      placeholder={tx("VD: ReactJS, Quản lý dự án, Python...")}
     />
 
     <div>
-      <label className="block text-sm font-medium text-slate-700 mb-1">Danh mục</label>
+      <label className="block text-sm font-medium text-slate-700 mb-1">{tx("Danh mục")}</label>
       <select
         value={data.category}
         onChange={(e) => handleDataChange('category', e.target.value)}
         className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
           outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-white"
       >
-        {SKILL_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        {SKILL_CATEGORIES.map(c => <option key={c} value={c}>{tx(c)}</option>)}
       </select>
     </div>
 
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-2">
-        Trình độ
+        {tx("Trình độ")}
         <span className={`ml-2 text-xs border px-2 py-0.5 rounded-full font-medium
           ${LEVEL_STYLES[data.level]}`}>
-          {data.level}
+          {tx(data.level || "")}
         </span>
       </label>
       <div className="grid grid-cols-2 gap-2">
@@ -524,7 +525,7 @@ export const SkillEditorPanel = ({
                 : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300 hover:bg-brand-50'
               }`}
           >
-            {lv}
+            {tx(lv)}
           </button>
         ))}
       </div>
@@ -533,13 +534,13 @@ export const SkillEditorPanel = ({
 
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-1">
-        Mô tả (tùy chọn)
+        {tx("Mô tả (tùy chọn)")}
       </label>
       <textarea
         rows={3}
         value={data.description}
         onChange={(e) => handleDataChange('description', e.target.value)}
-        placeholder="Mô tả kinh nghiệm, dự án liên quan đến kỹ năng này..."
+        placeholder={tx("Mô tả kinh nghiệm, dự án liên quan đến kỹ năng này...")}
         className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
           outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 resize-none"
       />
@@ -547,7 +548,7 @@ export const SkillEditorPanel = ({
 
     {showColorPicker && (
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Màu nền</label>
+        <label className="block text-sm font-medium text-slate-700 mb-1">{tx("Màu nền")}</label>
         <div className="flex items-center gap-3">
           <input
             type="color"

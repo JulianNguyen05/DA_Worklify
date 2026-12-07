@@ -3,6 +3,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, rectSortingStrategy } from '@dnd-kit/sortable';
 import { ArrowUp, ArrowDown, Trash2, Plus } from 'lucide-react';
 import DraggableItem from './DraggableItem';
+import { tx } from "@/i18n";
 
 const getColumnWidths = (ratio) => {
   switch (ratio) {
@@ -57,7 +58,7 @@ const LayoutSidebar = ({ layout, onChangeRatio, primaryColor, onAddRow, onDelete
   return (
     <div className="p-5">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="font-bold text-lg text-slate-800">Tùy chỉnh bố cục</h3>
+        <h3 className="font-bold text-lg text-slate-800">{tx("Tùy chỉnh bố cục")}</h3>
       </div>
       
       <div className="space-y-4 mb-6">
@@ -83,7 +84,7 @@ const LayoutSidebar = ({ layout, onChangeRatio, primaryColor, onAddRow, onDelete
           style={{ borderColor: primaryColor, color: primaryColor }}
         >
           <Plus size={16} /> 
-          <span className="text-sm font-semibold">Thêm hàng mới</span>
+          <span className="text-sm font-semibold">{tx("Thêm hàng mới")}</span>
         </button>
       </div>
 
@@ -102,13 +103,13 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
         
         {/* TÊN HÀNG & THANH CÔNG CỤ (Lên/Xuống/Xóa) */}
         <div className="flex items-center gap-3">
-          <span className="font-bold text-sm text-slate-700">Hàng {rowIndex + 1}</span>
+          <span className="font-bold text-sm text-slate-700">{tx("Hàng")} {rowIndex + 1}</span>
           <div className="flex bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
             <button 
               onClick={() => onMoveRow(rowIndex, 'up')} 
               disabled={rowIndex === 0} 
               className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-white transition-colors border-r border-slate-200"
-              title="Di chuyển lên"
+              title={tx("Di chuyển lên")}
             >
               <ArrowUp size={13}/>
             </button>
@@ -116,14 +117,14 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
               onClick={() => onMoveRow(rowIndex, 'down')} 
               disabled={isLastRow} 
               className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-white transition-colors border-r border-slate-200"
-              title="Di chuyển xuống"
+              title={tx("Di chuyển xuống")}
             >
               <ArrowDown size={13}/>
             </button>
             <button 
               onClick={() => onDeleteRow(row.id)} 
               className="p-1 hover:bg-red-50 text-red-500 transition-colors"
-              title="Xóa hàng này"
+              title={tx("Xóa hàng này")}
             >
               <Trash2 size={13}/>
             </button>
@@ -135,23 +136,23 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
           onChange={(e) => onChangeRatio(row.id, e.target.value)}
           className="text-xs border border-slate-300 p-1.5 rounded-md bg-white text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
         >
-          <option value="10-90">2 cột (10-90)</option>
-          <option value="20-80">2 cột (20-80)</option>
-          <option value="30-70">2 cột (30-70)</option>
-          <option value="40-60">2 cột (40-60)</option>
-          <option value="50-50">2 cột (50-50)</option>
-          <option value="60-40">2 cột (60-40)</option>
-          <option value="70-30">2 cột (70-30)</option>
-          <option value="80-20">2 cột (80-20)</option>
-          <option value="90-10">2 cột (90-10)</option>
-          <option value="100-0">1 cột (100%)</option>
+          <option value="10-90">{tx("2 cột (10-90)")}</option>
+          <option value="20-80">{tx("2 cột (20-80)")}</option>
+          <option value="30-70">{tx("2 cột (30-70)")}</option>
+          <option value="40-60">{tx("2 cột (40-60)")}</option>
+          <option value="50-50">{tx("2 cột (50-50)")}</option>
+          <option value="60-40">{tx("2 cột (60-40)")}</option>
+          <option value="70-30">{tx("2 cột (70-30)")}</option>
+          <option value="80-20">{tx("2 cột (80-20)")}</option>
+          <option value="90-10">{tx("2 cột (90-10)")}</option>
+          <option value="100-0">{tx("1 cột (100%)")}</option>
         </select>
       </div>
 
       <div className="flex flex-row w-full gap-2 items-start">
-        <DroppableColumn rowId={row.id} column="left" items={row.leftItems} primaryColor={primaryColor} label="Cột trái" width={widths.left} />
+        <DroppableColumn rowId={row.id} column="left" items={row.leftItems} primaryColor={primaryColor} label={tx("Cột trái")} width={widths.left} />
         {hasRightCol && (
-          <DroppableColumn rowId={row.id} column="right" items={row.rightItems} primaryColor={primaryColor} label="Cột phải" width={widths.right} />
+          <DroppableColumn rowId={row.id} column="right" items={row.rightItems} primaryColor={primaryColor} label={tx("Cột phải")} width={widths.right} />
         )}
       </div>
     </div>
@@ -175,7 +176,7 @@ const DroppableColumn = ({ rowId, column, items, primaryColor, label, width }) =
           {items.length > 0 ? (
             items.map(itemId => <DraggableItem key={itemId} id={`item-${itemId}`} itemId={itemId} primaryColor={primaryColor} />)
           ) : (
-            <div className="text-[10px] text-slate-400 italic py-6 text-center">Kéo thả vào đây</div>
+            <div className="text-[10px] text-slate-400 italic py-6 text-center">{tx("Kéo thả vào đây")}</div>
           )}
         </div>
       </SortableContext>
@@ -189,7 +190,7 @@ const UnusedItemsPool = ({ items, primaryColor }) => {
 
   return (
     <div className="mt-4 pt-6 border-t border-dashed border-slate-300">
-      <h4 className="font-bold text-sm text-slate-500 mb-3 uppercase">Mục chưa sử dụng</h4>
+      <h4 className="font-bold text-sm text-slate-500 mb-3 uppercase">{tx("Mục chưa sử dụng")}</h4>
       <div
         ref={setNodeRef}
         className={`p-3 min-h-[100px] border-2 rounded-xl transition-all ${isOver ? 'border-dashed' : 'border-slate-200'} bg-white`}
@@ -200,7 +201,7 @@ const UnusedItemsPool = ({ items, primaryColor }) => {
             {items.length > 0 ? (
               items.map(itemId => <DraggableItem key={itemId} id={`unused-${itemId}`} itemId={itemId} primaryColor={primaryColor} variant="unused" />)
             ) : (
-              <div className="text-xs text-slate-400 italic w-full text-center py-4">Tất cả mục đều đang sử dụng</div>
+              <div className="text-xs text-slate-400 italic w-full text-center py-4">{tx("Tất cả mục đều đang sử dụng")}</div>
             )}
           </div>
         </SortableContext>

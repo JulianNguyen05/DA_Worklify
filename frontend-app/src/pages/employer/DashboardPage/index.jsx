@@ -14,13 +14,14 @@ import Avatar from '../../../components/common/Avatar';
 import { PageLoader } from '../../../components/common/Spinner';
 import Button, { buttonClasses } from '../../../components/common/Button';
 import { JobStatusBadge, AppStatusBadge } from '../../../components/shared/StatusBadges';
+import { tx, locale } from "@/i18n";
 
 const formatWorkType = (type) => {
   switch (type) {
-    case 'FULL_TIME': return 'Toàn thời gian';
-    case 'PART_TIME': return 'Bán thời gian';
-    case 'INTERNSHIP': return 'Thực tập sinh';
-    case 'REMOTE': return 'Làm việc từ xa';
+    case 'FULL_TIME': return tx("Toàn thời gian");
+    case 'PART_TIME': return tx("Bán thời gian");
+    case 'INTERNSHIP': return tx("Thực tập sinh");
+    case 'REMOTE': return tx("Làm việc từ xa");
     default: return type;
   }
 };
@@ -43,7 +44,7 @@ export default function EmployerDashboardPage() {
     const fetchDashboardData = async () => {
       const currentUser = authService.getCurrentUser();
       if (!currentUser?.userId) {
-        setError('Không tìm thấy phiên đăng nhập.');
+        setError(tx("Không tìm thấy phiên đăng nhập."));
         setLoading(false);
         return;
       }
@@ -91,7 +92,7 @@ export default function EmployerDashboardPage() {
         setRecentApplications(allApps.slice(0, 6));
       } catch (err) {
         console.error('[EmployerDashboard Error]', err);
-        setError('Không thể tải dữ liệu tổng quan. Vui lòng thử lại.');
+        setError(tx("Không thể tải dữ liệu tổng quan. Vui lòng thử lại."));
       } finally {
         setLoading(false);
       }
@@ -103,12 +104,12 @@ export default function EmployerDashboardPage() {
   const displayName = useMemo(() => {
     if (user?.companyName) return user.companyName;
     if (user?.fullName) return user.fullName;
-    return user?.email?.split('@')[0] ?? 'Nhà tuyển dụng';
+    return user?.email?.split('@')[0] ?? tx("Nhà tuyển dụng");
   }, [user]);
 
   const handleReload = useCallback(() => window.location.reload(), []);
 
-  if (loading) return <PageLoader label="Đang tổng hợp dữ liệu ứng tuyển..." />;
+  if (loading) return <PageLoader label={tx("Đang tổng hợp dữ liệu ứng tuyển...")} />;
 
   if (error) {
     return (
@@ -116,9 +117,9 @@ export default function EmployerDashboardPage() {
         <EmptyState
           tone="danger"
           icon={AlertCircle}
-          title="Không tải được dữ liệu"
+          title={tx("Không tải được dữ liệu")}
           description={error}
-          action={<Button variant="outline" onClick={handleReload}>Tải lại trang</Button>}
+          action={<Button variant="outline" onClick={handleReload}>{tx("Tải lại trang")}</Button>}
         />
       </Card>
     );
@@ -127,46 +128,46 @@ export default function EmployerDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Bảng điều khiển"
-        title={`Chào mừng, ${displayName}`}
-        description="Theo dõi tin tuyển dụng và hồ sơ ứng viên của doanh nghiệp."
+        eyebrow={tx("Bảng điều khiển")}
+        title={tx("Chào mừng, {{v0}}", { v0: displayName })}
+        description={tx("Theo dõi tin tuyển dụng và hồ sơ ứng viên của doanh nghiệp.")}
         actions={
           <>
             <Link to="/employer/candidates/search" className={buttonClasses({ variant: 'outline' })}>
-              <Search className="h-4 w-4" /> Tìm ứng viên
+              <Search className="h-4 w-4" /> {tx("Tìm ứng viên")}
             </Link>
             <Link to="/employer/jobs/create" className={buttonClasses()}>
-              <Plus className="h-4 w-4" /> Đăng tin mới
+              <Plus className="h-4 w-4" /> {tx("Đăng tin mới")}
             </Link>
           </>
         }
       />
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard label="Tin đang hoạt động" value={stats.activeJobs} hint="Tin đang hiển thị công khai" to="/employer/jobs" icon={Briefcase} tone="brand" />
-        <StatCard label="Tổng đơn ứng tuyển" value={stats.totalApplications} hint="Trên tất cả tin đăng" to="/employer/applications" icon={FileText} tone="sky" />
-        <StatCard label="Đơn chờ xử lý" value={stats.pendingApplications} hint="Cần được xem xét" to="/employer/applications" icon={Inbox} tone="amber" />
-        <StatCard label="Tuyển thành công" value={stats.acceptedApplications} hint="Ứng viên đã tiếp nhận" to="/employer/applications" icon={CheckCircle} tone="emerald" />
+        <StatCard label={tx("Tin đang hoạt động")} value={stats.activeJobs} hint={tx("Tin đang hiển thị công khai")} to="/employer/jobs" icon={Briefcase} tone="brand" />
+        <StatCard label={tx("Tổng đơn ứng tuyển")} value={stats.totalApplications} hint={tx("Trên tất cả tin đăng")} to="/employer/applications" icon={FileText} tone="sky" />
+        <StatCard label={tx("Đơn chờ xử lý")} value={stats.pendingApplications} hint={tx("Cần được xem xét")} to="/employer/applications" icon={Inbox} tone="amber" />
+        <StatCard label={tx("Tuyển thành công")} value={stats.acceptedApplications} hint={tx("Ứng viên đã tiếp nhận")} to="/employer/applications" icon={CheckCircle} tone="emerald" />
       </section>
 
       <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
         {/* Tin tuyển dụng gần đây */}
         <Card className="overflow-hidden lg:col-span-3">
           <CardHeader
-            title="Tin tuyển dụng gần đây"
+            title={tx("Tin tuyển dụng gần đây")}
             icon={Briefcase}
             action={
               <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">
-                Xem tất cả <ArrowRight className="h-4 w-4" />
+                {tx("Xem tất cả")} <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
           {recentJobs.length === 0 ? (
             <EmptyState
               icon={Briefcase}
-              title="Chưa có tin tuyển dụng"
-              description="Đăng tin đầu tiên để bắt đầu nhận hồ sơ."
-              action={<Link to="/employer/jobs/create" className={buttonClasses({ size: 'sm' })}><Plus className="h-4 w-4" /> Đăng tin</Link>}
+              title={tx("Chưa có tin tuyển dụng")}
+              description={tx("Đăng tin đầu tiên để bắt đầu nhận hồ sơ.")}
+              action={<Link to="/employer/jobs/create" className={buttonClasses({ size: 'sm' })}><Plus className="h-4 w-4" /> {tx("Đăng tin")}</Link>}
             />
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -184,13 +185,13 @@ export default function EmployerDashboardPage() {
                         {job.expiresAt && (
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
-                            Hết hạn {new Date(job.expiresAt).toLocaleDateString('vi-VN')}
+                            {tx("Hết hạn")} {new Date(job.expiresAt).toLocaleDateString(locale)}
                           </span>
                         )}
                       </div>
                     </div>
                     <span className="text-sm font-semibold text-emerald-700 sm:w-32 sm:text-right">
-                      {job.salaryRange || job.salary_range || 'Thỏa thuận'}
+                      {job.salaryRange || job.salary_range || tx("Thỏa thuận")}
                     </span>
                     <div className="sm:w-24 sm:text-right">
                       <JobStatusBadge status={job.status} />
@@ -205,16 +206,16 @@ export default function EmployerDashboardPage() {
         {/* Đơn ứng tuyển mới */}
         <Card className="overflow-hidden lg:col-span-2">
           <CardHeader
-            title="Đơn ứng tuyển mới"
+            title={tx("Đơn ứng tuyển mới")}
             icon={Users}
             action={
               <Link to="/employer/applications" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">
-                Tất cả <ArrowRight className="h-4 w-4" />
+                {tx("Tất cả")} <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
           {recentApplications.length === 0 ? (
-            <EmptyState icon={Inbox} title="Chưa có đơn ứng tuyển" description="Hồ sơ mới sẽ xuất hiện tại đây." />
+            <EmptyState icon={Inbox} title={tx("Chưa có đơn ứng tuyển")} description={tx("Hồ sơ mới sẽ xuất hiện tại đây.")} />
           ) : (
             <ul className="divide-y divide-slate-100">
               {recentApplications.map(app => (
@@ -227,11 +228,11 @@ export default function EmployerDashboardPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-brand-700">
-                          {app.candidateName || `Ứng viên #${app.id}`}
+                          {app.candidateName || tx("Ứng viên #{{v0}}", { v0: app.id })}
                         </p>
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs text-slate-400">
                           <Clock className="h-3 w-3" />
-                          {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : '—'}
+                          {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString(locale) : '—'}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center justify-between gap-2">
@@ -248,9 +249,9 @@ export default function EmployerDashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <QuickAction to="/employer/jobs/create" icon={Plus} title="Đăng tin mới" desc="Tạo bài đăng tuyển dụng" />
-        <QuickAction to="/employer/candidates/search" icon={Search} title="Tìm kiếm ứng viên" desc="Duyệt hồ sơ ứng viên" />
-        <QuickAction to="/employer/profile" icon={Building2} title="Hồ sơ công ty" desc="Cập nhật thông tin doanh nghiệp" />
+        <QuickAction to="/employer/jobs/create" icon={Plus} title={tx("Đăng tin mới")} desc={tx("Tạo bài đăng tuyển dụng")} />
+        <QuickAction to="/employer/candidates/search" icon={Search} title={tx("Tìm kiếm ứng viên")} desc={tx("Duyệt hồ sơ ứng viên")} />
+        <QuickAction to="/employer/profile" icon={Building2} title={tx("Hồ sơ công ty")} desc={tx("Cập nhật thông tin doanh nghiệp")} />
       </section>
     </div>
   );

@@ -1,6 +1,7 @@
 // src/components/cv-builder/shared/EditableAvatar.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { avatarSrc } from './defaultAvatar';
+import { tx } from "@/i18n";
 
 /**
  * Ảnh đại diện trong CV: bấm "Sửa ảnh" để chọn ảnh, kéo các nút ở góc / cạnh để đổi kích thước
@@ -134,7 +135,7 @@ export default function EditableAvatar({
             className="absolute bottom-2 text-white px-3 py-1 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-medium z-10 shadow w-max cursor-pointer"
             style={{ background: pc, left: '50%', transform: 'translateX(-50%)' }}
           >
-            Sửa ảnh
+            {tx("Sửa ảnh")}
           </button>
         )}
         {isHovered && activeHandles.map((h, i) => (

@@ -9,6 +9,7 @@ import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry
 import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
+import { tx, locale } from "@/i18n";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -479,13 +480,13 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
         ) : (
           <div className="wl-thumb-placeholder">
             <div className="wl-thumb-icon">📝</div>
-            <p>Chưa có ảnh xem trước</p>
+            <p>{tx("Chưa có ảnh xem trước")}</p>
           </div>
         )}
         <div className="wl-glass-overlay">
           <div className="wl-glass-cta">
             <button className="wl-glass-btn" onClick={onEdit}>
-              Chỉnh sửa CV
+              {tx("Chỉnh sửa CV")}
             </button>
           </div>
         </div>
@@ -493,8 +494,8 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
       <div className="wl-card-body">
         <h4 className="wl-card-name">{cv.fileName || "CV_Tu_Tao"}</h4>
         <p className="wl-card-date">
-          Cập nhật{" "}
-          {new Date(cv.createdAt).toLocaleDateString("vi-VN", {
+          {tx("Cập nhật")}{" "}
+          {new Date(cv.createdAt).toLocaleDateString(locale, {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
@@ -502,13 +503,13 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
         </p>
         <div className="wl-card-actions">
           <button className="wl-action-edit" onClick={onEdit}>
-            Chỉnh sửa
+            {tx("Chỉnh sửa")}
           </button>
           <button
             className="wl-action-pdf"
             onClick={handleDownloadPdf}
             disabled={!pdfSrc}
-            title={pdfSrc ? "Tải file PDF" : "Chưa có PDF số cho CV này"}
+            title={pdfSrc ? tx("Tải file PDF") : tx("Chưa có PDF số cho CV này")}
           >
             📄
           </button>
@@ -518,7 +519,7 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
               e.stopPropagation();
               onDelete();
             }}
-            title="Xóa CV"
+            title={tx("Xóa CV")}
           >
             🗑️
           </button>
@@ -566,7 +567,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
     const selected = e.target.files?.[0];
     setError("");
     if (selected && selected.type !== "application/pdf") {
-      setError("Vui lòng chọn file PDF.");
+      setError(tx("Vui lòng chọn file PDF."));
       setFile(null);
       return;
     }
@@ -575,7 +576,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
 
   const handleSubmit = async () => {
     if (!file) {
-      setError("Vui lòng chọn file PDF có dữ liệu CV.");
+      setError(tx("Vui lòng chọn file PDF có dữ liệu CV."));
       return;
     }
     setIsImporting(true);
@@ -600,7 +601,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
       const message =
         err?.response?.data?.message ||
         (err instanceof UnrecognizedCvJsonError && err.message) ||
-        "Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).";
+        tx("Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).");
       setError(message);
     } finally {
       setIsImporting(false);
@@ -608,14 +609,10 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Nhập CV từ file PDF">
+    <Modal isOpen={isOpen} onClose={handleClose} title={tx("Nhập CV từ file PDF")}>
       <div className="wl-import-body">
         <p className="wl-import-hint">
-          Dùng cho file PDF <strong>tải xuống từ Worklify</strong>, hoặc PDF của
-          trình tạo CV khác có kèm dữ liệu JSON (vd JSON Resume, Reactive Resume).
-          Chọn mẫu bạn muốn dùng, nội dung CV sẽ được điền lại — bạn có thể chỉnh
-          sửa trước khi lưu. CV thông thường (không có dữ liệu ẩn) hãy dùng nút
-          "Nhập từ CV có sẵn" trong trình tạo CV.
+          {tx("Dùng cho file PDF")} <strong>{tx("tải xuống từ Worklify")}</strong>{tx(", hoặc PDF của trình tạo CV khác có kèm dữ liệu JSON (vd JSON Resume, Reactive Resume). Chọn mẫu bạn muốn dùng, nội dung CV sẽ được điền lại — bạn có thể chỉnh sửa trước khi lưu. CV thông thường (không có dữ liệu ẩn) hãy dùng nút \"Nhập từ CV có sẵn\" trong trình tạo CV.")}
         </p>
 
         <div className="wl-tpl-grid">
@@ -637,7 +634,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
         >
           <div className="wl-dropzone-icon">{file ? "✅" : "📎"}</div>
           <div className="wl-dropzone-text">
-            {file ? "Đã chọn file:" : "Nhấn để chọn file PDF"}
+            {file ? tx("Đã chọn file:") : tx("Nhấn để chọn file PDF")}
           </div>
           {file && <div className="wl-dropzone-filename">{file.name}</div>}
           <input
@@ -653,10 +650,10 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
 
         <div className="wl-import-actions">
           <button className="wl-import-cancel-btn" onClick={handleClose} disabled={isImporting}>
-            Hủy
+            {tx("Hủy")}
           </button>
           <button className="wl-import-submit-btn" onClick={handleSubmit} disabled={isImporting}>
-            {isImporting ? "Đang xử lý..." : "Nhập CV"}
+            {isImporting ? tx("Đang xử lý...") : tx("Nhập CV")}
           </button>
         </div>
       </div>
@@ -683,7 +680,7 @@ const CVManagerPage = () => {
       const res = await candidateService.getCvs(userId);
       setCvList(Array.isArray(res) ? res : res?.data || []);
     } catch {
-      setStatus({ type: "error", message: "Không thể tải danh sách CV." });
+      setStatus({ type: "error", message: tx("Không thể tải danh sách CV.") });
     } finally {
       setIsFetching(false);
     }
@@ -702,13 +699,13 @@ const CVManagerPage = () => {
   const generatedCvs = cvList.filter((cv) => cv.isGenerated);
 
   const handleDelete = async (cvId) => {
-    if (!window.confirm("Xóa CV này? Thao tác không thể hoàn tác.")) return;
+    if (!window.confirm(tx("Xóa CV này? Thao tác không thể hoàn tác."))) return;
     try {
       await candidateService.deleteCv(userId, cvId);
-      setStatus({ type: "success", message: "Đã xóa CV thành công." });
+      setStatus({ type: "success", message: tx("Đã xóa CV thành công.") });
       await loadCvs();
     } catch {
-      setStatus({ type: "error", message: "Xóa CV thất bại." });
+      setStatus({ type: "error", message: tx("Xóa CV thất bại.") });
     }
   };
 
@@ -716,7 +713,7 @@ const CVManagerPage = () => {
     generatedCvs.length > 0
       ? new Date(
           Math.max(...generatedCvs.map((cv) => new Date(cv.createdAt))),
-        ).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })
+        ).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })
       : "—";
 
   if (!userId)
@@ -731,7 +728,7 @@ const CVManagerPage = () => {
         }}
       >
         <p style={{ color: "#64748B", fontFamily: "Inter, sans-serif" }}>
-          Vui lòng đăng nhập để xem CV của bạn.
+          {tx("Vui lòng đăng nhập để xem CV của bạn.")}
         </p>
       </div>
     );
@@ -749,27 +746,27 @@ const CVManagerPage = () => {
         {/* Hero */}
         <div className="wl-hero">
           <div className="wl-hero-inner">
-            <div className="wl-hero-badge">✦ CV của tôi</div>
-            <h1>Hồ sơ CV của bạn</h1>
+            <div className="wl-hero-badge">{tx("✦ CV của tôi")}</div>
+            <h1>{tx("Hồ sơ CV của bạn")}</h1>
             <p>
-              Tạo, chỉnh sửa và quản lý CV chuyên nghiệp ngay trên Worklify.
+              {tx("Tạo, chỉnh sửa và quản lý CV chuyên nghiệp ngay trên Worklify.")}
             </p>
             <div className="wl-hero-actions">
               <button
                 className="wl-btn-primary"
                 onClick={() => navigate("/candidate/cv-templates")}
               >
-                + Tạo CV mới
+                {tx("+ Tạo CV mới")}
               </button>
               <button
                 className="wl-btn-ghost"
                 onClick={() => setIsImportModalOpen(true)}
               >
-                📥 Nhập từ PDF
+                {tx("📥 Nhập từ PDF")}
               </button>
               {!isFetching && generatedCvs.length > 0 && (
                 <span className="wl-btn-ghost" style={{ cursor: "default" }}>
-                  📄 {generatedCvs.length} CV đang có
+                  📄 {generatedCvs.length} {tx("CV đang có")}
                 </span>
               )}
             </div>
@@ -783,24 +780,24 @@ const CVManagerPage = () => {
               <div className="wl-stat-num">
                 <span>{generatedCvs.length}</span>
               </div>
-              <div className="wl-stat-label">CV đã tạo</div>
+              <div className="wl-stat-label">{tx("CV đã tạo")}</div>
             </div>
             <div className="wl-stat">
               <div className="wl-stat-num">
                 {generatedCvs.filter((cv) => cv.thumbnailPath).length}
               </div>
-              <div className="wl-stat-label">Có ảnh xem trước</div>
+              <div className="wl-stat-label">{tx("Có ảnh xem trước")}</div>
             </div>
             {/* [MỚI] Thống kê số CV đã có PDF số — cùng dạng với ô "Có ảnh xem trước" */}
             <div className="wl-stat">
               <div className="wl-stat-num">
                 {generatedCvs.filter((cv) => cv.digitalPdfPath).length}
               </div>
-              <div className="wl-stat-label">Có PDF số</div>
+              <div className="wl-stat-label">{tx("Có PDF số")}</div>
             </div>
             <div className="wl-stat">
               <div className="wl-stat-num">{lastUpdated}</div>
-              <div className="wl-stat-label">Cập nhật gần nhất</div>
+              <div className="wl-stat-label">{tx("Cập nhật gần nhất")}</div>
             </div>
           </div>
         </div>
@@ -810,7 +807,7 @@ const CVManagerPage = () => {
           <div className="wl-section-head">
             <h2 className="wl-section-title">
               <span className="wl-section-title-dot" />
-              CV đã tạo trên Worklify
+              {tx("CV đã tạo trên Worklify")}
               {!isFetching && generatedCvs.length > 0 && (
                 <span className="wl-count-badge">{generatedCvs.length}</span>
               )}
@@ -826,16 +823,15 @@ const CVManagerPage = () => {
           ) : generatedCvs.length === 0 ? (
             <div className="wl-empty">
               <div className="wl-empty-icon">✨</div>
-              <h3>Chưa có CV nào</h3>
+              <h3>{tx("Chưa có CV nào")}</h3>
               <p>
-                Bắt đầu tạo CV chuyên nghiệp đầu tiên với Worklify CV Builder —
-                miễn phí, đẹp và dễ dùng.
+                {tx("Bắt đầu tạo CV chuyên nghiệp đầu tiên với Worklify CV Builder — miễn phí, đẹp và dễ dùng.")}
               </p>
               <button
                 className="wl-empty-cta"
                 onClick={() => navigate("/candidate/cv-templates")}
               >
-                ✦ Bắt đầu tạo CV
+                {tx("✦ Bắt đầu tạo CV")}
               </button>
             </div>
           ) : (

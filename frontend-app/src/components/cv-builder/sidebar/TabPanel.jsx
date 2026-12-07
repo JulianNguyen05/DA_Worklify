@@ -12,6 +12,7 @@ import LayoutSidebar from "./LayoutSidebar";
 import TextFormatToolbar from "./TextFormatToolbar";
 import { CV_FONT_SIZES } from "../templates/cvTemplateCore";
 import { TEMPLATE_LIST } from "../templates/registry";
+import { tx } from "@/i18n";
 
 const FONT_OPTIONS = [
   "Roboto",
@@ -27,26 +28,26 @@ const FONT_OPTIONS = [
 // (danger/error) thường dùng cho thông báo lỗi trong hệ thống, dễ gây hiểu lầm khi
 // dùng làm màu thương hiệu trên CV.
 const COLOR_THEMES = [
-  { name: "Xanh dương Worklify", primary: "#2563EB", accent: "#38BDF8" },
-  { name: "Xanh ngọc",           primary: "#0F766E", accent: "#5EEAD4" },
-  { name: "Tím",                 primary: "#7C3AED", accent: "#C4B5FD" },
+  { name: tx("Xanh dương Worklify"), primary: "#2563EB", accent: "#38BDF8" },
+  { name: tx("Xanh ngọc"),           primary: "#0F766E", accent: "#5EEAD4" },
+  { name: tx("Tím"),                 primary: "#7C3AED", accent: "#C4B5FD" },
 ];
 
 const SECTION_NAMES = {
-  avatar: "Ảnh đại diện",
-  contactInfo: "Danh thiếp",
-  personalInfo: "Thông tin cá nhân",
-  objective: "Mục tiêu nghề nghiệp",
-  education: "Học vấn",
-  experience: "Kinh nghiệm làm việc",
-  activities: "Hoạt động",
-  certifications: "Chứng chỉ",
-  awards: "Giải thưởng",
-  skills: "Kỹ năng",
-  references: "Người tham chiếu",
-  hobbies: "Sở thích",
-  projects: "Dự án",
-  customSection: "Thông tin thêm",
+  avatar: tx("Ảnh đại diện"),
+  contactInfo: tx("Danh thiếp"),
+  personalInfo: tx("Thông tin cá nhân"),
+  objective: tx("Mục tiêu nghề nghiệp"),
+  education: tx("Học vấn"),
+  experience: tx("Kinh nghiệm làm việc"),
+  activities: tx("Hoạt động"),
+  certifications: tx("Chứng chỉ"),
+  awards: tx("Giải thưởng"),
+  skills: tx("Kỹ năng"),
+  references: tx("Người tham chiếu"),
+  hobbies: tx("Sở thích"),
+  projects: tx("Dự án"),
+  customSection: tx("Thông tin thêm"),
 };
 
 const TabPanel = ({
@@ -102,9 +103,9 @@ const TabPanel = ({
       <div className="w-[320px] h-full bg-white rounded-2xl shadow-lg border border-slate-100 flex flex-col overflow-hidden">
         <div className="flex justify-between items-center p-4 border-b border-slate-100 sticky top-0 bg-white/90 backdrop-blur-sm z-10">
           <h3 className="font-bold text-[15px] text-slate-800">
-            {activeTab === "design" && "Thiết kế & Bố cục"}
-            {activeTab === "layout" && "Tùy chỉnh Bố cục CV"}
-            {activeTab === "template" && "Thay Đổi Mẫu CV"}
+            {activeTab === "design" && tx("Thiết kế & Bố cục")}
+            {activeTab === "layout" && tx("Tùy chỉnh Bố cục CV")}
+            {activeTab === "template" && tx("Thay Đổi Mẫu CV")}
           </h3>
           <button
             onClick={() => setIsPanelOpen(false)}
@@ -123,7 +124,7 @@ const TabPanel = ({
                 supportsDynamicLayout.includes(selectedSection) && (
                   <div className="mb-6 pt-5 border-t border-slate-100 animate-fadeIn">
                     <label className="block font-semibold text-sm text-slate-700 mb-3">
-                      Bố cục:{" "}
+                      {tx("Bố cục:")}{" "}
                       <span className="text-brand-600 uppercase">
                         {SECTION_NAMES[selectedSection] || selectedSection}
                       </span>
@@ -135,7 +136,7 @@ const TabPanel = ({
                         className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "timeline" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
                       >
                         <Clock size={16} />{" "}
-                        <span className="text-[10px] font-medium">Dòng TG</span>
+                        <span className="text-[10px] font-medium">{tx("Dòng TG")}</span>
                       </button>
 
                       <button
@@ -144,7 +145,7 @@ const TabPanel = ({
                       >
                         <List size={16} />{" "}
                         <span className="text-[10px] font-medium">
-                          Danh sách
+                          {tx("Danh sách")}
                         </span>
                       </button>
 
@@ -154,7 +155,7 @@ const TabPanel = ({
                       >
                         <LayoutGrid size={16} />{" "}
                         <span className="text-[10px] font-medium">
-                          Dạng Thẻ
+                          {tx("Dạng Thẻ")}
                         </span>
                       </button>
 
@@ -164,7 +165,7 @@ const TabPanel = ({
                       >
                         <AlignLeft size={16} />{" "}
                         <span className="text-[10px] font-medium">
-                          Đoạn văn
+                          {tx("Đoạn văn")}
                         </span>
                       </button>
                     </div>
@@ -174,7 +175,7 @@ const TabPanel = ({
               {selectedSection === "avatar" && (
                 <div className="mb-6 pt-5 border-t border-slate-100 animate-fadeIn">
                   <label className="block font-semibold text-sm text-slate-700 mb-3">
-                    Tùy chỉnh Ảnh đại diện
+                    {tx("Tùy chỉnh Ảnh đại diện")}
                   </label>
                   <div className="flex gap-2 mb-3">
                     <button
@@ -184,7 +185,7 @@ const TabPanel = ({
                       className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "square" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
                     >
                       {" "}
-                      <Square size={16} /> Vuông{" "}
+                      <Square size={16} /> {tx("Vuông")}{" "}
                     </button>
                     <button
                       onClick={() =>
@@ -193,7 +194,7 @@ const TabPanel = ({
                       className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "circle" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
                     >
                       {" "}
-                      <Circle size={16} /> Tròn{" "}
+                      <Circle size={16} /> {tx("Tròn")}{" "}
                     </button>
                   </div>
                 </div>
@@ -202,7 +203,7 @@ const TabPanel = ({
               {/* Phần Font chữ và Kích cỡ toàn CV */}
               <div className="mb-6 pt-5 border-t border-slate-100">
                 <label className="block font-semibold text-sm text-slate-700 mb-3">
-                  Font chữ toàn CV
+                  {tx("Font chữ toàn CV")}
                 </label>
                 <select
                   value={cvData.settings.font}
@@ -217,7 +218,7 @@ const TabPanel = ({
                 </select>
 
                 <label className="block font-semibold text-sm text-slate-700 mb-3">
-                  Kích cỡ toàn CV
+                  {tx("Kích cỡ toàn CV")}
                 </label>
                 <div className="flex gap-2">
                   {CV_FONT_SIZES.map((size) => {
@@ -246,7 +247,7 @@ const TabPanel = ({
 
               <div>
                 <label className="block font-semibold text-sm text-slate-700 mb-3">
-                  Chủ đề màu sắc
+                  {tx("Chủ đề màu sắc")}
                 </label>
                 <div className="space-y-2">
                   {COLOR_THEMES.map((theme) => (

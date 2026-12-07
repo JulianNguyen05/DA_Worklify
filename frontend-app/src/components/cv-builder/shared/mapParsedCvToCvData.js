@@ -13,6 +13,7 @@
  */
 
 import { toSafeText } from "./safeText";
+import { tx } from "@/i18n";
 
 // Chữ đọc từ file người dùng tải lên -> bỏ HTML + escape (template render bằng innerHTML)
 const safeValue = (extractedField) => toSafeText(extractedField?.value);
@@ -111,9 +112,9 @@ export default mapParsedCvToCvData;
  */
 export const buildParsedCvNotice = (parsedCv) => ({
   title:
-    "Nội dung được hệ thống tự đọc từ file CV nên có thể sai hoặc thiếu. Hãy kiểm tra lại từng mục trước khi lưu.",
+    tx("Nội dung được hệ thống tự đọc từ file CV nên có thể sai hoặc thiếu. Hãy kiểm tra lại từng mục trước khi lưu."),
   items: [
     ...(parsedCv?.warnings || []),
-    "Dự án, chứng chỉ, hoạt động và giải thưởng chưa được đọc tự động, bạn cần tự thêm nếu có.",
+    tx("Dự án, chứng chỉ, hoạt động và giải thưởng chưa được đọc tự động, bạn cần tự thêm nếu có."),
   ],
 });

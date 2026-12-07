@@ -13,6 +13,7 @@ import Avatar from "../../../components/common/Avatar";
 import { PageLoader } from "../../../components/common/Spinner";
 import { buttonClasses } from "../../../components/common/Button";
 import { getFileUrl } from "../../../utils/fileUrl";
+import { tx } from "@/i18n";
 
 const DashboardPage = () => {
   const [uiState, setUiState] = useState({ isLoading: true, error: null });
@@ -30,7 +31,7 @@ const DashboardPage = () => {
       if (!currentUser?.userId) {
         setUiState({
           isLoading: false,
-          error: "Không tìm thấy phiên đăng nhập.",
+          error: tx("Không tìm thấy phiên đăng nhập."),
         });
         return;
       }
@@ -78,7 +79,7 @@ const DashboardPage = () => {
       } catch (err) {
         setUiState((prev) => ({
           ...prev,
-          error: "Đã xảy ra lỗi khi đồng bộ dữ liệu hệ thống.",
+          error: tx("Đã xảy ra lỗi khi đồng bộ dữ liệu hệ thống."),
         }));
       } finally {
         setUiState((prev) => ({ ...prev, isLoading: false }));
@@ -90,16 +91,16 @@ const DashboardPage = () => {
 
   const displayName = useMemo(() => {
     if (data.user?.fullName) return data.user.fullName;
-    return data.user?.email ? data.user.email.split("@")[0] : "Ứng viên";
+    return data.user?.email ? data.user.email.split("@")[0] : tx("Ứng viên");
   }, [data.user]);
 
-  if (uiState.isLoading) return <PageLoader label="Đang đồng bộ dữ liệu..." />;
+  if (uiState.isLoading) return <PageLoader label={tx("Đang đồng bộ dữ liệu...")} />;
 
   if (uiState.error) {
     return (
       <div className="page-container py-10">
         <Card>
-          <EmptyState tone="danger" icon={AlertCircle} title="Không tải được dữ liệu" description={uiState.error} />
+          <EmptyState tone="danger" icon={AlertCircle} title={tx("Không tải được dữ liệu")} description={uiState.error} />
         </Card>
       </div>
     );
@@ -108,34 +109,34 @@ const DashboardPage = () => {
   return (
     <div className="page-container space-y-6 py-8">
       <PageHeader
-        eyebrow="Tổng quan"
-        title={`Xin chào, ${displayName}`}
-        description="Theo dõi tiến độ ứng tuyển và khám phá cơ hội nghề nghiệp mới nhất."
+        eyebrow={tx("Tổng quan")}
+        title={tx("Xin chào, {{v0}}", { v0: displayName })}
+        description={tx("Theo dõi tiến độ ứng tuyển và khám phá cơ hội nghề nghiệp mới nhất.")}
         actions={
           <>
             <Link to="/candidate/cv-templates" className={buttonClasses({ variant: "outline" })}>
-              <FilePlus2 className="h-4 w-4" /> Tạo CV
+              <FilePlus2 className="h-4 w-4" /> {tx("Tạo CV")}
             </Link>
             <Link to="/jobs" className={buttonClasses()}>
-              <Search className="h-4 w-4" /> Tìm việc làm
+              <Search className="h-4 w-4" /> {tx("Tìm việc làm")}
             </Link>
           </>
         }
       />
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard label="CV hiện có" value={data.stats.cvCount} hint="Quản lý CV" to="/candidate/cv-manager" icon={FileText} tone="brand" />
-        <StatCard label="Đơn đã nộp" value={data.stats.appCount} hint="Xem lịch sử ứng tuyển" to="/candidate/applications" icon={Send} tone="emerald" />
-        <StatCard label="Việc làm trên hệ thống" value={data.stats.jobCount} hint="Khám phá ngay" to="/jobs" icon={Briefcase} tone="amber" />
-        <StatCard label="Công ty đang tuyển" value={data.stats.companyCount} hint="Xem danh sách" to="/companies" icon={Building2} tone="violet" />
+        <StatCard label={tx("CV hiện có")} value={data.stats.cvCount} hint={tx("Quản lý CV")} to="/candidate/cv-manager" icon={FileText} tone="brand" />
+        <StatCard label={tx("Đơn đã nộp")} value={data.stats.appCount} hint={tx("Xem lịch sử ứng tuyển")} to="/candidate/applications" icon={Send} tone="emerald" />
+        <StatCard label={tx("Việc làm trên hệ thống")} value={data.stats.jobCount} hint={tx("Khám phá ngay")} to="/jobs" icon={Briefcase} tone="amber" />
+        <StatCard label={tx("Công ty đang tuyển")} value={data.stats.companyCount} hint={tx("Xem danh sách")} to="/companies" icon={Building2} tone="violet" />
       </section>
 
       <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="overflow-hidden">
           <CardHeader
-            title="Việc làm mới nhất"
+            title={tx("Việc làm mới nhất")}
             icon={Briefcase}
-            action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">Xem tất cả <ArrowRight className="h-4 w-4" /></Link>}
+            action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">{tx("Xem tất cả")} <ArrowRight className="h-4 w-4" /></Link>}
           />
           {data.latestJobs.length > 0 ? (
             <ul className="divide-y divide-slate-100">
@@ -145,26 +146,26 @@ const DashboardPage = () => {
                     <Avatar src={job.logoUrl ? getFileUrl(job.logoUrl) : null} name={job.companyName || job.title} square />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-700">{job.title}</p>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">{job.companyName || "Công ty bảo mật thông tin"}</p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{job.companyName || tx("Công ty bảo mật thông tin")}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-semibold text-emerald-700">{job.salaryRange || "Thỏa thuận"}</p>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" />{job.location || "Toàn quốc"}</p>
+                      <p className="text-sm font-semibold text-emerald-700">{job.salaryRange || tx("Thỏa thuận")}</p>
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" />{job.location || tx("Toàn quốc")}</p>
                     </div>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState icon={Briefcase} title="Chưa có công việc nào được cập nhật." />
+            <EmptyState icon={Briefcase} title={tx("Chưa có công việc nào được cập nhật.")} />
           )}
         </Card>
 
         <Card className="overflow-hidden">
           <CardHeader
-            title="Công ty hàng đầu"
+            title={tx("Công ty hàng đầu")}
             icon={Building2}
-            action={<Link to="/companies" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">Khám phá <ArrowRight className="h-4 w-4" /></Link>}
+            action={<Link to="/companies" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">{tx("Khám phá")} <ArrowRight className="h-4 w-4" /></Link>}
           />
           {data.topCompanies.length > 0 ? (
             <ul className="divide-y divide-slate-100">
@@ -174,7 +175,7 @@ const DashboardPage = () => {
                     <Avatar src={company.logoUrl ? `http://localhost:8080${company.logoUrl}` : null} name={company.companyName || "C"} square />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-brand-700">
-                        {company.companyName || "Công ty chưa cập nhật tên"}
+                        {company.companyName || tx("Công ty chưa cập nhật tên")}
                       </p>
                       {company.website ? (
                         <p className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs text-slate-500">
@@ -182,7 +183,7 @@ const DashboardPage = () => {
                           <span className="truncate">{company.website.replace(/^https?:\/\//, "")}</span>
                         </p>
                       ) : (
-                        <p className="mt-0.5 text-xs italic text-slate-400">Chưa cập nhật website</p>
+                        <p className="mt-0.5 text-xs italic text-slate-400">{tx("Chưa cập nhật website")}</p>
                       )}
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
@@ -194,7 +195,7 @@ const DashboardPage = () => {
               ))}
             </ul>
           ) : (
-            <EmptyState icon={Building2} title="Chưa có thông tin công ty." />
+            <EmptyState icon={Building2} title={tx("Chưa có thông tin công ty.")} />
           )}
         </Card>
       </section>

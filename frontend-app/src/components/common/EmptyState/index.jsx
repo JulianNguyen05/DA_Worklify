@@ -1,9 +1,10 @@
 import React from 'react';
 import { Inbox } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 /** Trạng thái rỗng / lỗi: icon tròn + tiêu đề + mô tả + action tuỳ chọn. */
-export default function EmptyState({ icon: Icon = Inbox, title = 'Chưa có dữ liệu', description, action, tone = 'neutral', className }) {
+export default function EmptyState({ icon: Icon = Inbox, title = tx("Chưa có dữ liệu"), description, action, tone = 'neutral', className }) {
   const toneClass =
     tone === 'danger' ? 'bg-rose-50 text-rose-500 ring-rose-50/60' : 'bg-slate-100 text-slate-500 ring-slate-50';
   return (

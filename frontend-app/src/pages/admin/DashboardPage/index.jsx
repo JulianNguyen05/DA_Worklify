@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import adminService from "../../../features/admin/adminService";
 import Toast from "../../../components/common/Toast";
+import { tx, locale } from "@/i18n";
 
 // Palette màu hiện đại cho biểu đồ
 const PIE_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
@@ -52,7 +53,7 @@ export default function AdminDashboardPage() {
         setStats(statsRes.data);
         setPendingJobsList(jobsRes.data?.content || jobsRes.data || []);
       } catch (err) {
-        setError("Không thể kết nối đến máy chủ để tải dữ liệu.");
+        setError(tx("Không thể kết nối đến máy chủ để tải dữ liệu."));
       } finally {
         setIsLoading(false);
       }
@@ -66,13 +67,13 @@ export default function AdminDashboardPage() {
         <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-4">
           <AlertCircle className="w-10 h-10 text-red-500" />
         </div>
-        <h2 className="font-display text-2xl font-bold text-slate-800 mb-2">Đã xảy ra lỗi</h2>
+        <h2 className="font-display text-2xl font-bold text-slate-800 mb-2">{tx("Đã xảy ra lỗi")}</h2>
         <p className="text-slate-500 mb-6">{error}</p>
         <button
           onClick={() => window.location.reload()}
           className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium transition-colors shadow-sm"
         >
-          Thử lại
+          {tx("Thử lại")}
         </button>
       </div>
     );
@@ -86,10 +87,10 @@ export default function AdminDashboardPage() {
         <div className="relative z-10">
           <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
             <ShieldCheck className="w-8 h-8 text-brand-600" />
-            Trung tâm quản trị
+            {tx("Trung tâm quản trị")}
           </h1>
           <p className="text-slate-500 font-medium mt-1">
-            Giám sát toàn diện hệ thống tuyển dụng SmartMatch
+            {tx("Giám sát toàn diện hệ thống tuyển dụng SmartMatch")}
           </p>
         </div>
 
@@ -98,13 +99,13 @@ export default function AdminDashboardPage() {
             to="/admin/reports"
             className="card px-5 py-2.5 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-all"
           >
-            Xuất báo cáo
+            {tx("Xuất báo cáo")}
           </Link>
           <Link
             to="/admin/jobs-moderation"
             className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center gap-2"
           >
-            Duyệt tin ngay <ArrowRight className="w-4 h-4" />
+            {tx("Duyệt tin ngay")} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
@@ -113,36 +114,36 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           isLoading={isLoading}
-          title="Tổng Ứng viên"
+          title={tx("Tổng Ứng viên")}
           value={stats?.totalUsers || 0}
-          trend="+12% so với tháng trước"
+          trend={tx("+12% so với tháng trước")}
           isTrendUp={true}
           icon={<Users className="w-6 h-6 text-brand-600" />}
           colorClass="bg-brand-50"
         />
         <StatCard
           isLoading={isLoading}
-          title="Tổng Doanh nghiệp"
+          title={tx("Tổng Doanh nghiệp")}
           value={stats?.totalCompanies || 0}
-          trend="+5% so với tháng trước"
+          trend={tx("+5% so với tháng trước")}
           isTrendUp={true}
           icon={<Building2 className="w-6 h-6 text-emerald-600" />}
           colorClass="bg-emerald-50"
         />
         <StatCard
           isLoading={isLoading}
-          title="Việc làm đang mở"
+          title={tx("Việc làm đang mở")}
           value={stats?.activeJobs || 0}
-          trend="-2% so với tháng trước"
+          trend={tx("-2% so với tháng trước")}
           isTrendUp={false}
           icon={<Briefcase className="w-6 h-6 text-purple-600" />}
           colorClass="bg-purple-50"
         />
         <StatCard
           isLoading={isLoading}
-          title="Tin chờ duyệt"
+          title={tx("Tin chờ duyệt")}
           value={stats?.pendingJobs || 0}
-          trend="Cần xử lý gấp"
+          trend={tx("Cần xử lý gấp")}
           isTrendUp={null}
           highlight={true}
           icon={<Clock className="w-6 h-6 text-amber-600" />}
@@ -157,10 +158,10 @@ export default function AdminDashboardPage() {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h3 className="text-lg font-bold text-slate-900">
-                Hoạt động hệ thống
+                {tx("Hoạt động hệ thống")}
               </h3>
               <p className="text-sm text-slate-500">
-                Thống kê lượng tin đăng & ứng tuyển trong 7 ngày qua
+                {tx("Thống kê lượng tin đăng & ứng tuyển trong 7 ngày qua")}
               </p>
             </div>
           </div>
@@ -235,10 +236,10 @@ export default function AdminDashboardPage() {
         {/* TỶ LỆ TRẠNG THÁI (PIE CHART) */}
         <div className="card p-6 flex flex-col">
           <h3 className="text-lg font-bold text-slate-900 mb-1">
-            Trạng thái công việc
+            {tx("Trạng thái công việc")}
           </h3>
           <p className="text-sm text-slate-500 mb-6">
-            Phân bổ tin tuyển dụng toàn sàn
+            {tx("Phân bổ tin tuyển dụng toàn sàn")}
           </p>
 
           <div className="flex-1 min-h-[250px] relative">
@@ -263,7 +264,7 @@ export default function AdminDashboardPage() {
                     ))}
                   </Pie>
                   <RechartsTooltip
-                    formatter={(value) => [`${value} tin`, "Số lượng"]}
+                    formatter={(value) => [`${value} tin`, tx("Số lượng")]}
                     contentStyle={{
                       borderRadius: "8px",
                       border: "none",
@@ -286,7 +287,7 @@ export default function AdminDashboardPage() {
                   {stats?.totalJobs || 342}
                 </span>
                 <span className="text-xs font-medium text-slate-500">
-                  Tổng tin
+                  {tx("Tổng tin")}
                 </span>
               </div>
             )}
@@ -303,10 +304,10 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900">
-                Tin tuyển dụng chờ duyệt
+                {tx("Tin tuyển dụng chờ duyệt")}
               </h3>
               <p className="text-xs font-medium text-slate-500">
-                Cần xác nhận để hiển thị lên hệ thống
+                {tx("Cần xác nhận để hiển thị lên hệ thống")}
               </p>
             </div>
           </div>
@@ -314,7 +315,7 @@ export default function AdminDashboardPage() {
             to="/admin/jobs-moderation"
             className="text-sm font-semibold text-brand-600 hover:text-brand-800 transition-colors"
           >
-            Xem tất cả
+            {tx("Xem tất cả")}
           </Link>
         </div>
 
@@ -322,10 +323,10 @@ export default function AdminDashboardPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-white border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
-                <th className="px-6 py-4 w-1/2">Tiêu đề công việc</th>
-                <th className="px-6 py-4">ID Doanh nghiệp</th>
-                <th className="px-6 py-4">Ngày đăng</th>
-                <th className="px-6 py-4 text-right">Thao tác</th>
+                <th className="px-6 py-4 w-1/2">{tx("Tiêu đề công việc")}</th>
+                <th className="px-6 py-4">{tx("ID Doanh nghiệp")}</th>
+                <th className="px-6 py-4">{tx("Ngày đăng")}</th>
+                <th className="px-6 py-4 text-right">{tx("Thao tác")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -352,10 +353,10 @@ export default function AdminDashboardPage() {
                     <div className="flex flex-col items-center justify-center">
                       <CheckCircle className="w-12 h-12 text-emerald-300 mb-3" />
                       <p className="text-slate-600 font-medium text-lg">
-                        Tuyệt vời!
+                        {tx("Tuyệt vời!")}
                       </p>
                       <p className="text-slate-400 text-sm">
-                        Không còn tin tuyển dụng nào đang chờ duyệt.
+                        {tx("Không còn tin tuyển dụng nào đang chờ duyệt.")}
                       </p>
                     </div>
                   </td>
@@ -371,7 +372,7 @@ export default function AdminDashboardPage() {
                         {job.title}
                       </div>
                       <div className="text-xs text-slate-500 mt-1">
-                        {job.location || "Chưa cập nhật địa điểm"}
+                        {job.location || tx("Chưa cập nhật địa điểm")}
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -380,14 +381,14 @@ export default function AdminDashboardPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-slate-500">
-                      {new Date(job.createdAt).toLocaleDateString("vi-VN")}
+                      {new Date(job.createdAt).toLocaleDateString(locale)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link
                         to={`/admin/jobs-moderation?jobId=${job.id}`}
                         className="card inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-brand-600 hover:bg-brand-50 hover:border-brand-200 transition-all"
                       >
-                        Kiểm duyệt
+                        {tx("Kiểm duyệt")}
                       </Link>
                     </td>
                   </tr>
@@ -464,8 +465,8 @@ const mockLineData = [
 ];
 
 const mockPieData = [
-  { name: "Đang mở (Active)", value: 65 },
-  { name: "Chờ duyệt (Pending)", value: 15 },
-  { name: "Đã đóng (Closed)", value: 15 },
-  { name: "Từ chối (Rejected)", value: 5 },
+  { name: tx("Đang mở (Active)"), value: 65 },
+  { name: tx("Chờ duyệt (Pending)"), value: 15 },
+  { name: tx("Đã đóng (Closed)"), value: 15 },
+  { name: tx("Từ chối (Rejected)"), value: 5 },
 ];

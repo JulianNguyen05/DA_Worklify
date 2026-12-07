@@ -4,6 +4,7 @@ import Button from '../../common/Button';
 import Input from '../../common/Input';
 import Toast from '../../common/Toast';
 import authService from '../../../features/auth/authService';
+import { tx } from "@/i18n";
 
 /**
  * Bật / tắt xác thực 2 lớp. Khi bật, mỗi lần đăng nhập (sau khi nhập đúng mật khẩu) hệ thống gửi
@@ -27,9 +28,9 @@ export default function MfaSettingsCard() {
       const res = await authService.enableMfa(currentUser.userId);
       authService.setMfaEnabledInSession(true);
       setEnabled(true);
-      setStatus({ type: 'success', message: res?.message || 'Đã bật xác thực 2 lớp.' });
+      setStatus({ type: 'success', message: res?.message || tx("Đã bật xác thực 2 lớp.") });
     } catch (err) {
-      setStatus({ type: 'error', message: errorMessage(err, 'Không bật được xác thực 2 lớp lúc này.') });
+      setStatus({ type: 'error', message: errorMessage(err, tx("Không bật được xác thực 2 lớp lúc này.")) });
     } finally {
       setIsLoading(false);
     }
@@ -45,9 +46,9 @@ export default function MfaSettingsCard() {
       setEnabled(false);
       setConfirmingDisable(false);
       setPassword('');
-      setStatus({ type: 'success', message: 'Đã tắt xác thực 2 lớp.' });
+      setStatus({ type: 'success', message: tx("Đã tắt xác thực 2 lớp.") });
     } catch (err) {
-      setStatus({ type: 'error', message: errorMessage(err, 'Không tắt được xác thực 2 lớp lúc này.') });
+      setStatus({ type: 'error', message: errorMessage(err, tx("Không tắt được xác thực 2 lớp lúc này.")) });
     } finally {
       setIsLoading(false);
     }
@@ -58,10 +59,10 @@ export default function MfaSettingsCard() {
   return (
     <div className="card p-6 space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-slate-800">Xác thực 2 lớp (MFA)</h3>
+        <h3 className="text-lg font-semibold text-slate-800">{tx("Xác thực 2 lớp (MFA)")}</h3>
         <p className="text-sm text-slate-600 mt-1">
-          Khi bật, sau khi nhập đúng mật khẩu bạn phải nhập thêm mã 6 số được gửi tới email{' '}
-          <strong>{currentUser.email}</strong>. Người khác biết mật khẩu cũng không đăng nhập được.
+          {tx("Khi bật, sau khi nhập đúng mật khẩu bạn phải nhập thêm mã 6 số được gửi tới email")}{' '}
+          <strong>{currentUser.email}</strong>{tx(". Người khác biết mật khẩu cũng không đăng nhập được.")}
         </p>
       </div>
 
@@ -71,12 +72,12 @@ export default function MfaSettingsCard() {
         <>
           <div className="flex items-center gap-2 text-emerald-700 font-medium bg-emerald-50 p-3 rounded-md border border-emerald-200">
             <ShieldCheck className="w-5 h-5" />
-            Đang bật: mỗi lần đăng nhập cần mã gửi qua email
+            {tx("Đang bật: mỗi lần đăng nhập cần mã gửi qua email")}
           </div>
           {confirmingDisable ? (
             <form onSubmit={handleDisable} className="space-y-3">
               <Input
-                label="Nhập mật khẩu hiện tại để tắt"
+                label={tx("Nhập mật khẩu hiện tại để tắt")}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -84,24 +85,24 @@ export default function MfaSettingsCard() {
               />
               <div className="flex gap-2">
                 <Button type="submit" variant="danger-outline" isLoading={isLoading}>
-                  Xác nhận tắt
+                  {tx("Xác nhận tắt")}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => { setConfirmingDisable(false); setPassword(''); }}>
-                  Huỷ
+                  {tx("Huỷ")}
                 </Button>
               </div>
             </form>
           ) : (
             <Button variant="outline" onClick={() => setConfirmingDisable(true)} className="w-full">
               <ShieldOff className="w-4 h-4" />
-              Tắt xác thực 2 lớp
+              {tx("Tắt xác thực 2 lớp")}
             </Button>
           )}
         </>
       ) : (
         <Button onClick={handleEnable} isLoading={isLoading} className="w-full">
           <ShieldCheck className="w-4 h-4" />
-          Bật xác thực 2 lớp
+          {tx("Bật xác thực 2 lớp")}
         </Button>
       )}
     </div>

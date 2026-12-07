@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Button from "../../../components/common/Button";
 import Input from "../../../components/common/Input";
 import Toast from "../../../components/common/Toast";
+import { tx } from "@/i18n";
 
 export default function CategoryManagementPage() {
   const [activeTab, setActiveTab] = useState("skills");
@@ -15,8 +16,8 @@ export default function CategoryManagementPage() {
       { id: 2, name: "Spring Boot" },
     ],
     industries: [
-      { id: 1, name: "Phần mềm" },
-      { id: 2, name: "Tài chính" },
+      { id: 1, name: tx("Phần mềm") },
+      { id: 2, name: tx("Tài chính") },
     ],
   });
 
@@ -33,14 +34,14 @@ export default function CategoryManagementPage() {
     setNewItemName("");
     setStatusMsg({
       type: "success",
-      message: "Đã thêm danh mục mới thành công.",
+      message: tx("Đã thêm danh mục mới thành công."),
     });
   };
 
   const handleDeleteItem = (id) => {
     if (
       !window.confirm(
-        "Xóa danh mục này có thể ảnh hưởng đến dữ liệu tìm kiếm. Bạn có chắc không?",
+        tx("Xóa danh mục này có thể ảnh hưởng đến dữ liệu tìm kiếm. Bạn có chắc không?"),
       )
     )
       return;
@@ -49,13 +50,13 @@ export default function CategoryManagementPage() {
       ...categories,
       [activeTab]: categories[activeTab].filter((item) => item.id !== id),
     });
-    setStatusMsg({ type: "success", message: "Đã xóa danh mục." });
+    setStatusMsg({ type: "success", message: tx("Đã xóa danh mục.") });
   };
 
   return (
     <div className="card p-6">
       <h2 className="text-xl font-bold text-slate-800 mb-6">
-        Quản lý Danh mục Hệ thống
+        {tx("Quản lý Danh mục Hệ thống")}
       </h2>
 
       {statusMsg.type && (
@@ -70,30 +71,30 @@ export default function CategoryManagementPage() {
           className={`font-medium text-sm ${activeTab === "skills" ? "text-brand-600 border-b-2 border-brand-600" : "text-slate-500 hover:text-slate-700"}`}
           onClick={() => setActiveTab("skills")}
         >
-          Danh sách Kỹ năng (Skills)
+          {tx("Danh sách Kỹ năng (Skills)")}
         </button>
         <button
           className={`font-medium text-sm ${activeTab === "industries" ? "text-brand-600 border-b-2 border-brand-600" : "text-slate-500 hover:text-slate-700"}`}
           onClick={() => setActiveTab("industries")}
         >
-          Ngành nghề
+          {tx("Ngành nghề")}
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form Thêm Mới */}
         <div className="lg:col-span-1 bg-slate-50 p-4 rounded-md border border-slate-100 h-fit">
-          <h3 className="font-semibold text-slate-700 mb-4">Thêm mục mới</h3>
+          <h3 className="font-semibold text-slate-700 mb-4">{tx("Thêm mục mới")}</h3>
           <form onSubmit={handleAddItem} className="flex flex-col gap-3">
             <Input
-              label={`Tên ${activeTab === "skills" ? "Kỹ năng" : "Ngành nghề"}`}
+              label={tx("Tên {{v0}}", { v0: activeTab === "skills" ? tx("Kỹ năng") : tx("Ngành nghề") })}
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
-              placeholder="Nhập tên..."
+              placeholder={tx("Nhập tên...")}
               required
             />
             <Button type="submit" className="w-full">
-              Thêm mới
+              {tx("Thêm mới")}
             </Button>
           </form>
         </div>
@@ -104,9 +105,9 @@ export default function CategoryManagementPage() {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
                 <th className="p-3 font-medium text-slate-600 w-16">ID</th>
-                <th className="p-3 font-medium text-slate-600">Tên danh mục</th>
+                <th className="p-3 font-medium text-slate-600">{tx("Tên danh mục")}</th>
                 <th className="p-3 font-medium text-slate-600 text-right">
-                  Hành động
+                  {tx("Hành động")}
                 </th>
               </tr>
             </thead>
@@ -120,7 +121,7 @@ export default function CategoryManagementPage() {
                       onClick={() => handleDeleteItem(item.id)}
                       className="text-red-500 hover:text-red-700 font-medium text-xs"
                     >
-                      Xóa
+                      {tx("Xóa")}
                     </button>
                   </td>
                 </tr>

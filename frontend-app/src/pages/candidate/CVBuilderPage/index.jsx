@@ -32,6 +32,7 @@ import {
 } from "../../../components/cv-builder/templates/cvTemplateCore";
 // Danh sách mẫu dùng chung toàn ứng dụng (thêm mẫu mới ở registry.js)
 import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
+import { tx } from "@/i18n";
 
 const wlBuilderStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -130,7 +131,7 @@ const CVBuilderPage = () => {
   // Thông báo "nội dung do máy đọc, hãy kiểm tra lại" sau khi nhập CV từ file; ẩn khi đóng hoặc lưu CV
   const [importNotice, setImportNotice] = useState(null);
 
-  const [cvTitle, setCvTitle] = useState("CV chưa có tên");
+  const [cvTitle, setCvTitle] = useState(tx("CV chưa có tên"));
   const [initialDataStr, setInitialDataStr] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [toast, setToast] = useState({
@@ -232,7 +233,7 @@ const CVBuilderPage = () => {
         }
 
         const initialStr = JSON.stringify({
-          title: "CV chưa có tên",
+          title: tx("CV chưa có tên"),
           data: initialCvData,
         });
         setInitialDataStr(initialStr);
@@ -285,7 +286,7 @@ const CVBuilderPage = () => {
         }
       } catch (error) {
         console.error("Lỗi khi tải CV:", error);
-        showToastMsg("Không thể tải thông tin CV này.", "error");
+        showToastMsg(tx("Không thể tải thông tin CV này."), "error");
       } finally {
         setUiState((prev) => ({ ...prev, isLoading: false }));
       }
@@ -305,7 +306,7 @@ const CVBuilderPage = () => {
       if (isDirty) {
         e.preventDefault();
         e.returnValue =
-          "Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?";
+          tx("Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?");
       }
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
@@ -323,13 +324,13 @@ const CVBuilderPage = () => {
   const handleUploadCvImage = async (file) => {
     const currentUser = authService.getCurrentUser();
     if (!currentUser?.userId) {
-      showToastMsg("Vui lòng đăng nhập để dùng tính năng này.", "error");
+      showToastMsg(tx("Vui lòng đăng nhập để dùng tính năng này."), "error");
       return;
     }
 
     if (isDirty) {
       const confirmOverwrite = window.confirm(
-        "Dữ liệu đọc từ file CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?",
+        tx("Dữ liệu đọc từ file CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?"),
       );
       if (!confirmOverwrite) return;
     }
@@ -350,12 +351,12 @@ const CVBuilderPage = () => {
       }));
       setIsDirty(true);
       setImportNotice(buildParsedCvNotice(parsedCv));
-      showToastMsg("Đã điền dữ liệu từ CV, hãy kiểm tra lại.", "warning");
+      showToastMsg(tx("Đã điền dữ liệu từ CV, hãy kiểm tra lại."), "warning");
     } catch (error) {
       console.error("Lỗi khi trích xuất CV:", error);
       const message =
         error?.response?.data?.message ||
-        "Không thể phân tích ảnh/CV này, vui lòng thử file khác.";
+        tx("Không thể phân tích ảnh/CV này, vui lòng thử file khác.");
       showToastMsg(message, "error");
     } finally {
       setUiState((prev) => ({ ...prev, isExtracting: false }));
@@ -366,7 +367,7 @@ const CVBuilderPage = () => {
   const handleGoBack = () => {
     if (isDirty) {
       const confirmLeave = window.confirm(
-        "Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?",
+        tx("Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?"),
       );
       if (!confirmLeave) return;
     }
@@ -376,7 +377,7 @@ const CVBuilderPage = () => {
   const handleSaveCv = async () => {
     const currentUser = authService.getCurrentUser();
     if (!currentUser?.userId) {
-      showToastMsg("Vui lòng đăng nhập để lưu CV.", "error");
+      showToastMsg(tx("Vui lòng đăng nhập để lưu CV."), "error");
       return;
     }
 
@@ -428,9 +429,9 @@ const CVBuilderPage = () => {
       setImportNotice(null);
 
       if (thumbnailOk) {
-        showToastMsg("Lưu CV và tạo ảnh thu nhỏ thành công!");
+        showToastMsg(tx("Lưu CV và tạo ảnh thu nhỏ thành công!"));
       } else {
-        showToastMsg("Đã lưu CV, nhưng không tạo được ảnh thu nhỏ.", "warning");
+        showToastMsg(tx("Đã lưu CV, nhưng không tạo được ảnh thu nhỏ."), "warning");
       }
 
       setTimeout(() => {
@@ -438,7 +439,7 @@ const CVBuilderPage = () => {
       }, 500);
     } catch (error) {
       console.error("Lỗi khi kết nối với máy chủ:", error);
-      showToastMsg("Đã xảy ra lỗi khi lưu CV. Vui lòng thử lại!", "error");
+      showToastMsg(tx("Đã xảy ra lỗi khi lưu CV. Vui lòng thử lại!"), "error");
     } finally {
       setUiState((prev) => ({ ...prev, isSaving: false }));
     }
@@ -643,7 +644,7 @@ const CVBuilderPage = () => {
         layout: newLayout,
         data: {
           ...prev.data,
-          [newCustomId]: { title: "Thông tin thêm", content: "" },
+          [newCustomId]: { title: tx("Thông tin thêm"), content: "" },
         },
       }));
     }
@@ -719,7 +720,7 @@ const CVBuilderPage = () => {
         <div className="wl-builder wl-builder-root flex h-screen items-center justify-center gap-3">
           <Loader className="w-8 h-8 text-brand-600 animate-spin" />
           <span className="text-slate-600 font-medium">
-            Đang tải CV của bạn...
+            {tx("Đang tải CV của bạn...")}
           </span>
         </div>
       </>
@@ -749,7 +750,7 @@ const CVBuilderPage = () => {
           <button
             onClick={handleGoBack}
             className="wl-back-btn flex items-center justify-center w-9 h-9 rounded-full"
-            title="Quay lại danh sách CV"
+            title={tx("Quay lại danh sách CV")}
           >
             <ArrowLeft size={20} />
           </button>
@@ -760,12 +761,12 @@ const CVBuilderPage = () => {
               value={cvTitle}
               onChange={(e) => setCvTitle(e.target.value)}
               className="wl-title-input font-bold text-lg bg-transparent px-1 py-1 w-64"
-              placeholder="Nhập tên CV..."
-              title="Nhấn để đổi tên CV"
+              placeholder={tx("Nhập tên CV...")}
+              title={tx("Nhấn để đổi tên CV")}
             />
             {isDirty && (
               <span className="wl-dirty-badge text-xs font-medium italic px-2 py-1 rounded-full">
-                *Chưa lưu
+                {tx("*Chưa lưu")}
               </span>
             )}
           </div>
@@ -786,7 +787,7 @@ const CVBuilderPage = () => {
           <button
             onClick={() => cvUploadInputRef.current?.click()}
             disabled={uiState.isExtracting}
-            title="Đọc CV có sẵn (PDF hoặc ảnh) và điền vào mẫu này"
+            title={tx("Đọc CV có sẵn (PDF hoặc ảnh) và điền vào mẫu này")}
             className="flex items-center gap-2 px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
           >
             {uiState.isExtracting ? (
@@ -794,7 +795,7 @@ const CVBuilderPage = () => {
             ) : (
               <FileUp size={18} />
             )}
-            {uiState.isExtracting ? "Đang đọc CV..." : "Nhập từ CV có sẵn"}
+            {uiState.isExtracting ? tx("Đang đọc CV...") : tx("Nhập từ CV có sẵn")}
           </button>
 
           <button
@@ -802,7 +803,7 @@ const CVBuilderPage = () => {
             className="flex items-center gap-2 px-4 py-2 text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg text-sm font-semibold transition-colors"
           >
             <Eye size={18} />
-            Xem trước
+            {tx("Xem trước")}
           </button>
 
           <button
@@ -812,15 +813,15 @@ const CVBuilderPage = () => {
           >
             {uiState.isSaving && <Loader className="w-4 h-4 animate-spin" />}
             {uiState.isSaving
-              ? "Đang lưu..."
+              ? tx("Đang lưu...")
               : // CV chưa có cvId nghĩa là CHƯA từng được lưu lên server dù local
                 // state trùng với baseline khởi tạo (isDirty=false) — không được
                 // hiển thị "Đã lưu" trong trường hợp này, kẻo gây hiểu lầm là đã
                 // lưu thành công. Chỉ coi là "Đã lưu" khi CV đã có cvId (tức đã lưu
                 // ít nhất 1 lần) và hiện không còn thay đổi nào chưa lưu.
                 isDirty || !cvId
-                ? "Lưu thay đổi"
-                : "Đã lưu"}
+                ? tx("Lưu thay đổi")
+                : tx("Đã lưu")}
           </button>
         </div>
       </header>
@@ -839,7 +840,7 @@ const CVBuilderPage = () => {
             <span className="wl-tab-dot" />
             <Palette size={20} />
             <span className="text-[10px] mt-1 font-medium text-center">
-              Thiết kế
+              {tx("Thiết kế")}
             </span>
           </button>
           <button
@@ -851,7 +852,7 @@ const CVBuilderPage = () => {
           >
             <span className="wl-tab-dot" />
             <LayoutList size={20} />
-            <span className="text-[10px] mt-1 font-medium">Bố cục</span>
+            <span className="text-[10px] mt-1 font-medium">{tx("Bố cục")}</span>
           </button>
           <button
             onClick={() => {
@@ -863,7 +864,7 @@ const CVBuilderPage = () => {
             <span className="wl-tab-dot" />
             <LayoutTemplate size={20} />
             <span className="text-[10px] mt-1 font-medium text-center">
-              Mẫu CV
+              {tx("Mẫu CV")}
             </span>
           </button>
         </div>
@@ -943,7 +944,7 @@ const CVBuilderPage = () => {
       <Modal
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
-        title="Bản xem trước CV"
+        title={tx("Bản xem trước CV")}
       >
         <div
           className="bg-slate-200 overflow-y-auto flex flex-col items-center gap-8 p-4 sm:p-8"

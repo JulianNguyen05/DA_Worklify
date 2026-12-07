@@ -2,12 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Wallet, Clock, ChevronRight } from 'lucide-react';
 import Avatar from '../../common/Avatar';
+import { tx, locale } from "@/i18n";
 
 const WORK_TYPE_LABEL = {
-  FULL_TIME: 'Toàn thời gian',
-  PART_TIME: 'Bán thời gian',
-  INTERNSHIP: 'Thực tập',
-  REMOTE: 'Từ xa',
+  FULL_TIME: tx("Toàn thời gian"),
+  PART_TIME: tx("Bán thời gian"),
+  INTERNSHIP: tx("Thực tập"),
+  REMOTE: tx("Từ xa"),
 };
 
 export default function JobCard({ job }) {
@@ -18,7 +19,7 @@ export default function JobCard({ job }) {
   const actualSalaryRange = job.salaryRange || job.salary_range;
   const actualCreatedAt = job.createdAt || job.created_at;
 
-  const displayName = actualCompanyName || `Công ty ID: ${actualCompanyId}`;
+  const displayName = actualCompanyName || tx("Công ty ID: {{v0}}", { v0: actualCompanyId });
 
   let displayLogo = null;
   if (actualLogoUrl) {
@@ -43,11 +44,11 @@ export default function JobCard({ job }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-slate-500">
           <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
             <Wallet className="h-3.5 w-3.5" />
-            {actualSalaryRange || 'Thỏa thuận'}
+            {actualSalaryRange || tx("Thỏa thuận")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-slate-400" />
-            {job.location || 'Chưa cập nhật'}
+            {job.location || tx("Chưa cập nhật")}
           </span>
           {job.workType && WORK_TYPE_LABEL[job.workType] && (
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
@@ -56,7 +57,7 @@ export default function JobCard({ job }) {
           )}
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-slate-400" />
-            {actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString('vi-VN') : 'Mới nhất'}
+            {actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString(locale) : tx("Mới nhất")}
           </span>
         </div>
       </div>

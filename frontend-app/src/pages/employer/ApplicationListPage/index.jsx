@@ -15,6 +15,7 @@ import { MatchScoreBadge, MatchScoreCard } from '../../../components/shared/Matc
 // BỔ SUNG: Import thêm icon Eye
 import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles } from 'lucide-react';
 import { APPLICATION_STATUS_LABEL, STATUS_ACTIONS, getNextStatuses } from '../../../components/shared/applicationFlow';
+import { tx, locale } from "@/i18n";
 
 export default function ApplicationListPage() {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export default function ApplicationListPage() {
         const compId = profileRes.data?.id;
         
         if (!compId) {
-          setStatusMsg({ type: 'error', message: 'Bạn chưa tạo hồ sơ doanh nghiệp!' });
+          setStatusMsg({ type: 'error', message: tx("Bạn chưa tạo hồ sơ doanh nghiệp!") });
           return;
         }
         setCompanyId(compId);
@@ -60,7 +61,7 @@ export default function ApplicationListPage() {
           setActiveJobId(jobsData[0].id);
         }
       } catch (error) {
-        setStatusMsg({ type: 'error', message: 'Không thể tải danh sách công việc.' });
+        setStatusMsg({ type: 'error', message: tx("Không thể tải danh sách công việc.") });
       } finally {
         setIsLoadingJobs(false);
       }
@@ -82,7 +83,7 @@ export default function ApplicationListPage() {
         const appList = res.data?.content || res.data || [];
         setApplications(appList);
       } catch (error) {
-        setStatusMsg({ type: 'error', message: 'Lỗi tải danh sách hồ sơ ứng tuyển!' });
+        setStatusMsg({ type: 'error', message: tx("Lỗi tải danh sách hồ sơ ứng tuyển!") });
       } finally {
         setIsLoadingApps(false);
       }
@@ -94,17 +95,17 @@ export default function ApplicationListPage() {
   // 3. CẬP NHẬT TRẠNG THÁI HỒ SƠ
   const [updatingId, setUpdatingId] = useState(null);
   const handleUpdateStatus = async (appId, newStatus) => {
-    if (newStatus === 'REJECTED' && !window.confirm('Loại hồ sơ này? Thao tác không thể hoàn tác.')) return;
+    if (newStatus === 'REJECTED' && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
     setUpdatingId(`${appId}:${newStatus}`);
     try {
       const res = await employerService.updateApplicationStatus(companyId, appId, newStatus);
-      setStatusMsg({ type: 'success', message: `Đã chuyển hồ sơ sang: ${APPLICATION_STATUS_LABEL[newStatus]}` });
+      setStatusMsg({ type: 'success', message: tx("Đã chuyển hồ sơ sang: {{v0}}", { v0: APPLICATION_STATUS_LABEL[newStatus] }) });
       // Backend trả đơn đã cập nhật (gồm nextStatuses mới)
       setApplications(prev => prev.map(app =>
         app.id === appId ? { ...app, ...(res?.data || { status: newStatus, nextStatuses: undefined }) } : app
       ));
     } catch (error) {
-      setStatusMsg({ type: 'error', message: error.response?.data?.message || 'Thao tác cập nhật thất bại!' });
+      setStatusMsg({ type: 'error', message: error.response?.data?.message || tx("Thao tác cập nhật thất bại!") });
     } finally {
       setUpdatingId(null);
     }
@@ -120,7 +121,7 @@ export default function ApplicationListPage() {
         map[row.applicationId] = { match: row.match, note: row.note };
       });
       setMatchByAppId(map);
-      setStatusMsg({ type: 'success', message: 'Đã chấm điểm và sắp xếp hồ sơ theo mức độ phù hợp.' });
+      setStatusMsg({ type: 'success', message: tx("Đã chấm điểm và sắp xếp hồ sơ theo mức độ phù hợp.") });
     } catch (error) {
       setStatusMsg({ type: 'error', message: getMatchingErrorMessage(error) });
     } finally {
@@ -137,7 +138,7 @@ export default function ApplicationListPage() {
 
   const STATUS_LABEL = APPLICATION_STATUS_LABEL;
   const getStatusBadge = (status) => (
-    <AppStatusBadge status={STATUS_LABEL[status] ? status : 'PENDING'} label={STATUS_LABEL[status] || 'Chờ duyệt'} />
+    <AppStatusBadge status={STATUS_LABEL[status] ? status : 'PENDING'} label={STATUS_LABEL[status] || tx("Chờ duyệt")} />
   );
 
   return (
@@ -148,8 +149,8 @@ export default function ApplicationListPage() {
 
       <PageHeader
         icon={Users}
-        title="Hồ sơ ứng tuyển"
-        description="Xem, xếp hạng bằng AI và xử lý hồ sơ ứng viên theo từng tin tuyển dụng."
+        title={tx("Hồ sơ ứng tuyển")}
+        description={tx("Xem, xếp hạng bằng AI và xử lý hồ sơ ứng viên theo từng tin tuyển dụng.")}
       />
 
       {isLoadingJobs ? (
@@ -159,7 +160,7 @@ export default function ApplicationListPage() {
         </Card>
       ) : jobs.length === 0 ? (
         <Card className="border-dashed">
-          <EmptyState icon={Briefcase} title="Bạn chưa đăng tin tuyển dụng nào." description="Đăng tin để bắt đầu nhận hồ sơ ứng viên." />
+          <EmptyState icon={Briefcase} title={tx("Bạn chưa đăng tin tuyển dụng nào.")} description={tx("Đăng tin để bắt đầu nhận hồ sơ ứng viên.")} />
         </Card>
       ) : (
         <>
@@ -184,9 +185,9 @@ export default function ApplicationListPage() {
           <Card className="overflow-hidden">
             <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
-                <h3 className="text-[15px] font-semibold text-slate-900">Danh sách hồ sơ</h3>
+                <h3 className="text-[15px] font-semibold text-slate-900">{tx("Danh sách hồ sơ")}</h3>
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular-nums">
-                  {applications.length} ứng viên
+                  {applications.length} {tx("ứng viên")}
                 </span>
               </div>
               <Button
@@ -196,7 +197,7 @@ export default function ApplicationListPage() {
                 disabled={applications.length === 0 || isLoadingApps}
               >
                 {!isRanking && <Sparkles className="h-4 w-4" />}
-                {isRanking ? 'AI đang chấm điểm...' : matchByAppId ? 'Chấm lại' : 'Xếp hạng bằng AI'}
+                {isRanking ? tx("AI đang chấm điểm...") : matchByAppId ? tx("Chấm lại") : tx("Xếp hạng bằng AI")}
               </Button>
             </div>
 
@@ -204,11 +205,11 @@ export default function ApplicationListPage() {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    <th className="px-5 py-3">Ứng viên</th>
-                    <th className="px-4 py-3">Ngày nộp</th>
-                    <th className="whitespace-nowrap px-4 py-3 text-center">Phù hợp AI</th>
-                    <th className="px-4 py-3 text-center">Trạng thái</th>
-                    <th className="px-5 py-3 text-right">Hành động</th>
+                    <th className="px-5 py-3">{tx("Ứng viên")}</th>
+                    <th className="px-4 py-3">{tx("Ngày nộp")}</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">{tx("Phù hợp AI")}</th>
+                    <th className="px-4 py-3 text-center">{tx("Trạng thái")}</th>
+                    <th className="px-5 py-3 text-right">{tx("Hành động")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -221,7 +222,7 @@ export default function ApplicationListPage() {
                   ) : applications.length === 0 ? (
                     <tr>
                       <td colSpan="5">
-                        <EmptyState icon={Clock} title="Chưa có ứng viên nào nộp hồ sơ cho vị trí này." />
+                        <EmptyState icon={Clock} title={tx("Chưa có ứng viên nào nộp hồ sơ cho vị trí này.")} />
                       </td>
                     </tr>
                   ) : (
@@ -236,7 +237,7 @@ export default function ApplicationListPage() {
                                 <Avatar name={app.candidateName || '?'} size="sm" />
                                 <div className="min-w-0">
                                   <div className="truncate font-semibold text-slate-900">
-                                    {app.candidateName || `Ứng viên ID: ${app.candidateId}`}
+                                    {app.candidateName || tx("Ứng viên ID: {{v0}}", { v0: app.candidateId })}
                                   </div>
                                   {app.cvFileName && (
                                     <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
@@ -247,17 +248,17 @@ export default function ApplicationListPage() {
                               </div>
                             </td>
                             <td className="whitespace-nowrap px-4 py-3.5 text-slate-500">
-                              {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : 'Vừa mới nộp'}
+                              {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString(locale) : tx("Vừa mới nộp")}
                             </td>
                             <td className="px-4 py-3.5 text-center">
                               {aiResult?.match ? (
                                 <MatchScoreBadge
                                   score={aiResult.match.score}
                                   onClick={() => setExpandedAppId(isExpanded ? null : app.id)}
-                                  title={isExpanded ? 'Ẩn chi tiết' : 'Xem chi tiết điểm'}
+                                  title={isExpanded ? tx("Ẩn chi tiết") : tx("Xem chi tiết điểm")}
                                 />
                               ) : aiResult?.note ? (
-                                <span className="text-xs italic text-slate-400" title={aiResult.note}>Chưa chấm được</span>
+                                <span className="text-xs italic text-slate-400" title={aiResult.note}>{tx("Chưa chấm được")}</span>
                               ) : (
                                 <span className="text-slate-300">—</span>
                               )}
@@ -266,7 +267,7 @@ export default function ApplicationListPage() {
                             <td className="px-5 py-3.5">
                               <div className="flex justify-end gap-1.5">
                                 <Button variant="outline" size="xs" onClick={() => navigate(`/employer/applications/${app.id}`)}>
-                                  <Eye className="h-3.5 w-3.5" /> Chi tiết
+                                  <Eye className="h-3.5 w-3.5" /> {tx("Chi tiết")}
                                 </Button>
                                 {/* Chỉ hiện các bước hợp lệ theo quy trình (backend trả nextStatuses) */}
                                 {getNextStatuses(app).map((next) => (

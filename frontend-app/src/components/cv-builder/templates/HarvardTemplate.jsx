@@ -14,6 +14,7 @@ import {
   TemplateContext,
   useTemplateContext,
 } from './cvTemplateCore';
+import { tx } from "@/i18n";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION
@@ -168,10 +169,10 @@ const EditableHeaderContactList = ({ items, sectionId, primaryColor, onUpdateIte
                 className="absolute left-1/2 -translate-x-1/2 -top-7 flex-row gap-0.5 bg-white shadow-lg border border-gray-200 rounded-md z-20 opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all flex"
                 contentEditable="false"
               >
-                <button onClick={() => handleMoveLeft(index)} disabled={index === 0} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title="Sang trái"><MoveLeft size={12} /></button>
-                <button onClick={() => handleMoveRight(index)} disabled={index === items.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title="Sang phải"><MoveRight size={12} /></button>
-                <button onClick={() => handleAdd(index)} className="p-1 hover:bg-gray-100 rounded" style={{ color: primaryColor }} title="Thêm mục"><Plus size={12} /></button>
-                <button onClick={() => handleDelete(index)} className="p-1 hover:bg-red-50 rounded text-red-500" title="Xóa"><Trash2 size={12} /></button>
+                <button onClick={() => handleMoveLeft(index)} disabled={index === 0} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title={tx("Sang trái")}><MoveLeft size={12} /></button>
+                <button onClick={() => handleMoveRight(index)} disabled={index === items.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title={tx("Sang phải")}><MoveRight size={12} /></button>
+                <button onClick={() => handleAdd(index)} className="p-1 hover:bg-gray-100 rounded" style={{ color: primaryColor }} title={tx("Thêm mục")}><Plus size={12} /></button>
+                <button onClick={() => handleDelete(index)} className="p-1 hover:bg-red-50 rounded text-red-500" title={tx("Xóa")}><Trash2 size={12} /></button>
               </div>
 
               <span
@@ -374,7 +375,7 @@ const SECTION_RENDERER = {
               className="absolute bottom-2 text-white px-3 py-1 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-medium z-10 shadow w-max cursor-pointer"
               style={{ background: pc, left: '50%', transform: 'translateX(-50%)' }}
             >
-              Sửa ảnh
+              {tx("Sửa ảnh")}
             </button>
           )}
           {isHovered && activeHandles.map((h, i) => (

@@ -15,20 +15,21 @@ import {
   Phone, Mail, Calendar, MapPin, Globe, Code2,
 } from 'lucide-react';
 import { getFileUrl } from '../../../utils/fileUrl';
+import { tx } from "@/i18n";
 
 export const BLOCK_META = {
-  PERSONAL_INFO: { label: 'Thông tin cá nhân', repeatable: false, dataKey: null },
-  AVATAR: { label: 'Ảnh đại diện', repeatable: false, dataKey: null },
-  SOCIAL_LINKS: { label: 'Liên kết mạng xã hội', repeatable: false, dataKey: null },
-  EXPERIENCE: { label: 'Kinh nghiệm làm việc', repeatable: true, dataKey: 'experiences' },
-  EDUCATION: { label: 'Học vấn', repeatable: true, dataKey: 'educations' },
-  SKILL: { label: 'Kỹ năng', repeatable: true, dataKey: 'skills' },
-  PROJECT: { label: 'Dự án', repeatable: true, dataKey: 'projects' },
-  CERTIFICATION: { label: 'Chứng chỉ', repeatable: true, dataKey: 'certifications' },
-  AWARD: { label: 'Giải thưởng', repeatable: true, dataKey: 'awards' },
-  ACTIVITY: { label: 'Hoạt động', repeatable: true, dataKey: 'activities' },
-  LANGUAGE: { label: 'Ngôn ngữ', repeatable: true, dataKey: 'languages' },
-  HOBBY: { label: 'Sở thích', repeatable: true, dataKey: 'hobbies' },
+  PERSONAL_INFO: { label: tx("Thông tin cá nhân"), repeatable: false, dataKey: null },
+  AVATAR: { label: tx("Ảnh đại diện"), repeatable: false, dataKey: null },
+  SOCIAL_LINKS: { label: tx("Liên kết mạng xã hội"), repeatable: false, dataKey: null },
+  EXPERIENCE: { label: tx("Kinh nghiệm làm việc"), repeatable: true, dataKey: 'experiences' },
+  EDUCATION: { label: tx("Học vấn"), repeatable: true, dataKey: 'educations' },
+  SKILL: { label: tx("Kỹ năng"), repeatable: true, dataKey: 'skills' },
+  PROJECT: { label: tx("Dự án"), repeatable: true, dataKey: 'projects' },
+  CERTIFICATION: { label: tx("Chứng chỉ"), repeatable: true, dataKey: 'certifications' },
+  AWARD: { label: tx("Giải thưởng"), repeatable: true, dataKey: 'awards' },
+  ACTIVITY: { label: tx("Hoạt động"), repeatable: true, dataKey: 'activities' },
+  LANGUAGE: { label: tx("Ngôn ngữ"), repeatable: true, dataKey: 'languages' },
+  HOBBY: { label: tx("Sở thích"), repeatable: true, dataKey: 'hobbies' },
 };
 
 // Ký hiệu 3-4 chữ dùng trong nhãn góc kiểu bản vẽ (VD "EXP · 02")
@@ -92,7 +93,7 @@ export const renderBlockSummary = (blockType, profileData) => {
   const profile = profileData?.profile;
 
   if (blockType === 'PERSONAL_INFO') {
-    if (!profile?.fullName) return <EmptyHint text="Chưa cập nhật thông tin cá nhân" />;
+    if (!profile?.fullName) return <EmptyHint text={tx("Chưa cập nhật thông tin cá nhân")} />;
 
     const chips = [
       profile.phone && { icon: Phone, text: profile.phone },
@@ -132,7 +133,7 @@ export const renderBlockSummary = (blockType, profileData) => {
           <img src={avatarSrc} alt="avatar" className="w-full h-full object-cover rounded-lg" />
         </div>
       )
-      : <EmptyHint text="Chưa có ảnh đại diện" />;
+      : <EmptyHint text={tx("Chưa có ảnh đại diện")} />;
   }
 
   if (blockType === 'SOCIAL_LINKS') {
@@ -144,10 +145,10 @@ export const renderBlockSummary = (blockType, profileData) => {
 
     return chips.length
       ? <div className="flex flex-wrap gap-1.5 font-body">{chips.map((chip, idx) => <InfoChip key={idx} icon={chip.icon} text={chip.text} maxWidth="180px" />)}</div>
-      : <EmptyHint text="Chưa thêm liên kết nào" />;
+      : <EmptyHint text={tx("Chưa thêm liên kết nào")} />;
   }
 
-  return <EmptyHint text="Đang cập nhật" />;
+  return <EmptyHint text={tx("Đang cập nhật")} />;
 };
 
 const EmptyHint = ({ text }) => <p className="text-[17px] text-graphite/55 italic font-body">{text}</p>;

@@ -1,6 +1,7 @@
 // src/components/cv-builder/shared/ImportNoticeBanner.jsx
 import React from "react";
 import { AlertTriangle, X } from "lucide-react";
+import { tx } from "@/i18n";
 
 /**
  * Dải cảnh báo cố định ở đầu CV Builder sau khi nhập CV từ file (CV trơn hoặc JSON của trình tạo CV
@@ -30,8 +31,8 @@ export default function ImportNoticeBanner({ notice, onClose }) {
         type="button"
         onClick={onClose}
         className="shrink-0 p-1 rounded-md text-amber-700 hover:bg-amber-100"
-        title="Đã hiểu, ẩn thông báo"
-        aria-label="Ẩn thông báo"
+        title={tx("Đã hiểu, ẩn thông báo")}
+        aria-label={tx("Ẩn thông báo")}
       >
         <X size={18} />
       </button>

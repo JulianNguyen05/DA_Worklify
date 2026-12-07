@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 import { Upload, Loader2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import { getFileUrl } from '../../../utils/fileUrl';
+import { tx } from "@/i18n";
 
 const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = false }) => {
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -21,7 +22,7 @@ const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = fals
       onSaved?.();
     } catch (error) {
       setPreviewUrl(null);
-      onToast?.({ type: 'error', message: error.response?.data?.message || 'Tải ảnh thất bại.' });
+      onToast?.({ type: 'error', message: error.response?.data?.message || tx("Tải ảnh thất bại.") });
     } finally {
       setIsUploading(false);
     }
@@ -30,7 +31,7 @@ const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = fals
   if (readOnly) {
     return displaySrc
       ? <div className="w-full h-full min-h-[80px]"><img src={displaySrc} alt="avatar" className="w-full h-full object-cover rounded-lg" /></div>
-      : <p className="text-[17px] text-graphite/55 italic font-body">Chưa có ảnh đại diện</p>;
+      : <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa có ảnh đại diện")}</p>;
   }
 
   return (
@@ -51,7 +52,7 @@ const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = fals
           <Loader2 size={18} className="text-white animate-spin" />
         ) : (
           <span className="text-white text-[15px] font-medium opacity-0 group-hover/avatar:opacity-100 transition-opacity font-body">
-            Đổi ảnh
+            {tx("Đổi ảnh")}
           </span>
         )}
       </div>

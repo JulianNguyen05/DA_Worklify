@@ -2,22 +2,23 @@ import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import Navbar from '../Navbar';
 import Logo from '../../common/Logo';
+import { tx } from "@/i18n";
 
 const FOOTER_COLUMNS = [
   {
-    title: 'Ứng viên',
+    title: tx("Ứng viên"),
     links: [
-      { name: 'Tìm việc làm', to: '/jobs' },
-      { name: 'Danh sách công ty', to: '/companies' },
-      { name: 'Tạo CV', to: '/candidate/cv-templates' },
+      { name: tx("Tìm việc làm"), to: '/jobs' },
+      { name: tx("Danh sách công ty"), to: '/companies' },
+      { name: tx("Tạo CV"), to: '/candidate/cv-templates' },
     ],
   },
   {
-    title: 'Nhà tuyển dụng',
+    title: tx("Nhà tuyển dụng"),
     links: [
-      { name: 'Đăng tin tuyển dụng', to: '/employer/jobs/create' },
-      { name: 'Tìm ứng viên', to: '/employer/candidates/search' },
-      { name: 'Đăng ký tài khoản', to: '/auth/register' },
+      { name: tx("Đăng tin tuyển dụng"), to: '/employer/jobs/create' },
+      { name: tx("Tìm ứng viên"), to: '/employer/candidates/search' },
+      { name: tx("Đăng ký tài khoản"), to: '/auth/register' },
     ],
   },
 ];
@@ -36,7 +37,7 @@ export default function MainLayout() {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-3 text-sm leading-relaxed text-slate-500">
-              Nền tảng kết nối tuyển dụng thông minh — chấm điểm mức độ phù hợp giữa CV và tin tuyển dụng bằng AI.
+              {tx("Nền tảng kết nối tuyển dụng thông minh — chấm điểm mức độ phù hợp giữa CV và tin tuyển dụng bằng AI.")}
             </p>
           </div>
           {FOOTER_COLUMNS.map((col) => (
@@ -56,8 +57,8 @@ export default function MainLayout() {
         </div>
         <div className="border-t border-slate-100">
           <div className="page-container flex flex-col gap-2 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-            <span>&copy; {new Date().getFullYear()} Worklify. Tất cả các quyền được bảo lưu.</span>
-            <span>Đồ án môn học — Hệ thống tuyển dụng</span>
+            <span>&copy; {new Date().getFullYear()} {tx("Worklify. Tất cả các quyền được bảo lưu.")}</span>
+            <span>{tx("Đồ án môn học — Hệ thống tuyển dụng")}</span>
           </div>
         </div>
       </footer>

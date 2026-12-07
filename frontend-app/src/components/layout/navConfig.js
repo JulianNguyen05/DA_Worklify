@@ -2,63 +2,64 @@ import {
   LayoutDashboard, Briefcase, Building2, UserRound, FileText, Send, Settings,
   PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Code2, Heart,
 } from 'lucide-react';
+import { tx } from "@/i18n";
 
 // Cấu hình điều hướng theo vai trò — dùng chung cho Navbar, Sidebar và menu người dùng.
 
 export const PUBLIC_LINKS = [
-  { name: 'Việc làm', path: '/jobs', icon: Briefcase },
-  { name: 'Công ty', path: '/companies', icon: Building2 },
+  { name: tx("Việc làm"), path: '/jobs', icon: Briefcase },
+  { name: tx("Công ty"), path: '/companies', icon: Building2 },
 ];
 
 export const CANDIDATE_LINKS = [
-  { name: 'Tổng quan', path: '/candidate/dashboard', icon: LayoutDashboard },
-  { name: 'Việc làm', path: '/jobs', icon: Briefcase },
-  { name: 'Công ty', path: '/companies', icon: Building2 },
-  { name: 'Hồ sơ', path: '/candidate/profile', icon: UserRound },
-  { name: 'CV của tôi', path: '/candidate/cv-manager', icon: FileText },
-  { name: 'Đơn ứng tuyển', path: '/candidate/applications', icon: Send },
-  { name: 'Việc đã lưu', path: '/candidate/saved-jobs', icon: Heart },
+  { name: tx("Tổng quan"), path: '/candidate/dashboard', icon: LayoutDashboard },
+  { name: tx("Việc làm"), path: '/jobs', icon: Briefcase },
+  { name: tx("Công ty"), path: '/companies', icon: Building2 },
+  { name: tx("Hồ sơ"), path: '/candidate/profile', icon: UserRound },
+  { name: tx("CV của tôi"), path: '/candidate/cv-manager', icon: FileText },
+  { name: tx("Đơn ứng tuyển"), path: '/candidate/applications', icon: Send },
+  { name: tx("Việc đã lưu"), path: '/candidate/saved-jobs', icon: Heart },
 ];
 
 export const EMPLOYER_NAV = [
   {
-    label: 'Tuyển dụng',
+    label: tx("Tuyển dụng"),
     items: [
-      { name: 'Tổng quan', path: '/employer/dashboard', icon: LayoutDashboard },
-      { name: 'Tin tuyển dụng', path: '/employer/jobs', icon: Briefcase },
-      { name: 'Đăng tin mới', path: '/employer/jobs/create', icon: PlusCircle },
-      { name: 'Hồ sơ ứng tuyển', path: '/employer/applications', icon: Users },
-      { name: 'Tìm ứng viên', path: '/employer/candidates/search', icon: UserSearch },
+      { name: tx("Tổng quan"), path: '/employer/dashboard', icon: LayoutDashboard },
+      { name: tx("Tin tuyển dụng"), path: '/employer/jobs', icon: Briefcase },
+      { name: tx("Đăng tin mới"), path: '/employer/jobs/create', icon: PlusCircle },
+      { name: tx("Hồ sơ ứng tuyển"), path: '/employer/applications', icon: Users },
+      { name: tx("Tìm ứng viên"), path: '/employer/candidates/search', icon: UserSearch },
     ],
   },
   {
-    label: 'Doanh nghiệp',
+    label: tx("Doanh nghiệp"),
     items: [
-      { name: 'Hồ sơ công ty', path: '/employer/profile', icon: Building2 },
-      { name: 'Cài đặt', path: '/employer/settings', icon: Settings },
+      { name: tx("Hồ sơ công ty"), path: '/employer/profile', icon: Building2 },
+      { name: tx("Cài đặt"), path: '/employer/settings', icon: Settings },
     ],
   },
 ];
 
 export const ADMIN_NAV = [
   {
-    label: 'Tổng quan',
-    items: [{ name: 'Bảng điều khiển', path: '/admin/dashboard', icon: LayoutDashboard }],
+    label: tx("Tổng quan"),
+    items: [{ name: tx("Bảng điều khiển"), path: '/admin/dashboard', icon: LayoutDashboard }],
   },
   {
-    label: 'Kiểm duyệt',
+    label: tx("Kiểm duyệt"),
     items: [
-      { name: 'Doanh nghiệp', path: '/admin/company-moderation', icon: ShieldCheck },
-      { name: 'Tin tuyển dụng', path: '/admin/jobs-moderation', icon: FileCheck2 },
+      { name: tx("Doanh nghiệp"), path: '/admin/company-moderation', icon: ShieldCheck },
+      { name: tx("Tin tuyển dụng"), path: '/admin/jobs-moderation', icon: FileCheck2 },
       { name: 'Skill / Language', path: '/admin/suggestions', icon: BadgeCheck },
     ],
   },
   {
-    label: 'Quản trị',
+    label: tx("Quản trị"),
     items: [
-      { name: 'Tài khoản', path: '/admin/users', icon: Users },
-      { name: 'Danh mục', path: '/admin/categories', icon: Tags },
-      { name: 'Xuất báo cáo', path: '/admin/reports', icon: BarChart3 },
+      { name: tx("Tài khoản"), path: '/admin/users', icon: Users },
+      { name: tx("Danh mục"), path: '/admin/categories', icon: Tags },
+      { name: tx("Xuất báo cáo"), path: '/admin/reports', icon: BarChart3 },
       { name: 'Demo API (CRUD)', path: '/admin/demo-products', icon: Code2 },
     ],
   },
@@ -71,9 +72,9 @@ export const ROLE_HOME = {
 };
 
 export const ROLE_LABEL = {
-  CANDIDATE: 'Ứng viên',
-  EMPLOYER: 'Nhà tuyển dụng',
-  ADMIN: 'Quản trị viên',
+  CANDIDATE: tx("Ứng viên"),
+  EMPLOYER: tx("Nhà tuyển dụng"),
+  ADMIN: tx("Quản trị viên"),
 };
 
 /** Trả về path của mục đang active theo tiền tố dài nhất (vd /employer/jobs/edit/3 → /employer/jobs). */

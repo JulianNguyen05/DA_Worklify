@@ -1,5 +1,6 @@
 import React from 'react';
 import Input from '../../common/Input';
+import { tx } from "@/i18n";
 
 /**
  * Hai ô lương tối thiểu / tối đa (triệu VNĐ/tháng) cho form đăng/sửa tin.
@@ -10,7 +11,7 @@ export default function SalaryRangeFields({ values, onChange }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <Input
-        label="Lương tối thiểu (triệu VNĐ/tháng)"
+        label={tx("Lương tối thiểu (triệu VNĐ/tháng)")}
         name="salaryMin"
         type="number"
         min={0}
@@ -18,10 +19,10 @@ export default function SalaryRangeFields({ values, onChange }) {
         value={values.salaryMin}
         onChange={onChange}
         placeholder="VD: 15"
-        hint="Dùng cho bộ lọc lương"
+        hint={tx("Dùng cho bộ lọc lương")}
       />
       <Input
-        label="Lương tối đa (triệu VNĐ/tháng)"
+        label={tx("Lương tối đa (triệu VNĐ/tháng)")}
         name="salaryMax"
         type="number"
         min={0}
@@ -45,7 +46,7 @@ export const toSalaryNumber = (value) => {
 export const validateSalaryRange = ({ salaryMin, salaryMax }) => {
   const min = toSalaryNumber(salaryMin);
   const max = toSalaryNumber(salaryMax);
-  if ((min !== null && min < 0) || (max !== null && max < 0)) return 'Mức lương không được âm.';
-  if (min !== null && max !== null && min > max) return 'Lương tối thiểu không được lớn hơn lương tối đa.';
+  if ((min !== null && min < 0) || (max !== null && max < 0)) return tx("Mức lương không được âm.");
+  if (min !== null && max !== null && min > max) return tx("Lương tối thiểu không được lớn hơn lương tối đa.");
   return null;
 };

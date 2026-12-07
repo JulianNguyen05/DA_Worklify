@@ -11,6 +11,7 @@ import {
 import adminService from "../../../features/admin/adminService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
+import { tx } from "@/i18n";
 
 export default function UserManagementPage() {
   const [users, setUsers] = useState([]);
@@ -33,7 +34,7 @@ export default function UserManagementPage() {
       console.error(err);
       setStatusMsg({
         type: "error",
-        message: "Lỗi khi tải danh sách người dùng.",
+        message: tx("Lỗi khi tải danh sách người dùng."),
       });
     } finally {
       setIsLoading(false);
@@ -69,7 +70,7 @@ export default function UserManagementPage() {
   const handleBanUser = async (userId) => {
     if (
       !window.confirm(
-        "Cảnh báo: Hành động này sẽ khóa tài khoản người dùng ngay lập tức. Bạn có chắc chắn?",
+        tx("Cảnh báo: Hành động này sẽ khóa tài khoản người dùng ngay lập tức. Bạn có chắc chắn?"),
       )
     )
       return;
@@ -78,22 +79,22 @@ export default function UserManagementPage() {
       await adminService.banUser(userId);
       setStatusMsg({
         type: "success",
-        message: "Đã khóa tài khoản thành công.",
+        message: tx("Đã khóa tài khoản thành công."),
       });
       fetchUsers();
     } catch (err) {
-      setStatusMsg({ type: "error", message: err.response?.data?.message || "Không thể khóa tài khoản này." });
+      setStatusMsg({ type: "error", message: err.response?.data?.message || tx("Không thể khóa tài khoản này.") });
     }
   };
 
   const handleUnbanUser = async (userId) => {
-    if (!window.confirm("Mở khóa tài khoản này? Người dùng sẽ đăng nhập lại được.")) return;
+    if (!window.confirm(tx("Mở khóa tài khoản này? Người dùng sẽ đăng nhập lại được."))) return;
     try {
       await adminService.unbanUser(userId);
-      setStatusMsg({ type: "success", message: "Đã mở khóa tài khoản." });
+      setStatusMsg({ type: "success", message: tx("Đã mở khóa tài khoản.") });
       fetchUsers();
     } catch (err) {
-      setStatusMsg({ type: "error", message: err.response?.data?.message || "Không thể mở khóa tài khoản này." });
+      setStatusMsg({ type: "error", message: err.response?.data?.message || tx("Không thể mở khóa tài khoản này.") });
     }
   };
 
@@ -102,19 +103,19 @@ export default function UserManagementPage() {
       case "ADMIN":
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-700 border border-purple-200">
-            <ShieldCheck className="w-3.5 h-3.5" /> Quản trị viên
+            <ShieldCheck className="w-3.5 h-3.5" /> {tx("Quản trị viên")}
           </span>
         );
       case "EMPLOYER":
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-brand-100 text-brand-700 border border-brand-200">
-            <BriefcaseIcon className="w-3.5 h-3.5" /> Doanh nghiệp
+            <BriefcaseIcon className="w-3.5 h-3.5" /> {tx("Doanh nghiệp")}
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-            <UserIcon className="w-3.5 h-3.5" /> Ứng viên
+            <UserIcon className="w-3.5 h-3.5" /> {tx("Ứng viên")}
           </span>
         );
     }
@@ -124,22 +125,22 @@ export default function UserManagementPage() {
     if (status === "BANNED") {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-          <ShieldBan className="w-3 h-3" /> Đã khóa
+          <ShieldBan className="w-3 h-3" /> {tx("Đã khóa")}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-        <ShieldCheck className="w-3 h-3" /> Hoạt động
+        <ShieldCheck className="w-3 h-3" /> {tx("Hoạt động")}
       </span>
     );
   };
 
   const tabs = [
-    { id: "ALL", label: "Tất cả tài khoản" },
-    { id: "CANDIDATE", label: "Ứng viên" },
-    { id: "EMPLOYER", label: "Doanh nghiệp" },
-    { id: "ADMIN", label: "Quản trị viên" },
+    { id: "ALL", label: tx("Tất cả tài khoản") },
+    { id: "CANDIDATE", label: tx("Ứng viên") },
+    { id: "EMPLOYER", label: tx("Doanh nghiệp") },
+    { id: "ADMIN", label: tx("Quản trị viên") },
   ];
 
   return (
@@ -149,10 +150,10 @@ export default function UserManagementPage() {
         <div className="relative z-10">
           <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-3">
             <Users className="w-7 h-7 text-brand-600" />
-            Quản lý Người dùng
+            {tx("Quản lý Người dùng")}
           </h1>
           <p className="text-slate-500 mt-1 font-medium">
-            Giám sát tài khoản, phân quyền và xử lý vi phạm trên hệ thống.
+            {tx("Giám sát tài khoản, phân quyền và xử lý vi phạm trên hệ thống.")}
           </p>
         </div>
 
@@ -162,7 +163,7 @@ export default function UserManagementPage() {
             <Search className="w-5 h-5 text-slate-400 absolute left-3" />
             <input
               type="text"
-              placeholder="Tìm theo Email hoặc Tên..."
+              placeholder={tx("Tìm theo Email hoặc Tên...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="field-input h-10 w-full pl-10 md:w-80"
@@ -207,11 +208,11 @@ export default function UserManagementPage() {
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <h3 className="font-bold text-slate-800">
             {activeTab === "ALL"
-              ? "Danh sách Tất cả"
-              : `Danh sách ${tabs.find((t) => t.id === activeTab)?.label}`}
+              ? tx("Danh sách Tất cả")
+              : tx("Danh sách {{v0}}", { v0: tabs.find((t) => t.id === activeTab)?.label })}
           </h3>
           <span className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full shadow-sm">
-            Hiển thị: {filteredUsers.length} kết quả
+            {tx("Hiển thị:")} {filteredUsers.length} {tx("kết quả")}
           </span>
         </div>
 
@@ -219,10 +220,10 @@ export default function UserManagementPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-white border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
-                <th className="px-6 py-4 w-1/3">Thông tin định danh</th>
-                <th className="px-6 py-4">Phân quyền</th>
-                <th className="px-6 py-4 text-center">Trạng thái</th>
-                <th className="px-6 py-4 text-right">Hành động</th>
+                <th className="px-6 py-4 w-1/3">{tx("Thông tin định danh")}</th>
+                <th className="px-6 py-4">{tx("Phân quyền")}</th>
+                <th className="px-6 py-4 text-center">{tx("Trạng thái")}</th>
+                <th className="px-6 py-4 text-right">{tx("Hành động")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -257,10 +258,10 @@ export default function UserManagementPage() {
                     <div className="flex flex-col items-center">
                       <UserX className="w-12 h-12 text-slate-300 mb-3" />
                       <p className="text-lg font-bold text-slate-600">
-                        Không tìm thấy người dùng phù hợp
+                        {tx("Không tìm thấy người dùng phù hợp")}
                       </p>
                       <p className="text-sm text-slate-400">
-                        Vui lòng thay đổi từ khóa hoặc bộ lọc danh mục.
+                        {tx("Vui lòng thay đổi từ khóa hoặc bộ lọc danh mục.")}
                       </p>
                     </div>
                   </td>
@@ -281,7 +282,7 @@ export default function UserManagementPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-bold text-slate-900 truncate group-hover:text-brand-600 transition-colors">
-                            {user.fullName || "Chưa cập nhật tên"}
+                            {user.fullName || tx("Chưa cập nhật tên")}
                           </p>
                           <p className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
                             <Mail className="w-3 h-3 flex-shrink-0" />
@@ -302,7 +303,7 @@ export default function UserManagementPage() {
                           onClick={() => handleUnbanUser(user.id)}
                           className="ml-auto text-emerald-700 border-emerald-200 hover:bg-emerald-50"
                         >
-                          <ShieldCheck className="w-4 h-4" /> Mở khóa
+                          <ShieldCheck className="w-4 h-4" /> {tx("Mở khóa")}
                         </Button>
                       ) : (
                         <Button
@@ -312,7 +313,7 @@ export default function UserManagementPage() {
                           disabled={user.role === "ADMIN"}
                           className="ml-auto"
                         >
-                          <ShieldAlert className="w-4 h-4" /> Khóa tài khoản
+                          <ShieldAlert className="w-4 h-4" /> {tx("Khóa tài khoản")}
                         </Button>
                       )}
                     </td>

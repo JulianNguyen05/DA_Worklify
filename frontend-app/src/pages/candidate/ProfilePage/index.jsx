@@ -6,6 +6,7 @@ import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
 import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
 import { LayoutGrid, Pencil, Check } from 'lucide-react';
+import { tx } from "@/i18n";
 
 const ProfilePage = () => {
   const userId = authService.getCurrentUser()?.userId;
@@ -27,7 +28,7 @@ const ProfilePage = () => {
       setProfileData(data);
       setLayout([...(data?.layout || [])].sort((a, b) => a.position - b.position));
     } catch (error) {
-      showToast({ type: 'error', message: 'Không tải được dữ liệu hồ sơ, vui lòng thử lại.' });
+      showToast({ type: 'error', message: tx("Không tải được dữ liệu hồ sơ, vui lòng thử lại.") });
     }
   }, [userId, showToast]);
 
@@ -45,7 +46,7 @@ const ProfilePage = () => {
       await candidateService.reorderProfileLayout(userId, items);
     } catch (error) {
       setLayout(previous);
-      showToast({ type: 'error', message: 'Không lưu được thứ tự mới, vui lòng thử lại.' });
+      showToast({ type: 'error', message: tx("Không lưu được thứ tự mới, vui lòng thử lại.") });
     }
   }, [layout, userId, showToast]);
 
@@ -57,11 +58,11 @@ const ProfilePage = () => {
       await candidateService.toggleBlockVisibility(userId, blockType, nextVisible);
     } catch (error) {
       setLayout(previous);
-      showToast({ type: 'error', message: 'Không cập nhật được trạng thái hiển thị.' });
+      showToast({ type: 'error', message: tx("Không cập nhật được trạng thái hiển thị.") });
     }
   }, [layout, userId, showToast]);
 
-  if (isLoading) return <LoadingSpinner text="Đang tải hồ sơ..." />;
+  if (isLoading) return <LoadingSpinner text={tx("Đang tải hồ sơ...")} />;
 
   return (
     <div className="w-full h-full min-h-screen bg-paper">
@@ -73,10 +74,10 @@ const ProfilePage = () => {
           </span>
           <div className="min-w-0">
             <p className="text-[10px] font-medium uppercase tracking-widest text-graphite/40 leading-none font-tag">
-              Portfolio ứng viên
+              {tx("Portfolio ứng viên")}
             </p>
             <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-graphite truncate font-display">
-              {profileData?.profile?.fullName || 'Portfolio của bạn'}
+              {profileData?.profile?.fullName || tx("Portfolio của bạn")}
             </h1>
           </div>
         </div>
@@ -89,7 +90,7 @@ const ProfilePage = () => {
           {isEditMode ? (
             <><Check size={16} strokeWidth={2} /> Xong</>
           ) : (
-            <><Pencil size={16} strokeWidth={2} /> Chỉnh sửa hồ sơ</>
+            <><Pencil size={16} strokeWidth={2} /> {tx("Chỉnh sửa hồ sơ")}</>
           )}
         </button>
       </header>
@@ -113,7 +114,7 @@ const ProfilePage = () => {
         />
       ) : (
         <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
-          Chưa có dữ liệu bố cục.
+          {tx("Chưa có dữ liệu bố cục.")}
         </div>
       )}
     </div>

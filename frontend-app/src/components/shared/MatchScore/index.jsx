@@ -1,11 +1,12 @@
 import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { tx } from "@/i18n";
 
 // Mức điểm -> màu và nhãn, dùng chung cho badge và thẻ chi tiết
 export const getMatchLevel = (score) => {
-  if (score >= 75) return { label: 'Phù hợp cao', text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', bar: 'bg-emerald-500', ring: '#10b981' };
-  if (score >= 50) return { label: 'Phù hợp trung bình', text: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200', bar: 'bg-amber-500', ring: '#f59e0b' };
-  return { label: 'Phù hợp thấp', text: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-200', bar: 'bg-rose-500', ring: '#f43f5e' };
+  if (score >= 75) return { label: tx("Phù hợp cao"), text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', bar: 'bg-emerald-500', ring: '#10b981' };
+  if (score >= 50) return { label: tx("Phù hợp trung bình"), text: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200', bar: 'bg-amber-500', ring: '#f59e0b' };
+  return { label: tx("Phù hợp thấp"), text: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-200', bar: 'bg-rose-500', ring: '#f43f5e' };
 };
 
 /** Nhãn điểm nhỏ gọn, dùng trong bảng danh sách. */
@@ -48,9 +49,9 @@ function ScoreRing({ score, size = 88 }) {
 }
 
 const BREAKDOWN_LABELS = [
-  ['semantic', 'Nội dung tương đồng'],
-  ['skills', 'Kỹ năng yêu cầu'],
-  ['experience', 'Kinh nghiệm'],
+  ['semantic', tx("Nội dung tương đồng")],
+  ['skills', tx("Kỹ năng yêu cầu")],
+  ['experience', tx("Kinh nghiệm")],
 ];
 
 /** Thẻ chi tiết: điểm tổng, điểm thành phần, kỹ năng khớp/còn thiếu, giải thích. */
@@ -78,7 +79,7 @@ export function MatchScoreCard({ match, compact = false }) {
               <div className="flex justify-between text-xs mb-1">
                 <span className="text-slate-600">{label}</span>
                 <span className="font-semibold text-slate-800 tabular-nums">
-                  {value == null ? 'Không áp dụng' : `${Math.round(value)}%`}
+                  {value == null ? tx("Không áp dụng") : `${Math.round(value)}%`}
                 </span>
               </div>
               <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -113,7 +114,7 @@ export function MatchScoreCard({ match, compact = false }) {
       )}
 
       <p className="text-[11px] text-slate-400">
-        Điểm do AI ước lượng từ hồ sơ online, chỉ mang tính tham khảo.
+        {tx("Điểm do AI ước lượng từ hồ sơ online, chỉ mang tính tham khảo.")}
       </p>
     </div>
   );

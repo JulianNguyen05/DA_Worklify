@@ -15,6 +15,7 @@ import {
   TemplateContext,
   useTemplateContext,
 } from './cvTemplateCore';
+import { tx } from "@/i18n";
 
 /**
  * Tạo một mẫu CV từ "kiểu dáng" (style), dùng chung toàn bộ phần chỉnh sửa với các mẫu có sẵn:
@@ -98,10 +99,10 @@ const ContactList = ({ items, sectionId, primaryColor, onUpdateItems, layout, al
       className="absolute left-1/2 -translate-x-1/2 -top-7 flex gap-0.5 bg-white shadow-lg border border-gray-200 rounded-md z-20 opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all"
       contentEditable="false"
     >
-      <button onClick={() => move(index, -1)} disabled={index === 0} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title="Lên / sang trái"><PrevIcon size={12} /></button>
-      <button onClick={() => move(index, 1)} disabled={index === items.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title="Xuống / sang phải"><NextIcon size={12} /></button>
-      <button onClick={() => add(index)} className="p-1 hover:bg-gray-100 rounded" style={{ color: primaryColor }} title="Thêm mục"><Plus size={12} /></button>
-      <button onClick={() => remove(index)} className="p-1 hover:bg-red-50 rounded text-red-500" title="Xóa"><Trash2 size={12} /></button>
+      <button onClick={() => move(index, -1)} disabled={index === 0} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title={tx("Lên / sang trái")}><PrevIcon size={12} /></button>
+      <button onClick={() => move(index, 1)} disabled={index === items.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30" title={tx("Xuống / sang phải")}><NextIcon size={12} /></button>
+      <button onClick={() => add(index)} className="p-1 hover:bg-gray-100 rounded" style={{ color: primaryColor }} title={tx("Thêm mục")}><Plus size={12} /></button>
+      <button onClick={() => remove(index)} className="p-1 hover:bg-red-50 rounded text-red-500" title={tx("Xóa")}><Trash2 size={12} /></button>
     </div>
   );
 

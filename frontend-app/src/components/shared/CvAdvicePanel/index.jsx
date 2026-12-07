@@ -4,8 +4,9 @@ import { ArrowRight, Check, Lightbulb, Loader2, ShieldCheck, Sparkles, TrendingU
 import matchingService, { getMatchingErrorMessage } from '../../../features/matching/matchingService';
 import Button from '../../common/Button';
 import { getMatchLevel } from '../MatchScore';
+import { tx } from "@/i18n";
 
-const SECTION_LABELS = { summary: 'Giới thiệu bản thân', experience: 'Kinh nghiệm', project: 'Dự án' };
+const SECTION_LABELS = { summary: tx("Giới thiệu bản thân"), experience: tx("Kinh nghiệm"), project: tx("Dự án") };
 
 const suggestionKey = (s) => `${s.sectionType}:${s.sectionId ?? ''}`;
 
@@ -58,8 +59,8 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
     return (
       <div className="py-16 px-8 text-center">
         <Loader2 className="w-10 h-10 animate-spin text-brand-600 mx-auto mb-4" />
-        <p className="font-semibold text-slate-800">AI đang đọc hồ sơ và soạn gợi ý...</p>
-        <p className="text-sm text-slate-500 mt-1">Mô hình ngôn ngữ chạy trên máy chủ nội bộ nên có thể mất 1–2 phút.</p>
+        <p className="font-semibold text-slate-800">{tx("AI đang đọc hồ sơ và soạn gợi ý...")}</p>
+        <p className="text-sm text-slate-500 mt-1">{tx("Mô hình ngôn ngữ chạy trên máy chủ nội bộ nên có thể mất 1–2 phút.")}</p>
       </div>
     );
   }
@@ -82,18 +83,18 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
           <span className={projected.text}>{Math.round(advice.projectedScore)}</span>
         </div>
         <p className="text-sm text-slate-600 flex-1 min-w-[200px]">
-          Điểm phù hợp dự kiến nếu áp dụng mọi gợi ý bên dưới (đã được chấm lại bằng mô hình AI của Worklify).
+          {tx("Điểm phù hợp dự kiến nếu áp dụng mọi gợi ý bên dưới (đã được chấm lại bằng mô hình AI của Worklify).")}
         </p>
       </div>
 
       {/* Gợi ý viết lại */}
       <div className="space-y-4">
         <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-brand-600" /> Gợi ý viết lại ({advice.suggestions.length})
+          <Sparkles className="w-4 h-4 text-brand-600" /> {tx("Gợi ý viết lại (")}{advice.suggestions.length})
         </h4>
 
         {advice.suggestions.length === 0 && (
-          <p className="text-sm text-slate-500">Hồ sơ của bạn đã khá sát yêu cầu, AI không có gợi ý viết lại nào đáng tin cậy.</p>
+          <p className="text-sm text-slate-500">{tx("Hồ sơ của bạn đã khá sát yêu cầu, AI không có gợi ý viết lại nào đáng tin cậy.")}</p>
         )}
         {applyError && <p className="text-sm text-rose-600">{applyError}</p>}
 
@@ -109,17 +110,17 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
                 </div>
                 {s.scoreGain > 0 && (
                   <span className="shrink-0 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5 tabular-nums">
-                    +{s.scoreGain} điểm
+                    +{s.scoreGain} {tx("điểm")}
                   </span>
                 )}
               </div>
               <div className="grid md:grid-cols-2 gap-0 md:divide-x divide-slate-100">
                 <div className="p-4">
-                  <p className="text-xs font-semibold text-slate-400 mb-1">Hiện tại</p>
-                  <p className="text-sm text-slate-500 whitespace-pre-line">{s.original?.trim() || '(đang để trống)'}</p>
+                  <p className="text-xs font-semibold text-slate-400 mb-1">{tx("Hiện tại")}</p>
+                  <p className="text-sm text-slate-500 whitespace-pre-line">{s.original?.trim() || tx("(đang để trống)")}</p>
                 </div>
                 <div className="p-4 bg-emerald-50/40">
-                  <p className="text-xs font-semibold text-emerald-700 mb-1">AI đề xuất</p>
+                  <p className="text-xs font-semibold text-emerald-700 mb-1">{tx("AI đề xuất")}</p>
                   <p className="text-sm text-slate-800 whitespace-pre-line">{s.suggested}</p>
                 </div>
               </div>
@@ -134,7 +135,7 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
                   variant={isApplied ? 'secondary' : 'primary'}
                   size="sm"
                 >
-                  {isApplied ? <><Check className="w-3.5 h-3.5" /> Đã áp dụng</> : 'Áp dụng vào hồ sơ'}
+                  {isApplied ? <><Check className="w-3.5 h-3.5" /> {tx("Đã áp dụng")}</> : tx("Áp dụng vào hồ sơ")}
                 </Button>
               </div>
             </div>
@@ -146,7 +147,7 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
       {advice.skillAdvice?.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <Lightbulb className="w-4 h-4 text-amber-500" /> Về kỹ năng còn thiếu
+            <Lightbulb className="w-4 h-4 text-amber-500" /> {tx("Về kỹ năng còn thiếu")}
           </h4>
           <ul className="space-y-1.5">
             {advice.skillAdvice.map((tip) => (
@@ -161,9 +162,8 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
       <p className="text-[11px] text-slate-400 flex items-start gap-1.5 border-t border-slate-100 pt-4">
         <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
         <span>
-          AI chỉ được diễn đạt lại thông tin có sẵn trong hồ sơ. Gợi ý tự thêm kỹ năng bạn chưa khai báo hoặc làm giảm điểm đã bị loại
-          {advice.discardedSuggestions > 0 ? ` (${advice.discardedSuggestions} gợi ý)` : ''}. Hãy đọc kỹ trước khi áp dụng.
-          Mô hình: {advice.llmModel}.
+          {tx("AI chỉ được diễn đạt lại thông tin có sẵn trong hồ sơ. Gợi ý tự thêm kỹ năng bạn chưa khai báo hoặc làm giảm điểm đã bị loại")}
+          {advice.discardedSuggestions > 0 ? tx(" ({{v0}} gợi ý)", { v0: advice.discardedSuggestions }) : ''}{tx(". Hãy đọc kỹ trước khi áp dụng. Mô hình:")} {advice.llmModel}.
         </span>
       </p>
     </div>

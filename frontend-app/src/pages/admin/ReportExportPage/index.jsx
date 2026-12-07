@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Button from "../../../components/common/Button";
 import Input from "../../../components/common/Input";
 import Toast from "../../../components/common/Toast";
+import { tx } from "@/i18n";
 // import adminService from '../../../features/admin/adminService';
 
 export default function ReportExportPage() {
@@ -21,7 +22,7 @@ export default function ReportExportPage() {
     if (!formData.startDate || !formData.endDate) {
       setStatusMsg({
         type: "error",
-        message: "Vui lòng chọn đầy đủ khoảng thời gian.",
+        message: tx("Vui lòng chọn đầy đủ khoảng thời gian."),
       });
       return;
     }
@@ -38,12 +39,12 @@ export default function ReportExportPage() {
 
       setStatusMsg({
         type: "success",
-        message: `Đã xuất báo cáo dạng ${format.toUpperCase()} thành công!`,
+        message: tx("Đã xuất báo cáo dạng {{v0}} thành công!", { v0: format.toUpperCase() }),
       });
     } catch (error) {
       setStatusMsg({
         type: "error",
-        message: "Có lỗi xảy ra trong quá trình kết xuất.",
+        message: tx("Có lỗi xảy ra trong quá trình kết xuất."),
       });
     } finally {
       setIsExporting({ ...isExporting, [format]: false });
@@ -53,7 +54,7 @@ export default function ReportExportPage() {
   return (
     <div className="card p-6 max-w-2xl">
       <h2 className="text-xl font-bold text-slate-800 mb-6">
-        Kết xuất Báo cáo Thống kê
+        {tx("Kết xuất Báo cáo Thống kê")}
       </h2>
 
       {statusMsg.type && (
@@ -65,7 +66,7 @@ export default function ReportExportPage() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-slate-700">
-            Loại báo cáo
+            {tx("Loại báo cáo")}
           </label>
           <select
             name="reportType"
@@ -74,18 +75,18 @@ export default function ReportExportPage() {
             className="border border-slate-300 rounded-md px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
           >
             <option value="USERS">
-              Tăng trưởng Người dùng (Ứng viên & Nhà tuyển dụng)
+              {tx("Tăng trưởng Người dùng (Ứng viên & Nhà tuyển dụng)")}
             </option>
-            <option value="JOBS">Thống kê Tin tuyển dụng</option>
+            <option value="JOBS">{tx("Thống kê Tin tuyển dụng")}</option>
             <option value="APPLICATIONS">
-              Hiệu suất Ứng tuyển & Tỷ lệ chuyển đổi
+              {tx("Hiệu suất Ứng tuyển & Tỷ lệ chuyển đổi")}
             </option>
           </select>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <Input
-            label="Từ ngày"
+            label={tx("Từ ngày")}
             type="date"
             name="startDate"
             value={formData.startDate}
@@ -93,7 +94,7 @@ export default function ReportExportPage() {
             required
           />
           <Input
-            label="Đến ngày"
+            label={tx("Đến ngày")}
             type="date"
             name="endDate"
             value={formData.endDate}
@@ -109,7 +110,7 @@ export default function ReportExportPage() {
             disabled={isExporting.pdf}
             className="flex-1 bg-green-600 hover:bg-green-700 active:bg-green-800"
           >
-            Xuất file Excel (.xlsx)
+            {tx("Xuất file Excel (.xlsx)")}
           </Button>
 
           <Button
@@ -118,7 +119,7 @@ export default function ReportExportPage() {
             disabled={isExporting.excel}
             className="flex-1 bg-red-600 hover:bg-red-700 active:bg-red-800"
           >
-            Xuất file PDF (.pdf)
+            {tx("Xuất file PDF (.pdf)")}
           </Button>
         </div>
       </div>

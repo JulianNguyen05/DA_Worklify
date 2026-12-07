@@ -2,11 +2,13 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sparkles, ShieldCheck, Zap } from 'lucide-react';
 import Logo from '../../common/Logo';
+import LanguageSwitcher from '../../common/LanguageSwitcher';
+import { tx } from "@/i18n";
 
 const HIGHLIGHTS = [
-  { icon: Sparkles, title: 'Chấm điểm CV bằng AI', text: 'Biết ngay hồ sơ phù hợp bao nhiêu % với từng tin tuyển dụng.' },
-  { icon: Zap, title: 'Ứng tuyển nhanh', text: 'Tạo CV từ hồ sơ có sẵn, nộp đơn chỉ với vài cú nhấp.' },
-  { icon: ShieldCheck, title: 'Doanh nghiệp đã xác minh', text: 'Mọi công ty đều được quản trị viên kiểm duyệt.' },
+  { icon: Sparkles, title: tx("Chấm điểm CV bằng AI"), text: tx("Biết ngay hồ sơ phù hợp bao nhiêu % với từng tin tuyển dụng.") },
+  { icon: Zap, title: tx("Ứng tuyển nhanh"), text: tx("Tạo CV từ hồ sơ có sẵn, nộp đơn chỉ với vài cú nhấp.") },
+  { icon: ShieldCheck, title: tx("Doanh nghiệp đã xác minh"), text: tx("Mọi công ty đều được quản trị viên kiểm duyệt.") },
 ];
 
 export default function AuthLayout() {
@@ -30,11 +32,11 @@ export default function AuthLayout() {
 
         <div className="relative max-w-md">
           <h1 className="font-display text-4xl font-bold leading-tight tracking-tight">
-            Tìm đúng việc. <br />
-            <span className="text-brand-300">Tuyển đúng người.</span>
+            {tx("Tìm đúng việc.")} <br />
+            <span className="text-brand-300">{tx("Tuyển đúng người.")}</span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-300">
-            Worklify kết nối ứng viên và doanh nghiệp với công cụ đánh giá mức độ phù hợp dựa trên AI.
+            {tx("Worklify kết nối ứng viên và doanh nghiệp với công cụ đánh giá mức độ phù hợp dựa trên AI.")}
           </p>
           <ul className="mt-10 space-y-5">
             {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
@@ -53,14 +55,15 @@ export default function AuthLayout() {
 
         <div className="relative flex items-center justify-between text-xs text-slate-500">
           <span>&copy; {new Date().getFullYear()} Worklify</span>
-          <span>Đồ án môn học</span>
+          <span>{tx("Đồ án môn học")}</span>
         </div>
       </div>
 
       {/* Khu vực form */}
       <div className="flex flex-1 flex-col bg-slate-50 lg:bg-white">
-        <div className="flex h-16 items-center px-6 lg:hidden">
-          <Logo />
+        <div className="flex h-16 items-center justify-between px-6">
+          <Logo className="lg:invisible" />
+          <LanguageSwitcher />
         </div>
         <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
           <div className="w-full max-w-[420px] rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8 lg:border-0 lg:p-0 lg:shadow-none">

@@ -8,13 +8,14 @@ import Modal from "../../../components/common/Modal";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
+import { tx, locale } from "@/i18n";
 
 const PAGE_SIZE = 10;
 
 const STATUS_TABS = [
-  { value: "PENDING", label: "Chờ duyệt" },
-  { value: "APPROVED", label: "Đã duyệt" },
-  { value: "REJECTED", label: "Đã từ chối" },
+  { value: "PENDING", label: tx("Chờ duyệt") },
+  { value: "APPROVED", label: tx("Đã duyệt") },
+  { value: "REJECTED", label: tx("Đã từ chối") },
 ];
 
 const STATUS_BADGE = {
@@ -23,9 +24,9 @@ const STATUS_BADGE = {
   REJECTED: "danger",
 };
 const STATUS_LABEL = {
-  PENDING: "Chờ duyệt",
-  APPROVED: "Đã duyệt",
-  REJECTED: "Đã từ chối",
+  PENDING: tx("Chờ duyệt"),
+  APPROVED: tx("Đã duyệt"),
+  REJECTED: tx("Đã từ chối"),
 };
 
 const REQUEST_TYPE_BADGE = {
@@ -33,12 +34,12 @@ const REQUEST_TYPE_BADGE = {
   EDIT: "warning",
   DELETE: "danger",
 };
-const REQUEST_TYPE_LABEL = { CREATE: "Thêm mới", EDIT: "Sửa", DELETE: "Xóa" };
+const REQUEST_TYPE_LABEL = { CREATE: tx("Thêm mới"), EDIT: tx("Sửa"), DELETE: tx("Xóa") };
 
 const formatDateTime = (iso) => {
   if (!iso) return "—";
   const d = new Date(iso);
-  return d.toLocaleString("vi-VN", {
+  return d.toLocaleString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -73,7 +74,7 @@ const SuggestionModerationPage = () => {
       setSuggestions(res?.data || []);
       setCurrentPage(1);
     } catch (error) {
-      showToast("error", "Không tải được danh sách đề xuất.");
+      showToast("error", tx("Không tải được danh sách đề xuất."));
     } finally {
       setIsLoading(false);
     }
@@ -93,21 +94,21 @@ const SuggestionModerationPage = () => {
   const handleApprove = async (suggestion) => {
     if (
       !window.confirm(
-        `Duyệt đề xuất "${suggestion.name}" (${REQUEST_TYPE_LABEL[suggestion.requestType]})?`,
+        tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] }),
       )
     )
       return;
     setProcessingId(suggestion.id);
     try {
       await adminService.approveSuggestion(suggestion.id);
-      showToast("success", "Đã duyệt đề xuất.");
+      showToast("success", tx("Đã duyệt đề xuất."));
       fetchSuggestions();
     } catch (error) {
       // Quan trọng: DELETE có thể bị chặn nếu skill/language đang được candidate khác dùng
       // (xem AdminServiceImpl.applyDelete) — message trả về từ BE đã đủ rõ ràng, hiển thị thẳng.
       showToast(
         "error",
-        error.response?.data?.message || "Duyệt đề xuất thất bại.",
+        error.response?.data?.message || tx("Duyệt đề xuất thất bại."),
       );
     } finally {
       setProcessingId(null);
@@ -124,13 +125,13 @@ const SuggestionModerationPage = () => {
     setProcessingId(rejectTarget.id);
     try {
       await adminService.rejectSuggestion(rejectTarget.id, reviewNote);
-      showToast("success", "Đã từ chối đề xuất.");
+      showToast("success", tx("Đã từ chối đề xuất."));
       setRejectTarget(null);
       fetchSuggestions();
     } catch (error) {
       showToast(
         "error",
-        error.response?.data?.message || "Từ chối đề xuất thất bại.",
+        error.response?.data?.message || tx("Từ chối đề xuất thất bại."),
       );
     } finally {
       setProcessingId(null);
@@ -139,7 +140,7 @@ const SuggestionModerationPage = () => {
 
   const columns = [
     {
-      header: "Loại",
+      header: tx("Loại"),
       accessor: "requestType",
       render: (row) => (
         <Badge variant={REQUEST_TYPE_BADGE[row.requestType]}>
@@ -147,27 +148,27 @@ const SuggestionModerationPage = () => {
         </Badge>
       ),
     },
-    { header: "Danh mục", accessor: "type" },
+    { header: tx("Danh mục"), accessor: "type" },
     {
-      header: "Nội dung đề xuất",
+      header: tx("Nội dung đề xuất"),
       render: (row) => (
         <div>
           <p className="font-medium text-slate-800">{row.name}</p>
           {row.requestType !== "CREATE" && (
             <p className="text-xs text-slate-400">
-              Áp dụng cho ReferenceValue #{row.targetReferenceValueId}
+              {tx("Áp dụng cho ReferenceValue #")}{row.targetReferenceValueId}
             </p>
           )}
         </div>
       ),
     },
     {
-      header: "Người đề xuất",
+      header: tx("Người đề xuất"),
       render: (row) => `User #${row.requestedByUserId}`,
     },
-    { header: "Ngày gửi", render: (row) => formatDateTime(row.createdAt) },
+    { header: tx("Ngày gửi"), render: (row) => formatDateTime(row.createdAt) },
     {
-      header: "Trạng thái",
+      header: tx("Trạng thái"),
       render: (row) => (
         <div>
           <Badge variant={STATUS_BADGE[row.status]}>
@@ -185,7 +186,7 @@ const SuggestionModerationPage = () => {
       ),
     },
     {
-      header: "Hành động",
+      header: tx("Hành động"),
       className: "text-right",
       render: (row) => {
         if (row.status !== "PENDING") return null;
@@ -197,14 +198,14 @@ const SuggestionModerationPage = () => {
               disabled={isProcessing}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg disabled:opacity-50"
             >
-              <Check size={14} /> Duyệt
+              <Check size={14} /> {tx("Duyệt")}
             </button>
             <button
               onClick={() => openRejectModal(row)}
               disabled={isProcessing}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg disabled:opacity-50"
             >
-              <X size={14} /> Từ chối
+              <X size={14} /> {tx("Từ chối")}
             </button>
           </div>
         );
@@ -216,11 +217,10 @@ const SuggestionModerationPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-          Duyệt đề xuất Skill / Language
+          {tx("Duyệt đề xuất Skill / Language")}
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Candidate gửi đề xuất thêm mới, sửa hoặc xóa giá trị trong danh mục
-          dùng chung (Skill/Language) — admin xét duyệt tại đây.
+          {tx("Candidate gửi đề xuất thêm mới, sửa hoặc xóa giá trị trong danh mục dùng chung (Skill/Language) — admin xét duyệt tại đây.")}
         </p>
       </div>
 
@@ -249,7 +249,7 @@ const SuggestionModerationPage = () => {
           columns={columns}
           data={pagedData}
           isLoading={isLoading}
-          emptyMessage="Không có đề xuất nào ở trạng thái này."
+          emptyMessage={tx("Không có đề xuất nào ở trạng thái này.")}
         />
         <Pagination
           currentPage={currentPage}
@@ -262,30 +262,29 @@ const SuggestionModerationPage = () => {
       <Modal
         isOpen={!!rejectTarget}
         onClose={() => setRejectTarget(null)}
-        title="Từ chối đề xuất"
+        title={tx("Từ chối đề xuất")}
       >
         <div className="p-5 min-w-[380px] max-w-[480px]">
           <p className="text-sm text-slate-600 mb-3">
-            Từ chối đề xuất{" "}
-            <span className="font-semibold">"{rejectTarget?.name}"</span>. Lý do
-            sẽ hiển thị cho candidate.
+            {tx("Từ chối đề xuất")}{" "}
+            <span className="font-semibold">"{rejectTarget?.name}"</span>{tx(". Lý do sẽ hiển thị cho candidate.")}
           </p>
           <textarea
             rows={3}
             value={reviewNote}
             onChange={(e) => setReviewNote(e.target.value)}
-            placeholder="VD: Trùng với kỹ năng đã có, viết sai chính tả..."
+            placeholder={tx("VD: Trùng với kỹ năng đã có, viết sai chính tả...")}
             className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 resize-none"
           />
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outline" onClick={() => setRejectTarget(null)}>
-              Hủy
+              {tx("Hủy")}
             </Button>
             <Button
               onClick={handleReject}
               isLoading={processingId === rejectTarget?.id}
             >
-              Xác nhận từ chối
+              {tx("Xác nhận từ chối")}
             </Button>
           </div>
         </div>

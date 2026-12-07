@@ -14,6 +14,7 @@ import {
   TemplateContext,
   useTemplateContext,
 } from './cvTemplateCore';
+import { tx } from "@/i18n";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION
@@ -245,7 +246,7 @@ const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItem
                 <button onClick={() => handleMoveUp(index)} disabled={index === 0} className={`px-1.5 py-1 rounded disabled:opacity-30 ${isDark ? 'hover:bg-white/10 text-white/70' : 'hover:bg-blue-50 text-blue-600'}`}><ArrowUp size={12} /></button>
                 <button onClick={() => handleMoveDown(index)} disabled={index === items.length - 1} className={`px-1.5 py-1 rounded disabled:opacity-30 ${isDark ? 'hover:bg-white/10 text-white/70' : 'hover:bg-blue-50 text-blue-600'}`}><ArrowDown size={12} /></button>
                 <button onClick={() => handleAdd(index)} className={`px-1.5 py-1 rounded ${isDark ? 'hover:bg-white/10 text-white/70' : 'hover:bg-blue-50 text-blue-600'}`}><Plus size={12} /></button>
-                <button onClick={() => handleDelete(index)} className={`px-2 py-1 rounded text-[10px] text-white ${isDark ? 'bg-red-500/80 hover:bg-red-500' : 'bg-red-500 hover:bg-red-600'}`}>Xóa</button>
+                <button onClick={() => handleDelete(index)} className={`px-2 py-1 rounded text-[10px] text-white ${isDark ? 'bg-red-500/80 hover:bg-red-500' : 'bg-red-500 hover:bg-red-600'}`}>{tx("Xóa")}</button>
               </div>
 
               <div contentEditable suppressContentEditableWarning
@@ -459,7 +460,7 @@ const SECTION_RENDERER = {
               className="absolute bottom-2 text-white px-3 py-1 rounded-full text-[11px] font-medium z-10 shadow w-max cursor-pointer"
               style={{ background: pc, left: '50%', transform: 'translateX(-50%)' }}
             >
-              Sửa ảnh
+              {tx("Sửa ảnh")}
             </button>
           )}
           {isHovered && activeHandles.map((h, i) => (

@@ -3,7 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Sidebar, { SidebarFooterLink } from '../Sidebar';
 import UserMenu from '../UserMenu';
+import LanguageSwitcher from '../../common/LanguageSwitcher';
 import { findActivePath } from '../navConfig';
+import { tx } from "@/i18n";
 
 /**
  * Khung trang quản lý: sidebar cố định (desktop) / ngăn kéo (mobile) + thanh trên.
@@ -25,7 +27,7 @@ export default function DashboardShell({ groups, workspaceLabel, homePath }) {
       workspaceLabel={workspaceLabel}
       homePath={homePath}
       onNavigate={() => setDrawerOpen(false)}
-      footer={<SidebarFooterLink to="/jobs">← Xem trang việc làm công khai</SidebarFooterLink>}
+      footer={<SidebarFooterLink to="/jobs">{tx("← Xem trang việc làm công khai")}</SidebarFooterLink>}
     />
   );
 
@@ -43,7 +45,7 @@ export default function DashboardShell({ groups, workspaceLabel, homePath }) {
               type="button"
               onClick={() => setDrawerOpen(false)}
               className="absolute right-3 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-              aria-label="Đóng menu"
+              aria-label={tx("Đóng menu")}
             >
               <X className="h-5 w-5" />
             </button>
@@ -58,12 +60,13 @@ export default function DashboardShell({ groups, workspaceLabel, homePath }) {
             type="button"
             onClick={() => setDrawerOpen(true)}
             className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
-            aria-label="Mở menu"
+            aria-label={tx("Mở menu")}
           >
             <Menu className="h-5 w-5" />
           </button>
           <p className="truncate text-sm font-semibold text-slate-900">{activeItem?.name}</p>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            <LanguageSwitcher />
             <UserMenu />
           </div>
         </header>

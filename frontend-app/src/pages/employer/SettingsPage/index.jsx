@@ -3,7 +3,9 @@ import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
 import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
+import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
 import authService from '../../../features/auth/authService';
+import { tx } from "@/i18n";
 
 // Trước đây trang này chỉ giả lập (userId cố định = 2, API bị comment). Giờ gọi API thật:
 // đổi mật khẩu (PUT /auth/{userId}/password) và bật/tắt xác thực 2 lớp qua MfaSettingsCard.
@@ -24,11 +26,11 @@ export default function SettingsPage() {
   const submitPasswordChange = async (e) => {
     e.preventDefault();
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setStatusMsg({ type: 'error', message: 'Mật khẩu xác nhận không khớp!' });
+      setStatusMsg({ type: 'error', message: tx("Mật khẩu xác nhận không khớp!") });
       return;
     }
     if (!currentUser?.userId) {
-      setStatusMsg({ type: 'error', message: 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.' });
+      setStatusMsg({ type: 'error', message: tx("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.") });
       return;
     }
 
@@ -39,12 +41,12 @@ export default function SettingsPage() {
         oldPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      setStatusMsg({ type: 'success', message: 'Đổi mật khẩu thành công!' });
+      setStatusMsg({ type: 'success', message: tx("Đổi mật khẩu thành công!") });
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) {
       setStatusMsg({
         type: 'error',
-        message: err?.response?.data?.message || 'Mật khẩu hiện tại không đúng hoặc có lỗi xảy ra.',
+        message: err?.response?.data?.message || tx("Mật khẩu hiện tại không đúng hoặc có lỗi xảy ra."),
       });
     } finally {
       setIsLoading(false);
@@ -53,12 +55,12 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h2 className="text-xl font-bold text-slate-800">Cài đặt tài khoản</h2>
+      <h2 className="text-xl font-bold text-slate-800">{tx("Cài đặt tài khoản")}</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Box Đổi mật khẩu */}
         <div className="card p-6">
-          <h3 className="text-lg font-semibold text-slate-800 mb-4">Đổi mật khẩu</h3>
+          <h3 className="text-lg font-semibold text-slate-800 mb-4">{tx("Đổi mật khẩu")}</h3>
           {statusMsg.type && (
             <div className="mb-4">
               <Toast
@@ -70,7 +72,7 @@ export default function SettingsPage() {
           )}
           <form onSubmit={submitPasswordChange} className="flex flex-col gap-4">
             <Input
-              label="Mật khẩu hiện tại"
+              label={tx("Mật khẩu hiện tại")}
               type="password"
               name="currentPassword"
               value={passwordForm.currentPassword}
@@ -78,7 +80,7 @@ export default function SettingsPage() {
               required
             />
             <Input
-              label="Mật khẩu mới"
+              label={tx("Mật khẩu mới")}
               type="password"
               name="newPassword"
               value={passwordForm.newPassword}
@@ -87,7 +89,7 @@ export default function SettingsPage() {
               required
             />
             <Input
-              label="Xác nhận mật khẩu mới"
+              label={tx("Xác nhận mật khẩu mới")}
               type="password"
               name="confirmPassword"
               value={passwordForm.confirmPassword}
@@ -96,13 +98,16 @@ export default function SettingsPage() {
               required
             />
             <Button type="submit" isLoading={isLoading} className="mt-2">
-              Cập nhật mật khẩu
+              {tx("Cập nhật mật khẩu")}
             </Button>
           </form>
         </div>
 
         {/* Bảo mật 2 lớp: mã đăng nhập gửi qua email */}
         <MfaSettingsCard />
+
+        {/* Ngôn ngữ giao diện */}
+        <LanguageSettingsCard />
       </div>
     </div>
   );

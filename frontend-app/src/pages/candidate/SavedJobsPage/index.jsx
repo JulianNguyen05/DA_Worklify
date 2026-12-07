@@ -9,6 +9,7 @@ import Pagination from '../../../components/common/Pagination';
 import Button, { buttonClasses } from '../../../components/common/Button';
 import { Skeleton } from '../../../components/common/Spinner';
 import JobCard from '../../../components/shared/JobCard';
+import { tx } from "@/i18n";
 
 const PAGE_SIZE = 10;
 
@@ -30,7 +31,7 @@ export default function SavedJobsPage() {
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Không tải được danh sách tin đã lưu.');
+      toast.error(err.response?.data?.message || tx("Không tải được danh sách tin đã lưu."));
     } finally {
       setIsLoading(false);
     }
@@ -42,12 +43,12 @@ export default function SavedJobsPage() {
     setRemovingId(jobId);
     try {
       await jobService.unsaveJob(jobId);
-      toast.success('Đã bỏ lưu tin');
+      toast.success(tx("Đã bỏ lưu tin"));
       // Trang hiện tại trống sau khi xoá thì lùi về trang trước
       if (items.length === 1 && page > 0) setPage(page - 1);
       else fetchSaved();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Không thể bỏ lưu, vui lòng thử lại.');
+      toast.error(err.response?.data?.message || tx("Không thể bỏ lưu, vui lòng thử lại."));
     } finally {
       setRemovingId(null);
     }
@@ -57,9 +58,9 @@ export default function SavedJobsPage() {
     <div className="page-container py-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <PageHeader
-          eyebrow="Ứng tuyển"
-          title="Việc làm đã lưu"
-          description="Những tin bạn đã lưu để xem lại và ứng tuyển sau."
+          eyebrow={tx("Ứng tuyển")}
+          title={tx("Việc làm đã lưu")}
+          description={tx("Những tin bạn đã lưu để xem lại và ứng tuyển sau.")}
           actions={!isLoading && <span className="text-sm text-slate-500">{totalElements} tin</span>}
         />
 
@@ -79,9 +80,9 @@ export default function SavedJobsPage() {
           <div className="card border-dashed">
             <EmptyState
               icon={Heart}
-              title="Chưa có tin nào được lưu"
-              description="Bấm “Lưu tin” ở trang chi tiết việc làm để thêm vào danh sách này."
-              action={<Link to="/jobs" className={buttonClasses()}>Tìm việc làm</Link>}
+              title={tx("Chưa có tin nào được lưu")}
+              description={tx("Bấm “Lưu tin” ở trang chi tiết việc làm để thêm vào danh sách này.")}
+              action={<Link to="/jobs" className={buttonClasses()}>{tx("Tìm việc làm")}</Link>}
             />
           </div>
         ) : (
@@ -92,10 +93,10 @@ export default function SavedJobsPage() {
                   {saved.job ? (
                     <JobCard job={saved.job} />
                   ) : (
-                    <div className="card p-5 text-sm text-slate-500">Tin tuyển dụng này không còn tồn tại.</div>
+                    <div className="card p-5 text-sm text-slate-500">{tx("Tin tuyển dụng này không còn tồn tại.")}</div>
                   )}
                   {saved.job && saved.job.openForApplications === false && (
-                    <p className="mt-1 px-1 text-xs font-medium text-amber-700">Tin đã đóng hoặc hết hạn nộp hồ sơ.</p>
+                    <p className="mt-1 px-1 text-xs font-medium text-amber-700">{tx("Tin đã đóng hoặc hết hạn nộp hồ sơ.")}</p>
                   )}
                 </div>
                 <Button
@@ -106,7 +107,7 @@ export default function SavedJobsPage() {
                   disabled={!saved.job}
                   className="self-end sm:self-center"
                 >
-                  <HeartOff className="h-4 w-4" /> Bỏ lưu
+                  <HeartOff className="h-4 w-4" /> {tx("Bỏ lưu")}
                 </Button>
               </div>
             ))}

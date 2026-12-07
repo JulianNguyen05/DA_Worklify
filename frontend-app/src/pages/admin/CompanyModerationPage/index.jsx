@@ -14,6 +14,7 @@ import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
 import Modal from "../../../components/common/Modal";
+import { tx } from "@/i18n";
 
 export default function CompanyModerationPage() {
   const [companies, setCompanies] = useState([]);
@@ -40,7 +41,7 @@ export default function CompanyModerationPage() {
     } catch (error) {
       setStatusMsg({
         type: "error",
-        message: "Lỗi tải danh sách doanh nghiệp.",
+        message: tx("Lỗi tải danh sách doanh nghiệp."),
       });
     } finally {
       setIsLoading(false);
@@ -57,14 +58,14 @@ export default function CompanyModerationPage() {
       await adminService.moderateCompany(companyId, "APPROVED");
       setStatusMsg({
         type: "success",
-        message: "Đã duyệt hồ sơ doanh nghiệp thành công.",
+        message: tx("Đã duyệt hồ sơ doanh nghiệp thành công."),
       });
       setCompanies(companies.filter((c) => c.id !== companyId));
       setIsDetailModalOpen(false);
     } catch (err) {
       setStatusMsg({
         type: "error",
-        message: "Thao tác thất bại. Vui lòng thử lại.",
+        message: tx("Thao tác thất bại. Vui lòng thử lại."),
       });
     }
   };
@@ -78,7 +79,7 @@ export default function CompanyModerationPage() {
     if (!rejectReason.trim()) {
       setStatusMsg({
         type: "error",
-        message: "Vui lòng nhập lý do từ chối để thông báo cho doanh nghiệp.",
+        message: tx("Vui lòng nhập lý do từ chối để thông báo cho doanh nghiệp."),
       });
       return;
     }
@@ -91,19 +92,19 @@ export default function CompanyModerationPage() {
       );
       setStatusMsg({
         type: "success",
-        message: "Đã từ chối hồ sơ doanh nghiệp.",
+        message: tx("Đã từ chối hồ sơ doanh nghiệp."),
       });
       setCompanies(companies.filter((c) => c.id !== selectedCompany.id));
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: "Thao tác thất bại." });
+      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
     }
   };
 
   const columns = [
     {
-      header: "Doanh nghiệp",
+      header: tx("Doanh nghiệp"),
       accessor: "companyName",
       render: (row) => (
         <div className="flex items-center gap-3">
@@ -137,11 +138,11 @@ export default function CompanyModerationPage() {
             {row.website.replace(/^https?:\/\//, "")}
           </a>
         ) : (
-          <span className="text-slate-400 italic">Chưa cập nhật</span>
+          <span className="text-slate-400 italic">{tx("Chưa cập nhật")}</span>
         ),
     },
     {
-      header: "Hành động",
+      header: tx("Hành động"),
       className: "text-center w-32",
       render: (row) => (
         <div className="flex justify-center">
@@ -151,7 +152,7 @@ export default function CompanyModerationPage() {
             className="flex items-center gap-2 px-3 py-1.5 text-sm border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-brand-600 hover:border-brand-300 transition-all"
           >
             <Eye className="w-4 h-4" />
-            Chi tiết
+            {tx("Chi tiết")}
           </Button>
         </div>
       ),
@@ -164,11 +165,10 @@ export default function CompanyModerationPage() {
       <div className="mb-8">
         <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2 mb-2">
           <ShieldCheck className="w-7 h-7 text-brand-600" />
-          Kiểm Duyệt Doanh Nghiệp
+          {tx("Kiểm Duyệt Doanh Nghiệp")}
         </h1>
         <p className="text-slate-500 text-sm">
-          Quản lý và phê duyệt hồ sơ đăng ký từ các nhà tuyển dụng mới trên hệ
-          thống.
+          {tx("Quản lý và phê duyệt hồ sơ đăng ký từ các nhà tuyển dụng mới trên hệ thống.")}
         </p>
       </div>
 
@@ -188,10 +188,10 @@ export default function CompanyModerationPage() {
             <div className="py-12 flex flex-col items-center justify-center text-slate-500">
               <ShieldCheck className="w-12 h-12 text-slate-300 mb-3" />
               <p className="text-lg font-medium text-slate-600">
-                Không có hồ sơ chờ duyệt
+                {tx("Không có hồ sơ chờ duyệt")}
               </p>
               <p className="text-sm">
-                Tất cả hồ sơ doanh nghiệp đã được xử lý.
+                {tx("Tất cả hồ sơ doanh nghiệp đã được xử lý.")}
               </p>
             </div>
           }
@@ -202,7 +202,7 @@ export default function CompanyModerationPage() {
       <Modal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
-        title="Chi tiết hồ sơ đăng ký"
+        title={tx("Chi tiết hồ sơ đăng ký")}
       >
         {selectedCompany && (
           <div className="flex flex-col gap-6">
@@ -236,7 +236,7 @@ export default function CompanyModerationPage() {
                     </a>
                   ) : (
                     <span className="italic text-slate-400">
-                      Không có website
+                      {tx("Không có website")}
                     </span>
                   )}
                 </div>
@@ -247,12 +247,12 @@ export default function CompanyModerationPage() {
             <div>
               <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-3 uppercase tracking-wider">
                 <FileText className="w-4 h-4 text-slate-500" />
-                Giới thiệu công ty
+                {tx("Giới thiệu công ty")}
               </h4>
               <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">
                 {selectedCompany.description || (
                   <span className="italic text-slate-400">
-                    Doanh nghiệp chưa cập nhật phần giới thiệu chi tiết.
+                    {tx("Doanh nghiệp chưa cập nhật phần giới thiệu chi tiết.")}
                   </span>
                 )}
               </div>
@@ -266,14 +266,14 @@ export default function CompanyModerationPage() {
                 className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
               >
                 <XCircle className="w-4 h-4" />
-                Từ chối hồ sơ
+                {tx("Từ chối hồ sơ")}
               </Button>
               <Button
                 onClick={() => handleApprove(selectedCompany.id)}
                 className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white"
               >
                 <CheckCircle className="w-4 h-4" />
-                Duyệt & Kích hoạt
+                {tx("Duyệt & Kích hoạt")}
               </Button>
             </div>
           </div>
@@ -284,26 +284,25 @@ export default function CompanyModerationPage() {
       <Modal
         isOpen={isRejectModalOpen}
         onClose={() => setIsRejectModalOpen(false)}
-        title="Từ chối hồ sơ"
+        title={tx("Từ chối hồ sơ")}
       >
         <div className="flex flex-col gap-5">
           <div className="bg-red-50 text-red-700 p-3 rounded-lg flex gap-3 text-sm border border-red-100">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
             <p>
-              Hành động này sẽ gửi thông báo yêu cầu doanh nghiệp{" "}
-              <strong>{selectedCompany?.companyName}</strong> cập nhật lại thông
-              tin. Vui lòng ghi rõ lý do.
+              {tx("Hành động này sẽ gửi thông báo yêu cầu doanh nghiệp")}{" "}
+              <strong>{selectedCompany?.companyName}</strong> {tx("cập nhật lại thông tin. Vui lòng ghi rõ lý do.")}
             </p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
-              Lý do từ chối (Bắt buộc)
+              {tx("Lý do từ chối (Bắt buộc)")}
             </label>
             <textarea
               className="w-full border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-500 transition-colors"
               rows="4"
-              placeholder="Ví dụ: Tên công ty không hợp lệ, hình ảnh logo vi phạm bản quyền..."
+              placeholder={tx("Ví dụ: Tên công ty không hợp lệ, hình ảnh logo vi phạm bản quyền...")}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               autoFocus
@@ -315,13 +314,13 @@ export default function CompanyModerationPage() {
               variant="outline"
               onClick={() => setIsRejectModalOpen(false)}
             >
-              Hủy bỏ
+              {tx("Hủy bỏ")}
             </Button>
             <Button
               onClick={handleConfirmReject}
               className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2"
             >
-              Xác nhận từ chối
+              {tx("Xác nhận từ chối")}
             </Button>
           </div>
         </div>

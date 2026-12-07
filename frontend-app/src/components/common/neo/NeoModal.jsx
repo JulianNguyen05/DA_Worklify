@@ -1,6 +1,7 @@
 // src/components/common/neo/NeoModal.jsx
 import React from 'react';
 import { X } from 'lucide-react';
+import { tx } from "@/i18n";
 
 /**
  * Modal phong cách neobrutalism — dùng riêng cho các khu vực đã áp dụng style này
@@ -49,7 +50,7 @@ const NeoModal = ({
             type="button"
             onClick={onClose}
             className="p-1.5 bg-white border-2 border-black text-black hover:bg-black hover:text-white transition-colors shrink-0"
-            title="Đóng"
+            title={tx("Đóng")}
           >
             <X size={16} strokeWidth={2.75} />
           </button>

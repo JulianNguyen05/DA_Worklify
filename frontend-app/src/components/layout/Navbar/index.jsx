@@ -4,8 +4,10 @@ import { Menu, X, LayoutDashboard } from 'lucide-react';
 import Logo from '../../common/Logo';
 import { buttonClasses } from '../../common/Button';
 import UserMenu from '../UserMenu';
+import LanguageSwitcher from '../../common/LanguageSwitcher';
 import { PUBLIC_LINKS, CANDIDATE_LINKS, ROLE_HOME, findActivePath } from '../navConfig';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 /** Thanh điều hướng trên cùng cho khu vực public + ứng viên (MainLayout). */
 export default function Navbar() {
@@ -21,7 +23,7 @@ export default function Navbar() {
   let links = PUBLIC_LINKS;
   if (isAuthenticated && role === 'CANDIDATE') links = CANDIDATE_LINKS;
   else if (isAuthenticated && ROLE_HOME[role]) {
-    links = [{ name: 'Bảng điều khiển', path: ROLE_HOME[role], icon: LayoutDashboard }, ...PUBLIC_LINKS];
+    links = [{ name: tx("Bảng điều khiển"), path: ROLE_HOME[role], icon: LayoutDashboard }, ...PUBLIC_LINKS];
   }
   const activePath = findActivePath(location.pathname, links.map((l) => l.path));
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
@@ -47,13 +49,14 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher className="hidden sm:inline-flex" />
           {!isAuthenticated ? (
             <>
               <Link to="/auth/login" className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'hidden sm:inline-flex' })}>
-                Đăng nhập
+                {tx("Đăng nhập")}
               </Link>
               <Link to="/auth/register" className={buttonClasses({ size: 'sm' })}>
-                Đăng ký
+                {tx("Đăng ký")}
               </Link>
             </>
           ) : (
@@ -63,7 +66,7 @@ export default function Navbar() {
             type="button"
             className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-label={mobileOpen ? tx("Đóng menu") : tx("Mở menu")}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -87,9 +90,10 @@ export default function Navbar() {
                 {name}
               </Link>
             ))}
+            <LanguageSwitcher className="mt-2 w-fit sm:hidden" />
             {!isAuthenticated && (
               <Link to="/auth/login" className={buttonClasses({ variant: 'outline', className: 'mt-2 w-full' })}>
-                Đăng nhập
+                {tx("Đăng nhập")}
               </Link>
             )}
           </nav>

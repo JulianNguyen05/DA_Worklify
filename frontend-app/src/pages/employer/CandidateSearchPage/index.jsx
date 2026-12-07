@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import employerService from "../../../features/employer/employerService";
 import Toast from "../../../components/common/Toast";
+import { tx } from "@/i18n";
 
 export default function CandidateSearchPage() {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function CandidateSearchPage() {
     if (!isInitialLoad && !searchKeyword.trim()) {
       setStatusMsg({
         type: "warning",
-        message: "Vui lòng nhập từ khóa tìm kiếm.",
+        message: tx("Vui lòng nhập từ khóa tìm kiếm."),
       });
       return;
     }
@@ -60,7 +61,7 @@ export default function CandidateSearchPage() {
       console.error(error);
       setStatusMsg({
         type: "error",
-        message: "Lỗi tải dữ liệu hoặc API Backend chưa sẵn sàng!",
+        message: tx("Lỗi tải dữ liệu hoặc API Backend chưa sẵn sàng!"),
       });
       setCandidates([]);
     } finally {
@@ -83,7 +84,7 @@ export default function CandidateSearchPage() {
     if (!candidate.userId) {
       setStatusMsg({
         type: "error",
-        message: "Ứng viên này thiếu userId, không thể xem hồ sơ.",
+        message: tx("Ứng viên này thiếu userId, không thể xem hồ sơ."),
       });
       return;
     }
@@ -107,11 +108,10 @@ export default function CandidateSearchPage() {
         <div className="relative z-10 max-w-3xl">
           <h1 className="text-3xl sm:text-4xl font-bold mb-4 flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-white" />
-            Tìm kiếm nhân tài
+            {tx("Tìm kiếm nhân tài")}
           </h1>
           <p className="text-white/85 text-lg mb-8">
-            Khám phá kho dữ liệu hàng ngàn ứng viên chất lượng cao, phù hợp với
-            mọi vị trí mà doanh nghiệp bạn đang tìm kiếm.
+            {tx("Khám phá kho dữ liệu hàng ngàn ứng viên chất lượng cao, phù hợp với mọi vị trí mà doanh nghiệp bạn đang tìm kiếm.")}
           </p>
 
           <form
@@ -126,7 +126,7 @@ export default function CandidateSearchPage() {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Nhập kỹ năng, chức danh, ngôn ngữ lập trình..."
+                placeholder={tx("Nhập kỹ năng, chức danh, ngôn ngữ lập trình...")}
                 className="block w-full pl-11 pr-4 py-4 rounded-xl border-0 bg-white text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-accent-500/40 transition-shadow text-lg shadow-sm"
               />
             </div>
@@ -138,7 +138,7 @@ export default function CandidateSearchPage() {
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                "Tìm ứng viên"
+                tx("Tìm ứng viên")
               )}
             </button>
           </form>
@@ -148,7 +148,7 @@ export default function CandidateSearchPage() {
       {/* BỘ LỌC NHANH */}
       <div className="flex items-center gap-3 overflow-x-auto pb-2">
         <div className="flex items-center gap-2 text-slate-500 font-medium px-2">
-          <Filter className="w-4 h-4" /> Lọc nhanh:
+          <Filter className="w-4 h-4" /> {tx("Lọc nhanh:")}
         </div>
         {[
           "Java",
@@ -156,7 +156,7 @@ export default function CandidateSearchPage() {
           "Node.js",
           "Spring Boot",
           "Python",
-          "Thực tập sinh",
+          tx("Thực tập sinh"),
         ].map((skill) => (
           <button
             key={skill}
@@ -176,8 +176,8 @@ export default function CandidateSearchPage() {
         <div className="flex justify-between items-end mb-6 px-2">
           <h2 className="text-xl font-bold text-slate-900">
             {hasSearched
-              ? `Kết quả tìm kiếm cho "${keyword}"`
-              : "Ứng viên nổi bật"}
+              ? tx("Kết quả tìm kiếm cho \"{{v0}}\"", { v0: keyword })
+              : tx("Ứng viên nổi bật")}
             <span className="ml-2 text-sm font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
               {candidates.length}
             </span>
@@ -206,11 +206,10 @@ export default function CandidateSearchPage() {
               <Search className="w-10 h-10 text-slate-300" />
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-2">
-              Không tìm thấy ứng viên
+              {tx("Không tìm thấy ứng viên")}
             </h3>
             <p className="text-slate-500 max-w-md mx-auto">
-              Không có ứng viên nào khớp với từ khóa "{keyword}". Hãy thử tìm
-              kiếm với các từ khóa ngắn gọn hoặc phổ biến hơn.
+              {tx("Không có ứng viên nào khớp với từ khóa \"")}{keyword}{tx("\". Hãy thử tìm kiếm với các từ khóa ngắn gọn hoặc phổ biến hơn.")}
             </p>
           </div>
         ) : (
@@ -232,7 +231,7 @@ export default function CandidateSearchPage() {
                       <h3 className="text-lg font-bold text-slate-900 truncate group-hover:text-brand-600 transition-colors">
                         {candidate.fullName ||
                           candidate.name ||
-                          "Ứng viên ẩn danh"}
+                          tx("Ứng viên ẩn danh")}
                       </h3>
                       {candidate.experience && (
                         <span className="bg-[#F0FDFA] text-accent-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
@@ -244,7 +243,7 @@ export default function CandidateSearchPage() {
                       {candidate.headline ||
                         candidate.title ||
                         candidate.summary ||
-                        "Chưa cập nhật chức danh"}
+                        tx("Chưa cập nhật chức danh")}
                     </p>
 
                     <div className="flex items-center gap-4 mt-3 text-xs text-slate-500">
@@ -257,7 +256,7 @@ export default function CandidateSearchPage() {
                       {candidate.gender && (
                         <span className="flex items-center gap-1">
                           <User className="w-3.5 h-3.5" />{" "}
-                          {candidate.gender === "MALE" ? "Nam" : "Nữ"}
+                          {candidate.gender === "MALE" ? tx("Nam") : tx("Nữ")}
                         </span>
                       )}
                     </div>
@@ -269,9 +268,9 @@ export default function CandidateSearchPage() {
                   <div className="flex flex-wrap gap-2">
                     {(
                       candidate.skills || [
-                        "Giao tiếp",
-                        "Làm việc nhóm",
-                        "Thích nghi nhanh",
+                        tx("Giao tiếp"),
+                        tx("Làm việc nhóm"),
+                        tx("Thích nghi nhanh"),
                       ]
                     )
                       .slice(0, 4)
@@ -297,7 +296,7 @@ export default function CandidateSearchPage() {
                     onClick={() => handleViewProfile(candidate)}
                     className="flex-1 bg-white text-brand-600 border-2 border-brand-200 hover:bg-brand-50 font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
                   >
-                    <User className="w-4 h-4" /> Xem hồ sơ
+                    <User className="w-4 h-4" /> {tx("Xem hồ sơ")}
                   </button>
                   {candidate.cvId && (
                     <button
@@ -309,7 +308,7 @@ export default function CandidateSearchPage() {
                       }
                       className="flex-1 bg-brand-600 text-white border-2 border-brand-600 hover:bg-brand-700 font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
                     >
-                      <FileText className="w-4 h-4" /> Tải CV
+                      <FileText className="w-4 h-4" /> {tx("Tải CV")}
                     </button>
                   )}
                 </div>

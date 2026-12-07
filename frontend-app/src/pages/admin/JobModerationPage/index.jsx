@@ -4,6 +4,7 @@ import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
 import Modal from "../../../components/common/Modal";
+import { tx, locale } from "@/i18n";
 
 export default function JobModerationPage() {
   const [jobs, setJobs] = useState([]);
@@ -31,7 +32,7 @@ export default function JobModerationPage() {
     } catch (err) {
       setStatusMsg({
         type: "error",
-        message: "Lỗi tải danh sách tin tuyển dụng.",
+        message: tx("Lỗi tải danh sách tin tuyển dụng."),
       });
     } finally {
       setIsLoading(false);
@@ -48,12 +49,12 @@ export default function JobModerationPage() {
       await adminService.moderateJob(jobId, "APPROVED");
       setStatusMsg({
         type: "success",
-        message: "Đã phê duyệt tin tuyển dụng.",
+        message: tx("Đã phê duyệt tin tuyển dụng."),
       });
       setJobs(jobs.filter((j) => j.id !== jobId));
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: "Thao tác thất bại." });
+      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
     }
   };
 
@@ -64,48 +65,48 @@ export default function JobModerationPage() {
 
   const handleConfirmReject = async () => {
     if (!rejectReason.trim()) {
-      setStatusMsg({ type: "error", message: "Vui lòng nhập lý do từ chối." });
+      setStatusMsg({ type: "error", message: tx("Vui lòng nhập lý do từ chối.") });
       return;
     }
 
     try {
       await adminService.moderateJob(selectedJob.id, "REJECTED", rejectReason);
-      setStatusMsg({ type: "success", message: "Đã từ chối tin tuyển dụng." });
+      setStatusMsg({ type: "success", message: tx("Đã từ chối tin tuyển dụng.") });
       setJobs(jobs.filter((j) => j.id !== selectedJob.id));
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: "Thao tác thất bại." });
+      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
     }
   };
 
   const columns = [
     {
-      header: "Tiêu đề công việc",
+      header: tx("Tiêu đề công việc"),
       accessor: "title",
       render: (row) => (
         <span className="font-medium text-slate-800">{row.title}</span>
       ),
     },
-    { header: "Công ty", accessor: "companyName" },
+    { header: tx("Công ty"), accessor: "companyName" },
     {
-      header: "Mức lương",
+      header: tx("Mức lương"),
       accessor: "salaryRange",
       render: (row) => (
         <span className="text-green-600 font-semibold">
-          {row.salaryRange || "Thỏa thuận"}
+          {row.salaryRange || tx("Thỏa thuận")}
         </span>
       ),
     },
     {
-      header: "Ngày đăng",
+      header: tx("Ngày đăng"),
       accessor: "createdAt",
       render: (row) => (
-        <span>{new Date(row.createdAt).toLocaleDateString("vi-VN")}</span>
+        <span>{new Date(row.createdAt).toLocaleDateString(locale)}</span>
       ),
     },
     {
-      header: "Hành động",
+      header: tx("Hành động"),
       className: "text-center",
       render: (row) => (
         <div className="flex gap-2 justify-center">
@@ -114,7 +115,7 @@ export default function JobModerationPage() {
             onClick={() => handleViewDetails(row)}
             className="px-3 py-1 border-brand-600 text-brand-600 hover:bg-brand-50"
           >
-            Xem chi tiết
+            {tx("Xem chi tiết")}
           </Button>
         </div>
       ),
@@ -124,7 +125,7 @@ export default function JobModerationPage() {
   return (
     <div className="card p-6">
       <h2 className="text-xl font-bold text-slate-800 mb-6">
-        Kiểm duyệt Tin tuyển dụng
+        {tx("Kiểm duyệt Tin tuyển dụng")}
       </h2>
 
       {statusMsg.type && (
@@ -137,14 +138,14 @@ export default function JobModerationPage() {
         columns={columns}
         data={jobs}
         isLoading={isLoading}
-        emptyMessage="Không có tin tuyển dụng nào chờ duyệt."
+        emptyMessage={tx("Không có tin tuyển dụng nào chờ duyệt.")}
       />
 
       {/* --- MODAL XEM CHI TIẾT TIN TUYỂN DỤNG --- */}
       <Modal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
-        title="Chi tiết bản mô tả công việc (JD)"
+        title={tx("Chi tiết bản mô tả công việc (JD)")}
       >
         {selectedJob && (
           <div className="flex flex-col gap-4 text-sm text-slate-700 max-h-[70vh] overflow-y-auto pr-2">
@@ -157,34 +158,34 @@ export default function JobModerationPage() {
 
             <div className="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded border">
               <div>
-                <span className="font-semibold text-slate-900">Mức lương:</span>{" "}
-                {selectedJob.salaryRange || "Thỏa thuận"}
+                <span className="font-semibold text-slate-900">{tx("Mức lương:")}</span>{" "}
+                {selectedJob.salaryRange || tx("Thỏa thuận")}
               </div>
               <div>
-                <span className="font-semibold text-slate-900">Hình thức:</span>{" "}
-                {selectedJob.workType || "Toàn thời gian"}
+                <span className="font-semibold text-slate-900">{tx("Hình thức:")}</span>{" "}
+                {selectedJob.workType || tx("Toàn thời gian")}
               </div>
               <div className="col-span-2">
-                <span className="font-semibold text-slate-900">Địa điểm:</span>{" "}
+                <span className="font-semibold text-slate-900">{tx("Địa điểm:")}</span>{" "}
                 {selectedJob.location}
               </div>
             </div>
 
             <div>
               <span className="font-semibold text-slate-900 block mb-1">
-                Mô tả công việc:
+                {tx("Mô tả công việc:")}
               </span>
               <p className="whitespace-pre-wrap bg-white border p-3 rounded">
-                {selectedJob.description || "Không có mô tả."}
+                {selectedJob.description || tx("Không có mô tả.")}
               </p>
             </div>
 
             <div>
               <span className="font-semibold text-slate-900 block mb-1">
-                Yêu cầu chuyên môn:
+                {tx("Yêu cầu chuyên môn:")}
               </span>
               <p className="whitespace-pre-wrap bg-white border p-3 rounded">
-                {selectedJob.requirements || "Không có yêu cầu."}
+                {selectedJob.requirements || tx("Không có yêu cầu.")}
               </p>
             </div>
 
@@ -194,13 +195,13 @@ export default function JobModerationPage() {
                 onClick={handleOpenRejectModal}
                 className="text-red-600 border-red-600 hover:bg-red-50"
               >
-                Từ chối & Khóa tin
+                {tx("Từ chối & Khóa tin")}
               </Button>
               <Button
                 variant="primary"
                 onClick={() => handleApprove(selectedJob.id)}
               >
-                Duyệt hiển thị (Publish)
+                {tx("Duyệt hiển thị (Publish)")}
               </Button>
             </div>
           </div>
@@ -211,13 +212,13 @@ export default function JobModerationPage() {
       <Modal
         isOpen={isRejectModalOpen}
         onClose={() => setIsRejectModalOpen(false)}
-        title="Lý do từ chối tin"
+        title={tx("Lý do từ chối tin")}
       >
         <div className="flex flex-col gap-4">
           <textarea
             className="w-full border rounded p-2 text-sm focus:outline-none focus:ring focus:border-brand-300"
             rows="4"
-            placeholder="Nhập lý do vi phạm (Ví dụ: Tin có dấu hiệu lừa đảo, nội dung không phù hợp...)"
+            placeholder={tx("Nhập lý do vi phạm (Ví dụ: Tin có dấu hiệu lừa đảo, nội dung không phù hợp...)")}
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
           ></textarea>
@@ -226,14 +227,14 @@ export default function JobModerationPage() {
               variant="outline"
               onClick={() => setIsRejectModalOpen(false)}
             >
-              Hủy
+              {tx("Hủy")}
             </Button>
             <Button
               variant="primary"
               onClick={handleConfirmReject}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
-              Xác nhận từ chối
+              {tx("Xác nhận từ chối")}
             </Button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import { BLOCK_FORM_CONFIGS } from './blockFormConfig';
+import { tx } from "@/i18n";
 
 let tempIdCounter = 0;
 const nextTempId = () => `temp-${Date.now()}-${tempIdCounter++}`;
@@ -71,14 +72,14 @@ const InlineEntryList = ({ blockType, userId, items, onSaved, onToast, readOnly 
         if (newId) setLocalItems((prev) => prev.map((it, i) => (i === index ? { ...it, id: newId } : it)));
         onSaved?.();
       } catch (error) {
-        onToast?.({ type: 'error', message: error.response?.data?.message || 'Không lưu được, thử lại.' });
+        onToast?.({ type: 'error', message: error.response?.data?.message || tx("Không lưu được, thử lại.") });
       }
     } else {
       try {
         await candidateService[`update${config.service}`](userId, item.id, buildPayload(item));
         onSaved?.();
       } catch (error) {
-        onToast?.({ type: 'error', message: error.response?.data?.message || 'Không lưu được, thử lại.' });
+        onToast?.({ type: 'error', message: error.response?.data?.message || tx("Không lưu được, thử lại.") });
       }
     }
   }, [localItems, config, userId, onSaved, onToast]);
@@ -94,14 +95,14 @@ const InlineEntryList = ({ blockType, userId, items, onSaved, onToast, readOnly 
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
       return;
     }
-    if (!window.confirm(`Xóa mục "${item[config.titleField] || 'này'}"?`)) return;
+    if (!window.confirm(tx("Xóa mục \"{{v0}}\"?", { v0: item[config.titleField] || tx("này") }))) return;
     try {
       await candidateService[`delete${config.service}`](userId, item.id);
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
-      onToast?.({ type: 'success', message: 'Đã xóa.' });
+      onToast?.({ type: 'success', message: tx("Đã xóa.") });
       onSaved?.();
     } catch (error) {
-      onToast?.({ type: 'error', message: 'Xóa thất bại.' });
+      onToast?.({ type: 'error', message: tx("Xóa thất bại.") });
     }
   };
 
@@ -117,7 +118,7 @@ const InlineEntryList = ({ blockType, userId, items, onSaved, onToast, readOnly 
             type="button"
             onClick={() => handleDelete(index)}
             className="absolute -right-1 top-0 p-1 text-graphite/45 opacity-0 group-hover/entry:opacity-100 hover:text-red-500 transition-all"
-            title="Xóa mục này"
+            title={tx("Xóa mục này")}
           >
             <Trash2 size={13} />
           </button>
@@ -214,7 +215,7 @@ const InlineEntryList = ({ blockType, userId, items, onSaved, onToast, readOnly 
         onClick={handleAdd}
         className="flex items-center gap-1.5 text-[15px] font-medium text-ink hover:text-ink-dark font-body"
       >
-        <Plus size={13} /> Thêm {config.label.toLowerCase()}
+        <Plus size={13} /> {tx("Thêm")} {config.label.toLowerCase()}
       </button>
     </div>
   );
@@ -229,7 +230,7 @@ const formatDateVN = (iso) => {
 
 /** Chế độ xem tĩnh (portfolio) — hiện đầy đủ: tiêu đề, khoảng thời gian, meta, mô tả */
 const ReadOnlyView = ({ config, items }) => {
-  if (items.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">Chưa có dữ liệu</p>;
+  if (items.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa có dữ liệu")}</p>;
 
   const dateFields = config.fields.filter((f) => f.type === 'date');
   const checkboxField = config.fields.find((f) => f.type === 'checkbox');
@@ -248,7 +249,7 @@ const ReadOnlyView = ({ config, items }) => {
 
     if (!startVal && !endVal && !isCurrent) return null;
     if (isCurrent) return `${startVal ? formatDateVN(startVal) : '?'} – ${checkboxField.label}`;
-    if (start && end) return `${startVal ? formatDateVN(startVal) : '?'} – ${endVal ? formatDateVN(endVal) : 'Hiện tại'}`;
+    if (start && end) return `${startVal ? formatDateVN(startVal) : '?'} – ${endVal ? formatDateVN(endVal) : tx("Hiện tại")}`;
     return startVal ? formatDateVN(startVal) : formatDateVN(endVal);
   };
 

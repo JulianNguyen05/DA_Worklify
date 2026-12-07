@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
+import { tx } from "@/i18n";
 
 const EditableParagraphList = ({
   items,
@@ -117,7 +118,7 @@ const EditableParagraphList = ({
             style={{ color: primaryColor }}
             onClick={handleAddFirst}
           >
-            <Plus size={14} /> Thêm đoạn văn
+            <Plus size={14} /> {tx("Thêm đoạn văn")}
           </div>
         )}
       </div>

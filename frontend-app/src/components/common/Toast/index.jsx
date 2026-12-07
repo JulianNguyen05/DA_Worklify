@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 const TYPES = {
   success: { cls: 'border-emerald-200 bg-emerald-50 text-emerald-900', icon: CheckCircle2, iconCls: 'text-emerald-600' },
@@ -35,7 +36,7 @@ const Toast = ({ type = 'info', message, onClose, className }) => {
           type="button"
           onClick={onClose}
           className="rounded p-0.5 opacity-60 transition-opacity hover:opacity-100"
-          aria-label="Đóng thông báo"
+          aria-label={tx("Đóng thông báo")}
         >
           <X className="h-4 w-4" />
         </button>

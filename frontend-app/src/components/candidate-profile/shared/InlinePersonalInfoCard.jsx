@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Mail, Calendar, MapPin } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
+import { tx } from "@/i18n";
 
 const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = false }) => {
   const [form, setForm] = useState(() => ({ ...profile }));
@@ -13,19 +14,19 @@ const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = 
 
   const handleBlur = async () => {
     if (!form.fullName?.trim()) {
-      onToast?.({ type: 'warning', message: 'Họ và tên là thông tin bắt buộc.' });
+      onToast?.({ type: 'warning', message: tx("Họ và tên là thông tin bắt buộc.") });
       return;
     }
     try {
       await candidateService.createOrUpdateProfile(userId, { ...form, dob: form.dob || null });
       onSaved?.();
     } catch (error) {
-      onToast?.({ type: 'error', message: error.response?.data?.message || 'Không lưu được, thử lại.' });
+      onToast?.({ type: 'error', message: error.response?.data?.message || tx("Không lưu được, thử lại.") });
     }
   };
 
   if (readOnly) {
-    if (!profile?.fullName) return <p className="text-[17px] text-graphite/55 italic font-body">Chưa cập nhật thông tin cá nhân</p>;
+    if (!profile?.fullName) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa cập nhật thông tin cá nhân")}</p>;
     const chips = [
       profile.phone && { icon: Phone, text: profile.phone },
       profile.emailContact && { icon: Mail, text: profile.emailContact },
@@ -58,7 +59,7 @@ const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = 
         value={form.fullName || ''}
         onChange={(e) => handleChange('fullName', e.target.value)}
         onBlur={handleBlur}
-        placeholder="Họ và tên"
+        placeholder={tx("Họ và tên")}
         className="w-full bg-transparent border-none outline-none text-[17px] font-semibold text-graphite
           font-display placeholder:text-graphite/30 placeholder:font-normal focus:bg-ink-light rounded px-1 -mx-1"
       />
@@ -66,13 +67,13 @@ const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = 
         value={form.headline || ''}
         onChange={(e) => handleChange('headline', e.target.value)}
         onBlur={handleBlur}
-        placeholder="Chức danh / vị trí mong muốn"
+        placeholder={tx("Chức danh / vị trí mong muốn")}
         className="w-full bg-transparent border-none outline-none text-[15px] text-graphite/80
           placeholder:text-graphite/25 focus:bg-ink-light rounded px-1 -mx-1"
       />
 
       <div className="grid grid-cols-2 gap-1.5 pt-1">
-        <IconField icon={Phone} value={form.phone} onChange={(v) => handleChange('phone', v)} onBlur={handleBlur} placeholder="Số điện thoại" />
+        <IconField icon={Phone} value={form.phone} onChange={(v) => handleChange('phone', v)} onBlur={handleBlur} placeholder={tx("Số điện thoại")} />
         <IconField icon={Mail} value={form.emailContact} onChange={(v) => handleChange('emailContact', v)} onBlur={handleBlur} placeholder="Email" type="email" />
         <div className="flex items-center gap-1.5">
           <Calendar size={12} className="text-graphite/55 shrink-0" />
@@ -82,7 +83,7 @@ const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = 
             onBlur={handleBlur}
             className="bg-transparent border-none outline-none text-[15px] text-graphite/80 focus:bg-ink-light rounded px-0.5"
           >
-            <option>Nam</option><option>Nữ</option><option>Khác</option>
+            <option value="Nam">{tx("Nam")}</option><option value="Nữ">{tx("Nữ")}</option><option value="Khác">{tx("Khác")}</option>
           </select>
           <input
             type="date"
@@ -92,14 +93,14 @@ const InlinePersonalInfoCard = ({ userId, profile, onSaved, onToast, readOnly = 
             className="bg-transparent border-none outline-none text-[15px] text-graphite/80 focus:bg-ink-light rounded px-0.5 min-w-0"
           />
         </div>
-        <IconField icon={MapPin} value={form.address} onChange={(v) => handleChange('address', v)} onBlur={handleBlur} placeholder="Địa chỉ" />
+        <IconField icon={MapPin} value={form.address} onChange={(v) => handleChange('address', v)} onBlur={handleBlur} placeholder={tx("Địa chỉ")} />
       </div>
 
       <textarea
         value={form.summary || ''}
         onChange={(e) => handleChange('summary', e.target.value)}
         onBlur={handleBlur}
-        placeholder="Giới thiệu bản thân..."
+        placeholder={tx("Giới thiệu bản thân...")}
         rows={2}
         className="w-full mt-1 bg-transparent border-none outline-none resize-none text-[15px] text-graphite/80
           leading-relaxed placeholder:text-graphite/25 focus:bg-ink-light rounded px-1 -mx-1"

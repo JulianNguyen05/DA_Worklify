@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import employerService from '../../../features/employer/employerService';
 import Toast from '../../../components/common/Toast';
 import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
+import { tx } from "@/i18n";
 
 /**
  * Trang employer xem hồ sơ đầy đủ của 1 ứng viên (chỉ đọc), điều hướng tới
@@ -31,7 +32,7 @@ export default function CandidateProfileViewPage() {
       setLayout([...(data?.layout || [])].sort((a, b) => a.position - b.position));
     } catch (error) {
       console.error(error);
-      setStatusMsg({ type: 'error', message: 'Không tải được hồ sơ ứng viên. Vui lòng thử lại.' });
+      setStatusMsg({ type: 'error', message: tx("Không tải được hồ sơ ứng viên. Vui lòng thử lại.") });
     } finally {
       setIsLoading(false);
     }
@@ -55,7 +56,7 @@ export default function CandidateProfileViewPage() {
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-600 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Quay lại tìm kiếm
+        <ArrowLeft className="w-4 h-4" /> {tx("Quay lại tìm kiếm")}
       </button>
 
       {/* HEADER — đồng bộ gradient Worklify (Navbar/AuthLayout) */}
@@ -63,10 +64,10 @@ export default function CandidateProfileViewPage() {
         <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10">
           <p className="text-white/70 text-sm font-semibold uppercase tracking-wide mb-1">
-            Hồ sơ ứng viên
+            {tx("Hồ sơ ứng viên")}
           </p>
           <h1 className="font-display text-2xl font-bold">
-            {isLoading ? 'Đang tải...' : profileData?.profile?.fullName || 'Ứng viên ẩn danh'}
+            {isLoading ? tx("Đang tải...") : profileData?.profile?.fullName || tx("Ứng viên ẩn danh")}
           </h1>
           {!isLoading && profileData?.profile?.headline && (
             <p className="text-white/85 mt-1">{profileData.profile.headline}</p>
@@ -76,7 +77,7 @@ export default function CandidateProfileViewPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-24 text-slate-500">
-          <Loader2 className="w-6 h-6 animate-spin mr-2" /> Đang tải hồ sơ...
+          <Loader2 className="w-6 h-6 animate-spin mr-2" /> {tx("Đang tải hồ sơ...")}
         </div>
       ) : layout.length > 0 ? (
         <ProfileLayoutSandbox
@@ -91,7 +92,7 @@ export default function CandidateProfileViewPage() {
         />
       ) : (
         <div className="card border-dashed p-16 text-center text-slate-500">
-          Ứng viên chưa cập nhật hồ sơ.
+          {tx("Ứng viên chưa cập nhật hồ sơ.")}
         </div>
       )}
     </div>

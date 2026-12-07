@@ -1,12 +1,13 @@
+import { tx } from "@/i18n";
 // Quy trình xử lý hồ sơ ứng tuyển — khớp với ApplicationStatus.nextStatuses() ở backend:
 // PENDING → REVIEWED → INTERVIEW_SCHEDULED → ACCEPTED / REJECTED (từ chối được ở mọi bước trước khi có kết quả).
 
 export const APPLICATION_STATUS_LABEL = {
-  PENDING: 'Chờ duyệt',
-  REVIEWED: 'Đã xem',
-  INTERVIEW_SCHEDULED: 'Mời phỏng vấn',
-  ACCEPTED: 'Trúng tuyển',
-  REJECTED: 'Từ chối',
+  PENDING: tx("Chờ duyệt"),
+  REVIEWED: tx("Đã xem"),
+  INTERVIEW_SCHEDULED: tx("Mời phỏng vấn"),
+  ACCEPTED: tx("Trúng tuyển"),
+  REJECTED: tx("Từ chối"),
 };
 
 const NEXT_STATUSES = {
@@ -19,10 +20,10 @@ const NEXT_STATUSES = {
 
 // Nhãn + kiểu nút cho từng bước chuyển
 export const STATUS_ACTIONS = {
-  REVIEWED: { label: 'Đã xem', variant: 'outline' },
-  INTERVIEW_SCHEDULED: { label: 'Mời phỏng vấn', variant: 'primary' },
-  ACCEPTED: { label: 'Nhận', variant: 'success' },
-  REJECTED: { label: 'Loại', variant: 'danger-outline' },
+  REVIEWED: { label: tx("Đã xem"), variant: 'outline' },
+  INTERVIEW_SCHEDULED: { label: tx("Mời phỏng vấn"), variant: 'primary' },
+  ACCEPTED: { label: tx("Nhận"), variant: 'success' },
+  REJECTED: { label: tx("Loại"), variant: 'danger-outline' },
 };
 
 /** Các trạng thái được chuyển tới tiếp theo; ưu tiên danh sách backend trả về. */

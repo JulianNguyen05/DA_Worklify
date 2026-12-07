@@ -3,30 +3,31 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import ReferenceValueAutocomplete from './ReferenceValueAutocomplete';
+import { tx } from "@/i18n";
 
 let tempIdCounter = 0;
 const nextTempId = () => `temp-${Date.now()}-${tempIdCounter++}`;
 
-const LEVEL_OPTIONS = ['Cơ bản', 'Trung bình', 'Thành thạo', 'Chuyên gia'];
-const PROFICIENCY_OPTIONS = ['Cơ bản', 'Trung cấp', 'Thành thạo', 'Bản ngữ'];
+const LEVEL_OPTIONS = ["Cơ bản", "Trung bình", "Thành thạo", "Chuyên gia"];
+const PROFICIENCY_OPTIONS = ["Cơ bản", "Trung cấp", "Thành thạo", "Bản ngữ"];
 
 // Khác nhau giữa 2 loại: Skill gửi TÊN (text, BE tự đối chiếu/tạo đề xuất nếu
 // chưa có), Language bắt buộc gửi ID có sẵn trong danh mục (không nhận text tự do).
 const CONFIG = {
   SKILL: {
-    label: 'kỹ năng',
+    label: tx("kỹ năng"),
     refType: 'SKILL',
     nameField: 'skillName',
-    extraField: { name: 'level', label: 'Trình độ', options: LEVEL_OPTIONS, default: 'Trung bình' },
+    extraField: { name: 'level', label: tx("Trình độ"), options: LEVEL_OPTIONS, default: "Trung bình" },
     buildPayload: (selected, extraValue) => ({ skillName: selected.name, level: extraValue, description: '' }),
     service: { create: 'createSkill', update: 'updateSkill', remove: 'removeSkill' },
   },
   LANGUAGE: {
-    label: 'ngôn ngữ',
+    label: tx("ngôn ngữ"),
     refType: 'LANGUAGE',
     nameField: 'languageName',
     refIdField: 'languageId', // khác Skill: id dòng != id trong danh mục
-    extraField: { name: 'proficiency', label: 'Mức độ', options: PROFICIENCY_OPTIONS, default: 'Trung cấp' },
+    extraField: { name: 'proficiency', label: tx("Mức độ"), options: PROFICIENCY_OPTIONS, default: "Trung cấp" },
     buildPayload: (selected, extraValue) => ({ languageId: selected.id, proficiency: extraValue }),
     service: { create: 'createLanguage', update: 'updateLanguage', remove: 'deleteLanguage' },
   },
@@ -75,7 +76,7 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
     } catch (error) {
       onToast?.({
         type: error.response?.status === 409 ? 'info' : 'error',
-        message: error.response?.data?.message || 'Không lưu được, thử lại.',
+        message: error.response?.data?.message || tx("Không lưu được, thử lại."),
       });
     }
   };
@@ -103,25 +104,25 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
       return;
     }
-    if (!window.confirm(`Xóa "${item[config.nameField]}"?`)) return;
+    if (!window.confirm(tx("Xóa \"{{v0}}\"?", { v0: item[config.nameField] }))) return;
     try {
       await candidateService[config.service.remove](userId, item.id);
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
-      onToast?.({ type: 'success', message: 'Đã xóa.' });
+      onToast?.({ type: 'success', message: tx("Đã xóa.") });
       onSaved?.();
     } catch (error) {
-      onToast?.({ type: 'error', message: 'Xóa thất bại.' });
+      onToast?.({ type: 'error', message: tx("Xóa thất bại.") });
     }
   };
 
   if (readOnly) {
-    if (localItems.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">Chưa có dữ liệu</p>;
+    if (localItems.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa có dữ liệu")}</p>;
     return (
       <div className="flex flex-wrap gap-1.5">
         {localItems.map((item) => (
           <span key={item.id} className="inline-flex items-center gap-1 text-[15px] font-medium text-graphite bg-ink-light rounded-md px-2 py-1 font-body">
             {item[config.nameField]}
-            <span className="text-graphite/60">· {item[config.extraField.name]}</span>
+            <span className="text-graphite/60">· {tx(item[config.extraField.name] || "")}</span>
           </span>
         ))}
       </div>
@@ -139,7 +140,7 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
               value={selectedOf(item)}
               onSelect={(refValue) => handleSelect(index, refValue)}
               onToast={onToast}
-              placeholder={`Chọn ${config.label}...`}
+              placeholder={tx("Chọn {{v0}}...", { v0: config.label })}
               compact
             />
           </div>
@@ -148,13 +149,13 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
             onChange={(e) => handleExtraChange(index, e.target.value)}
             className="shrink-0 bg-ink-light text-ink text-[15px] font-medium font-body rounded-md px-2 py-2 border-none outline-none"
           >
-            {config.extraField.options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+            {config.extraField.options.map((opt) => <option key={opt} value={opt}>{tx(opt)}</option>)}
           </select>
           <button
             type="button"
             onClick={() => handleDelete(index)}
             className="shrink-0 p-1.5 text-graphite/45 opacity-0 group-hover/entry:opacity-100 hover:text-red-500 transition-all"
-            title="Xóa"
+            title={tx("Xóa")}
           >
             <Trash2 size={14} />
           </button>
@@ -166,7 +167,7 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
         onClick={handleAdd}
         className="flex items-center gap-1.5 text-[15px] font-medium text-ink hover:text-ink-dark font-body"
       >
-        <Plus size={13} /> Thêm {config.label}
+        <Plus size={13} /> {tx("Thêm")} {config.label}
       </button>
     </div>
   );

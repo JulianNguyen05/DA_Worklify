@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Heart, Building2, MapPin, Loader2 } from 'lucide-react';
 import Input from '../../../components/common/Input';
 import employerService from '../../../features/employer/employerService';
-import authService from '../../../features/auth/authService'; // BỔ SUNG: Import authService
+import authService from '../../../features/auth/authService';
+import { tx } from "@/i18n"; // BỔ SUNG: Import authService
 
 export default function CompanyListPage() {
   const [keyword, setKeyword] = useState('');
@@ -41,7 +42,7 @@ export default function CompanyListPage() {
     
     // 2. Kiểm tra nếu chưa đăng nhập thì báo lỗi
     if (!currentUser || !currentUser.userId) {
-      alert("Bạn cần đăng nhập để có thể thả tim doanh nghiệp!");
+      alert(tx("Bạn cần đăng nhập để có thể thả tim doanh nghiệp!"));
       return; 
     }
 
@@ -79,14 +80,14 @@ export default function CompanyListPage() {
         
         {/* Header Section */}
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">Khám Phá Các Doanh Nghiệp Hàng Đầu</h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">Tìm hiểu văn hóa công ty, môi trường làm việc và các cơ hội nghề nghiệp hấp dẫn nhất.</p>
+          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">{tx("Khám Phá Các Doanh Nghiệp Hàng Đầu")}</h1>
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">{tx("Tìm hiểu văn hóa công ty, môi trường làm việc và các cơ hội nghề nghiệp hấp dẫn nhất.")}</p>
           
           <div className="max-w-xl mx-auto mt-8 relative">
             <Input 
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Tìm kiếm tên công ty..." 
+              placeholder={tx("Tìm kiếm tên công ty...")} 
               className="py-3 px-5 shadow-sm rounded-xl text-lg"
             />
           </div>
@@ -96,7 +97,7 @@ export default function CompanyListPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4 text-brand-600">
              <Loader2 className="w-10 h-10 animate-spin" />
-             <p className="font-medium text-slate-500">Đang tải danh sách doanh nghiệp...</p>
+             <p className="font-medium text-slate-500">{tx("Đang tải danh sách doanh nghiệp...")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -143,8 +144,8 @@ export default function CompanyListPage() {
                   
                   {/* Ngành nghề & Địa điểm */}
                   <div className="flex items-center gap-4 text-sm text-slate-500 mb-6">
-                    <span className="flex items-center gap-1"><Building2 className="w-4 h-4" /> Đa lĩnh vực</span>
-                    <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Toàn quốc</span>
+                    <span className="flex items-center gap-1"><Building2 className="w-4 h-4" /> {tx("Đa lĩnh vực")}</span>
+                    <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {tx("Toàn quốc")}</span>
                   </div>
                 </div>
                 
@@ -152,11 +153,11 @@ export default function CompanyListPage() {
                 <div className="pt-4 border-t border-slate-100 mt-auto">
                   {company.activeJobsCount && company.activeJobsCount > 0 ? (
                     <div className="text-sm font-bold text-brand-600 flex justify-between items-center">
-                      <span>{company.activeJobsCount} việc làm đang tuyển</span>
+                      <span>{company.activeJobsCount} {tx("việc làm đang tuyển")}</span>
                       <span>&rarr;</span>
                     </div>
                   ) : (
-                    <div className="text-sm font-medium text-slate-400">Chưa có tin tuyển dụng</div>
+                    <div className="text-sm font-medium text-slate-400">{tx("Chưa có tin tuyển dụng")}</div>
                   )}
                 </div>
               </Link>
@@ -164,7 +165,7 @@ export default function CompanyListPage() {
 
             {filteredCompanies.length === 0 && (
               <div className="col-span-full py-16 text-center text-slate-500">
-                Không tìm thấy doanh nghiệp nào phù hợp với từ khóa "{keyword}".
+                {tx("Không tìm thấy doanh nghiệp nào phù hợp với từ khóa \"")}{keyword}".
               </div>
             )}
           </div>

@@ -5,6 +5,7 @@ import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import { UserRound, Building2 } from "lucide-react";
 import authService from "../../../features/auth/authService";
+import { tx } from "@/i18n";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ const RegisterPage = () => {
     if (formData.password !== formData.confirmPassword) {
       setToast({
         show: true,
-        message: "Mật khẩu xác nhận không trùng khớp!",
+        message: tx("Mật khẩu xác nhận không trùng khớp!"),
         type: "error"
       });
       return;
@@ -69,8 +70,8 @@ const RegisterPage = () => {
       // 4. Thiết lập nội dung thông báo thành công tương ứng
       const successMsg =
         formData.role === "EMPLOYER"
-          ? "Đăng ký thành công! Đang chuyển hướng sang trang đăng nhập để bạn bổ sung hồ sơ doanh nghiệp..."
-          : "Đăng ký thành công! Hệ thống đang chuyển hướng sang trang đăng nhập...";
+          ? tx("Đăng ký thành công! Đang chuyển hướng sang trang đăng nhập để bạn bổ sung hồ sơ doanh nghiệp...")
+          : tx("Đăng ký thành công! Hệ thống đang chuyển hướng sang trang đăng nhập...");
 
       setToast({
         show: true,
@@ -87,7 +88,7 @@ const RegisterPage = () => {
       console.error("Lỗi đăng ký:", err);
 
       // Trích xuất lỗi từ Backend trả về để đưa lên Toast
-      let errorMessage = "Đăng ký thất bại. Vui lòng thử lại sau!";
+      let errorMessage = tx("Đăng ký thất bại. Vui lòng thử lại sau!");
 
       if (err.response && err.response.data) {
         const data = err.response.data;
@@ -99,7 +100,7 @@ const RegisterPage = () => {
           errorMessage = data;
         }
       } else if (err.message === "Network Error") {
-        errorMessage = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc Docker Backend!";
+        errorMessage = tx("Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc Docker Backend!");
       }
 
       setToast({
@@ -117,10 +118,10 @@ const RegisterPage = () => {
       {/* Form Header */}
       <div className="space-y-2">
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-          Tạo tài khoản mới
+          {tx("Tạo tài khoản mới")}
         </h2>
         <p className="text-sm text-slate-500">
-          Bắt đầu hành trình tìm kiếm cơ hội cùng Worklify.
+          {tx("Bắt đầu hành trình tìm kiếm cơ hội cùng Worklify.")}
         </p>
       </div>
 
@@ -144,14 +145,14 @@ const RegisterPage = () => {
             onClick={() => handleRoleChange("CANDIDATE")}
             className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "CANDIDATE" ? "bg-white text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
           >
-            <UserRound className="h-4 w-4" /> Ứng viên
+            <UserRound className="h-4 w-4" /> {tx("Ứng viên")}
           </button>
           <button
             type="button"
             onClick={() => handleRoleChange("EMPLOYER")}
             className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "EMPLOYER" ? "bg-white text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
           >
-            <Building2 className="h-4 w-4" /> Nhà tuyển dụng
+            <Building2 className="h-4 w-4" /> {tx("Nhà tuyển dụng")}
           </button>
         </div>
 
@@ -160,28 +161,28 @@ const RegisterPage = () => {
           {/* Render trường dữ liệu linh hoạt dựa trên Role */}
           {formData.role === "CANDIDATE" ? (
             <Input
-              label="Họ và tên"
+              label={tx("Họ và tên")}
               type="text"
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
               required
-              placeholder="VD: Nguyễn Văn A"
+              placeholder={tx("VD: Nguyễn Văn A")}
             />
           ) : (
             <Input
-              label="Tên doanh nghiệp"
+              label={tx("Tên doanh nghiệp")}
               type="text"
               name="companyName"
               value={formData.companyName}
               onChange={handleChange}
               required
-              placeholder="VD: Công ty Cổ phần Worklify"
+              placeholder={tx("VD: Công ty Cổ phần Worklify")}
             />
           )}
 
           <Input
-            label="Địa chỉ Email"
+            label={tx("Địa chỉ Email")}
             type="email"
             name="email"
             value={formData.email}
@@ -192,7 +193,7 @@ const RegisterPage = () => {
 
           {/* [ĐÃ THÊM] Input cho Số điện thoại */}
           <Input
-            label="Số điện thoại liên hệ"
+            label={tx("Số điện thoại liên hệ")}
             type="tel"
             name="phone"
             value={formData.phone}
@@ -202,40 +203,40 @@ const RegisterPage = () => {
           />
           
           <Input
-            label="Mật khẩu"
+            label={tx("Mật khẩu")}
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
             required
-            placeholder="Tối thiểu 6 ký tự"
+            placeholder={tx("Tối thiểu 6 ký tự")}
           />
           
           <Input
-            label="Xác nhận mật khẩu"
+            label={tx("Xác nhận mật khẩu")}
             type="password"
             name="confirmPassword"
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            placeholder="Nhập lại mật khẩu giống phía trên"
+            placeholder={tx("Nhập lại mật khẩu giống phía trên")}
           />
         </div>
 
         {/* Nút Submit Đăng Ký - Đồng bộ style Nút MainLayout */}
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
-          {isLoading ? "Đang tạo tài khoản..." : "Đăng ký tài khoản"}
+          {isLoading ? tx("Đang tạo tài khoản...") : tx("Đăng ký tài khoản")}
         </Button>
       </form>
 
       {/* Điều hướng quay lại trang Đăng Nhập */}
       <div className="border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
-        Đã có tài khoản?{" "}
+        {tx("Đã có tài khoản?")}{" "}
         <Link
           to="/auth/login"
           className="font-semibold text-brand-600 hover:text-brand-700 transition-colors ml-1 no-underline"
         >
-          Đăng nhập ngay
+          {tx("Đăng nhập ngay")}
         </Link>
       </div>
     </div>

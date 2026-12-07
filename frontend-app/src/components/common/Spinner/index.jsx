@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 export default function Spinner({ className, label }) {
   return (
@@ -12,7 +13,7 @@ export default function Spinner({ className, label }) {
 }
 
 /** Khối loading chiếm chỗ cả vùng nội dung. */
-export function PageLoader({ label = 'Đang tải dữ liệu...', className }) {
+export function PageLoader({ label = tx("Đang tải dữ liệu..."), className }) {
   return (
     <div className={cn('flex min-h-[40vh] items-center justify-center', className)}>
       <Spinner label={label} />

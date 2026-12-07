@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
+import { tx } from "@/i18n";
 
 const EditableRowList = ({
   items,
@@ -146,7 +147,7 @@ const EditableRowList = ({
             style={{ color: primaryColor }}
             onClick={handleAddFirst}
           >
-            <Plus size={14} /> Thêm mục mới
+            <Plus size={14} /> {tx("Thêm mục mới")}
           </div>
         )}
       </div>

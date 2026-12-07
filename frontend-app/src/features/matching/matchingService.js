@@ -1,4 +1,5 @@
 import axiosClient from '../../services/axiosClient';
+import { tx } from "@/i18n";
 
 // Chấm điểm mức độ phù hợp CV–JD bằng AI (backend-ml qua backend-core).
 // Người dùng được xác định từ JWT nên không cần truyền userId.
@@ -30,6 +31,6 @@ const matchingService = {
 
 // Lấy thông báo lỗi tiếng Việt từ ApiResponse của backend (503 khi dịch vụ AI tắt, 403 khi không có quyền...)
 export const getMatchingErrorMessage = (error) =>
-  error?.response?.data?.message || 'Không chấm điểm được lúc này, vui lòng thử lại sau.';
+  error?.response?.data?.message || tx("Không chấm điểm được lúc này, vui lòng thử lại sau.");
 
 export default matchingService;

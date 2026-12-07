@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, Loader2, Send } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
+import { tx } from "@/i18n";
 
 /**
  * Ô tìm kiếm + chọn 1 giá trị từ danh mục dùng chung (SKILL/LANGUAGE).
@@ -66,10 +67,10 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
         name: keyword.trim(),
         requestType: 'CREATE',
       });
-      onToast?.({ type: 'success', message: `Đã gửi đề xuất "${keyword.trim()}", chờ admin duyệt.` });
+      onToast?.({ type: 'success', message: tx("Đã gửi đề xuất \"{{v0}}\", chờ admin duyệt.", { v0: keyword.trim() }) });
       setIsOpen(false);
     } catch (error) {
-      onToast?.({ type: 'error', message: error.response?.data?.message || 'Gửi đề xuất thất bại.' });
+      onToast?.({ type: 'error', message: error.response?.data?.message || tx("Gửi đề xuất thất bại.") });
     } finally {
       setIsSuggesting(false);
     }
@@ -83,7 +84,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
           value={keyword}
           onChange={handleChange}
           onFocus={() => { setIsOpen(true); if (results.length === 0) search(keyword); }}
-          placeholder={placeholder || 'Gõ để tìm kiếm...'}
+          placeholder={placeholder || tx("Gõ để tìm kiếm...")}
           className={`w-full rounded-md text-graphite outline-none transition-colors
             bg-ink-light/60 focus:bg-white border border-transparent focus:border-ink/30
             ${compact ? 'pl-7 pr-7 py-1.5 text-[15px]' : 'pl-9 pr-8 py-2.5 text-[17px]'}`}
@@ -108,7 +109,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
             ))
           ) : !isSearching ? (
             <div className="px-3 py-2.5">
-              <p className="text-[14px] text-graphite/60 mb-1.5">Không tìm thấy "{keyword.trim()}".</p>
+              <p className="text-[14px] text-graphite/60 mb-1.5">{tx("Không tìm thấy \"")}{keyword.trim()}".</p>
               <button
                 type="button"
                 onClick={handleSuggest}
@@ -116,7 +117,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
                 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink hover:text-ink-dark disabled:opacity-50"
               >
                 <Send size={11} />
-                {isSuggesting ? 'Đang gửi...' : `Gửi đề xuất thêm "${keyword.trim()}"`}
+                {isSuggesting ? tx("Đang gửi...") : tx("Gửi đề xuất thêm \"{{v0}}\"", { v0: keyword.trim() })}
               </button>
             </div>
           ) : null}

@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Globe, Link2, Code2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
+import { tx } from "@/i18n";
 
 /** Thêm https:// nếu người dùng nhập thiếu protocol, để href mở đúng thay vì bị hiểu là link nội bộ (VD "trongnguyen.dev" -> "/social/trongnguyen.dev") */
 const ensureProtocol = (url) => {
@@ -18,14 +19,14 @@ const InlineSocialLinksCard = ({ userId, profile, onSaved, onToast, readOnly = f
 
   const handleBlur = async () => {
     if (!form.fullName?.trim()) {
-      onToast?.({ type: 'warning', message: 'Vui lòng cập nhật Thông tin cá nhân (họ và tên) trước khi thêm liên kết.' });
+      onToast?.({ type: 'warning', message: tx("Vui lòng cập nhật Thông tin cá nhân (họ và tên) trước khi thêm liên kết.") });
       return;
     }
     try {
       await candidateService.createOrUpdateProfile(userId, { ...form, dob: form.dob || null });
       onSaved?.();
     } catch (error) {
-      onToast?.({ type: 'error', message: error.response?.data?.message || 'Không lưu được, thử lại.' });
+      onToast?.({ type: 'error', message: error.response?.data?.message || tx("Không lưu được, thử lại.") });
     }
   };
 
@@ -37,7 +38,7 @@ const InlineSocialLinksCard = ({ userId, profile, onSaved, onToast, readOnly = f
 
   if (readOnly) {
     const chips = fields.filter((f) => profile?.[f.name]);
-    if (chips.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">Chưa thêm liên kết nào</p>;
+    if (chips.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa thêm liên kết nào")}</p>;
     return (
       <div className="flex flex-wrap gap-1.5 font-body">
         {chips.map((f) => (

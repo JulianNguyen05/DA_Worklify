@@ -14,6 +14,7 @@ import {
   TemplateContext,
   useTemplateContext
 } from './cvTemplateCore';
+import { tx } from "@/i18n";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION 
@@ -162,10 +163,10 @@ const EditableContactList = ({ items, sectionId, primaryColor, onUpdateItems }) 
         {items.map((item, index) => (
           <div key={index} className="relative grid grid-cols-[auto_1fr] items-start gap-x-2 group/item transition-all border border-transparent hover:border-dashed hover:border-gray-300 rounded">
             <div className="absolute right-0 -top-8 flex-row gap-0.5 bg-white shadow-lg border border-gray-200 rounded-lg z-20 opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all flex" contentEditable="false">
-              <button onClick={() => handleMoveUp(index)} disabled={index === 0} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title="Di chuyển lên"><ArrowUp size={13} /></button>
-              <button onClick={() => handleMoveDown(index)} disabled={index === items.length - 1} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title="Di chuyển xuống"><ArrowDown size={13} /></button>
-              <button onClick={() => handleDelete(index)} className="px-2.5 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-md text-xs font-medium flex items-center gap-0.5 transition-colors shadow-sm">Xóa</button>
-              <button onClick={() => handleAdd(index)} className="px-2.5 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-xs font-medium flex items-center gap-0.5 transition-colors shadow-sm" style={{ backgroundColor: primaryColor || THEME.primary }}><Plus size={13} /> Thêm</button>
+              <button onClick={() => handleMoveUp(index)} disabled={index === 0} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title={tx("Di chuyển lên")}><ArrowUp size={13} /></button>
+              <button onClick={() => handleMoveDown(index)} disabled={index === items.length - 1} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title={tx("Di chuyển xuống")}><ArrowDown size={13} /></button>
+              <button onClick={() => handleDelete(index)} className="px-2.5 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-md text-xs font-medium flex items-center gap-0.5 transition-colors shadow-sm">{tx("Xóa")}</button>
+              <button onClick={() => handleAdd(index)} className="px-2.5 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-xs font-medium flex items-center gap-0.5 transition-colors shadow-sm" style={{ backgroundColor: primaryColor || THEME.primary }}><Plus size={13} /> {tx("Thêm")}</button>
             </div>
 
             {/* Cột 1 (auto): label. Dùng ::after content ":" làm dấu phân cách thật,
@@ -412,7 +413,7 @@ const SECTION_RENDERER = {
                 fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
               </svg>
-              Sửa ảnh
+              {tx("Sửa ảnh")}
             </button>
           )}
 

@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUp, ArrowDown, Plus } from "lucide-react";
+import { tx } from "@/i18n";
 
 const EditableBlock = ({
   children,
@@ -34,7 +35,7 @@ const EditableBlock = ({
             onClick={onDelete}
             className="py-1 bg-red-500 text-white border-l border-red-400 text-[10px] hover:bg-red-600 flex items-center gap-1"
           >
-            <span>Xóa</span>
+            <span>{tx("Xóa")}</span>
           </button>
         )}
         {showAdd && onAdd && (
@@ -42,7 +43,7 @@ const EditableBlock = ({
             onClick={onAdd}
             className="py-1 bg-[#00b14f] text-white border-l border-green-400 rounded-r text-[10px] hover:bg-green-600 flex items-center gap-1"
           >
-            <Plus size={12} /> <span>Thêm</span>
+            <Plus size={12} /> <span>{tx("Thêm")}</span>
           </button>
         )}
       </div>

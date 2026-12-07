@@ -1,31 +1,32 @@
 import React from 'react';
 import Badge from '../../common/Badge';
+import { tx } from "@/i18n";
 
 // Nhãn + màu thống nhất cho trạng thái tin tuyển dụng và đơn ứng tuyển.
 
 export const JOB_STATUS = {
-  ACTIVE: { label: 'Đang mở', variant: 'success' },
-  PENDING: { label: 'Chờ duyệt', variant: 'warning' },
-  CLOSED: { label: 'Đã đóng', variant: 'neutral' },
-  EXPIRED: { label: 'Hết hạn', variant: 'neutral' },
-  REJECTED: { label: 'Từ chối', variant: 'danger' },
+  ACTIVE: { label: tx("Đang mở"), variant: 'success' },
+  PENDING: { label: tx("Chờ duyệt"), variant: 'warning' },
+  CLOSED: { label: tx("Đã đóng"), variant: 'neutral' },
+  EXPIRED: { label: tx("Hết hạn"), variant: 'neutral' },
+  REJECTED: { label: tx("Từ chối"), variant: 'danger' },
 };
 
 export const APP_STATUS = {
-  PENDING: { label: 'Chờ xử lý', variant: 'warning' },
-  REVIEWED: { label: 'Đã xem', variant: 'info' },
-  REVIEWING: { label: 'Đang xem xét', variant: 'info' },
-  INTERVIEW_SCHEDULED: { label: 'Phỏng vấn', variant: 'purple' },
-  ACCEPTED: { label: 'Đã duyệt', variant: 'success' },
-  REJECTED: { label: 'Từ chối', variant: 'danger' },
+  PENDING: { label: tx("Chờ xử lý"), variant: 'warning' },
+  REVIEWED: { label: tx("Đã xem"), variant: 'info' },
+  REVIEWING: { label: tx("Đang xem xét"), variant: 'info' },
+  INTERVIEW_SCHEDULED: { label: tx("Phỏng vấn"), variant: 'purple' },
+  ACCEPTED: { label: tx("Đã duyệt"), variant: 'success' },
+  REJECTED: { label: tx("Từ chối"), variant: 'danger' },
 };
 
 export function JobStatusBadge({ status, label }) {
-  const cfg = JOB_STATUS[status] ?? { label: status || 'Không rõ', variant: 'neutral' };
+  const cfg = JOB_STATUS[status] ?? { label: status || tx("Không rõ"), variant: 'neutral' };
   return <Badge variant={cfg.variant} dot>{label || cfg.label}</Badge>;
 }
 
 export function AppStatusBadge({ status, label }) {
-  const cfg = APP_STATUS[status] ?? { label: status || 'Không rõ', variant: 'neutral' };
+  const cfg = APP_STATUS[status] ?? { label: status || tx("Không rõ"), variant: 'neutral' };
   return <Badge variant={cfg.variant} dot>{label || cfg.label}</Badge>;
 }

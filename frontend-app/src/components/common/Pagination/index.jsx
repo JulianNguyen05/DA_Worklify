@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 /** Phân trang, currentPage bắt đầu từ 1. API giữ nguyên. */
 export default function Pagination({ currentPage, totalPages, onPageChange, className }) {
@@ -18,10 +19,10 @@ export default function Pagination({ currentPage, totalPages, onPageChange, clas
     'inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-600 shadow-xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
 
   return (
-    <nav className={cn('mt-6 flex items-center justify-between gap-2 sm:justify-center', className)} aria-label="Phân trang">
+    <nav className={cn('mt-6 flex items-center justify-between gap-2 sm:justify-center', className)} aria-label={tx("Phân trang")}>
       <button type="button" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1} className={navBtn}>
         <ChevronLeft className="h-4 w-4" />
-        <span className="hidden sm:inline">Trước</span>
+        <span className="hidden sm:inline">{tx("Trước")}</span>
       </button>
 
       <div className="hidden items-center gap-1 sm:flex">

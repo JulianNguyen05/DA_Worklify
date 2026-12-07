@@ -1,13 +1,14 @@
 import React from 'react';
 import { Building2, MapPin, DollarSign, Briefcase, Calendar } from 'lucide-react';
 import DOMPurify from 'dompurify';
+import { tx, locale } from "@/i18n";
 
 // Nhãn hiển thị cho workType, khớp với các option trong JobCreatePage/JobEditPage
 const WORK_TYPE_LABELS = {
-  FULL_TIME: 'Toàn thời gian',
-  PART_TIME: 'Bán thời gian',
-  INTERNSHIP: 'Thực tập sinh',
-  REMOTE: 'Làm việc từ xa',
+  FULL_TIME: tx("Toàn thời gian"),
+  PART_TIME: tx("Bán thời gian"),
+  INTERNSHIP: tx("Thực tập sinh"),
+  REMOTE: tx("Làm việc từ xa"),
 };
 
 // Dùng chung logic strip/sanitize với JobCreatePage và JobDetailPage
@@ -34,7 +35,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
   return (
     <div className="sticky top-8">
       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-        Xem trước
+        {tx("Xem trước")}
       </p>
 
       <div className="card overflow-hidden">
@@ -50,20 +51,20 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
             </div>
             <div className="min-w-0">
               <h3 className="text-lg font-bold text-slate-900 leading-snug truncate">
-                {title || 'Tiêu đề công việc'}
+                {title || tx("Tiêu đề công việc")}
               </h3>
               <p className="text-sm text-brand-700 font-semibold truncate">
-                {companyName || 'Tên công ty'}
+                {companyName || tx("Tên công ty")}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2 mt-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200">
-              <DollarSign className="w-3.5 h-3.5" /> {salaryRange || 'Thỏa thuận'}
+              <DollarSign className="w-3.5 h-3.5" /> {salaryRange || tx("Thỏa thuận")}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
-              <MapPin className="w-3.5 h-3.5" /> {location || 'Chưa cập nhật'}
+              <MapPin className="w-3.5 h-3.5" /> {location || tx("Chưa cập nhật")}
             </span>
           </div>
         </div>
@@ -73,7 +74,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
           <div className="flex items-start gap-2.5">
             <Briefcase className="w-4 h-4 text-brand-600 mt-0.5 shrink-0" />
             <div>
-              <p className="text-xs text-slate-400">Hình thức</p>
+              <p className="text-xs text-slate-400">{tx("Hình thức")}</p>
               <p className="text-sm font-semibold text-slate-800">
                 {WORK_TYPE_LABELS[workType] || workType || '—'}
               </p>
@@ -82,9 +83,9 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
           <div className="flex items-start gap-2.5">
             <Calendar className="w-4 h-4 text-brand-600 mt-0.5 shrink-0" />
             <div>
-              <p className="text-xs text-slate-400">Hạn nộp</p>
+              <p className="text-xs text-slate-400">{tx("Hạn nộp")}</p>
               <p className="text-sm font-semibold text-slate-800">
-                {expiresAt ? new Date(expiresAt).toLocaleDateString('vi-VN') : 'Chưa đặt'}
+                {expiresAt ? new Date(expiresAt).toLocaleDateString(locale) : tx("Chưa đặt")}
               </p>
             </div>
           </div>
@@ -93,26 +94,26 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
         {/* Body */}
         <div className="p-6 space-y-6">
           <div>
-            <h4 className="text-sm font-bold text-slate-800 mb-2">Mô tả công việc</h4>
+            <h4 className="text-sm font-bold text-slate-800 mb-2">{tx("Mô tả công việc")}</h4>
             {stripHtml(description) ? (
               <div
                 className="text-sm text-slate-600 leading-relaxed prose prose-sm max-w-none"
                 dangerouslySetInnerHTML={renderHtml(description)}
               />
             ) : (
-              <p className="text-sm text-slate-300 italic">Chưa có nội dung...</p>
+              <p className="text-sm text-slate-300 italic">{tx("Chưa có nội dung...")}</p>
             )}
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-slate-800 mb-2">Yêu cầu ứng viên</h4>
+            <h4 className="text-sm font-bold text-slate-800 mb-2">{tx("Yêu cầu ứng viên")}</h4>
             {stripHtml(requirements) ? (
               <div
                 className="text-sm text-slate-600 leading-relaxed prose prose-sm max-w-none"
                 dangerouslySetInnerHTML={renderHtml(requirements)}
               />
             ) : (
-              <p className="text-sm text-slate-300 italic">Chưa có nội dung...</p>
+              <p className="text-sm text-slate-300 italic">{tx("Chưa có nội dung...")}</p>
             )}
           </div>
         </div>

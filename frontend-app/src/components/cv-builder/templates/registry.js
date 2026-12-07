@@ -10,36 +10,37 @@ import HarvardTemplate, { HARVARD_TEMPLATE_CONFIG } from './HarvardTemplate';
 import ModernTemplate, { MODERN_TEMPLATE_CONFIG } from './ModernTemplate';
 import MinimalTemplate, { MINIMAL_TEMPLATE_CONFIG } from './MinimalTemplate';
 import ElegantTemplate, { ELEGANT_TEMPLATE_CONFIG } from './ElegantTemplate';
+import { tx } from "@/i18n";
 
 export const TEMPLATE_LIST = [
   {
-    id: 'simple', name: 'Mẫu Tiêu Chuẩn', category: 'Tiêu chuẩn',
-    description: 'Thiết kế tối giản, chuyên nghiệp.',
+    id: 'simple', name: tx("Mẫu Tiêu Chuẩn"), category: tx("Tiêu chuẩn"),
+    description: tx("Thiết kế tối giản, chuyên nghiệp."),
     component: SimpleTemplate, config: SIMPLE_TEMPLATE_CONFIG,
   },
   {
-    id: 'professional', name: 'Mẫu Chuyên Nghiệp', category: 'Chuyên nghiệp',
-    description: 'Cột trái màu đậm, tinh tế cho môi trường doanh nghiệp.',
+    id: 'professional', name: tx("Mẫu Chuyên Nghiệp"), category: tx("Chuyên nghiệp"),
+    description: tx("Cột trái màu đậm, tinh tế cho môi trường doanh nghiệp."),
     component: ProfessionalTemplate, config: PROFESSIONAL_TEMPLATE_CONFIG,
   },
   {
-    id: 'harvard', name: 'Mẫu Harvard', category: 'Harvard',
-    description: 'Phong cách học thuật, thanh lịch và truyền thống.',
+    id: 'harvard', name: tx("Mẫu Harvard"), category: 'Harvard',
+    description: tx("Phong cách học thuật, thanh lịch và truyền thống."),
     component: HarvardTemplate, config: HARVARD_TEMPLATE_CONFIG,
   },
   {
-    id: 'modern', name: 'Mẫu Hiện Đại', category: 'Hiện đại',
-    description: 'Dải màu đầu trang, 2 cột, kỹ năng dạng thẻ. Hợp ngành công nghệ.',
+    id: 'modern', name: tx("Mẫu Hiện Đại"), category: tx("Hiện đại"),
+    description: tx("Dải màu đầu trang, 2 cột, kỹ năng dạng thẻ. Hợp ngành công nghệ."),
     component: ModernTemplate, config: MODERN_TEMPLATE_CONFIG,
   },
   {
-    id: 'minimal', name: 'Mẫu Tối Giản', category: 'Tối giản',
-    description: '1 cột, nhiều khoảng trắng, dễ đọc với phần mềm lọc CV (ATS).',
+    id: 'minimal', name: tx("Mẫu Tối Giản"), category: tx("Tối giản"),
+    description: tx("1 cột, nhiều khoảng trắng, dễ đọc với phần mềm lọc CV (ATS)."),
     component: MinimalTemplate, config: MINIMAL_TEMPLATE_CONFIG,
   },
   {
-    id: 'elegant', name: 'Mẫu Thanh Lịch', category: 'Thanh lịch',
-    description: 'Chữ có chân, tên canh giữa, 2 cột ngăn bằng đường kẻ mảnh.',
+    id: 'elegant', name: tx("Mẫu Thanh Lịch"), category: tx("Thanh lịch"),
+    description: tx("Chữ có chân, tên canh giữa, 2 cột ngăn bằng đường kẻ mảnh."),
     component: ElegantTemplate, config: ELEGANT_TEMPLATE_CONFIG,
   },
 ];

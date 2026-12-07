@@ -8,6 +8,7 @@ import InlineReferenceEntryList from '../shared/InlineReferenceEntryList';
 import InlinePersonalInfoCard from '../shared/InlinePersonalInfoCard';
 import InlineSocialLinksCard from '../shared/InlineSocialLinksCard';
 import InlineAvatarCard from '../shared/InlineAvatarCard';
+import { tx } from "@/i18n";
 
 const REFERENCE_BLOCK_TYPES = ['SKILL', 'LANGUAGE'];
 const LIST_BLOCK_TYPES = Object.keys(BLOCK_FORM_CONFIGS); // Experience, Education, Project, Certification, Award, Activity, Hobby
@@ -95,7 +96,7 @@ const ProfileBlockCard = ({
         {isEditMode && (
           <span
             className="block-drag-handle flex items-center cursor-grab active:cursor-grabbing text-slate-400 hover:text-brand-600 shrink-0"
-            title="Kéo để di chuyển"
+            title={tx("Kéo để di chuyển")}
           >
             <GripVertical size={15} strokeWidth={2} />
           </span>
@@ -116,7 +117,7 @@ const ProfileBlockCard = ({
             type="button"
             onClick={() => onToggleVisibility(blockType, !visible)}
             className="p-1 text-slate-500 hover:text-brand-600 transition-colors shrink-0"
-            title={visible ? 'Ẩn khỏi ProfilePage' : 'Hiện trên ProfilePage'}
+            title={visible ? tx("Ẩn khỏi ProfilePage") : tx("Hiện trên ProfilePage")}
           >
             {visible ? <Eye size={13} strokeWidth={2} /> : <EyeOff size={13} strokeWidth={2} />}
           </button>

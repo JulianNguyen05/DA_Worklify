@@ -23,6 +23,7 @@ import TemplatePreview from "../../../components/cv-builder/shared/TemplatePrevi
 import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
+import { tx } from "@/i18n";
 
 // Tra config (defaultData/defaultSettings/defaultLayout) theo id mẫu — dùng để build
 // prefillData đúng schema của TỪNG mẫu (không phải object tự chế như trước).
@@ -34,17 +35,17 @@ const TEMPLATES = TEMPLATE_LIST.map((t) => ({ ...t, categories: [t.category] }))
 
 // Biểu tượng cho từng nhóm mẫu (nhóm mới chưa khai báo thì dùng biểu tượng chung)
 const CATEGORY_ICONS = {
-  "Tiêu chuẩn": LayoutTemplate,
-  "Chuyên nghiệp": Briefcase,
+  [tx("Tiêu chuẩn")]: LayoutTemplate,
+  [tx("Chuyên nghiệp")]: Briefcase,
   Harvard: GraduationCap,
-  "Hiện đại": Sparkles,
-  "Tối giản": Minus,
-  "Thanh lịch": Feather,
+  [tx("Hiện đại")]: Sparkles,
+  [tx("Tối giản")]: Minus,
+  [tx("Thanh lịch")]: Feather,
 };
 
 // Danh mục bộ lọc: "Tất cả" + mỗi nhóm có trong registry
 const CATEGORIES = [
-  { id: "Tất cả", icon: LayoutGrid },
+  { id: tx("Tất cả"), icon: LayoutGrid },
   ...[...new Set(TEMPLATE_LIST.map((t) => t.category))].map((id) => ({
     id,
     icon: CATEGORY_ICONS[id] || LayoutTemplate,
@@ -53,7 +54,7 @@ const CATEGORIES = [
 
 const CVTemplatesPage = () => {
   const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState("Tất cả");
+  const [activeCategory, setActiveCategory] = useState(tx("Tất cả"));
   const [isLoading, setIsLoading] = useState(false); // loading khi lấy từ Profile
   const [isImporting, setIsImporting] = useState(false); // loading khi import PDF Worklify
   const [error, setError] = useState(null);
@@ -71,7 +72,7 @@ const CVTemplatesPage = () => {
 
   // Lọc template theo danh mục
   const filteredTemplates =
-    activeCategory === "Tất cả"
+    activeCategory === tx("Tất cả")
       ? TEMPLATES
       : TEMPLATES.filter((t) => t.categories.includes(activeCategory));
 
@@ -99,7 +100,7 @@ const CVTemplatesPage = () => {
   const handleChooseFromProfile = async () => {
     const userId = getUserId();
     if (!userId) {
-      setError("Vui lòng đăng nhập để tạo CV.");
+      setError(tx("Vui lòng đăng nhập để tạo CV."));
       return;
     }
 
@@ -143,14 +144,14 @@ const CVTemplatesPage = () => {
     if (!file || !selectedTemplate) return;
 
     if (file.type !== "application/pdf") {
-      setError("Vui lòng chọn file PDF.");
+      setError(tx("Vui lòng chọn file PDF."));
       if (cvUploadInputRef.current) cvUploadInputRef.current.value = "";
       return;
     }
 
     const userId = getUserId();
     if (!userId) {
-      setError("Vui lòng đăng nhập để tạo CV.");
+      setError(tx("Vui lòng đăng nhập để tạo CV."));
       return;
     }
 
@@ -175,7 +176,7 @@ const CVTemplatesPage = () => {
       const message =
         err?.response?.data?.message ||
         (err instanceof UnrecognizedCvJsonError && err.message) ||
-        "Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).";
+        tx("Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).");
 
       // Đóng modal chọn nguồn trước — không để nó đứng yên như "không phản hồi".
       setIsSourceModalOpen(false);
@@ -200,11 +201,10 @@ const CVTemplatesPage = () => {
       {/* HEADER */}
       <div className="mb-8">
         <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
-          Mẫu CV xin việc tiếng Việt chuẩn 2026
+          {tx("Mẫu CV xin việc tiếng Việt chuẩn 2026")}
         </h1>
         <p className="text-slate-600">
-          Tuyển chọn {TEMPLATES.length} mẫu CV đa dạng phong cách, giúp bạn tạo
-          dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.
+          {tx("Tuyển chọn")} {TEMPLATES.length} {tx("mẫu CV đa dạng phong cách, giúp bạn tạo dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.")}
         </p>
       </div>
 
@@ -248,7 +248,7 @@ const CVTemplatesPage = () => {
                     onClick={() => handleUseTemplate(template)}
                     className="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2 px-6 rounded-full transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-raised"
                   >
-                    Sử dụng mẫu này
+                    {tx("Sử dụng mẫu này")}
                   </button>
                 </div>
               </div>
@@ -281,11 +281,11 @@ const CVTemplatesPage = () => {
       <Modal
         isOpen={isSourceModalOpen}
         onClose={closeSourceModal}
-        title={`Tạo CV với mẫu "${selectedTemplate?.name || ""}"`}
+        title={tx("Tạo CV với mẫu \"{{v0}}\"", { v0: selectedTemplate?.name || "" })}
       >
         <div className="p-2 flex flex-col gap-3 min-w-[320px] sm:min-w-[420px]">
           <p className="text-sm text-slate-500 mb-1">
-            Chọn cách bạn muốn điền nội dung cho CV:
+            {tx("Chọn cách bạn muốn điền nội dung cho CV:")}
           </p>
 
           <input
@@ -306,10 +306,10 @@ const CVTemplatesPage = () => {
             </span>
             <span>
               <span className="block font-semibold text-slate-800">
-                {isImporting ? "Đang xử lý..." : "Nhập từ PDF có dữ liệu CV"}
+                {isImporting ? tx("Đang xử lý...") : tx("Nhập từ PDF có dữ liệu CV")}
               </span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                PDF tải từ Worklify, hoặc từ trình tạo CV khác có kèm dữ liệu JSON
+                {tx("PDF tải từ Worklify, hoặc từ trình tạo CV khác có kèm dữ liệu JSON")}
               </span>
             </span>
           </button>
@@ -324,10 +324,10 @@ const CVTemplatesPage = () => {
             </span>
             <span>
               <span className="block font-semibold text-slate-800">
-                {isLoading ? "Đang lấy hồ sơ..." : "Lấy nội dung từ hồ sơ"}
+                {isLoading ? tx("Đang lấy hồ sơ...") : tx("Lấy nội dung từ hồ sơ")}
               </span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                Điền sẵn từ thông tin ProfilePage đã có
+                {tx("Điền sẵn từ thông tin ProfilePage đã có")}
               </span>
             </span>
           </button>
@@ -342,10 +342,10 @@ const CVTemplatesPage = () => {
             </span>
             <span>
               <span className="block font-semibold text-slate-800">
-                Bắt đầu từ mẫu trống
+                {tx("Bắt đầu từ mẫu trống")}
               </span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                Tự nhập toàn bộ nội dung
+                {tx("Tự nhập toàn bộ nội dung")}
               </span>
             </span>
           </button>

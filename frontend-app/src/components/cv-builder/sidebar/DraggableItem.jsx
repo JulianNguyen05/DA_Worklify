@@ -2,22 +2,23 @@ import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { tx } from "@/i18n";
 
 const SECTION_NAMES = {
-  avatar: "Ảnh đại diện",
-  contactInfo: "Danh thiếp",
-  personalInfo: "Thông tin cá nhân",
-  objective: "Mục tiêu nghề nghiệp",
-  education: "Học vấn",
-  experience: "Kinh nghiệm làm việc",
-  activities: "Hoạt động",
-  certifications: "Chứng chỉ",
-  awards: "Giải thưởng",
-  skills: "Kỹ năng",
-  references: "Người tham chiếu",
-  hobbies: "Sở thích",
-  projects: "Dự án",
-  customSection: "Thông tin thêm",
+  avatar: tx("Ảnh đại diện"),
+  contactInfo: tx("Danh thiếp"),
+  personalInfo: tx("Thông tin cá nhân"),
+  objective: tx("Mục tiêu nghề nghiệp"),
+  education: tx("Học vấn"),
+  experience: tx("Kinh nghiệm làm việc"),
+  activities: tx("Hoạt động"),
+  certifications: tx("Chứng chỉ"),
+  awards: tx("Giải thưởng"),
+  skills: tx("Kỹ năng"),
+  references: tx("Người tham chiếu"),
+  hobbies: tx("Sở thích"),
+  projects: tx("Dự án"),
+  customSection: tx("Thông tin thêm"),
 };
 
 const DraggableItem = ({
@@ -46,7 +47,7 @@ const DraggableItem = ({
 
   // Tự động nhận diện ID "customSection_123..." thành "Thông tin thêm"
   const displayName = itemId?.startsWith("customSection")
-    ? "Thông tin thêm"
+    ? tx("Thông tin thêm")
     : SECTION_NAMES[itemId] || itemId;
 
   // === HIỆU ỨNG RĂNG CƯA (PLACEHOLDER) ===

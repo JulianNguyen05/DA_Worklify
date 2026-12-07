@@ -4,6 +4,7 @@ import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
 import authService from '../../../features/auth/authService';
+import { tx } from "@/i18n";
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -23,14 +24,14 @@ const ForgotPasswordPage = () => {
       setToast({ 
         show: true,
         type: 'success', 
-        message: 'Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu (hiệu lực 30 phút). Hãy kiểm tra cả thư mục Spam.'
+        message: tx("Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu (hiệu lực 30 phút). Hãy kiểm tra cả thư mục Spam.")
       });
       setEmail('');
 
     } catch (err) {
       console.error("Lỗi quên mật khẩu:", err);
 
-      let errorMessage = 'Không tìm thấy tài khoản với email này hoặc có lỗi xảy ra.';
+      let errorMessage = tx("Không tìm thấy tài khoản với email này hoặc có lỗi xảy ra.");
       
       if (err.response && err.response.data) {
         const data = err.response.data;
@@ -40,7 +41,7 @@ const ForgotPasswordPage = () => {
           errorMessage = data;
         }
       } else if (err.message === "Network Error") {
-        errorMessage = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc Backend!";
+        errorMessage = tx("Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc Backend!");
       }
 
       setToast({ 
@@ -58,10 +59,10 @@ const ForgotPasswordPage = () => {
       {/* Form Header */}
       <div className="space-y-2">
         <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-          Khôi phục mật khẩu
+          {tx("Khôi phục mật khẩu")}
         </h2>
         <p className="text-sm leading-relaxed text-slate-500">
-          Nhập địa chỉ email liên kết với tài khoản Worklify, chúng tôi sẽ hướng dẫn bạn đặt lại mật khẩu mới.
+          {tx("Nhập địa chỉ email liên kết với tài khoản Worklify, chúng tôi sẽ hướng dẫn bạn đặt lại mật khẩu mới.")}
         </p>
       </div>
 
@@ -82,7 +83,7 @@ const ForgotPasswordPage = () => {
         {/* Input Field */}
         <div className="space-y-4">
           <Input 
-            label="Email xác thực" 
+            label={tx("Email xác thực")} 
             type="email" 
             name="email" 
             value={email} 
@@ -94,7 +95,7 @@ const ForgotPasswordPage = () => {
 
         {/* Nút Submit Đăng Ký - Đồng bộ style Nút MainLayout */}
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
-          {isLoading ? 'Đang gửi...' : 'Gửi liên kết đặt lại mật khẩu'}
+          {isLoading ? tx("Đang gửi...") : tx("Gửi liên kết đặt lại mật khẩu")}
         </Button>
       </form>
 
@@ -112,7 +113,7 @@ const ForgotPasswordPage = () => {
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Quay lại đăng nhập
+          {tx("Quay lại đăng nhập")}
         </Link>
       </div>
     </div>

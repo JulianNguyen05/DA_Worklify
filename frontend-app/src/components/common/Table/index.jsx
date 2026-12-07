@@ -1,6 +1,7 @@
 import React from 'react';
 import EmptyState from '../EmptyState';
 import { Skeleton } from '../Spinner';
+import { tx } from "@/i18n";
 
 /**
  * Bảng dữ liệu. columns: [{ header, accessor | render(row), className }]
@@ -36,7 +37,7 @@ export default function Table({ columns, data, isLoading, emptyMessage, emptyIco
           ) : !data || data.length === 0 ? (
             <tr>
               <td colSpan={columns.length}>
-                <EmptyState title={emptyMessage || 'Không có dữ liệu.'} icon={emptyIcon} />
+                <EmptyState title={emptyMessage || tx("Không có dữ liệu.")} icon={emptyIcon} />
               </td>
             </tr>
           ) : (

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tx } from "@/i18n";
 
 const SIZES = {
   auto: 'sm:w-auto sm:min-w-[440px] max-w-[95vw]',
@@ -59,8 +60,8 @@ export default function Modal({ isOpen, onClose, title, description, children, f
             type="button"
             onClick={onClose}
             className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-            title="Đóng"
-            aria-label="Đóng"
+            title={tx("Đóng")}
+            aria-label={tx("Đóng")}
           >
             <X className="h-[18px] w-[18px]" />
           </button>

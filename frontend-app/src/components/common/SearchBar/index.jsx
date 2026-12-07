@@ -1,6 +1,7 @@
 import React from 'react';
+import { tx } from "@/i18n";
 
-export default function SearchBar({ value, onChange, placeholder = "Tìm kiếm vị trí, công ty...", onSearch }) {
+export default function SearchBar({ value, onChange, placeholder = tx("Tìm kiếm vị trí, công ty..."), onSearch }) {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && onSearch) {
       onSearch(value);
@@ -32,7 +33,7 @@ export default function SearchBar({ value, onChange, placeholder = "Tìm kiếm 
           onClick={() => onSearch(value)}
           className="absolute right-1.5 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-md transition-colors"
         >
-          Tìm kiếm
+          {tx("Tìm kiếm")}
         </button>
       )}
     </div>

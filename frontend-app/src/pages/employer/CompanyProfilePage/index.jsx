@@ -5,6 +5,7 @@ import authService from '../../../features/auth/authService';
 import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
+import { tx } from "@/i18n";
 
 export default function CompanyProfilePage() {
   const [userId, setUserId] = useState(null);
@@ -96,12 +97,12 @@ export default function CompanyProfilePage() {
         await employerService.uploadLogo(userId, logoFile);
       }
 
-      setStatusMsg({ type: 'success', message: 'Hồ sơ đã được lưu! Đang chờ Quản trị viên kiểm duyệt.' });
+      setStatusMsg({ type: 'success', message: tx("Hồ sơ đã được lưu! Đang chờ Quản trị viên kiểm duyệt.") });
       await fetchProfile(userId);
       setLogoFile(null);
       
     } catch (err) {
-      setStatusMsg({ type: 'error', message: err.response?.data?.message || 'Có lỗi xảy ra khi cập nhật hồ sơ.' });
+      setStatusMsg({ type: 'error', message: err.response?.data?.message || tx("Có lỗi xảy ra khi cập nhật hồ sơ.") });
     } finally {
       setIsLoading(false);
     }
@@ -112,9 +113,9 @@ export default function CompanyProfilePage() {
     if (!verificationStatus) return null;
     
     const statusConfig = {
-      APPROVED: { icon: <CheckCircle className="w-5 h-5 text-green-600" />, bg: 'bg-green-50 border-green-200', text: 'text-green-700', label: 'Hồ sơ đã được phê duyệt và đang hoạt động.' },
-      REJECTED: { icon: <AlertCircle className="w-5 h-5 text-red-600" />, bg: 'bg-red-50 border-red-200', text: 'text-red-700', label: 'Hồ sơ bị từ chối. Vui lòng cập nhật lại thông tin cho chính xác.' },
-      PENDING: { icon: <Clock className="w-5 h-5 text-yellow-600" />, bg: 'bg-yellow-50 border-yellow-200', text: 'text-yellow-700', label: 'Hồ sơ đang chờ Quản trị viên kiểm duyệt.' }
+      APPROVED: { icon: <CheckCircle className="w-5 h-5 text-green-600" />, bg: 'bg-green-50 border-green-200', text: 'text-green-700', label: tx("Hồ sơ đã được phê duyệt và đang hoạt động.") },
+      REJECTED: { icon: <AlertCircle className="w-5 h-5 text-red-600" />, bg: 'bg-red-50 border-red-200', text: 'text-red-700', label: tx("Hồ sơ bị từ chối. Vui lòng cập nhật lại thông tin cho chính xác.") },
+      PENDING: { icon: <Clock className="w-5 h-5 text-yellow-600" />, bg: 'bg-yellow-50 border-yellow-200', text: 'text-yellow-700', label: tx("Hồ sơ đang chờ Quản trị viên kiểm duyệt.") }
     };
     const config = statusConfig[verificationStatus] || statusConfig.PENDING;
 
@@ -132,14 +133,14 @@ export default function CompanyProfilePage() {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Hồ Sơ Doanh Nghiệp</h1>
-          <p className="text-slate-500 text-sm mt-1">Quản lý thông tin và hình ảnh thương hiệu tuyển dụng của bạn.</p>
+          <h1 className="font-display text-2xl font-bold text-slate-900">{tx("Hồ Sơ Doanh Nghiệp")}</h1>
+          <p className="text-slate-500 text-sm mt-1">{tx("Quản lý thông tin và hình ảnh thương hiệu tuyển dụng của bạn.")}</p>
         </div>
         
         {isUpdateMode && !isEditing && (
           <Button onClick={() => setIsEditing(true)} className="flex items-center gap-2 shadow-sm">
             <Edit2 className="w-4 h-4" />
-            Chỉnh sửa thông tin
+            {tx("Chỉnh sửa thông tin")}
           </Button>
         )}
       </div>
@@ -172,7 +173,7 @@ export default function CompanyProfilePage() {
               <div className="flex-1 space-y-6 w-full">
                 <div>
                   <h2 className="font-display text-2xl font-bold text-slate-900 mb-2">
-                    {originalData.companyName || 'Chưa cập nhật tên công ty'}
+                    {originalData.companyName || tx("Chưa cập nhật tên công ty")}
                   </h2>
                   
                   {originalData.website && (
@@ -186,10 +187,10 @@ export default function CompanyProfilePage() {
                 <div className="border-t border-slate-100 pt-6">
                   <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-800 mb-3">
                     <FileText className="w-5 h-5 text-slate-500" />
-                    Giới thiệu công ty
+                    {tx("Giới thiệu công ty")}
                   </h3>
                   <div className="prose prose-sm max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
-                    {originalData.description ? originalData.description : <span className="italic text-slate-400">Chưa có thông tin mô tả. Hãy cập nhật để ứng viên hiểu thêm về bạn.</span>}
+                    {originalData.description ? originalData.description : <span className="italic text-slate-400">{tx("Chưa có thông tin mô tả. Hãy cập nhật để ứng viên hiểu thêm về bạn.")}</span>}
                   </div>
                 </div>
               </div>
@@ -203,7 +204,7 @@ export default function CompanyProfilePage() {
             
             {/* Cập nhật Logo */}
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-3">Logo Doanh Nghiệp</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-3">{tx("Logo Doanh Nghiệp")}</label>
               <div className="flex items-center gap-6">
                 <div className="relative w-28 h-28 rounded-xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden group hover:border-brand-500 transition-colors">
                   {logoPreview ? (
@@ -211,7 +212,7 @@ export default function CompanyProfilePage() {
                   ) : (
                     <div className="text-center">
                       <Camera className="w-8 h-8 text-slate-400 mx-auto mb-1" />
-                      <span className="text-[10px] text-slate-500 font-medium">Tải ảnh lên</span>
+                      <span className="text-[10px] text-slate-500 font-medium">{tx("Tải ảnh lên")}</span>
                     </div>
                   )}
                   {/* Lớp overlay khi hover vào ảnh để chọn file */}
@@ -221,24 +222,24 @@ export default function CompanyProfilePage() {
                   </label>
                 </div>
                 <div className="text-sm text-slate-500">
-                  <p>Định dạng: JPG, PNG, JPEG.</p>
-                  <p>Kích thước khuyên dùng: Hình vuông 400x400px.</p>
+                  <p>{tx("Định dạng: JPG, PNG, JPEG.")}</p>
+                  <p>{tx("Kích thước khuyên dùng: Hình vuông 400x400px.")}</p>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Input 
-                  label="Tên công ty (Bắt buộc)" 
+                  label={tx("Tên công ty (Bắt buộc)")} 
                   name="companyName" 
                   value={formData.companyName} 
                   onChange={handleChange} 
                   required 
-                  placeholder="VD: Công ty TNHH Worklify"
+                  placeholder={tx("VD: Công ty TNHH Worklify")}
                   icon={<Building2 className="w-4 h-4 text-slate-400" />}
               />
               <Input 
-                  label="Trang web chính thức" 
+                  label={tx("Trang web chính thức")} 
                   type="url" 
                   name="website" 
                   value={formData.website} 
@@ -249,13 +250,13 @@ export default function CompanyProfilePage() {
             </div>
             
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Giới thiệu tổng quan</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">{tx("Giới thiệu tổng quan")}</label>
               <textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 rows="6"
-                placeholder="Mô tả quy mô, lĩnh vực hoạt động, chế độ phúc lợi và văn hóa công ty..."
+                placeholder={tx("Mô tả quy mô, lĩnh vực hoạt động, chế độ phúc lợi và văn hóa công ty...")}
                 className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-500 transition-all resize-y"
               ></textarea>
             </div>
@@ -265,12 +266,12 @@ export default function CompanyProfilePage() {
               {isUpdateMode && (
                 <Button type="button" variant="outline" onClick={handleCancelEdit} disabled={isLoading} className="flex items-center gap-2">
                   <X className="w-4 h-4" />
-                  Hủy bỏ
+                  {tx("Hủy bỏ")}
                 </Button>
               )}
               <Button type="submit" isLoading={isLoading} className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" />
-                {isUpdateMode ? 'Lưu thay đổi & Gửi duyệt' : 'Hoàn tất & Tạo hồ sơ'}
+                {isUpdateMode ? tx("Lưu thay đổi & Gửi duyệt") : tx("Hoàn tất & Tạo hồ sơ")}
               </Button>
             </div>
           </form>

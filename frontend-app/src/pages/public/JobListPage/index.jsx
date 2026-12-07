@@ -8,23 +8,24 @@ import { Skeleton } from '../../../components/common/Spinner';
 import EmptyState from '../../../components/common/EmptyState';
 import JobCard from '../../../components/shared/JobCard';
 import Pagination from '../../../components/common/Pagination';
+import { tx } from "@/i18n";
 
 const WORK_TYPE_OPTIONS = [
-  { value: '', label: 'Mọi hình thức' },
-  { value: 'FULL_TIME', label: 'Toàn thời gian' },
-  { value: 'PART_TIME', label: 'Bán thời gian' },
-  { value: 'INTERNSHIP', label: 'Thực tập' },
-  { value: 'REMOTE', label: 'Làm từ xa' },
+  { value: '', label: tx("Mọi hình thức") },
+  { value: 'FULL_TIME', label: tx("Toàn thời gian") },
+  { value: 'PART_TIME', label: tx("Bán thời gian") },
+  { value: 'INTERNSHIP', label: tx("Thực tập") },
+  { value: 'REMOTE', label: tx("Làm từ xa") },
 ];
 
 // Khoảng lương (triệu VNĐ/tháng) → salaryMin/salaryMax gửi backend
 const SALARY_OPTIONS = [
-  { value: '', label: 'Mọi mức lương' },
-  { value: '0-10', label: 'Dưới 10 triệu' },
-  { value: '10-15', label: '10 - 15 triệu' },
-  { value: '15-25', label: '15 - 25 triệu' },
-  { value: '25-35', label: '25 - 35 triệu' },
-  { value: '35-', label: 'Trên 35 triệu' },
+  { value: '', label: tx("Mọi mức lương") },
+  { value: '0-10', label: tx("Dưới 10 triệu") },
+  { value: '10-15', label: tx("10 - 15 triệu") },
+  { value: '15-25', label: tx("15 - 25 triệu") },
+  { value: '25-35', label: tx("25 - 35 triệu") },
+  { value: '35-', label: tx("Trên 35 triệu") },
 ];
 
 const salaryToParams = (range) => {
@@ -101,12 +102,12 @@ export default function JobListPage() {
       {/* ================= THANH TÌM KIẾM ================= */}
       <section className="border-b border-slate-200 bg-white">
         <div className="page-container py-8 sm:py-10">
-          <p className="eyebrow">Việc làm</p>
+          <p className="eyebrow">{tx("Việc làm")}</p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Tìm công việc phù hợp với bạn
+            {tx("Tìm công việc phù hợp với bạn")}
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Khám phá cơ hội việc làm từ các doanh nghiệp đã được xác minh.
+            {tx("Khám phá cơ hội việc làm từ các doanh nghiệp đã được xác minh.")}
           </p>
 
           <form
@@ -118,7 +119,7 @@ export default function JobListPage() {
               <input
                 type="text"
                 className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
-                placeholder="Tên công việc, kỹ năng, công ty..."
+                placeholder={tx("Tên công việc, kỹ năng, công ty...")}
                 value={filterForm.keyword}
                 onChange={(e) => setFilterForm({ ...filterForm, keyword: e.target.value })}
               />
@@ -129,13 +130,13 @@ export default function JobListPage() {
               <input
                 type="text"
                 className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
-                placeholder="Tỉnh/Thành phố..."
+                placeholder={tx("Tỉnh/Thành phố...")}
                 value={filterForm.location}
                 onChange={(e) => setFilterForm({ ...filterForm, location: e.target.value })}
               />
             </label>
             <Button type="submit" size="lg" className="w-full md:w-auto">
-              <Search className="h-4 w-4" /> Tìm việc
+              <Search className="h-4 w-4" /> {tx("Tìm việc")}
             </Button>
           </form>
         </div>
@@ -145,13 +146,13 @@ export default function JobListPage() {
       <div className="page-container py-8">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600">
-            {isLoading ? 'Đang tìm kiếm...' : (
-              <>Tìm thấy <b className="font-semibold text-slate-900">{pageData.totalElements}</b> việc làm phù hợp</>
+            {isLoading ? tx("Đang tìm kiếm...") : (
+              <>{tx("Tìm thấy")} <b className="font-semibold text-slate-900">{pageData.totalElements}</b> {tx("việc làm phù hợp")}</>
             )}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Select
-              aria-label="Hình thức làm việc"
+              aria-label={tx("Hình thức làm việc")}
               name="workType"
               options={WORK_TYPE_OPTIONS}
               value={current.workType}
@@ -161,7 +162,7 @@ export default function JobListPage() {
             <div className="flex items-center gap-2 sm:w-48">
               <Wallet className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" />
               <Select
-                aria-label="Mức lương"
+                aria-label={tx("Mức lương")}
                 name="salary"
                 options={SALARY_OPTIONS}
                 value={current.salary}
@@ -170,7 +171,7 @@ export default function JobListPage() {
             </div>
             {hasFilter && (
               <Button variant="ghost" size="sm" onClick={() => setSearchParams({})}>
-                Xóa lọc
+                {tx("Xóa lọc")}
               </Button>
             )}
           </div>
@@ -193,14 +194,14 @@ export default function JobListPage() {
           <div className="card border-dashed">
             <EmptyState
               icon={SearchX}
-              title="Chưa tìm thấy công việc phù hợp"
-              description="Thử thay đổi từ khóa, xóa bớt bộ lọc hoặc kiểm tra lỗi chính tả để xem thêm cơ hội khác."
+              title={tx("Chưa tìm thấy công việc phù hợp")}
+              description={tx("Thử thay đổi từ khóa, xóa bớt bộ lọc hoặc kiểm tra lỗi chính tả để xem thêm cơ hội khác.")}
               action={
                 <Button
                   variant="outline"
                   onClick={() => setSearchParams({})}
                 >
-                  Xóa tất cả bộ lọc
+                  {tx("Xóa tất cả bộ lọc")}
                 </Button>
               }
             />
