@@ -99,11 +99,11 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
 
   return (
     <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl shadow-sm">
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+      <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
         
         {/* TÊN HÀNG & THANH CÔNG CỤ (Lên/Xuống/Xóa) */}
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-sm text-slate-700">{tx("Hàng")} {rowIndex + 1}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="whitespace-nowrap font-bold text-sm text-slate-700">{tx("Hàng")} {rowIndex + 1}</span>
           <div className="flex bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
             <button 
               onClick={() => onMoveRow(rowIndex, 'up')} 
@@ -134,7 +134,7 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
         <select 
           value={row.ratio}
           onChange={(e) => onChangeRatio(row.id, e.target.value)}
-          className="text-xs border border-slate-300 p-1.5 rounded-md bg-white text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
+          className="min-w-0 max-w-[55%] truncate text-xs border border-slate-300 p-1.5 rounded-md bg-white text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
         >
           <option value="10-90">{tx("2 cột (10-90)")}</option>
           <option value="20-80">{tx("2 cột (20-80)")}</option>
