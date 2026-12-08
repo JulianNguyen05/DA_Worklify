@@ -37,7 +37,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS applications, saved_jobs, job_postings, cv_documents,
     candidate_profile_layouts, candidate_languages, candidate_hobbies, candidate_awards,
     candidate_activities, candidate_certifications, candidate_projects, candidate_experiences,
-    candidate_educations, candidate_skills, reference_value_suggestions, reference_values,
+    candidate_educations, candidate_skills, reference_value_suggestion_requesters,
+    reference_value_suggestions, reference_values,
     candidate_profiles, company_likes, company_profiles, system_logs, demo_products, users;
 
 -- =========================================
@@ -125,6 +126,19 @@ CREATE TABLE reference_value_suggestions (
     reviewed_at                 TIMESTAMP NULL,
     CONSTRAINT fk_suggestion_user FOREIGN KEY (requested_by_user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_suggestion_target FOREIGN KEY (target_reference_value_id) REFERENCES reference_values(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Người đề xuất (đề xuất trùng type + tên được gộp vào một dòng reference_value_suggestions)
+CREATE TABLE reference_value_suggestion_requesters (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    suggestion_id   BIGINT NOT NULL,
+    user_id         BIGINT NOT NULL,
+    level           VARCHAR(50) NULL COMMENT 'Trình độ/mức độ gắn vào hồ sơ khi được duyệt',
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_suggestion_requester (suggestion_id, user_id),
+    KEY idx_suggestion_requester_user (user_id),
+    CONSTRAINT fk_requester_suggestion FOREIGN KEY (suggestion_id) REFERENCES reference_value_suggestions(id) ON DELETE CASCADE,
+    CONSTRAINT fk_requester_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================

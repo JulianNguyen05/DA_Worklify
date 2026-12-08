@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Briefcase, Building2, UserRound, FileText, Send, Settings,
-  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart,
+  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BarChart3, Heart,
 } from 'lucide-react';
 import { tx } from "@/i18n";
 
@@ -51,7 +51,6 @@ export const ADMIN_NAV = [
     items: [
       { name: tx("Doanh nghiệp"), path: '/admin/company-moderation', icon: ShieldCheck },
       { name: tx("Tin tuyển dụng"), path: '/admin/jobs-moderation', icon: FileCheck2 },
-      { name: 'Skill / Language', path: '/admin/suggestions', icon: BadgeCheck },
     ],
   },
   {

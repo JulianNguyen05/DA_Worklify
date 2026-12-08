@@ -3,15 +3,23 @@ import { Check, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
+import { useSearchParams } from "react-router-dom";
 import { tx } from "@/i18n";
+import SuggestionsTab from "./SuggestionsTab";
 
-// Danh mục dùng chung mà ứng viên chọn khi khai báo hồ sơ (bảng reference_values)
+// Danh mục dùng chung mà ứng viên chọn khi khai báo hồ sơ (bảng reference_values),
+// cùng tab duyệt đề xuất thêm mới của ứng viên (?tab=suggestions, route cũ /admin/suggestions chuyển về đây)
+const SUGGESTIONS_TAB = "suggestions";
 const TABS = [
   { value: "SKILL", label: tx("Kỹ năng") },
   { value: "LANGUAGE", label: tx("Ngôn ngữ") },
+  { value: SUGGESTIONS_TAB, label: tx("Đề xuất của ứng viên") },
 ];
 
 export default function CategoryManagementPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isSuggestionsTab = searchParams.get("tab") === SUGGESTIONS_TAB;
+  const [pendingCount, setPendingCount] = useState(0);
   const [type, setType] = useState("SKILL");
   const [keyword, setKeyword] = useState("");
   const [items, setItems] = useState([]);
@@ -25,7 +33,16 @@ export default function CategoryManagementPage() {
   const showError = (err, fallback) =>
     setStatusMsg({ type: "error", message: err.response?.data?.message || fallback });
 
+  const loadPendingCount = useCallback(() => {
+    adminService.getSuggestions("PENDING")
+      .then((res) => setPendingCount((res?.data || []).length))
+      .catch(() => setPendingCount(0));
+  }, []);
+
+  useEffect(() => { loadPendingCount(); }, [loadPendingCount]);
+
   const load = useCallback(async () => {
+    if (isSuggestionsTab) return;
     setIsLoading(true);
     try {
       const res = await adminService.getReferenceValues(type, keyword.trim());
@@ -35,7 +52,7 @@ export default function CategoryManagementPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [type, keyword]);
+  }, [type, keyword, isSuggestionsTab]);
 
   // Gõ tìm kiếm: chờ người dùng ngừng gõ một chút rồi mới gọi API
   useEffect(() => {
@@ -44,6 +61,12 @@ export default function CategoryManagementPage() {
   }, [load]);
 
   const switchTab = (value) => {
+    setStatusMsg({ type: null, message: "" });
+    if (value === SUGGESTIONS_TAB) {
+      setSearchParams({ tab: SUGGESTIONS_TAB });
+      return;
+    }
+    setSearchParams({});
     setType(value);
     setKeyword("");
     setEditing(null);
@@ -102,7 +125,7 @@ export default function CategoryManagementPage() {
           {tx("Quản lý danh mục")}
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          {tx("Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng.")}
+          {tx("Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng. Giá trị chưa có do ứng viên đề xuất nằm ở tab \"Đề xuất của ứng viên\".")}
         </p>
       </div>
 
@@ -119,13 +142,26 @@ export default function CategoryManagementPage() {
           <button
             key={tab.value}
             onClick={() => switchTab(tab.value)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${type === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-2 ${(isSuggestionsTab ? tab.value === SUGGESTIONS_TAB : type === tab.value) ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
             {tab.label}
+            {tab.value === SUGGESTIONS_TAB && pendingCount > 0 && (
+              <span
+                className="min-w-5 px-1.5 rounded-full bg-amber-400 text-[11px] font-bold leading-5 text-slate-900"
+                title={tx("{{count}} đề xuất chờ duyệt", { count: pendingCount })}
+              >
+                {pendingCount}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
+      {isSuggestionsTab ? (
+        <div className="card p-5">
+          <SuggestionsTab onChanged={loadPendingCount} />
+        </div>
+      ) : (
       <div className="card p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
@@ -249,6 +285,7 @@ export default function CategoryManagementPage() {
           <p className="text-xs text-slate-400">{tx("{{count}} giá trị", { count: items.length })}</p>
         )}
       </div>
+      )}
     </div>
   );
 }

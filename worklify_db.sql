@@ -996,6 +996,24 @@ INSERT INTO `reference_value_suggestions` (`id`, `type`, `name`, `requested_by_u
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `reference_value_suggestion_requesters`
+-- (người đề xuất; đề xuất trùng type + tên được gộp vào một dòng reference_value_suggestions)
+--
+
+CREATE TABLE `reference_value_suggestion_requesters` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `suggestion_id` bigint NOT NULL,
+  `user_id` bigint NOT NULL,
+  `level` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Trình độ/mức độ gắn vào hồ sơ khi được duyệt',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_suggestion_requester` (`suggestion_id`,`user_id`),
+  KEY `idx_suggestion_requester_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `saved_jobs`
 --
 
@@ -1521,6 +1539,13 @@ ALTER TABLE `job_postings`
 ALTER TABLE `reference_value_suggestions`
   ADD CONSTRAINT `fk_suggestion_target` FOREIGN KEY (`target_reference_value_id`) REFERENCES `reference_values` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_suggestion_user` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `reference_value_suggestion_requesters`
+--
+ALTER TABLE `reference_value_suggestion_requesters`
+  ADD CONSTRAINT `fk_requester_suggestion` FOREIGN KEY (`suggestion_id`) REFERENCES `reference_value_suggestions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_requester_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `saved_jobs`

@@ -12,4 +12,6 @@ public class CandidateSkillResponse {
     private Integer yearsOfEx;
     private String description; // Ánh xạ từ cột note
     private int displayOrder;
+    // true: kỹ năng chưa có trong danh mục, đã gửi đề xuất — sẽ tự thêm vào hồ sơ khi admin duyệt (id = null)
+    private Boolean pendingApproval;
 }

@@ -101,7 +101,8 @@ export const router = createBrowserRouter([
           { path: "jobs-moderation", ...page(() => import("../pages/admin/JobModerationPage")) },
           { path: "company-moderation", ...page(() => import("../pages/admin/CompanyModerationPage")) },
           { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage")) },
-          { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage")) },
+          // Duyệt đề xuất Kỹ năng/Ngôn ngữ đã gộp thành một tab của trang Danh mục
+          { path: "suggestions", element: <Navigate to="/admin/categories?tab=suggestions" replace /> },
           { path: "reports", ...page(() => import("../pages/admin/ReportExportPage")) },
         ],
       },
