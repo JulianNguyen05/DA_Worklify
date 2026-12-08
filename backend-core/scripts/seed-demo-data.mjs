@@ -190,6 +190,86 @@ const CANDIDATES = [
   },
 ];
 
+const LANGUAGES = ['Tiếng Anh', 'Tiếng Nhật', 'Tiếng Hàn', 'Tiếng Trung', 'Tiếng Pháp', 'Tiếng Đức'];
+
+// Ngoại ngữ của ứng viên (mặc định Tiếng Anh trung cấp), để trang Quản lý danh mục có số hồ sơ đang dùng
+const CANDIDATE_LANGUAGES = {
+  minh: [['Tiếng Anh', 'Thành thạo'], ['Tiếng Nhật', 'Cơ bản']],
+  huy: [['Tiếng Anh', 'Thành thạo'], ['Tiếng Hàn', 'Trung cấp']],
+  nam: [['Tiếng Anh', 'Trung cấp'], ['Tiếng Trung', 'Cơ bản']],
+  tuan: [['Tiếng Anh', 'Thành thạo']],
+};
+for (const c of CANDIDATES) c.languages = CANDIDATE_LANGUAGES[c.key];
+
+// --- Dữ liệu cho trang quản trị -------------------------------------------
+
+/** Công ty mới đăng ký: chờ duyệt, hoặc đã bị từ chối (có lý do). */
+const MODERATION_COMPANIES = [
+  {
+    email: `hr.xanhviet@${DOMAIN}`, name: 'Công ty TNHH Nông sản Xanh Việt', website: 'https://xanhviet.example',
+    description: 'Thu mua và xuất khẩu nông sản sạch (cà phê, hồ tiêu, điều) sang thị trường châu Âu và Nhật Bản.',
+  },
+  {
+    email: `tuyendung.edustar@${DOMAIN}`, name: 'Công ty CP Giáo dục EduStar', website: 'https://edustar.example',
+    description: 'Hệ thống trung tâm tiếng Anh và kỹ năng cho học sinh tại Hà Nội, Đà Nẵng và TP.HCM.',
+  },
+  {
+    email: `lienhe.nhanh24h@${DOMAIN}`, name: 'Dịch vụ Nhanh 24h', website: '',
+    description: 'Việc nhẹ lương cao, làm tại nhà.',
+    rejectionReason: 'Thông tin doanh nghiệp chưa đầy đủ: thiếu tên pháp lý, website và mô tả hoạt động kinh doanh rõ ràng. Vui lòng bổ sung rồi gửi duyệt lại.',
+  },
+];
+
+/** Tin của các công ty đã duyệt: mặc định chờ duyệt (PENDING). */
+const MODERATION_JOBS = [
+  {
+    company: 'finnova', title: 'QA/Tester (Manual & Automation)', salaryRange: '12 - 18 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+    description: '<p>Kiểm thử ví điện tử trên web và di động, viết test case, xây dựng bộ kiểm thử tự động cho các luồng thanh toán.</p>',
+    requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm</li><li>Biết Selenium hoặc Playwright là lợi thế</li></ul>',
+  },
+  {
+    company: 'dataviet', title: 'Data Engineer', salaryRange: '22 - 32 triệu', location: 'Hà Nội', workType: 'FULL_TIME',
+    description: '<p>Xây dựng pipeline thu thập và xử lý dữ liệu bán lẻ, quản lý kho dữ liệu cho đội phân tích.</p>',
+    requirements: '<ul><li>Thành thạo SQL, Python</li><li>Kinh nghiệm Airflow, Spark là lợi thế</li></ul>',
+  },
+  {
+    company: 'saomai', title: 'Thực tập sinh Marketing', salaryRange: '3 - 5 triệu', location: 'Hồ Chí Minh', workType: 'INTERNSHIP',
+    description: '<p>Hỗ trợ lên nội dung fanpage, chạy quảng cáo và tổ chức sự kiện giới thiệu sản phẩm.</p>',
+    requirements: '<ul><li>Sinh viên năm 3, 4 ngành Marketing, Truyền thông</li><li>Làm việc tối thiểu 4 buổi/tuần</li></ul>',
+  },
+  {
+    company: 'saomai', title: 'Nhân viên giao hàng bán thời gian', salaryRange: '25.000đ/giờ', location: 'Hồ Chí Minh', workType: 'PART_TIME',
+    description: '<p>Giao thiết bị văn phòng cho khách hàng trong nội thành, ca sáng hoặc ca chiều.</p>',
+    requirements: '<ul><li>Có xe máy, bằng lái A1</li><li>Thông thạo đường TP.HCM</li></ul>',
+  },
+  {
+    company: 'saomai', title: 'CỘNG TÁC VIÊN ONLINE - THU NHẬP 50 TRIỆU/THÁNG', salaryRange: 'Thoả thuận', location: 'Toàn quốc', workType: 'PART_TIME',
+    description: '<p>Làm tại nhà, không cần kinh nghiệm, chỉ cần điện thoại. Đóng phí giữ chỗ 500.000đ.</p>',
+    requirements: '<ul><li>Không yêu cầu</li></ul>',
+    status: 'REJECTED',
+    rejectionReason: 'Nội dung tin có dấu hiệu lừa đảo (thu phí giữ chỗ, thu nhập phi thực tế) và không khớp với lĩnh vực của công ty.',
+  },
+  {
+    company: 'finnova', title: 'Business Analyst (đã tuyển đủ)', salaryRange: '18 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+    description: '<p>Phân tích yêu cầu nghiệp vụ thanh toán, viết tài liệu đặc tả cho đội phát triển.</p>',
+    requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm BA mảng tài chính</li></ul>',
+    status: 'CLOSED',
+  },
+];
+
+/** Đề xuất danh mục của ứng viên: không có status = đang chờ duyệt. */
+const SUGGESTIONS = [
+  { by: 'minh', type: 'SKILL', name: 'Golang' },
+  { by: 'huy', type: 'SKILL', name: 'Next.js' },
+  { by: 'thao', type: 'SKILL', name: 'NestJS' },
+  { by: 'nam', type: 'LANGUAGE', name: 'Tiếng Tây Ban Nha' },
+  { by: 'lan', type: 'SKILL', name: 'HTML5/CSS3', requestType: 'EDIT', target: 'HTML/CSS' },
+  { by: 'tuan', type: 'SKILL', name: 'Ansible', status: 'APPROVED' },
+  { by: 'khoa', type: 'SKILL', name: 'Bán hàng giỏi', status: 'REJECTED', note: "Tên quá chung chung, đã có kỹ năng 'Tư vấn bán hàng'." },
+];
+
+const BANNED = { email: `spam.account@${DOMAIN}`, fullName: 'Tài khoản Spam' };
+
 // ---------------------------------------------------------------------------
 // Tiện ích
 // ---------------------------------------------------------------------------
@@ -274,16 +354,22 @@ async function main() {
 
   // 1. Danh mục kỹ năng (ứng viên chỉ chọn được kỹ năng đã có trong danh mục)
   sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ${SKILLS.map((s) => `('SKILL','${esc(s)}')`).join(',')};`);
-  console.log(`✓ Danh mục kỹ năng: ${SKILLS.length} kỹ năng`);
+  sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ${LANGUAGES.map((s) => `('LANGUAGE','${esc(s)}')`).join(',')};`);
+  const languageIds = Object.fromEntries(sql(`SELECT name, id FROM reference_values WHERE type = 'LANGUAGE';`)
+    .trim().split('\n').map((line) => line.split('\t')).map(([name, id]) => [name, Number(id)]));
+  console.log(`✓ Danh mục: ${SKILLS.length} kỹ năng, ${LANGUAGES.length} ngôn ngữ`);
 
   // 2. Công ty + tin tuyển dụng
   const jobIds = {};
   const companyIds = [];
+  const companyAuth = {};
+  const candidateAuth = {};
   for (const co of COMPANIES) {
     const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
     await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
     companyIds.push(profile.id);
+    companyAuth[co.key] = { token, companyId: profile.id };
     // Chỉ công ty đã duyệt mới đăng tin được: duyệt thẳng trong DB (thay cho bước admin duyệt trên giao diện)
     sql(`UPDATE company_profiles SET verification_status='APPROVED', rejection_reason=NULL WHERE id = ${profile.id};`);
     for (const job of co.jobs) {
@@ -325,10 +411,63 @@ async function main() {
       }, token);
       applications++;
     }
+    for (const [i, lang] of (c.languages || [['Tiếng Anh', 'Trung cấp']]).entries()) {
+      await call('POST', `/candidates/${userId}/languages`, { languageId: languageIds[lang[0]], proficiency: lang[1], displayOrder: i }, token);
+    }
+    candidateAuth[c.key] = { token, userId };
     console.log(`✓ ${c.fullName}: hồ sơ, ${c.skills.length} kỹ năng, CV, ứng tuyển ${c.applyTo.length} tin`);
   }
 
-  console.log(`\nXong: ${COMPANIES.length} công ty, ${Object.keys(jobIds).length} tin, ${CANDIDATES.length} ứng viên, ${applications} đơn ứng tuyển.`);
+  // 4. Tình huống cho trang quản trị (kiểm duyệt công ty, tin, đề xuất danh mục, khoá tài khoản)
+  const adminId = sql(`SELECT COALESCE(MIN(id), 'NULL') FROM users WHERE role = 'ADMIN';`).trim();
+
+  for (const co of MODERATION_COMPANIES) {
+    const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
+    const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
+    await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
+    if (co.rejectionReason) {
+      sql(`UPDATE company_profiles SET verification_status='REJECTED', rejection_reason='${esc(co.rejectionReason)}' WHERE id = ${profile.id};`);
+    }
+  }
+  console.log(`✓ Kiểm duyệt công ty: ${MODERATION_COMPANIES.filter((c) => !c.rejectionReason).length} chờ duyệt, `
+    + `${MODERATION_COMPANIES.filter((c) => c.rejectionReason).length} bị từ chối`);
+
+  for (const job of MODERATION_JOBS) {
+    const owner = companyAuth[job.company];
+    const created = await call('POST', `/jobs/employers/${owner.companyId}`, {
+      title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
+      location: job.location, workType: job.workType, expiresAt: '2027-06-30T23:59:00',
+    }, owner.token);
+    if (job.status === 'REJECTED') {
+      sql(`UPDATE job_postings SET status='REJECTED', rejection_reason='${esc(job.rejectionReason)}' WHERE id = ${created.id};`);
+    } else if (job.status === 'CLOSED') {
+      sql(`UPDATE job_postings SET status='CLOSED' WHERE id = ${created.id};`);
+    }
+  }
+  console.log(`✓ Kiểm duyệt tin: ${MODERATION_JOBS.filter((j) => !j.status).length} chờ duyệt, 1 bị từ chối, 1 đã đóng`);
+
+  for (const s of SUGGESTIONS) {
+    const { token, userId } = candidateAuth[s.by];
+    const body = { type: s.type, name: s.name, requestType: s.requestType || 'CREATE' };
+    if (s.target) {
+      body.targetReferenceValueId = Number(sql(`SELECT id FROM reference_values WHERE type='${s.type}' AND name='${esc(s.target)}';`).trim());
+    }
+    const created = await call('POST', `/candidates/${userId}/reference-values/suggestions`, body, token);
+    if (s.status) {
+      // Lịch sử đã xử lý (thay cho bước admin duyệt/từ chối trên giao diện)
+      if (s.status === 'APPROVED') sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ('${s.type}','${esc(s.name)}');`);
+      sql(`UPDATE reference_value_suggestions SET status='${s.status}', review_note=${s.note ? `'${esc(s.note)}'` : 'NULL'}, `
+        + `reviewed_at=NOW(6), reviewed_by_admin_id=${adminId} WHERE id = ${created.id};`);
+    }
+  }
+  console.log(`✓ Đề xuất danh mục: ${SUGGESTIONS.filter((s) => !s.status).length} chờ duyệt, ${SUGGESTIONS.filter((s) => s.status).length} đã xử lý`);
+
+  await registerAndLogin(BANNED.email, 'CANDIDATE', BANNED.fullName);
+  sql(`UPDATE users SET status='BANNED' WHERE email = '${BANNED.email}';`);
+  console.log(`✓ Tài khoản bị khoá: ${BANNED.email}`);
+
+  console.log(`\nXong: ${COMPANIES.length + MODERATION_COMPANIES.length} công ty, ${Object.keys(jobIds).length + MODERATION_JOBS.length} tin, `
+    + `${CANDIDATES.length + 1} ứng viên, ${applications} đơn ứng tuyển, ${SUGGESTIONS.length} đề xuất danh mục.`);
 }
 
 main().catch((err) => {

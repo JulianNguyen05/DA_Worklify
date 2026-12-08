@@ -1,6 +1,7 @@
 -- Xoá toàn bộ dữ liệu demo do scripts/seed-demo-data.mjs tạo (tài khoản email đuôi @demo.worklify.test)
 -- cùng hồ sơ, CV, công ty, tin tuyển dụng và đơn ứng tuyển của họ. Không đụng tới dữ liệu khác.
--- Danh mục kỹ năng (reference_values) được giữ lại vì là dữ liệu dùng chung.
+-- Danh mục kỹ năng/ngôn ngữ (reference_values) được giữ lại vì là dữ liệu dùng chung; đề xuất danh mục của
+-- tài khoản demo thì bị xoá.
 --
 -- Chạy (PowerShell, trong thư mục backend-core):
 --   Get-Content scripts/clean-demo-data.sql | docker exec -i worklify-mysql mysql -uroot -proot123 worklify_db
@@ -31,6 +32,10 @@ DELETE FROM candidate_profiles WHERE id IN (SELECT id FROM demo_profiles);
 DELETE FROM job_postings WHERE id IN (SELECT id FROM demo_jobs);
 DELETE FROM company_profiles WHERE id IN (SELECT id FROM demo_companies);
 DELETE FROM system_logs WHERE user_id IN (SELECT id FROM demo_users);
+DELETE FROM reference_value_suggestion_requesters WHERE user_id IN (SELECT id FROM demo_users);
+DELETE FROM reference_value_suggestion_requesters WHERE suggestion_id IN (SELECT id FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users));
+DELETE FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users);
+DELETE FROM one_time_codes WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM users WHERE id IN (SELECT id FROM demo_users);
 
 SELECT CONCAT('Đã xoá dữ liệu demo, còn lại ', COUNT(*), ' tài khoản @demo.worklify.test') AS ket_qua

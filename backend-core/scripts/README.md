@@ -18,6 +18,12 @@ Script tạo:
   Kế toán, Kinh doanh).
 - 8 ứng viên có hồ sơ đầy đủ (giới thiệu, kinh nghiệm, dự án, học vấn, kỹ năng) và một CV tạo bằng trình tạo CV.
 - 17 đơn ứng tuyển, cố ý có cả ứng viên hợp và không hợp với tin để thử chức năng chấm điểm/xếp hạng AI.
+- Danh mục 6 ngôn ngữ (loại `LANGUAGE`), ứng viên có khai báo ngoại ngữ.
+- Dữ liệu cho trang quản trị:
+  - 2 công ty chờ duyệt (Xanh Việt, EduStar) và 1 công ty bị từ chối có lý do (Nhanh 24h).
+  - 4 tin chờ duyệt, 1 tin bị từ chối có lý do, 1 tin đã đóng (của các công ty đã duyệt).
+  - 7 đề xuất Skill/Language: 5 chờ duyệt (có 1 đề xuất sửa), 1 đã duyệt, 1 đã từ chối.
+  - 1 tài khoản bị khoá (`spam.account@demo.worklify.test`).
 
 Nếu đã có tài khoản demo, script dừng lại để không tạo trùng.
 
@@ -38,6 +44,9 @@ Mật khẩu chung cho mọi tài khoản demo: **`Demo@123456`**
 | Ứng viên | `tuan.dang@demo.worklify.test` | DevOps |
 | Ứng viên | `mai.bui@demo.worklify.test` | Kế toán |
 | Ứng viên | `khoa.ho@demo.worklify.test` | Kinh doanh |
+| Nhà tuyển dụng | `hr.xanhviet@demo.worklify.test` | Chờ duyệt, chưa đăng tin được |
+| Nhà tuyển dụng | `tuyendung.edustar@demo.worklify.test` | Chờ duyệt |
+| Nhà tuyển dụng | `lienhe.nhanh24h@demo.worklify.test` | Bị từ chối (thấy lý do ở trang hồ sơ công ty) |
 
 Gợi ý thử: đăng nhập `hr.finnova@…`, vào **Quản lý đơn ứng tuyển** → tin Backend → **Chấm điểm AI**
 (6 ứng viên từ rất hợp tới không hợp). Hoặc đăng nhập một ứng viên, mở tin → **Xem mức độ phù hợp** →
@@ -50,4 +59,4 @@ cd backend-core
 Get-Content scripts/clean-demo-data.sql | docker exec -i worklify-mysql mysql -uroot -proot123 worklify_db
 ```
 
-Chỉ xoá tài khoản `@demo.worklify.test` và dữ liệu của họ; danh mục kỹ năng được giữ lại.
+Chỉ xoá tài khoản `@demo.worklify.test` và dữ liệu của họ (kể cả đề xuất danh mục); danh mục kỹ năng/ngôn ngữ được giữ lại.
