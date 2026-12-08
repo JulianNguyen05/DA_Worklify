@@ -6,6 +6,9 @@ import com.worklify.application.employer.dto.CompanyProfileResponse;
 import com.worklify.application.referencedata.ReferenceValueType;
 import com.worklify.domain.auth.model.Role;
 import com.worklify.domain.auth.model.User;
+import com.worklify.domain.candidate.model.CandidateProfile;
+import com.worklify.domain.candidate.model.CandidateSkill;
+import com.worklify.domain.candidate.model.Language;
 import com.worklify.domain.candidate.repository.CandidateProfileRepository;
 import com.worklify.domain.candidate.repository.CandidateSkillRepository;
 import com.worklify.domain.candidate.repository.LanguageRepository;
@@ -31,6 +34,8 @@ import com.worklify.domain.job.model.JobStatus;
 import com.worklify.domain.job.repository.JobPostingRepository;
 import com.worklify.domain.referencedata.model.ReferenceValue;
 import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
+import com.worklify.domain.referencedata.model.SuggestionRequester;
+import com.worklify.domain.referencedata.model.SuggestionType;
 import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.repository.ReferenceValueRepository;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
@@ -43,7 +48,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -64,6 +68,10 @@ public class AdminServiceImpl implements AdminService {
     private final ReferenceValueSuggestionRepository referenceValueSuggestionRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final EmailSenderPort emailSenderPort;
+
+    // Trình độ mặc định khi tự thêm vào hồ sơ mà người đề xuất chưa chọn (giá trị tiếng Việt như ở frontend)
+    private static final String DEFAULT_SKILL_LEVEL = "Trung bình";
+    private static final String DEFAULT_LANGUAGE_PROFICIENCY = "Trung cấp";
 
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
     private String frontendBaseUrl = "http://localhost:5173";
@@ -193,9 +201,23 @@ public class AdminServiceImpl implements AdminService {
                     String[] who = requesters.computeIfAbsent(s.getRequestedByUserId(), this::describeUser);
                     response.setRequesterEmail(who[0]);
                     response.setRequesterName(who[1]);
+                    response.setRequesterCount(requestersOf(s).size());
                     return response;
                 })
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Người đề xuất (userId → trình độ muốn gắn), theo thứ tự gửi. Gồm người gửi đầu tiên
+     * (requested_by_user_id, dữ liệu cũ chỉ có cột này) và những người được gộp vào sau.
+     */
+    private java.util.LinkedHashMap<Long, String> requestersOf(ReferenceValueSuggestion s) {
+        java.util.LinkedHashMap<Long, String> result = new java.util.LinkedHashMap<>();
+        if (s.getRequestedByUserId() != null) result.put(s.getRequestedByUserId(), null);
+        for (SuggestionRequester r : referenceValueSuggestionRepository.findRequesters(s.getId())) {
+            result.put(r.getUserId(), r.getLevel());
+        }
+        return result;
     }
 
     /** [email, tên hiển thị] của người dùng, dùng để admin biết ai gửi đề xuất. */
@@ -214,9 +236,17 @@ public class AdminServiceImpl implements AdminService {
     public SuggestionResponse approveSuggestion(Long adminId, Long suggestionId) {
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
+        // Kiểm tra trạng thái trước khi đụng tới danh mục/hồ sơ (duyệt lại → 409, không gán thêm lần nữa)
+        if (suggestion.getStatus() != SuggestionStatus.PENDING) {
+            throw new IllegalStateException("Đề xuất này đã được xử lý.");
+        }
 
+        java.util.LinkedHashMap<Long, String> requesters = requestersOf(suggestion);
         switch (suggestion.getRequestType()) {
-            case CREATE -> applyCreate(suggestion);
+            case CREATE -> {
+                ReferenceValue value = applyCreate(suggestion);
+                requesters.forEach((userId, level) -> assignToProfile(userId, value, level));
+            }
             case EDIT -> applyEdit(suggestion);
             case DELETE -> applyDelete(suggestion);
         }
@@ -228,17 +258,61 @@ public class AdminServiceImpl implements AdminService {
 
         systemLogRepository.save(SystemLog.record(
                 adminId, "APPROVE_SUGGESTION_" + suggestion.getRequestType(),
-                "Suggestion ID: " + suggestionId + " (" + suggestion.getType() + ": " + suggestion.getName() + ")"
+                "Suggestion ID: " + suggestionId + " (" + suggestion.getType() + ": " + suggestion.getName()
+                        + ", " + requesters.size() + " người đề xuất)"
         ));
 
-        return mapToSuggestionResponse(saved);
+        String label = typeLabel(suggestion.getType());
+        String message = suggestion.getRequestType() == SuggestionType.CREATE
+                ? "Đề xuất " + label + " \"" + suggestion.getName() + "\" của bạn đã được duyệt và đã được thêm vào hồ sơ của bạn."
+                : "Đề xuất " + label + " \"" + suggestion.getName() + "\" của bạn đã được duyệt.";
+        requesters.keySet().forEach(userId -> notifyOwner(
+                userId, "Đề xuất " + label + " đã được duyệt", message, "/candidate/profile"));
+
+        SuggestionResponse response = mapToSuggestionResponse(saved);
+        response.setRequesterCount(requesters.size());
+        return response;
     }
 
-    private void applyCreate(ReferenceValueSuggestion suggestion) {
-        Optional<ReferenceValue> existing = referenceValueRepository
-                .findByTypeAndNameIgnoreCase(suggestion.getType(), suggestion.getName());
-        if (existing.isEmpty()) {
-            referenceValueRepository.save(ReferenceValue.create(suggestion.getType(), suggestion.getName()));
+    private static String typeLabel(String type) {
+        return ReferenceValueType.LANGUAGE.equals(type) ? "ngôn ngữ" : "kỹ năng";
+    }
+
+    private ReferenceValue applyCreate(ReferenceValueSuggestion suggestion) {
+        return referenceValueRepository
+                .findByTypeAndNameIgnoreCase(suggestion.getType(), suggestion.getName())
+                .orElseGet(() -> referenceValueRepository.save(
+                        ReferenceValue.create(suggestion.getType(), suggestion.getName())));
+    }
+
+    /**
+     * Thêm giá trị vừa duyệt vào hồ sơ người đề xuất (bỏ qua nếu chưa có hồ sơ hoặc đã có sẵn),
+     * với trình độ họ chọn lúc đề xuất (mặc định "Trung bình" / "Trung cấp").
+     */
+    private void assignToProfile(Long userId, ReferenceValue value, String level) {
+        CandidateProfile profile = candidateProfileRepository.findByUserId(userId).orElse(null);
+        if (profile == null) return;
+        Long candidateId = profile.getId();
+        if (ReferenceValueType.SKILL.equals(value.getType())) {
+            List<CandidateSkill> current = candidateSkillRepository.findByCandidateId(candidateId);
+            if (current.stream().anyMatch(cs -> value.getId().equals(cs.getSkillId()))) return;
+            int nextOrder = current.stream().mapToInt(CandidateSkill::getDisplayOrder).max().orElse(-1) + 1;
+            candidateSkillRepository.save(CandidateSkill.builder()
+                    .candidateId(candidateId)
+                    .skillId(value.getId())
+                    .level(level != null ? level : DEFAULT_SKILL_LEVEL)
+                    .note("")
+                    .yearsOfEx(0)
+                    .displayOrder(nextOrder)
+                    .build());
+        } else if (ReferenceValueType.LANGUAGE.equals(value.getType())) {
+            List<Language> current = languageRepository.findByCandidateId(candidateId);
+            if (current.stream().anyMatch(l -> value.getId().equals(l.getLanguageId()))) return;
+            int nextOrder = current.stream()
+                    .mapToInt(l -> l.getDisplayOrder() == null ? 0 : l.getDisplayOrder())
+                    .max().orElse(-1) + 1;
+            languageRepository.save(Language.create(candidateId, value.getId(),
+                    level != null ? level : DEFAULT_LANGUAGE_PROFICIENCY, nextOrder));
         }
     }
 
@@ -358,10 +432,20 @@ public class AdminServiceImpl implements AdminService {
 
         systemLogRepository.save(SystemLog.record(
                 adminId, "REJECT_SUGGESTION",
-                "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote
+                "Suggestion ID: " + suggestionId + ". Lý do: " + saved.getReviewNote()
         ));
 
-        return mapToSuggestionResponse(saved);
+        java.util.LinkedHashMap<Long, String> requesters = requestersOf(suggestion);
+        String label = typeLabel(suggestion.getType());
+        requesters.keySet().forEach(userId -> notifyOwner(
+                userId, "Đề xuất " + label + " chưa được duyệt",
+                "Đề xuất " + label + " \"" + suggestion.getName() + "\" của bạn chưa được duyệt.\n\nLý do: "
+                        + saved.getReviewNote(),
+                "/candidate/profile"));
+
+        SuggestionResponse response = mapToSuggestionResponse(saved);
+        response.setRequesterCount(requesters.size());
+        return response;
     }
 
     private SuggestionResponse mapToSuggestionResponse(ReferenceValueSuggestion s) {

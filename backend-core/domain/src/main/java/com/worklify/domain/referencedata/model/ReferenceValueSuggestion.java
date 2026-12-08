@@ -51,37 +51,8 @@ public class ReferenceValueSuggestion {
         );
     }
 
-    /** Đề xuất SỬA TÊN 1 giá trị đã tồn tại. "name" là tên mới mong muốn. */
-    public static ReferenceValueSuggestion createEdit(String type, String name, Long requestedByUserId,
-                                                      Long targetReferenceValueId) {
-        validateTypeAndName(type, name);
-        requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất EDIT");
-        }
-        return new ReferenceValueSuggestion(
-                null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.EDIT, targetReferenceValueId,
-                SuggestionStatus.PENDING, null, null,
-                LocalDateTime.now(), null
-        );
-    }
-
-    /** Đề xuất XÓA 1 giá trị đã tồn tại. "name" lưu lại tên hiện tại để admin đối chiếu khi duyệt. */
-    public static ReferenceValueSuggestion createDelete(String type, String name, Long requestedByUserId,
-                                                        Long targetReferenceValueId) {
-        validateTypeAndName(type, name);
-        requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất DELETE");
-        }
-        return new ReferenceValueSuggestion(
-                null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.DELETE, targetReferenceValueId,
-                SuggestionStatus.PENDING, null, null,
-                LocalDateTime.now(), null
-        );
-    }
+    // EDIT/DELETE: ứng viên không còn gửi được (admin sửa/xoá trực tiếp ở trang Danh mục).
+    // Bản ghi cũ vẫn đọc được qua restore() và admin vẫn duyệt/từ chối được.
 
     /** Dựng lại từ persistence. */
     public static ReferenceValueSuggestion restore(Long id, String type, String name, Long requestedByUserId,
@@ -112,15 +83,18 @@ public class ReferenceValueSuggestion {
         this.reviewedAt = LocalDateTime.now();
     }
 
-    /** Admin từ chối đề xuất, có thể kèm ghi chú lý do. */
+    /** Admin từ chối đề xuất, bắt buộc có lý do (được gửi cho người đề xuất). */
     public void reject(Long adminId, String note) {
         ensurePending();
         if (adminId == null) {
             throw new IllegalArgumentException("adminId không được null");
         }
+        if (note == null || note.isBlank()) {
+            throw new IllegalArgumentException("Vui lòng nhập lý do từ chối.");
+        }
         this.status = SuggestionStatus.REJECTED;
         this.reviewedByAdminId = adminId;
-        this.reviewNote = note;
+        this.reviewNote = note.trim();
         this.reviewedAt = LocalDateTime.now();
     }
 

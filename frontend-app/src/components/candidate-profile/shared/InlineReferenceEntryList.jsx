@@ -1,6 +1,6 @@
 // src/components/candidate-profile/shared/InlineReferenceEntryList.jsx
-import React, { useState, useEffect } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Plus, Trash2, Clock } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import ReferenceValueAutocomplete from './ReferenceValueAutocomplete';
 import { tx } from "@/i18n";
@@ -45,9 +45,24 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
   const config = CONFIG[blockType];
   const [localItems, setLocalItems] = useState(() => (items || []).map((it) => ({ ...it })));
 
+  // Đề xuất thêm mới đang chờ duyệt của chính ứng viên — hiện thành dòng "Chờ duyệt",
+  // admin duyệt xong backend tự thêm vào hồ sơ. Chỉ tải ở chế độ sửa (trang NTD xem hồ sơ là readOnly).
+  const [pending, setPending] = useState([]);
+  const refType = config?.refType;
+  const fetchPending = useCallback(() => {
+    if (readOnly || !userId || !refType) return;
+    candidateService.getMySuggestions(userId)
+      .then((res) => setPending((res?.data || []).filter(
+        (s) => s.status === 'PENDING' && s.requestType === 'CREATE' && s.type === refType,
+      )))
+      .catch(() => setPending([]));
+  }, [readOnly, userId, refType]);
+
   useEffect(() => {
     setLocalItems((items || []).map((it) => ({ ...it })));
   }, [items]);
+
+  useEffect(() => { fetchPending(); }, [fetchPending, items]);
 
   if (!config) return null;
 
@@ -64,6 +79,13 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
       if (isDraft(item)) {
         const res = await candidateService[config.service.create](userId, payload);
         const saved = res?.data;
+        if (saved?.pendingApproval) {
+          // Chưa có trong danh mục: backend đã ghi nhận đề xuất, bỏ dòng nháp và hiện ở mục "Chờ duyệt"
+          setLocalItems((prev) => prev.filter((_, i) => i !== index));
+          onToast?.({ type: 'info', message: res?.message });
+          fetchPending();
+          return;
+        }
         if (saved) setLocalItems((prev) => prev.map((it, i) => (i === index ? saved : it)));
         onSaved?.();
       } else {
@@ -142,6 +164,11 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
               onToast={onToast}
               placeholder={tx("Chọn {{v0}}...", { v0: config.label })}
               compact
+              level={item[config.extraField.name] || config.extraField.default}
+              onSuggested={() => {
+                if (isDraft(item)) setLocalItems((prev) => prev.filter((it) => it.id !== item.id));
+                fetchPending();
+              }}
             />
           </div>
           <select
@@ -159,6 +186,20 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
           >
             <Trash2 size={14} />
           </button>
+        </div>
+      ))}
+
+      {pending.map((s) => (
+        <div key={`pending-${s.id}`} className="flex items-center gap-2 rounded-md border border-dashed border-amber-300 bg-amber-50/60 px-2.5 py-1.5 font-body">
+          <Clock size={13} className="shrink-0 text-amber-600" />
+          <span className="flex-1 min-w-0 truncate text-[15px] font-medium text-graphite">{s.name}</span>
+          {s.requestedLevel && <span className="shrink-0 text-[14px] text-graphite/60">{tx(s.requestedLevel)}</span>}
+          <span
+            className="shrink-0 text-[13px] font-semibold text-amber-700"
+            title={tx("Sẽ tự thêm vào hồ sơ khi admin duyệt.")}
+          >
+            {tx("Chờ duyệt")}
+          </span>
         </div>
       ))}
 

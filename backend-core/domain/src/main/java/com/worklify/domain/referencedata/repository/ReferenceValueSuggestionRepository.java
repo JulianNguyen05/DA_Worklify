@@ -1,6 +1,7 @@
 package com.worklify.domain.referencedata.repository;
 
 import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
+import com.worklify.domain.referencedata.model.SuggestionRequester;
 import com.worklify.domain.referencedata.model.SuggestionStatus;
 
 import java.util.List;
@@ -20,6 +21,15 @@ public interface ReferenceValueSuggestionRepository {
 
     List<ReferenceValueSuggestion> findByType(String type);
 
-    /** Đề xuất của một ứng viên, mới nhất trước. */
+    /** Đề xuất ứng viên đã gửi hoặc đã đề xuất trùng (gộp), mới nhất trước. */
     List<ReferenceValueSuggestion> findByRequestedByUserId(Long userId);
+
+    /** Đề xuất CREATE đang chờ duyệt cùng type + tên (không phân biệt hoa thường). */
+    Optional<ReferenceValueSuggestion> findPendingCreate(String type, String name);
+
+    /** Ghi nhận thêm một người đề xuất; đã có thì chỉ cập nhật level (nếu level mới khác null). */
+    void addRequester(SuggestionRequester requester);
+
+    /** Người đề xuất đã ghi nhận trong bảng người đề xuất (không gồm bản ghi cũ chỉ có requested_by_user_id). */
+    List<SuggestionRequester> findRequesters(Long suggestionId);
 }

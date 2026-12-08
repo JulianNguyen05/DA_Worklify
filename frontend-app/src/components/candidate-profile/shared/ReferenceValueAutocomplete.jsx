@@ -14,8 +14,10 @@ import { tx } from "@/i18n";
  * @param {Function} onSelect  - ({ id, name }) => void
  * @param {Function} onToast   - ({ type, message }) => void — bắn toast lên component cha
  * @param {boolean}  [compact] - true = thu gọn padding/font để nhúng trực tiếp trong card sandbox
+ * @param {string}   [level]   - trình độ/mức độ đang chọn ở dòng này, gửi kèm đề xuất để tự gắn khi được duyệt
+ * @param {Function} [onSuggested] - (suggestion) => void, gọi sau khi gửi đề xuất thành công
  */
-const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, compact = false }) => {
+const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, compact = false, level, onSuggested }) => {
   const [keyword, setKeyword] = useState(value?.name || '');
   const [results, setResults] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -62,13 +64,18 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
     if (!keyword.trim()) return;
     setIsSuggesting(true);
     try {
-      await candidateService.suggestReferenceValue(userId, {
+      const res = await candidateService.suggestReferenceValue(userId, {
         type,
         name: keyword.trim(),
         requestType: 'CREATE',
+        level,
       });
-      onToast?.({ type: 'success', message: tx("Đã gửi đề xuất \"{{v0}}\", chờ admin duyệt.", { v0: keyword.trim() }) });
+      onToast?.({
+        type: 'success',
+        message: tx("Đã gửi đề xuất \"{{v0}}\". Khi admin duyệt, mục này sẽ tự được thêm vào hồ sơ của bạn.", { v0: keyword.trim() }),
+      });
       setIsOpen(false);
+      onSuggested?.(res?.data);
     } catch (error) {
       onToast?.({ type: 'error', message: error.response?.data?.message || tx("Gửi đề xuất thất bại.") });
     } finally {
@@ -119,6 +126,9 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
                 <Send size={11} />
                 {isSuggesting ? tx("Đang gửi...") : tx("Gửi đề xuất thêm \"{{v0}}\"", { v0: keyword.trim() })}
               </button>
+              <p className="text-[13px] text-graphite/50 mt-1">
+                {tx("Chưa có trong danh mục — sau khi admin duyệt sẽ tự thêm vào hồ sơ của bạn.")}
+              </p>
             </div>
           ) : null}
         </div>

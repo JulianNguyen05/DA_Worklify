@@ -93,12 +93,13 @@ const SuggestionModerationPage = () => {
   const totalPages = Math.max(1, Math.ceil(suggestions.length / PAGE_SIZE));
 
   const handleApprove = async (suggestion) => {
-    if (
-      !window.confirm(
-        tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] }),
-      )
-    )
-      return;
+    const question = suggestion.requestType === "CREATE"
+      ? tx("Duyệt \"{{v0}}\"? Giá trị sẽ được thêm vào danh mục và tự thêm vào hồ sơ của {{n}} người đề xuất.", {
+          v0: suggestion.name,
+          n: suggestion.requesterCount || 1,
+        })
+      : tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] });
+    if (!window.confirm(question)) return;
     setProcessingId(suggestion.id);
     try {
       await adminService.approveSuggestion(suggestion.id);
@@ -122,7 +123,7 @@ const SuggestionModerationPage = () => {
   };
 
   const handleReject = async () => {
-    if (!rejectTarget) return;
+    if (!rejectTarget || !reviewNote.trim()) return;
     setProcessingId(rejectTarget.id);
     try {
       await adminService.rejectSuggestion(rejectTarget.id, reviewNote);
@@ -176,6 +177,11 @@ const SuggestionModerationPage = () => {
           </p>
           {row.requesterEmail && (
             <p className="text-xs text-slate-400">{row.requesterEmail}</p>
+          )}
+          {row.requesterCount > 1 && (
+            <p className="text-xs font-semibold text-brand-600 mt-0.5">
+              {tx("+{{n}} người khác cùng đề xuất", { n: row.requesterCount - 1 })}
+            </p>
           )}
         </div>
       ),
@@ -234,7 +240,7 @@ const SuggestionModerationPage = () => {
           {tx("Duyệt đề xuất Skill / Language")}
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          {tx("Candidate gửi đề xuất thêm mới, sửa hoặc xóa giá trị trong danh mục dùng chung (Skill/Language) — admin xét duyệt tại đây.")}
+          {tx("Ứng viên đề xuất thêm kỹ năng/ngôn ngữ chưa có trong danh mục dùng chung; đề xuất trùng tên được gộp làm một. Duyệt xong, giá trị được thêm vào danh mục và tự thêm vào hồ sơ của những người đề xuất; kết quả được gửi email cho họ.")}
         </p>
       </div>
 
@@ -281,7 +287,7 @@ const SuggestionModerationPage = () => {
         <div className="p-5 min-w-[380px] max-w-[480px]">
           <p className="text-sm text-slate-600 mb-3">
             {tx("Từ chối đề xuất")}{" "}
-            <span className="font-semibold">"{rejectTarget?.name}"</span>{tx(". Lý do sẽ hiển thị cho candidate.")}
+            <span className="font-semibold">"{rejectTarget?.name}"</span>{tx(". Lý do sẽ được gửi cho người đề xuất.")}
           </p>
           <textarea
             rows={3}
@@ -297,6 +303,7 @@ const SuggestionModerationPage = () => {
             <Button
               onClick={handleReject}
               isLoading={processingId === rejectTarget?.id}
+              disabled={!reviewNote.trim()}
             >
               {tx("Xác nhận từ chối")}
             </Button>

@@ -63,7 +63,12 @@ public class CandidateController {
     public ApiResponse<CandidateSkillResponse> createSkill(
             @PathVariable("userId") Long userId,
             @Valid @RequestBody CandidateSkillRequest request) {
-        return ApiResponse.success(candidateService.createSkill(userId, request));
+        CandidateSkillResponse result = candidateService.createSkill(userId, request);
+        if (Boolean.TRUE.equals(result.getPendingApproval())) {
+            return ApiResponse.success(result, "Kỹ năng '" + result.getSkillName() + "' chưa có trong danh mục. "
+                    + "Đã gửi đề xuất, kỹ năng sẽ tự được thêm vào hồ sơ khi admin duyệt.");
+        }
+        return ApiResponse.success(result);
     }
 
     @PutMapping("/{userId}/skills/{skillId}")
@@ -532,7 +537,7 @@ public class CandidateController {
     }
 
     @PostMapping("/{userId}/reference-values/suggestions")
-    @Operation(summary = "Gửi đề xuất thêm mới / sửa / xóa 1 giá trị danh mục cho admin duyệt")
+    @Operation(summary = "Gửi đề xuất thêm mới 1 kỹ năng/ngôn ngữ cho admin duyệt (đề xuất trùng được gộp)")
     public ApiResponse<SuggestionResponse> suggestReferenceValue(
             @PathVariable("userId") Long userId,
             @Valid @RequestBody SuggestionRequest request) {

@@ -29,7 +29,7 @@ export default function MySuggestionsModal({ isOpen, onClose, userId }) {
     <Modal isOpen={isOpen} onClose={onClose} title={tx("Đề xuất của tôi")} closeOnBackdrop>
       <div className="w-[min(560px,90vw)] max-h-[65vh] overflow-y-auto font-body">
         <p className="text-sm text-slate-500 mb-4">
-          {tx("Kỹ năng hoặc ngôn ngữ chưa có trong danh mục mà bạn đã đề xuất. Sau khi được duyệt, bạn có thể chọn chúng trong hồ sơ.")}
+          {tx("Kỹ năng hoặc ngôn ngữ chưa có trong danh mục mà bạn đã đề xuất. Khi được duyệt, chúng sẽ tự được thêm vào hồ sơ của bạn; kết quả cũng được gửi qua email.")}
         </p>
         {isLoading ? (
           <p className="py-8 text-center text-sm text-slate-400">{tx("Đang tải...")}</p>
@@ -48,6 +48,7 @@ export default function MySuggestionsModal({ isOpen, onClose, userId }) {
                   <p className="text-xs text-slate-400 mt-0.5">
                     {TYPE_LABEL[s.type] || s.type} · {REQUEST_LABEL[s.requestType] || s.requestType}
                     {s.createdAt && ` · ${new Date(s.createdAt).toLocaleDateString(locale)}`}
+                    {s.requestedLevel && ` · ${tx(s.requestedLevel)}`}
                   </p>
                   {s.reviewNote && (
                     <p className={`text-xs mt-1 whitespace-pre-wrap ${s.status === 'REJECTED' ? 'text-rose-600' : 'text-slate-500'}`}>
