@@ -539,6 +539,12 @@ public class CandidateController {
         return ApiResponse.success(candidateService.suggestReferenceValue(userId, request), "Đã gửi đề xuất, chờ admin duyệt");
     }
 
+    @GetMapping("/{userId}/reference-values/suggestions")
+    @Operation(summary = "Danh sách đề xuất danh mục của chính ứng viên (trạng thái, lý do từ chối)")
+    public ApiResponse<List<SuggestionResponse>> getMySuggestions(@PathVariable("userId") Long userId) {
+        return ApiResponse.success(candidateService.getMySuggestions(userId));
+    }
+
     @PutMapping("/{userId}/skills/reorder")
     @Operation(summary = "Kéo-thả sắp xếp lại thứ tự hiển thị các skill")
     public ApiResponse<List<CandidateSkillResponse>> reorderSkills(

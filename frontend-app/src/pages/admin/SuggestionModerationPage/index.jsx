@@ -35,6 +35,7 @@ const REQUEST_TYPE_BADGE = {
   DELETE: "danger",
 };
 const REQUEST_TYPE_LABEL = { CREATE: tx("Thêm mới"), EDIT: tx("Sửa"), DELETE: tx("Xóa") };
+const TYPE_LABEL = { SKILL: tx("Kỹ năng"), LANGUAGE: tx("Ngôn ngữ") };
 
 const formatDateTime = (iso) => {
   if (!iso) return "—";
@@ -148,7 +149,11 @@ const SuggestionModerationPage = () => {
         </Badge>
       ),
     },
-    { header: tx("Danh mục"), accessor: "type" },
+    {
+      header: tx("Danh mục"),
+      accessor: "type",
+      render: (row) => TYPE_LABEL[row.type] || row.type,
+    },
     {
       header: tx("Nội dung đề xuất"),
       render: (row) => (
@@ -156,7 +161,7 @@ const SuggestionModerationPage = () => {
           <p className="font-medium text-slate-800">{row.name}</p>
           {row.requestType !== "CREATE" && (
             <p className="text-xs text-slate-400">
-              {tx("Áp dụng cho ReferenceValue #")}{row.targetReferenceValueId}
+              {tx("Giá trị trong danh mục: #{{id}}", { id: row.targetReferenceValueId })}
             </p>
           )}
         </div>
@@ -164,7 +169,16 @@ const SuggestionModerationPage = () => {
     },
     {
       header: tx("Người đề xuất"),
-      render: (row) => `User #${row.requestedByUserId}`,
+      render: (row) => (
+        <div>
+          <p className="font-medium text-slate-800">
+            {row.requesterName || tx("Ứng viên #{{id}}", { id: row.requestedByUserId })}
+          </p>
+          {row.requesterEmail && (
+            <p className="text-xs text-slate-400">{row.requesterEmail}</p>
+          )}
+        </div>
+      ),
     },
     { header: tx("Ngày gửi"), render: (row) => formatDateTime(row.createdAt) },
     {

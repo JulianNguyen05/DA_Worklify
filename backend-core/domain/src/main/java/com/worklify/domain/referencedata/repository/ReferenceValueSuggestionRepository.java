@@ -19,4 +19,7 @@ public interface ReferenceValueSuggestionRepository {
     List<ReferenceValueSuggestion> findByStatus(SuggestionStatus status);
 
     List<ReferenceValueSuggestion> findByType(String type);
+
+    /** Đề xuất của một ứng viên, mới nhất trước. */
+    List<ReferenceValueSuggestion> findByRequestedByUserId(Long userId);
 }

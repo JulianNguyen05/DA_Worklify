@@ -34,7 +34,11 @@ import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
 import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.repository.ReferenceValueRepository;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
+import com.worklify.application.admin.dto.ReferenceValueAdminResponse;
+import com.worklify.application.common.port.EmailSenderPort;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +46,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -58,9 +63,10 @@ public class AdminServiceImpl implements AdminService {
     private final ReferenceValueRepository referenceValueRepository;
     private final ReferenceValueSuggestionRepository referenceValueSuggestionRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final EmailSenderPort emailSenderPort;
 
-    // Admin ID thực tế nên được lấy từ SecurityContext — tạm dùng hằng số
-    private static final Long SYSTEM_ADMIN_ID = 1L;
+    @Value("${worklify.frontend.base-url:http://localhost:5173}")
+    private String frontendBaseUrl = "http://localhost:5173";
 
     @Override
     @Transactional(readOnly = true)
@@ -110,39 +116,53 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public void moderateJob(Long jobId, boolean approve, String reason) {
+    public void moderateJob(Long adminId, Long jobId, boolean approve, String reason) {
         JobPosting job = jobPostingRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));
 
-        String actionLog;
         if (approve) {
             job.publish();
-            actionLog = "APPROVE_JOB";
         } else {
-            job.reject();
-            actionLog = "REJECT_JOB";
+            job.reject(reason);
         }
-
         jobPostingRepository.save(job);
 
         systemLogRepository.save(SystemLog.record(
-                SYSTEM_ADMIN_ID,
-                actionLog,
-                "Job ID: " + jobId + (approve ? "" : ". Lý do: " + reason)
+                adminId,
+                approve ? "APPROVE_JOB" : "REJECT_JOB",
+                "Job ID: " + jobId + (approve ? "" : ". Lý do: " + job.getRejectionReason())
         ));
+
+        companyProfileRepository.findById(job.getCompanyId()).ifPresent(company -> notifyOwner(
+                company.getUserId(),
+                approve ? "Tin tuyển dụng đã được duyệt: " + job.getTitle()
+                        : "Tin tuyển dụng bị từ chối: " + job.getTitle(),
+                approve
+                        ? "Tin \"" + job.getTitle() + "\" đã được duyệt và đang hiển thị với ứng viên."
+                        : "Tin \"" + job.getTitle() + "\" chưa được duyệt.\n\nLý do: " + job.getRejectionReason()
+                                + "\n\nBạn có thể sửa tin rồi gửi lại, tin sẽ được duyệt lại.",
+                "/employer/jobs"));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<AdminJobResponse> getPendingJobs() {
-        return jobPostingRepository.findByStatus(JobStatus.PENDING).stream()
+    public List<AdminJobResponse> getJobsByStatus(JobStatus status) {
+        JobStatus effective = status != null ? status : JobStatus.PENDING;
+        // Tên công ty: tra một lần cho mỗi công ty thay vì mỗi tin
+        java.util.Map<Long, String> companyNames = new java.util.HashMap<>();
+        return jobPostingRepository.findByStatus(effective).stream()
+                .sorted(java.util.Comparator.comparing(JobPosting::getCreatedAt,
+                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
                 .map(job -> {
-                    String companyName = companyProfileRepository.findById(job.getCompanyId())
-                            .map(CompanyProfile::getCompanyName)
-                            .orElse("Doanh nghiệp không xác định");
+                    String companyName = companyNames.computeIfAbsent(job.getCompanyId(), id ->
+                            companyProfileRepository.findById(id)
+                                    .map(CompanyProfile::getCompanyName)
+                                    .orElse("Doanh nghiệp không xác định"));
 
                     return AdminJobResponse.builder()
                             .id(job.getId())
+                            .companyId(job.getCompanyId())
+                            .rejectionReason(job.getRejectionReason())
                             .title(job.getTitle())
                             .companyName(companyName)
                             .salaryRange(job.getSalaryRange())
@@ -166,13 +186,32 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     public List<SuggestionResponse> getSuggestions(SuggestionStatus status) {
         SuggestionStatus effectiveStatus = status != null ? status : SuggestionStatus.PENDING;
+        java.util.Map<Long, String[]> requesters = new java.util.HashMap<>();
         return referenceValueSuggestionRepository.findByStatus(effectiveStatus).stream()
-                .map(this::mapToSuggestionResponse)
+                .map(s -> {
+                    SuggestionResponse response = mapToSuggestionResponse(s);
+                    String[] who = requesters.computeIfAbsent(s.getRequestedByUserId(), this::describeUser);
+                    response.setRequesterEmail(who[0]);
+                    response.setRequesterName(who[1]);
+                    return response;
+                })
                 .collect(Collectors.toList());
     }
 
+    /** [email, tên hiển thị] của người dùng, dùng để admin biết ai gửi đề xuất. */
+    private String[] describeUser(Long userId) {
+        if (userId == null) return new String[]{null, null};
+        String email = userRepository.findById(userId)
+                .map(u -> u.getEmail() != null ? u.getEmail().value() : null)
+                .orElse(null);
+        String name = candidateProfileRepository.findByUserId(userId)
+                .map(c -> c.getFullName())
+                .orElse(null);
+        return new String[]{email, name};
+    }
+
     @Override
-    public SuggestionResponse approveSuggestion(Long suggestionId) {
+    public SuggestionResponse approveSuggestion(Long adminId, Long suggestionId) {
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
@@ -184,11 +223,11 @@ public class AdminServiceImpl implements AdminService {
 
         // approve() chỉ chuyển trạng thái (xem ghi chú trong ReferenceValueSuggestion.java);
         // hệ quả lên ReferenceValue đã được áp dụng ở các hàm applyXxx phía trên.
-        suggestion.approve(SYSTEM_ADMIN_ID);
+        suggestion.approve(adminId);
         ReferenceValueSuggestion saved = referenceValueSuggestionRepository.save(suggestion);
 
         systemLogRepository.save(SystemLog.record(
-                SYSTEM_ADMIN_ID, "APPROVE_SUGGESTION_" + suggestion.getRequestType(),
+                adminId, "APPROVE_SUGGESTION_" + suggestion.getRequestType(),
                 "Suggestion ID: " + suggestionId + " (" + suggestion.getType() + ": " + suggestion.getName() + ")"
         ));
 
@@ -212,34 +251,113 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private void applyDelete(ReferenceValueSuggestion suggestion) {
-        Long targetId = suggestion.getTargetReferenceValueId();
-        ReferenceValue target = referenceValueRepository.findById(targetId)
+        ReferenceValue target = referenceValueRepository.findById(suggestion.getTargetReferenceValueId())
                 .orElseThrow(() -> new ResourceNotFoundException("Giá trị cần xóa không còn tồn tại."));
-
-        boolean inUse = switch (target.getType()) {
-            case ReferenceValueType.SKILL -> candidateSkillRepository.existsBySkillId(targetId);
-            case ReferenceValueType.LANGUAGE -> languageRepository.existsByLanguageId(targetId);
-            default -> false;
-        };
-        if (inUse) {
+        if (usageCount(target) > 0) {
             throw new IllegalStateException(
                     "'" + target.getName() + "' đang được ứng viên khác sử dụng, không thể xóa. " +
                             "Hãy từ chối đề xuất này và yêu cầu candidate chọn giá trị khác."
             );
         }
-        referenceValueRepository.deleteById(targetId);
+        referenceValueRepository.deleteById(target.getId());
+    }
+
+    /** Số hồ sơ ứng viên đang dùng giá trị này (kỹ năng hoặc ngoại ngữ). */
+    private long usageCount(ReferenceValue value) {
+        return switch (value.getType()) {
+            case ReferenceValueType.SKILL -> candidateSkillRepository.countBySkillId(value.getId());
+            case ReferenceValueType.LANGUAGE -> languageRepository.countByLanguageId(value.getId());
+            default -> 0L;
+        };
+    }
+
+    // ==========================================
+    // QUẢN LÝ DANH MỤC (Kỹ năng, Ngôn ngữ) — admin sửa trực tiếp, không qua đề xuất
+    // ==========================================
+
+    private static String requireSupportedType(String type) {
+        String normalized = type == null ? "" : type.trim().toUpperCase();
+        if (!ReferenceValueType.SKILL.equals(normalized) && !ReferenceValueType.LANGUAGE.equals(normalized)) {
+            throw new IllegalArgumentException("Loại danh mục không hợp lệ (chỉ SKILL hoặc LANGUAGE).");
+        }
+        return normalized;
+    }
+
+    private ReferenceValueAdminResponse toAdminResponse(ReferenceValue value) {
+        return ReferenceValueAdminResponse.builder()
+                .id(value.getId())
+                .type(value.getType())
+                .name(value.getName())
+                .usageCount(usageCount(value))
+                .build();
     }
 
     @Override
-    public SuggestionResponse rejectSuggestion(Long suggestionId, String reviewNote) {
+    @Transactional(readOnly = true)
+    public List<ReferenceValueAdminResponse> getReferenceValues(String type, String keyword) {
+        String normalized = requireSupportedType(type);
+        return referenceValueRepository.searchByTypeAndKeyword(normalized, keyword == null ? "" : keyword.trim()).stream()
+                .sorted(java.util.Comparator.comparing(ReferenceValue::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(this::toAdminResponse)
+                .toList();
+    }
+
+    @Override
+    public ReferenceValueAdminResponse createReferenceValue(Long adminId, String type, String name) {
+        String normalized = requireSupportedType(type);
+        String trimmed = name == null ? "" : name.trim();
+        if (referenceValueRepository.findByTypeAndNameIgnoreCase(normalized, trimmed).isPresent()) {
+            throw new IllegalStateException("'" + trimmed + "' đã có trong danh mục.");
+        }
+        ReferenceValue saved = referenceValueRepository.save(ReferenceValue.create(normalized, trimmed));
+        systemLogRepository.save(SystemLog.record(adminId, "CREATE_REFERENCE_VALUE",
+                normalized + ": " + saved.getName()));
+        return toAdminResponse(saved);
+    }
+
+    @Override
+    public ReferenceValueAdminResponse renameReferenceValue(Long adminId, Long id, String name) {
+        ReferenceValue target = referenceValueRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá trị danh mục."));
+        String trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("Tên danh mục không được để trống");
+        }
+        referenceValueRepository.findByTypeAndNameIgnoreCase(target.getType(), trimmed)
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new IllegalStateException("'" + trimmed + "' đã có trong danh mục.");
+                });
+        ReferenceValue saved = referenceValueRepository.save(ReferenceValue.restore(id, target.getType(), trimmed));
+        systemLogRepository.save(SystemLog.record(adminId, "RENAME_REFERENCE_VALUE",
+                target.getType() + ": " + target.getName() + " → " + trimmed));
+        return toAdminResponse(saved);
+    }
+
+    @Override
+    public void deleteReferenceValue(Long adminId, Long id) {
+        ReferenceValue target = referenceValueRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá trị danh mục."));
+        long used = usageCount(target);
+        if (used > 0) {
+            throw new IllegalStateException("'" + target.getName() + "' đang được " + used
+                    + " hồ sơ ứng viên sử dụng, không thể xóa. Bạn có thể đổi tên thay vì xóa.");
+        }
+        referenceValueRepository.deleteById(id);
+        systemLogRepository.save(SystemLog.record(adminId, "DELETE_REFERENCE_VALUE",
+                target.getType() + ": " + target.getName()));
+    }
+
+    @Override
+    public SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote) {
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
-        suggestion.reject(SYSTEM_ADMIN_ID, reviewNote);
+        suggestion.reject(adminId, reviewNote);
         ReferenceValueSuggestion saved = referenceValueSuggestionRepository.save(suggestion);
 
         systemLogRepository.save(SystemLog.record(
-                SYSTEM_ADMIN_ID, "REJECT_SUGGESTION",
+                adminId, "REJECT_SUGGESTION",
                 "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote
         ));
 
@@ -322,7 +440,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public void banUser(Long userId) {
+    public void banUser(Long adminId, Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại."));
         if (user.getRole() == Role.ADMIN) {
@@ -330,22 +448,23 @@ public class AdminServiceImpl implements AdminService {
         }
         user.ban();
         userRepository.save(user);
-        systemLogRepository.save(SystemLog.record(SYSTEM_ADMIN_ID, "BAN_USER", "User ID: " + userId));
+        systemLogRepository.save(SystemLog.record(adminId, "BAN_USER", "User ID: " + userId));
     }
 
     @Override
-    public void unbanUser(Long userId) {
+    public void unbanUser(Long adminId, Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại."));
         user.unban();
         userRepository.save(user);
-        systemLogRepository.save(SystemLog.record(SYSTEM_ADMIN_ID, "UNBAN_USER", "User ID: " + userId));
+        systemLogRepository.save(SystemLog.record(adminId, "UNBAN_USER", "User ID: " + userId));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<CompanyProfileResponse> getPendingCompanies() {
-        return companyProfileRepository.findByVerificationStatus(VerificationStatus.PENDING).stream()
+    public List<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status) {
+        VerificationStatus effective = status != null ? status : VerificationStatus.PENDING;
+        return companyProfileRepository.findByVerificationStatus(effective).stream()
                 .map(profile -> CompanyProfileResponse.builder()
                         .id(profile.getId())
                         .userId(profile.getUserId())
@@ -354,33 +473,59 @@ public class AdminServiceImpl implements AdminService {
                         .description(profile.getDescription())
                         .logoUrl(profile.getLogoUrl())
                         .verificationStatus(profile.getVerificationStatus())
+                        .rejectionReason(profile.getRejectionReason())
                         .likeCount(companyLikeRepository.countLikesByCompany(profile.getId()))
                         .isLiked(false)
-                        .activeJobsCount(0)
+                        .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(
+                                profile.getId(), java.time.LocalDateTime.now()))
                         .build())
                 .collect(Collectors.toList());
     }
 
     @Override
-    public void moderateCompany(Long companyId, boolean approve, String reason) {
+    public void moderateCompany(Long adminId, Long companyId, boolean approve, String reason) {
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
 
-        String actionLog;
         if (approve) {
             company.approve();
-            actionLog = "APPROVE_COMPANY";
         } else {
-            company.reject();
-            actionLog = "REJECT_COMPANY";
+            company.reject(reason);
         }
-
         companyProfileRepository.save(company);
 
         systemLogRepository.save(SystemLog.record(
-                SYSTEM_ADMIN_ID,
-                actionLog,
-                "Company ID: " + companyId + (approve ? "" : ". Lý do: " + reason)
+                adminId,
+                approve ? "APPROVE_COMPANY" : "REJECT_COMPANY",
+                "Company ID: " + companyId + (approve ? "" : ". Lý do: " + company.getRejectionReason())
         ));
+
+        notifyOwner(
+                company.getUserId(),
+                approve ? "Hồ sơ doanh nghiệp đã được duyệt" : "Hồ sơ doanh nghiệp chưa được duyệt",
+                approve
+                        ? "Hồ sơ \"" + company.getCompanyName() + "\" đã được duyệt. Bạn có thể đăng tin tuyển dụng ngay."
+                        : "Hồ sơ \"" + company.getCompanyName() + "\" chưa được duyệt.\n\nLý do: "
+                                + company.getRejectionReason()
+                                + "\n\nVui lòng cập nhật hồ sơ, hệ thống sẽ gửi lại cho admin duyệt.",
+                "/employer/profile");
+    }
+
+    /**
+     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản. Lỗi gửi mail chỉ ghi log:
+     * kết quả duyệt đã lưu và nhà tuyển dụng vẫn thấy trên giao diện.
+     */
+    private void notifyOwner(Long userId, String subject, String message, String path) {
+        String email = userRepository.findById(userId)
+                .map(u -> u.getEmail() != null ? u.getEmail().value() : null)
+                .orElse(null);
+        if (email == null) return;
+        String link = frontendBaseUrl.replaceAll("/+$", "") + path;
+        try {
+            emailSenderPort.send(email, "Worklify: " + subject,
+                    "Xin chào,\n\n" + message + "\n\nXem chi tiết: " + link + "\n\nĐội ngũ Worklify");
+        } catch (RuntimeException e) {
+            log.warn("Không gửi được email kiểm duyệt cho userId={}", userId, e);
+        }
     }
 }

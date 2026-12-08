@@ -91,7 +91,8 @@ export default function JobManagementPage() {
     switch (status) {
       case 'ACTIVE': return <Badge variant="success">{tx("Đang hiển thị")}</Badge>;
       case 'PENDING': return <Badge variant="warning">{tx("Chờ duyệt")}</Badge>;
-      case 'CLOSED': return <Badge variant="danger">{tx("Đã đóng")}</Badge>;
+      case 'CLOSED': return <Badge variant="neutral">{tx("Đã đóng")}</Badge>;
+      case 'REJECTED': return <Badge variant="danger">{tx("Bị từ chối")}</Badge>;
       default: return <Badge variant="primary">{status}</Badge>;
     }
   };
@@ -205,6 +206,14 @@ export default function JobManagementPage() {
                     </td>
                     <td className="p-4 align-middle">
                       {renderStatusBadge(job.status)}
+                      {job.status === 'REJECTED' && job.rejectionReason && (
+                        <p className="text-xs text-rose-600 mt-1.5 max-w-[220px] whitespace-pre-wrap">
+                          {tx("Lý do: {{reason}}", { reason: job.rejectionReason })}
+                          <span className="block text-slate-400 mt-0.5">
+                            {tx("Sửa tin để gửi duyệt lại.")}
+                          </span>
+                        </p>
+                      )}
                     </td>
                     <td className="p-4 text-slate-500 font-medium">
                       {job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Không giới hạn")}

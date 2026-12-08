@@ -284,6 +284,8 @@ async function main() {
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
     await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
     companyIds.push(profile.id);
+    // Chỉ công ty đã duyệt mới đăng tin được: duyệt thẳng trong DB (thay cho bước admin duyệt trên giao diện)
+    sql(`UPDATE company_profiles SET verification_status='APPROVED', rejection_reason=NULL WHERE id = ${profile.id};`);
     for (const job of co.jobs) {
       const created = await call('POST', `/jobs/employers/${profile.id}`, {
         title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
@@ -294,9 +296,8 @@ async function main() {
     console.log(`✓ ${co.name}: ${co.jobs.length} tin`);
   }
 
-  // Duyệt công ty và mở tin (thay cho bước admin duyệt trên giao diện)
-  sql(`UPDATE company_profiles SET verification_status='APPROVED' WHERE id IN (${companyIds.join(',')});
-       UPDATE job_postings SET status='ACTIVE' WHERE company_id IN (${companyIds.join(',')});`);
+  // Mở các tin (thay cho bước admin duyệt trên giao diện)
+  sql(`UPDATE job_postings SET status='ACTIVE' WHERE company_id IN (${companyIds.join(',')});`);
   console.log('✓ Đã duyệt công ty và mở các tin tuyển dụng');
 
   // 3. Ứng viên + hồ sơ + CV + đơn ứng tuyển

@@ -54,8 +54,43 @@ const adminService = {
     return response.data;
   },
 
+  // Danh sách theo trạng thái (tab lịch sử): PENDING | APPROVED | REJECTED
+  getCompanies: async (status = 'PENDING') => {
+    const response = await axiosClient.get('/admin/companies', { params: { status } });
+    return response.data;
+  },
+
+  // PENDING | ACTIVE | REJECTED | CLOSED
+  getJobs: async (status = 'PENDING') => {
+    const response = await axiosClient.get('/admin/jobs', { params: { status } });
+    return response.data;
+  },
+
   // ==========================================
-  // [MỚI] DUYỆT ĐỀ XUẤT SKILL/LANGUAGE (ReferenceValueSuggestion)
+  // DANH MỤC KỸ NĂNG / NGÔN NGỮ (type: 'SKILL' | 'LANGUAGE')
+  // ==========================================
+  getReferenceValues: async (type, keyword = '') => {
+    const response = await axiosClient.get('/admin/reference-values', { params: { type, keyword } });
+    return response.data;
+  },
+
+  createReferenceValue: async (type, name) => {
+    const response = await axiosClient.post('/admin/reference-values', { type, name });
+    return response.data;
+  },
+
+  renameReferenceValue: async (id, name) => {
+    const response = await axiosClient.put(`/admin/reference-values/${id}`, { name });
+    return response.data;
+  },
+
+  deleteReferenceValue: async (id) => {
+    const response = await axiosClient.delete(`/admin/reference-values/${id}`);
+    return response.data;
+  },
+
+  // ==========================================
+  // DUYỆT ĐỀ XUẤT SKILL/LANGUAGE (ReferenceValueSuggestion)
   // ==========================================
 
   // status: 'PENDING' | 'APPROVED' | 'REJECTED' | undefined (undefined -> BE mặc định PENDING)

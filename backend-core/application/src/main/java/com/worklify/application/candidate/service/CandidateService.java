@@ -33,6 +33,7 @@ public interface CandidateService {
     // [MỚI] Dropdown search + đề xuất bổ sung, dùng chung cho SKILL/LANGUAGE/...
     List<ReferenceValueResponse> searchReferenceValues(String type, String keyword);
     SuggestionResponse suggestReferenceValue(Long userId, SuggestionRequest request);
+    List<SuggestionResponse> getMySuggestions(Long userId);
 
     CvDocumentResponse renameCv(Long userId, Long cvId, String newName);
     PageResponse<CandidateProfileResponse> searchCandidates(String keyword, DomainPageable pageable);

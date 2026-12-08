@@ -44,9 +44,10 @@ public class JobServiceImpl implements JobService {
     public JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request) {
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ doanh nghiệp."));
-        if (company.getVerificationStatus() == VerificationStatus.REJECTED) {
-            throw new ForbiddenOperationException(
-                    "Hồ sơ doanh nghiệp đã bị từ chối, vui lòng cập nhật hồ sơ để được duyệt lại trước khi đăng tin.");
+        if (!company.isApproved()) {
+            throw new ForbiddenOperationException(company.getVerificationStatus() == VerificationStatus.REJECTED
+                    ? "Hồ sơ doanh nghiệp đã bị từ chối, vui lòng cập nhật hồ sơ để được duyệt lại trước khi đăng tin."
+                    : "Hồ sơ doanh nghiệp đang chờ admin duyệt, bạn có thể đăng tin sau khi được duyệt.");
         }
 
         JobPosting job = JobPosting.createNewJob(
@@ -213,6 +214,7 @@ public class JobServiceImpl implements JobService {
                 .location(job.getLocation())
                 .workType(job.getWorkType())
                 .status(job.getStatus())
+                .rejectionReason(job.getRejectionReason())
                 .createdAt(job.getCreatedAt())
                 .expiresAt(job.getExpiresAt())
                 .openForApplications(job.isOpenForApplications(LocalDateTime.now()))

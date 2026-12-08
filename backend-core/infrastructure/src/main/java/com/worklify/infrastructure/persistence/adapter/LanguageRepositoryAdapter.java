@@ -48,4 +48,9 @@ public class LanguageRepositoryAdapter implements LanguageRepository {
     public boolean existsByLanguageId(Long languageId) {
         return jpaRepository.existsByLanguageId(languageId);
     }
+
+    @Override
+    public long countByLanguageId(Long languageId) {
+        return jpaRepository.countByLanguageId(languageId);
+    }
 }

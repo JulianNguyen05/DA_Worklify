@@ -13,6 +13,7 @@ import com.worklify.domain.auth.repository.UserRepository;
 import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.employer.model.CompanyProfile;
+import com.worklify.domain.employer.model.VerificationStatus;
 import com.worklify.domain.employer.repository.CompanyLikeRepository;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
 
@@ -87,7 +88,8 @@ public class EmployerServiceImpl implements EmployerService {
     @Transactional(readOnly = true)
     public PageResponse<CompanyProfileResponse> getAllProfiles(DomainPageable pageable, Long currentUserId) {
         // Dùng DomainPage — không import Spring Page ở tầng Application
-        DomainPage<CompanyProfile> page = companyProfileRepository.findAll(pageable);
+        // Danh sách công khai chỉ gồm công ty đã được admin duyệt
+        DomainPage<CompanyProfile> page = companyProfileRepository.findByVerificationStatus(VerificationStatus.APPROVED, pageable);
 
         return PageResponse.<CompanyProfileResponse>builder()
                 .content(page.getContent().stream()
@@ -126,6 +128,7 @@ public class EmployerServiceImpl implements EmployerService {
                 .website(profile.getWebsite())
                 .description(profile.getDescription())
                 .verificationStatus(profile.getVerificationStatus())
+                .rejectionReason(profile.getRejectionReason())
                 .likeCount(likeCount)
                 .isLiked(isLiked)
                 .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(profile.getId(), java.time.LocalDateTime.now()))
@@ -135,10 +138,13 @@ public class EmployerServiceImpl implements EmployerService {
     @Override
     @Transactional(readOnly = true)
     public CompanyProfileResponse getProfileById(Long companyId) {
-        return mapToResponse(
+        CompanyProfileResponse response = mapToResponse(
                 companyProfileRepository.findById(companyId)
                         .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin doanh nghiệp.")),
                 null
         );
+        // Trang công khai: lý do từ chối chỉ dành cho chủ doanh nghiệp
+        response.setRejectionReason(null);
+        return response;
     }
 }

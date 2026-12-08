@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @Builder
 public class AdminJobResponse {
     private Long id;
+    private Long companyId;
     private String title;
     private String companyName;
     private String salaryRange;
@@ -16,6 +17,7 @@ public class AdminJobResponse {
     private String description;
     private String requirements;
     private String status;
+    private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
 }

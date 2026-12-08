@@ -18,6 +18,8 @@ public interface CompanyProfileRepository {
     long countAll();
     long countByVerificationStatus(VerificationStatus status);
     DomainPage<CompanyProfile> findAll(DomainPageable pageable);
+    /** Danh sách công khai: chỉ công ty đã được duyệt. */
+    DomainPage<CompanyProfile> findByVerificationStatus(VerificationStatus status, DomainPageable pageable);
 
     // ==========================================================
     // BỔ SUNG: Triển khai hàm findAll phục vụ phân trang cho DDD

@@ -11,4 +11,5 @@ public interface LanguageJpaRepository extends JpaRepository<LanguageJpaEntity, 
     List<LanguageJpaEntity> findByCandidateId(Long candidateId);
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);
+    long countByLanguageId(Long languageId);
 }

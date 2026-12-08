@@ -16,7 +16,20 @@ import Table from "../../../components/common/Table";
 import Modal from "../../../components/common/Modal";
 import { tx } from "@/i18n";
 
+const STATUS_TABS = [
+  { value: "PENDING", label: tx("Chờ duyệt") },
+  { value: "APPROVED", label: tx("Đã duyệt") },
+  { value: "REJECTED", label: tx("Đã từ chối") },
+];
+
+const EMPTY_TEXT = {
+  PENDING: tx("Không có hồ sơ chờ duyệt"),
+  APPROVED: tx("Chưa có doanh nghiệp nào được duyệt"),
+  REJECTED: tx("Chưa có hồ sơ nào bị từ chối"),
+};
+
 export default function CompanyModerationPage() {
+  const [statusFilter, setStatusFilter] = useState("PENDING");
   const [companies, setCompanies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
@@ -30,14 +43,14 @@ export default function CompanyModerationPage() {
   const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
-    fetchPendingCompanies();
-  }, []);
+    fetchCompanies(statusFilter);
+  }, [statusFilter]);
 
-  const fetchPendingCompanies = async () => {
+  const fetchCompanies = async (status) => {
     setIsLoading(true);
     try {
-      const res = await adminService.getPendingCompanies();
-      setCompanies(res.data);
+      const res = await adminService.getCompanies(status);
+      setCompanies(res.data || []);
     } catch (error) {
       setStatusMsg({
         type: "error",
@@ -65,7 +78,7 @@ export default function CompanyModerationPage() {
     } catch (err) {
       setStatusMsg({
         type: "error",
-        message: tx("Thao tác thất bại. Vui lòng thử lại."),
+        message: err.response?.data?.message || tx("Thao tác thất bại. Vui lòng thử lại."),
       });
     }
   };
@@ -98,7 +111,10 @@ export default function CompanyModerationPage() {
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
+      setStatusMsg({
+        type: "error",
+        message: err.response?.data?.message || tx("Thao tác thất bại."),
+      });
     }
   };
 
@@ -119,7 +135,19 @@ export default function CompanyModerationPage() {
               <Building2 className="w-5 h-5 text-slate-400" />
             )}
           </div>
-          <span className="font-semibold text-slate-900">{row.companyName}</span>
+          <div className="min-w-0">
+            <span className="font-semibold text-slate-900">{row.companyName}</span>
+            {row.rejectionReason && (
+              <p
+                className="text-xs text-rose-600 max-w-[320px] truncate"
+                title={row.rejectionReason}
+              >
+                {row.verificationStatus === "PENDING"
+                  ? tx("Gửi lại sau khi bị từ chối: {{reason}}", { reason: row.rejectionReason })
+                  : tx("Lý do: {{reason}}", { reason: row.rejectionReason })}
+              </p>
+            )}
+          </div>
         </div>
       ),
     },
@@ -178,6 +206,18 @@ export default function CompanyModerationPage() {
         </div>
       )}
 
+      <div className="card p-2 inline-flex gap-1 mb-4">
+        {STATUS_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            onClick={() => setStatusFilter(tab.value)}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Main Table Section */}
       <div className="card overflow-hidden">
         <Table
@@ -188,10 +228,7 @@ export default function CompanyModerationPage() {
             <div className="py-12 flex flex-col items-center justify-center text-slate-500">
               <ShieldCheck className="w-12 h-12 text-slate-300 mb-3" />
               <p className="text-lg font-medium text-slate-600">
-                {tx("Không có hồ sơ chờ duyệt")}
-              </p>
-              <p className="text-sm">
-                {tx("Tất cả hồ sơ doanh nghiệp đã được xử lý.")}
+                {EMPTY_TEXT[statusFilter]}
               </p>
             </div>
           }
@@ -258,7 +295,19 @@ export default function CompanyModerationPage() {
               </div>
             </div>
 
-            {/* Footer Modal - Hành động */}
+            {selectedCompany.rejectionReason && (
+              <div className="bg-rose-50 border border-rose-100 text-rose-700 p-3 rounded-lg text-sm">
+                <p className="font-semibold mb-1">
+                  {selectedCompany.verificationStatus === "PENDING"
+                    ? tx("Lý do từ chối lần trước (doanh nghiệp đã sửa và gửi lại)")
+                    : tx("Lý do từ chối")}
+                </p>
+                <p className="whitespace-pre-wrap">{selectedCompany.rejectionReason}</p>
+              </div>
+            )}
+
+            {/* Footer Modal - Hành động (chỉ hồ sơ đang chờ duyệt) */}
+            {selectedCompany.verificationStatus === "PENDING" && (
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 mt-2">
               <Button
                 variant="outline"
@@ -273,9 +322,10 @@ export default function CompanyModerationPage() {
                 className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white"
               >
                 <CheckCircle className="w-4 h-4" />
-                {tx("Duyệt & Kích hoạt")}
+                {tx("Duyệt hồ sơ")}
               </Button>
             </div>
+            )}
           </div>
         )}
       </Modal>

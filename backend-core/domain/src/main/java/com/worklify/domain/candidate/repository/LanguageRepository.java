@@ -12,4 +12,5 @@ public interface LanguageRepository {
     void deleteById(Long id);
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);
+    long countByLanguageId(Long languageId);
 }

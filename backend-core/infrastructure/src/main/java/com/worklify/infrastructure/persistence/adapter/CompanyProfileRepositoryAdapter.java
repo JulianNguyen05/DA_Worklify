@@ -63,6 +63,14 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     }
 
     @Override
+    public DomainPage<CompanyProfile> findByVerificationStatus(VerificationStatus status, DomainPageable pageable) {
+        return PaginationMapper.toDomainPage(
+                jpaRepository.findByVerificationStatus(status, PaginationMapper.toSpringPageable(pageable)),
+                mapper::toDomain
+        );
+    }
+
+    @Override
     public Page<CompanyProfile> findAll(Pageable pageable) {
         return null;
     }

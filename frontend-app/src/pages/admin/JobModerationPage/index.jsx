@@ -6,7 +6,29 @@ import Table from "../../../components/common/Table";
 import Modal from "../../../components/common/Modal";
 import { tx, locale } from "@/i18n";
 
+const STATUS_TABS = [
+  { value: "PENDING", label: tx("Chờ duyệt") },
+  { value: "ACTIVE", label: tx("Đang hiển thị") },
+  { value: "REJECTED", label: tx("Đã từ chối") },
+  { value: "CLOSED", label: tx("Đã đóng") },
+];
+
+const EMPTY_TEXT = {
+  PENDING: tx("Không có tin tuyển dụng nào chờ duyệt."),
+  ACTIVE: tx("Không có tin nào đang hiển thị."),
+  REJECTED: tx("Chưa có tin nào bị từ chối."),
+  CLOSED: tx("Chưa có tin nào đã đóng."),
+};
+
+const WORK_TYPE_LABEL = {
+  FULL_TIME: tx("Toàn thời gian"),
+  PART_TIME: tx("Bán thời gian"),
+  INTERNSHIP: tx("Thực tập"),
+  REMOTE: tx("Từ xa"),
+};
+
 export default function JobModerationPage() {
+  const [statusFilter, setStatusFilter] = useState("PENDING");
   const [jobs, setJobs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
@@ -20,15 +42,14 @@ export default function JobModerationPage() {
   const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
-    fetchPendingJobs();
-  }, []);
+    fetchJobs(statusFilter);
+  }, [statusFilter]);
 
-  const fetchPendingJobs = async () => {
+  const fetchJobs = async (status) => {
     setIsLoading(true);
     try {
-      const res = await adminService.getPendingJobs();
-      // Chú ý: Backend nếu phân trang thì res.data.content, nếu trả List thì res.data
-      setJobs(res.data.content || res.data || []);
+      const res = await adminService.getJobs(status);
+      setJobs(res.data || []);
     } catch (err) {
       setStatusMsg({
         type: "error",
@@ -54,7 +75,10 @@ export default function JobModerationPage() {
       setJobs(jobs.filter((j) => j.id !== jobId));
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
+      setStatusMsg({
+        type: "error",
+        message: err.response?.data?.message || tx("Thao tác thất bại."),
+      });
     }
   };
 
@@ -76,7 +100,10 @@ export default function JobModerationPage() {
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
-      setStatusMsg({ type: "error", message: tx("Thao tác thất bại.") });
+      setStatusMsg({
+        type: "error",
+        message: err.response?.data?.message || tx("Thao tác thất bại."),
+      });
     }
   };
 
@@ -85,7 +112,19 @@ export default function JobModerationPage() {
       header: tx("Tiêu đề công việc"),
       accessor: "title",
       render: (row) => (
-        <span className="font-medium text-slate-800">{row.title}</span>
+        <div>
+          <span className="font-medium text-slate-800">{row.title}</span>
+          {row.rejectionReason && (
+            <p
+              className="text-xs text-rose-600 max-w-[320px] truncate"
+              title={row.rejectionReason}
+            >
+              {row.status === "PENDING"
+                ? tx("Gửi lại sau khi bị từ chối: {{reason}}", { reason: row.rejectionReason })
+                : tx("Lý do: {{reason}}", { reason: row.rejectionReason })}
+            </p>
+          )}
+        </div>
       ),
     },
     { header: tx("Công ty"), accessor: "companyName" },
@@ -102,7 +141,7 @@ export default function JobModerationPage() {
       header: tx("Ngày đăng"),
       accessor: "createdAt",
       render: (row) => (
-        <span>{new Date(row.createdAt).toLocaleDateString(locale)}</span>
+        <span>{row.createdAt ? new Date(row.createdAt).toLocaleDateString(locale) : "—"}</span>
       ),
     },
     {
@@ -134,11 +173,23 @@ export default function JobModerationPage() {
         </div>
       )}
 
+      <div className="inline-flex gap-1 p-1 mb-4 rounded-xl bg-slate-50 border border-slate-100">
+        {STATUS_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            onClick={() => setStatusFilter(tab.value)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-white"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       <Table
         columns={columns}
         data={jobs}
         isLoading={isLoading}
-        emptyMessage={tx("Không có tin tuyển dụng nào chờ duyệt.")}
+        emptyMessage={EMPTY_TEXT[statusFilter]}
       />
 
       {/* --- MODAL XEM CHI TIẾT TIN TUYỂN DỤNG --- */}
@@ -156,6 +207,17 @@ export default function JobModerationPage() {
               <p className="text-slate-500 mt-1">{selectedJob.companyName}</p>
             </div>
 
+            {selectedJob.rejectionReason && (
+              <div className="bg-rose-50 border border-rose-100 text-rose-700 p-3 rounded-lg">
+                <p className="font-semibold mb-1">
+                  {selectedJob.status === "PENDING"
+                    ? tx("Lý do từ chối lần trước (nhà tuyển dụng đã sửa và gửi lại)")
+                    : tx("Lý do từ chối")}
+                </p>
+                <p className="whitespace-pre-wrap">{selectedJob.rejectionReason}</p>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded border">
               <div>
                 <span className="font-semibold text-slate-900">{tx("Mức lương:")}</span>{" "}
@@ -163,11 +225,17 @@ export default function JobModerationPage() {
               </div>
               <div>
                 <span className="font-semibold text-slate-900">{tx("Hình thức:")}</span>{" "}
-                {selectedJob.workType || tx("Toàn thời gian")}
+                {WORK_TYPE_LABEL[selectedJob.workType] || selectedJob.workType || "—"}
               </div>
-              <div className="col-span-2">
+              <div>
                 <span className="font-semibold text-slate-900">{tx("Địa điểm:")}</span>{" "}
                 {selectedJob.location}
+              </div>
+              <div>
+                <span className="font-semibold text-slate-900">{tx("Hạn nộp:")}</span>{" "}
+                {selectedJob.expiresAt
+                  ? new Date(selectedJob.expiresAt).toLocaleDateString(locale)
+                  : "—"}
               </div>
             </div>
 
@@ -189,21 +257,23 @@ export default function JobModerationPage() {
               </p>
             </div>
 
-            <div className="flex justify-end gap-3 mt-4 border-t pt-4 sticky bottom-0 bg-white">
-              <Button
-                variant="outline"
-                onClick={handleOpenRejectModal}
-                className="text-red-600 border-red-600 hover:bg-red-50"
-              >
-                {tx("Từ chối & Khóa tin")}
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => handleApprove(selectedJob.id)}
-              >
-                {tx("Duyệt hiển thị (Publish)")}
-              </Button>
-            </div>
+            {selectedJob.status === "PENDING" && (
+              <div className="flex justify-end gap-3 mt-4 border-t pt-4 sticky bottom-0 bg-white">
+                <Button
+                  variant="outline"
+                  onClick={handleOpenRejectModal}
+                  className="text-red-600 border-red-600 hover:bg-red-50"
+                >
+                  {tx("Từ chối tin")}
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => handleApprove(selectedJob.id)}
+                >
+                  {tx("Duyệt và hiển thị")}
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </Modal>
@@ -215,6 +285,9 @@ export default function JobModerationPage() {
         title={tx("Lý do từ chối tin")}
       >
         <div className="flex flex-col gap-4">
+          <p className="text-sm text-slate-600">
+            {tx("Lý do sẽ hiện ở trang quản lý tin của nhà tuyển dụng và được gửi qua email. Nhà tuyển dụng có thể sửa tin rồi gửi duyệt lại.")}
+          </p>
           <textarea
             className="w-full border rounded p-2 text-sm focus:outline-none focus:ring focus:border-brand-300"
             rows="4"

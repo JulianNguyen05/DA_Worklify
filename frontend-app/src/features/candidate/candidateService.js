@@ -175,6 +175,12 @@ const candidateService = {
     return response.data;
   },
 
+  // Đề xuất đã gửi của chính ứng viên (trạng thái + ghi chú admin)
+  getMySuggestions: async (userId) => {
+    const response = await axiosClient.get(`/candidates/${userId}/reference-values/suggestions`);
+    return response.data;
+  },
+
   // ==========================================
   // 6. HỌC VẤN (EDUCATIONS) — [MỚI]
   // ==========================================

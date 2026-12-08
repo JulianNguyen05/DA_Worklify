@@ -14,6 +14,8 @@ public class CompanyProfileResponse {
     private String website;
     private String description;
     private VerificationStatus verificationStatus;
+    // Lý do admin từ chối lần gần nhất (null nếu chưa từng bị từ chối hoặc đã được duyệt)
+    private String rejectionReason;
     private Integer likeCount;
     private Boolean isLiked;
     private Integer activeJobsCount;

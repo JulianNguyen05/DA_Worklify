@@ -19,6 +19,8 @@ public class JobPostingResponse {
     private String location;
     private String workType;
     private JobStatus status;
+    // Lý do admin từ chối lần gần nhất (null nếu chưa từng bị từ chối hoặc đã được duyệt)
+    private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
     private String companyName;

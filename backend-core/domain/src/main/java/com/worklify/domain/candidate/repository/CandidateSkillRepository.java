@@ -11,5 +11,6 @@ public interface CandidateSkillRepository {
     void deleteByCandidateIdAndSkillId(Long candidateId, Long skillId);
     void deleteByCandidateId(Long candidateId);
     boolean existsBySkillId(Long skillId);
+    long countBySkillId(Long skillId);
     List<CandidateSkill> saveAll(List<CandidateSkill> candidateSkills);
 }

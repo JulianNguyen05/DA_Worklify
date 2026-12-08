@@ -42,4 +42,11 @@ public class ReferenceValueSuggestionRepositoryAdapter implements ReferenceValue
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<ReferenceValueSuggestion> findByRequestedByUserId(Long userId) {
+        return jpaRepository.findByRequestedByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

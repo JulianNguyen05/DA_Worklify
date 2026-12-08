@@ -66,6 +66,7 @@ CREATE TABLE company_profiles (
     website               VARCHAR(255),
     description           TEXT,
     verification_status   VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, APPROVED, REJECTED',
+    rejection_reason      VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
     CONSTRAINT fk_company_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -293,6 +294,7 @@ CREATE TABLE job_postings (
     location       VARCHAR(255),
     work_type      VARCHAR(50),
     status         VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, ACTIVE, CLOSED, REJECTED',
+    rejection_reason VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at     TIMESTAMP NULL,
     CONSTRAINT fk_job_company FOREIGN KEY (company_id) REFERENCES company_profiles(id) ON DELETE CASCADE

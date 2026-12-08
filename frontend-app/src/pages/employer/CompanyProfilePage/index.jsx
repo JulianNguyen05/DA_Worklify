@@ -16,6 +16,7 @@ export default function CompanyProfilePage() {
   const [formData, setFormData] = useState({ companyName: '', website: '', description: '' });
   const [originalData, setOriginalData] = useState({ companyName: '', website: '', description: '' });
   const [verificationStatus, setVerificationStatus] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState(null);
 
   // Xử lý Logo
   const [logoFile, setLogoFile] = useState(null);
@@ -47,6 +48,7 @@ export default function CompanyProfilePage() {
         setFormData(fetchedData);
         setOriginalData(fetchedData);
         setVerificationStatus(res.data.verificationStatus);
+        setRejectionReason(res.data.rejectionReason || null);
 
         if (res.data.logoUrl) {
           const fullLogoUrl = `http://localhost:8080${res.data.logoUrl}`;
@@ -115,14 +117,23 @@ export default function CompanyProfilePage() {
     const statusConfig = {
       APPROVED: { icon: <CheckCircle className="w-5 h-5 text-green-600" />, bg: 'bg-green-50 border-green-200', text: 'text-green-700', label: tx("Hồ sơ đã được phê duyệt và đang hoạt động.") },
       REJECTED: { icon: <AlertCircle className="w-5 h-5 text-red-600" />, bg: 'bg-red-50 border-red-200', text: 'text-red-700', label: tx("Hồ sơ bị từ chối. Vui lòng cập nhật lại thông tin cho chính xác.") },
-      PENDING: { icon: <Clock className="w-5 h-5 text-yellow-600" />, bg: 'bg-yellow-50 border-yellow-200', text: 'text-yellow-700', label: tx("Hồ sơ đang chờ Quản trị viên kiểm duyệt.") }
+      PENDING: { icon: <Clock className="w-5 h-5 text-yellow-600" />, bg: 'bg-yellow-50 border-yellow-200', text: 'text-yellow-700', label: tx("Hồ sơ đang chờ Quản trị viên kiểm duyệt. Bạn có thể đăng tin tuyển dụng sau khi hồ sơ được duyệt.") }
     };
     const config = statusConfig[verificationStatus] || statusConfig.PENDING;
 
     return (
-      <div className={`flex items-center gap-3 p-4 mb-6 rounded-lg border ${config.bg} ${config.text}`}>
+      <div className={`flex items-start gap-3 p-4 mb-6 rounded-lg border ${config.bg} ${config.text}`}>
         {config.icon}
-        <span className="text-sm font-medium">{config.label}</span>
+        <div className="text-sm">
+          <p className="font-medium">{config.label}</p>
+          {rejectionReason && verificationStatus !== "APPROVED" && (
+            <p className="mt-1 whitespace-pre-wrap">
+              {verificationStatus === "REJECTED"
+                ? tx("Lý do từ chối: {{reason}}", { reason: rejectionReason })
+                : tx("Lý do từ chối lần trước: {{reason}}", { reason: rejectionReason })}
+            </p>
+          )}
+        </div>
       </div>
     );
   };

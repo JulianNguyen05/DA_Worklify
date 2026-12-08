@@ -15,4 +15,5 @@ public interface CandidateSkillJpaRepository extends JpaRepository<CandidateSkil
     void deleteByCandidateIdAndSkillId(Long candidateId, Long skillId);
     void deleteByCandidateId(Long candidateId);
     boolean existsBySkillId(Long skillId);
+    long countBySkillId(Long skillId);
 }

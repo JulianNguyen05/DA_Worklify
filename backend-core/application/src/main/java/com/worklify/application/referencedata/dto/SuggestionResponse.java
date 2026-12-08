@@ -14,6 +14,9 @@ public class SuggestionResponse {
     private String type;
     private String name;
     private Long requestedByUserId;
+    // Chỉ điền ở trang admin để biết ai gửi đề xuất
+    private String requesterEmail;
+    private String requesterName;
     private SuggestionType requestType;
     private Long targetReferenceValueId;
     private SuggestionStatus status;

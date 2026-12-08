@@ -54,6 +54,9 @@ public class JobPostingJpaEntity {
     @Column(nullable = false, length = 50)
     private JobStatus status;
 
+    @Column(name = "rejection_reason", length = 1000)
+    private String rejectionReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

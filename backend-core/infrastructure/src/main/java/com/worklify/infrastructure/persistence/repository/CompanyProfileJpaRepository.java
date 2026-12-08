@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface CompanyProfileJpaRepository extends JpaRepository<CompanyProfileJpaEntity, Long> {
     Optional<CompanyProfileJpaEntity> findByUserId(Long userId);
     List<CompanyProfileJpaEntity> findByVerificationStatus(VerificationStatus status);
+    org.springframework.data.domain.Page<CompanyProfileJpaEntity> findByVerificationStatus(VerificationStatus status, org.springframework.data.domain.Pageable pageable);
     long countByVerificationStatus(VerificationStatus status);
     Optional<CompanyProfileJpaEntity> findFirstByUserId(Long userId);
 }

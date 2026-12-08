@@ -52,6 +52,11 @@ public class CandidateSkillRepositoryAdapter implements CandidateSkillRepository
     }
 
     @Override
+    public long countBySkillId(Long skillId) {
+        return jpaRepository.countBySkillId(skillId);
+    }
+
+    @Override
     public List<CandidateSkill> saveAll(List<CandidateSkill> candidateSkills) {
         List<CandidateSkillJpaEntity> entities = candidateSkills.stream()
                 .map(mapper::toEntity)

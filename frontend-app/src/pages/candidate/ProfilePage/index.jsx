@@ -5,7 +5,8 @@ import candidateService from '../../../features/candidate/candidateService';
 import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
 import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
-import { LayoutGrid, Pencil, Check } from 'lucide-react';
+import { LayoutGrid, Pencil, Check, Lightbulb } from 'lucide-react';
+import MySuggestionsModal from '../../../components/candidate-profile/shared/MySuggestionsModal';
 import { tx } from "@/i18n";
 
 const ProfilePage = () => {
@@ -15,6 +16,7 @@ const ProfilePage = () => {
   const [layout, setLayout] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false); // false = chỉ xem portfolio, true = kéo-thả/resize + nhập trực tiếp
 
   const showToast = useCallback(({ type, message }) => setToast({ show: true, type, message }), []);
@@ -82,18 +84,34 @@ const ProfilePage = () => {
           </div>
         </div>
 
+        <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsSuggestionsOpen(true)}
+          className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors font-body bg-white text-graphite border border-graphite/15 hover:border-ink hover:text-ink"
+        >
+          <Lightbulb size={16} strokeWidth={2} />
+          <span className="hidden sm:inline">{tx("Đề xuất của tôi")}</span>
+        </button>
         <button
           type="button"
           onClick={() => setIsEditMode((prev) => !prev)}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors shrink-0 font-body ${isEditMode ? 'bg-ink text-white hover:bg-ink-dark' : 'bg-white text-graphite border border-graphite/15 hover:border-ink hover:text-ink'}`}
         >
           {isEditMode ? (
-            <><Check size={16} strokeWidth={2} /> Xong</>
+            <><Check size={16} strokeWidth={2} /> {tx("Xong")}</>
           ) : (
             <><Pencil size={16} strokeWidth={2} /> {tx("Chỉnh sửa hồ sơ")}</>
           )}
         </button>
+        </div>
       </header>
+
+      <MySuggestionsModal
+        isOpen={isSuggestionsOpen}
+        onClose={() => setIsSuggestionsOpen(false)}
+        userId={userId}
+      />
 
       {toast.show && (
         <div className="fixed top-4 right-4 z-50">

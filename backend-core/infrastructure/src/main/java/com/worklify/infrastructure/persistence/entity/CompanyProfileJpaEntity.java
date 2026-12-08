@@ -35,4 +35,7 @@ public class CompanyProfileJpaEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false, length = 50)
     private VerificationStatus verificationStatus;
+
+    @Column(name = "rejection_reason", length = 1000)
+    private String rejectionReason;
 }

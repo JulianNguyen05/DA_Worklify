@@ -1083,6 +1083,14 @@ public class CandidateServiceImpl implements CandidateService {
         };
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<SuggestionResponse> getMySuggestions(Long userId) {
+        return referenceValueSuggestionRepository.findByRequestedByUserId(userId).stream()
+                .map(this::mapToSuggestionResponse)
+                .collect(Collectors.toList());
+    }
+
     private SuggestionResponse handleCreateSuggestion(Long userId, SuggestionRequest request) {
         Optional<ReferenceValue> existing = referenceValueRepository
                 .findByTypeAndNameIgnoreCase(request.getType(), request.getName());

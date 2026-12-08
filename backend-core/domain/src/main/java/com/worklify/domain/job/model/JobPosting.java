@@ -28,6 +28,8 @@ public class JobPosting {
     private String location;
     private String workType;
     private JobStatus status;
+    // Lý do admin từ chối lần gần nhất (hiện cho nhà tuyển dụng); xoá khi được duyệt
+    private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
 
@@ -84,14 +86,19 @@ public class JobPosting {
             throw new IllegalStateException("Chỉ có thể duyệt tin đang ở trạng thái PENDING.");
         }
         this.status = JobStatus.ACTIVE;
+        this.rejectionReason = null;
     }
 
     // Business Behavior: Admin từ chối tin
-    public void reject() {
+    public void reject(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Vui lòng nhập lý do từ chối.");
+        }
         if (this.status != JobStatus.PENDING) {
             throw new IllegalStateException("Chỉ có thể từ chối tin đang ở trạng thái PENDING.");
         }
         this.status = JobStatus.REJECTED;
+        this.rejectionReason = reason.trim();
     }
 
     // Business Behavior: Employer/Admin đóng tin

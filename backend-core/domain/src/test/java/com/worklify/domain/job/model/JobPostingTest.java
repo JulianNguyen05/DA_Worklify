@@ -59,7 +59,7 @@ class JobPostingTest {
     @Test
     void chiDuyetHoacTuChoiTinDangChoDuyet() {
         JobPosting job = newJob(null, null, null);
-        job.reject();
+        job.reject("Nội dung chưa phù hợp");
         assertThat(job.getStatus()).isEqualTo(JobStatus.REJECTED);
         assertThatThrownBy(job::publish).isInstanceOf(IllegalStateException.class);
     }
