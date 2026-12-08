@@ -195,7 +195,6 @@
   "Duyệt hồ sơ ứng viên": "Review applications",
   "Duyệt tin ngay": "Approve now",
   "Duyệt đề xuất \"{{v0}}\" ({{v1}})?": "Approve suggestion \"{{v0}}\" ({{v1}})?",
-  "Duyệt đề xuất Skill / Language": "Review Skill / Language suggestions",
   "Duyệt đề xuất thất bại.": "Failed to approve the suggestion.",
   "Dòng TG": "Line spacing",
   "Dùng cho bộ lọc lương": "Used by the salary filter",
@@ -998,7 +997,6 @@
   "Xóa \"{{name}}\" khỏi danh mục?": "Remove \"{{name}}\" from the catalog?",
   "Đã xóa \"{{name}}\".": "Removed \"{{name}}\".",
   "Quản lý danh mục": "Catalog management",
-  "Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng.": "Skills and languages candidates pick for their profiles. Renaming applies to every profile using the value; only values no profile uses can be deleted.",
   "Tìm theo tên...": "Search by name...",
   "Tên kỹ năng mới": "New skill name",
   "Tên ngôn ngữ mới": "New language name",
@@ -1043,5 +1041,8 @@
   "Duyệt \"{{v0}}\"? Giá trị sẽ được thêm vào danh mục và tự thêm vào hồ sơ của {{n}} người đề xuất.": "Approve \"{{v0}}\"? It will be added to the catalog and to the profiles of the {{n}} people who suggested it.",
   "+{{n}} người khác cùng đề xuất": "+{{n}} others suggested the same",
   "Ứng viên đề xuất thêm kỹ năng/ngôn ngữ chưa có trong danh mục dùng chung; đề xuất trùng tên được gộp làm một. Duyệt xong, giá trị được thêm vào danh mục và tự thêm vào hồ sơ của những người đề xuất; kết quả được gửi email cho họ.": "Candidates suggest skills/languages missing from the shared catalog; suggestions with the same name are merged into one. On approval the value is added to the catalog and to the suggesters' profiles, and they are notified by email.",
-  ". Lý do sẽ được gửi cho người đề xuất.": ". The reason will be sent to the people who suggested it."
+  ". Lý do sẽ được gửi cho người đề xuất.": ". The reason will be sent to the people who suggested it.",
+  "Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng. Giá trị chưa có do ứng viên đề xuất nằm ở tab \"Đề xuất của ứng viên\".": "Skills and languages candidates pick for their profiles. Renaming applies to every profile using the value; only values no profile uses can be deleted. Values candidates suggest are under the \"Candidate suggestions\" tab.",
+  "Đề xuất của ứng viên": "Candidate suggestions",
+  "{{count}} đề xuất chờ duyệt": "{{count}} suggestions pending approval"
 }

@@ -1,4 +1,4 @@
-// src/pages/admin/SuggestionModerationPage/index.jsx
+// Tab "Đề xuất" của trang Quản lý danh mục: duyệt đề xuất thêm Kỹ năng/Ngôn ngữ của ứng viên.
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Check, X } from "lucide-react";
 import Table from "../../../components/common/Table";
@@ -49,7 +49,8 @@ const formatDateTime = (iso) => {
   });
 };
 
-const SuggestionModerationPage = () => {
+/** @param {Function} [onChanged] - gọi sau khi duyệt/từ chối (cập nhật số chờ duyệt, danh mục) */
+const SuggestionsTab = ({ onChanged }) => {
   const [statusFilter, setStatusFilter] = useState("PENDING");
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -105,6 +106,7 @@ const SuggestionModerationPage = () => {
       await adminService.approveSuggestion(suggestion.id);
       showToast("success", tx("Đã duyệt đề xuất."));
       fetchSuggestions();
+      onChanged?.();
     } catch (error) {
       // Quan trọng: DELETE có thể bị chặn nếu skill/language đang được candidate khác dùng
       // (xem AdminServiceImpl.applyDelete) — message trả về từ BE đã đủ rõ ràng, hiển thị thẳng.
@@ -130,6 +132,7 @@ const SuggestionModerationPage = () => {
       showToast("success", tx("Đã từ chối đề xuất."));
       setRejectTarget(null);
       fetchSuggestions();
+      onChanged?.();
     } catch (error) {
       showToast(
         "error",
@@ -234,15 +237,10 @@ const SuggestionModerationPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-          {tx("Duyệt đề xuất Skill / Language")}
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {tx("Ứng viên đề xuất thêm kỹ năng/ngôn ngữ chưa có trong danh mục dùng chung; đề xuất trùng tên được gộp làm một. Duyệt xong, giá trị được thêm vào danh mục và tự thêm vào hồ sơ của những người đề xuất; kết quả được gửi email cho họ.")}
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-sm text-slate-500">
+        {tx("Ứng viên đề xuất thêm kỹ năng/ngôn ngữ chưa có trong danh mục dùng chung; đề xuất trùng tên được gộp làm một. Duyệt xong, giá trị được thêm vào danh mục và tự thêm vào hồ sơ của những người đề xuất; kết quả được gửi email cho họ.")}
+      </p>
 
       {toast.show && (
         <Toast
@@ -252,12 +250,12 @@ const SuggestionModerationPage = () => {
         />
       )}
 
-      <div className="card p-2 inline-flex gap-1">
+      <div className="inline-flex gap-1 rounded-xl bg-slate-100 p-1">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
             onClick={() => setStatusFilter(tab.value)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${ statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50" }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${ statusFilter === tab.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700" }`}
           >
             {tab.label}
           </button>
@@ -314,4 +312,4 @@ const SuggestionModerationPage = () => {
   );
 };
 
-export default SuggestionModerationPage;
+export default SuggestionsTab;
