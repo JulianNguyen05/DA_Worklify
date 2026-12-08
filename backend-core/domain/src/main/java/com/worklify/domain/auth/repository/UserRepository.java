@@ -10,5 +10,6 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
     long count();
+    long countByRole(com.worklify.domain.auth.model.Role role);
     DomainPage<User> findAll(DomainPageable pageable);
 }

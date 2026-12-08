@@ -65,33 +65,48 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional(readOnly = true)
     public DashboardStatsResponse getDashboardStats() {
-        long totalUsers = userRepository.count();
-        long activeJobs = jobPostingRepository.countByStatus(JobStatus.ACTIVE);
-        long pendingJobs = jobPostingRepository.countByStatus(JobStatus.PENDING);
-        long successApps = applicationRepository.countByStatus(ApplicationStatus.ACCEPTED);
+        java.util.Map<JobStatus, Long> jobsByStatus = new java.util.EnumMap<>(JobStatus.class);
+        for (JobStatus status : JobStatus.values()) {
+            jobsByStatus.put(status, jobPostingRepository.countByStatus(status));
+        }
+        List<DashboardStatsResponse.ChartData> jobDist = jobsByStatus.entrySet().stream()
+                .map(e -> DashboardStatsResponse.ChartData.builder().name(e.getKey().name()).value(e.getValue()).build())
+                .toList();
 
-        List<DashboardStatsResponse.ChartData> userGrowth = List.of(
-                DashboardStatsResponse.ChartData.builder().name("T2").value(120).build(),
-                DashboardStatsResponse.ChartData.builder().name("T3").value(250).build(),
-                DashboardStatsResponse.ChartData.builder().name("T4").value(380).build(),
-                DashboardStatsResponse.ChartData.builder().name("T5").value(500).build()
-        );
-
-        List<DashboardStatsResponse.ChartData> jobDist = List.of(
-                DashboardStatsResponse.ChartData.builder().name("Đang hoạt động").value(activeJobs).build(),
-                DashboardStatsResponse.ChartData.builder().name("Chờ duyệt").value(pendingJobs).build(),
-                DashboardStatsResponse.ChartData.builder().name("Đã đóng")
-                        .value(jobPostingRepository.countByStatus(JobStatus.CLOSED)).build()
-        );
+        // Hoạt động 7 ngày gần nhất: lấy thời điểm đăng tin / nộp đơn từ đầu ngày thứ 7 về trước, rồi gom theo ngày
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.LocalDate firstDay = today.minusDays(6);
+        java.time.LocalDateTime since = firstDay.atStartOfDay();
+        java.util.Map<java.time.LocalDate, Long> jobsPerDay = countPerDay(jobPostingRepository.findCreatedAtSince(since));
+        java.util.Map<java.time.LocalDate, Long> appsPerDay = countPerDay(applicationRepository.findAppliedAtSince(since));
+        List<DashboardStatsResponse.DailyActivity> activity = firstDay.datesUntil(today.plusDays(1))
+                .map(d -> DashboardStatsResponse.DailyActivity.builder()
+                        .date(d)
+                        .jobs(jobsPerDay.getOrDefault(d, 0L))
+                        .applications(appsPerDay.getOrDefault(d, 0L))
+                        .build())
+                .toList();
 
         return DashboardStatsResponse.builder()
-                .totalUsers(totalUsers)
-                .activeJobs(activeJobs)
-                .pendingJobs(pendingJobs)
-                .successfulApplications(successApps)
-                .userGrowth(userGrowth)
+                .totalUsers(userRepository.count())
+                .totalCandidates(userRepository.countByRole(Role.CANDIDATE))
+                .totalCompanies(companyProfileRepository.countAll())
+                .pendingCompanies(companyProfileRepository.countByVerificationStatus(VerificationStatus.PENDING))
+                .activeJobs(jobsByStatus.get(JobStatus.ACTIVE))
+                .pendingJobs(jobsByStatus.get(JobStatus.PENDING))
+                .totalApplications(applicationRepository.countAll())
+                .successfulApplications(applicationRepository.countByStatus(ApplicationStatus.ACCEPTED))
+                .newJobsLast7Days(activity.stream().mapToLong(DashboardStatsResponse.DailyActivity::getJobs).sum())
+                .newApplicationsLast7Days(activity.stream().mapToLong(DashboardStatsResponse.DailyActivity::getApplications).sum())
+                .activity(activity)
                 .jobDistribution(jobDist)
                 .build();
+    }
+
+    private static java.util.Map<java.time.LocalDate, Long> countPerDay(List<java.time.LocalDateTime> times) {
+        return times.stream()
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.groupingBy(java.time.LocalDateTime::toLocalDate, Collectors.counting()));
     }
 
     @Override

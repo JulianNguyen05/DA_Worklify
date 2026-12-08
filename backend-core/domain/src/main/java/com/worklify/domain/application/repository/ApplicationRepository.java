@@ -12,6 +12,8 @@ public interface ApplicationRepository {
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
     long countAll();
     long countByStatus(ApplicationStatus status);
+    /** Thời điểm nộp của các đơn từ `since` trở đi (dùng cho biểu đồ hoạt động ở dashboard admin). */
+    java.util.List<java.time.LocalDateTime> findAppliedAtSince(java.time.LocalDateTime since);
     void delete(Application application);
     java.util.List<Application> findByCvId(Long cvId);
 }

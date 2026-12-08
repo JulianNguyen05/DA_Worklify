@@ -59,4 +59,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
                             @Param("now") LocalDateTime now);
 
     long countByStatus(JobStatus status);
+
+    @Query("SELECT j.createdAt FROM JobPostingJpaEntity j WHERE j.createdAt >= :since")
+    List<LocalDateTime> findCreatedAtSince(@Param("since") LocalDateTime since);
 }

@@ -51,4 +51,9 @@ public class UserRepositoryAdapter implements UserRepository {
                 jpaRepository.findAll(PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
+
+    @Override
+    public long countByRole(com.worklify.domain.auth.model.Role role) {
+        return jpaRepository.countByRole(role);
+    }
 }

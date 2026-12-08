@@ -37,7 +37,7 @@ npm run build
 
 backend-ml: `docker compose up -d --build` (trong `backend-ml/`, hoặc `backend-core/` để chạy cùng hạ tầng); test chạy bằng `pytest` trong `backend-ml/` (máy dev không có Python thì chạy trong container `python:3.11-slim`).
 
-Test: `./mvnw test` trong `backend-core/` (JUnit 5 + AssertJ + Mockito, khai báo ở pom gốc nên module nào cũng dùng được; test nằm ở `<module>/src/test/java`), `npm test` trong `frontend-app/` (Vitest, file ở `src/__tests__/`, alias `@/` dùng được). Chưa có linter. Ngoài test, kiểm tra thay đổi bằng `./mvnw -q compile`, `npm run build`, rồi thử trên giao diện hoặc Swagger.
+Test: `./mvnw test` trong `backend-core/` (JUnit 5 + AssertJ + Mockito, khai báo ở pom gốc nên module nào cũng dùng được; test nằm ở `<module>/src/test/java`), `npm test` trong `frontend-app/` (Vitest, file ở `src/__tests__/`, alias `@/` dùng được). CI: `.github/workflows/ci.yml` chạy cả 3 bộ test (backend-core bằng `mvn` vì `.mvn/` bị gitignore, frontend test + build, backend-ml với `EMBEDDING_BACKEND=bow` + Tesseract) khi push lên `main` hoặc mở PR. Chưa có linter. Ngoài test, kiểm tra thay đổi bằng `./mvnw -q compile`, `npm run build`, rồi thử trên giao diện hoặc Swagger.
 
 ## Backend: kiến trúc và quy ước
 

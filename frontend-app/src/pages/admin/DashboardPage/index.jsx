@@ -32,8 +32,6 @@ import adminService from "../../../features/admin/adminService";
 import Toast from "../../../components/common/Toast";
 import { tx, locale } from "@/i18n";
 
-// Palette màu hiện đại cho biểu đồ
-const PIE_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
@@ -60,6 +58,17 @@ export default function AdminDashboardPage() {
     };
     fetchDashboardData();
   }, []);
+
+  // Hoạt động 7 ngày: nhãn trục X là thứ trong tuần theo ngôn ngữ đang chọn
+  const activityData = (stats?.activity || []).map((d) => ({
+    ...d,
+    name: new Date(`${d.date}T00:00:00`).toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "2-digit" }),
+  }));
+  // Tin theo trạng thái (bỏ trạng thái 0 tin để vòng tròn không có lát rỗng)
+  const pieData = (stats?.jobDistribution || [])
+    .map((d) => ({ status: d.name, name: JOB_STATUS_LABELS[d.name] || d.name, value: d.value }))
+    .filter((d) => d.value > 0);
+  const totalJobs = (stats?.jobDistribution || []).reduce((sum, d) => sum + d.value, 0);
 
   if (error) {
     return (
@@ -115,37 +124,37 @@ export default function AdminDashboardPage() {
         <StatCard
           isLoading={isLoading}
           title={tx("Tổng Ứng viên")}
-          value={stats?.totalUsers || 0}
-          trend={tx("+12% so với tháng trước")}
-          isTrendUp={true}
+          value={stats?.totalCandidates ?? 0}
+          trend={tx("{{n}} đơn ứng tuyển / 7 ngày", { n: stats?.newApplicationsLast7Days ?? 0 })}
+          isTrendUp={(stats?.newApplicationsLast7Days ?? 0) > 0 ? true : null}
           icon={<Users className="w-6 h-6 text-brand-600" />}
           colorClass="bg-brand-50"
         />
         <StatCard
           isLoading={isLoading}
           title={tx("Tổng Doanh nghiệp")}
-          value={stats?.totalCompanies || 0}
-          trend={tx("+5% so với tháng trước")}
-          isTrendUp={true}
+          value={stats?.totalCompanies ?? 0}
+          trend={stats?.pendingCompanies ? tx("{{n}} hồ sơ chờ duyệt", { n: stats.pendingCompanies }) : null}
+          isTrendUp={null}
           icon={<Building2 className="w-6 h-6 text-emerald-600" />}
           colorClass="bg-emerald-50"
         />
         <StatCard
           isLoading={isLoading}
           title={tx("Việc làm đang mở")}
-          value={stats?.activeJobs || 0}
-          trend={tx("-2% so với tháng trước")}
-          isTrendUp={false}
+          value={stats?.activeJobs ?? 0}
+          trend={tx("{{n}} tin mới / 7 ngày", { n: stats?.newJobsLast7Days ?? 0 })}
+          isTrendUp={(stats?.newJobsLast7Days ?? 0) > 0 ? true : null}
           icon={<Briefcase className="w-6 h-6 text-purple-600" />}
           colorClass="bg-purple-50"
         />
         <StatCard
           isLoading={isLoading}
           title={tx("Tin chờ duyệt")}
-          value={stats?.pendingJobs || 0}
-          trend={tx("Cần xử lý gấp")}
+          value={stats?.pendingJobs ?? 0}
+          trend={stats?.pendingJobs ? tx("Cần xử lý gấp") : null}
           isTrendUp={null}
-          highlight={true}
+          highlight={(stats?.pendingJobs ?? 0) > 0}
           icon={<Clock className="w-6 h-6 text-amber-600" />}
           colorClass="bg-amber-50"
         />
@@ -172,7 +181,7 @@ export default function AdminDashboardPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
-                  data={stats?.chartData || mockLineData}
+                  data={activityData}
                   margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 >
                   <defs>
@@ -216,7 +225,7 @@ export default function AdminDashboardPage() {
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#colorJobs)"
-                    name="Tin tuyển dụng"
+                    name={tx("Tin tuyển dụng")}
                   />
                   <Area
                     type="monotone"
@@ -225,7 +234,7 @@ export default function AdminDashboardPage() {
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#colorApps)"
-                    name="Đơn ứng tuyển"
+                    name={tx("Đơn ứng tuyển")}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -249,22 +258,22 @@ export default function AdminDashboardPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={stats?.pieData || mockPieData}
+                    data={pieData}
                     innerRadius={70}
                     outerRadius={90}
                     paddingAngle={5}
                     dataKey="value"
                     stroke="none"
                   >
-                    {(stats?.pieData || mockPieData).map((entry, index) => (
+                    {pieData.map((entry) => (
                       <Cell
-                        key={`cell-${index}`}
-                        fill={PIE_COLORS[index % PIE_COLORS.length]}
+                        key={entry.status}
+                        fill={JOB_STATUS_COLORS[entry.status] || "#94a3b8"}
                       />
                     ))}
                   </Pie>
                   <RechartsTooltip
-                    formatter={(value) => [`${value} tin`, tx("Số lượng")]}
+                    formatter={(value) => [tx("{{n}} tin", { n: value }), tx("Số lượng")]}
                     contentStyle={{
                       borderRadius: "8px",
                       border: "none",
@@ -284,7 +293,7 @@ export default function AdminDashboardPage() {
             {!isLoading && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
                 <span className="text-3xl font-bold text-slate-900">
-                  {stats?.totalJobs || 342}
+                  {totalJobs}
                 </span>
                 <span className="text-xs font-medium text-slate-500">
                   {tx("Tổng tin")}
@@ -403,7 +412,7 @@ export default function AdminDashboardPage() {
 }
 
 // ──────────────────────────────────────────────
-// SUB-COMPONENTS & MOCK DATA
+// SUB-COMPONENTS
 // ──────────────────────────────────────────────
 
 const StatCard = ({
@@ -453,20 +462,11 @@ const StatCard = ({
   </div>
 );
 
-// Dữ liệu giả lập (Fallback) nếu Backend chưa trả về field chartData/pieData
-const mockLineData = [
-  { name: "T2", jobs: 40, applications: 120 },
-  { name: "T3", jobs: 30, applications: 140 },
-  { name: "T4", jobs: 60, applications: 200 },
-  { name: "T5", jobs: 45, applications: 180 },
-  { name: "T6", jobs: 70, applications: 250 },
-  { name: "T7", jobs: 20, applications: 90 },
-  { name: "CN", jobs: 10, applications: 40 },
-];
-
-const mockPieData = [
-  { name: tx("Đang mở (Active)"), value: 65 },
-  { name: tx("Chờ duyệt (Pending)"), value: 15 },
-  { name: tx("Đã đóng (Closed)"), value: 15 },
-  { name: tx("Từ chối (Rejected)"), value: 5 },
-];
+// Nhãn + màu cho JobStatus trả về từ backend
+const JOB_STATUS_LABELS = {
+  ACTIVE: tx("Đang mở"),
+  PENDING: tx("Chờ duyệt"),
+  CLOSED: tx("Đã đóng"),
+  REJECTED: tx("Đã từ chối"),
+};
+const JOB_STATUS_COLORS = { ACTIVE: "#10b981", PENDING: "#f59e0b", CLOSED: "#94a3b8", REJECTED: "#ef4444" };

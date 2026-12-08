@@ -15,6 +15,8 @@ public interface CompanyProfileRepository {
     Optional<CompanyProfile> findByUserId(Long userId);
     Optional<CompanyProfile> findById(Long id);
     List<CompanyProfile> findByVerificationStatus(VerificationStatus status);
+    long countAll();
+    long countByVerificationStatus(VerificationStatus status);
     DomainPage<CompanyProfile> findAll(DomainPageable pageable);
 
     // ==========================================================

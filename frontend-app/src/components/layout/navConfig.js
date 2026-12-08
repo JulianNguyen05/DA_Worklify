@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Briefcase, Building2, UserRound, FileText, Send, Settings,
-  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Code2, Heart,
+  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart,
 } from 'lucide-react';
 import { tx } from "@/i18n";
 
@@ -60,7 +60,6 @@ export const ADMIN_NAV = [
       { name: tx("Tài khoản"), path: '/admin/users', icon: Users },
       { name: tx("Danh mục"), path: '/admin/categories', icon: Tags },
       { name: tx("Xuất báo cáo"), path: '/admin/reports', icon: BarChart3 },
-      { name: 'Demo API (CRUD)', path: '/admin/demo-products', icon: Code2 },
     ],
   },
 ];

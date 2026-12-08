@@ -103,7 +103,6 @@ export const router = createBrowserRouter([
           { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage")) },
           { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage")) },
           { path: "reports", ...page(() => import("../pages/admin/ReportExportPage")) },
-          { path: "demo-products", ...page(() => import("../pages/admin/DemoProductManagementPage")) },
         ],
       },
 

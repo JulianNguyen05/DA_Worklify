@@ -69,4 +69,9 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
     public java.util.List<Application> findByCvId(Long cvId) {
         return jpaRepository.findByCvId(cvId).stream().map(mapper::toDomain).toList();
     }
+
+    @Override
+    public java.util.List<java.time.LocalDateTime> findAppliedAtSince(java.time.LocalDateTime since) {
+        return jpaRepository.findAppliedAtSince(since);
+    }
 }

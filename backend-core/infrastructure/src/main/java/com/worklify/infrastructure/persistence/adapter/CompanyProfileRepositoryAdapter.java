@@ -66,4 +66,14 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     public Page<CompanyProfile> findAll(Pageable pageable) {
         return null;
     }
+
+    @Override
+    public long countAll() {
+        return jpaRepository.count();
+    }
+
+    @Override
+    public long countByVerificationStatus(VerificationStatus status) {
+        return jpaRepository.countByVerificationStatus(status);
+    }
 }

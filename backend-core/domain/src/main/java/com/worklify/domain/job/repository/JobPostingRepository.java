@@ -16,6 +16,8 @@ public interface JobPostingRepository {
     DomainPage<JobPosting> searchOpenJobs(JobSearchFilter filter, LocalDateTime now, DomainPageable pageable);
     List<JobPosting> findByStatus(JobStatus status);
     long countByStatus(JobStatus status);
+    /** Thời điểm đăng của các tin tạo từ `since` trở đi (dùng cho biểu đồ hoạt động ở dashboard admin). */
+    List<LocalDateTime> findCreatedAtSince(LocalDateTime since);
     /** Tin ACTIVE, chưa hết hạn của một công ty. */
     DomainPage<JobPosting> findOpenJobsByCompany(Long companyId, LocalDateTime now, DomainPageable pageable);
     long countOpenJobsByCompany(Long companyId, LocalDateTime now);
