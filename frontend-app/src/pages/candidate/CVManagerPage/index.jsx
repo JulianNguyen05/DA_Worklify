@@ -11,7 +11,7 @@ import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
 import { tx, locale } from "@/i18n";
-import { getFileUrl } from "@/utils/fileUrl";
+import cvFileService, { useCvThumbnail } from "@/features/files/cvFileService";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -452,22 +452,20 @@ const SkeletonCard = () => (
   </div>
 );
 
-const buildFileUrl = getFileUrl;
+const CvCard = ({ cv, onEdit, onDelete, onError }) => {
+  // Ảnh xem trước và PDF chứa thông tin cá nhân nên không mở công khai: tải qua API kèm token.
+  // PDF số (text thật) sinh song song với thumbnail lúc Lưu CV (digitalPdfPath).
+  const thumbSrc = useCvThumbnail(cv.id, cv.thumbnailPath);
+  const hasPdf = Boolean(cv.digitalPdfPath);
 
-const CvCard = ({ cv, onEdit, onDelete }) => {
-  const thumbSrc = buildFileUrl(cv.thumbnailPath);
-  // [MỚI] PDF số (text thật) sinh song song với thumbnail lúc Lưu CV — xem
-  // digitalPdfPath trong CvDocumentResponse (backend) / handleSaveCv (CVBuilderPage).
-  const pdfSrc = buildFileUrl(cv.digitalPdfPath);
-
-  const handleDownloadPdf = (e) => {
+  const handleDownloadPdf = async (e) => {
     e.stopPropagation();
-    if (!pdfSrc) return;
-    // Mở tab mới thay vì dùng <a download> — thẻ download bị trình duyệt bỏ qua
-    // (chỉ mở xem thay vì tải) khi URL khác origin với frontend (localhost:8080
-    // backend vs localhost:3000/5173 frontend), nên window.open là cách chắc ăn
-    // để ít nhất người dùng xem/tải được file qua UI có sẵn của trình duyệt.
-    window.open(pdfSrc, "_blank", "noopener,noreferrer");
+    if (!hasPdf) return;
+    try {
+      await cvFileService.openCvPdf(cv.id);
+    } catch {
+      onError(tx("Không mở được file PDF của CV."));
+    }
   };
 
   return (
@@ -506,8 +504,8 @@ const CvCard = ({ cv, onEdit, onDelete }) => {
           <button
             className="wl-action-pdf"
             onClick={handleDownloadPdf}
-            disabled={!pdfSrc}
-            title={pdfSrc ? tx("Tải file PDF") : tx("Chưa có PDF số cho CV này")}
+            disabled={!hasPdf}
+            title={hasPdf ? tx("Tải file PDF") : tx("Chưa có PDF số cho CV này")}
           >
             📄
           </button>
@@ -730,10 +728,18 @@ const CVManagerPage = () => {
       await candidateService.deleteCv(userId, cvId);
       setStatus({ type: "success", message: tx("Đã xóa CV thành công.") });
       await loadCvs();
-    } catch {
-      setStatus({ type: "error", message: tx("Xóa CV thất bại.") });
+    } catch (err) {
+      // 409: CV đang nằm trong đơn ứng tuyển chưa có kết quả (backend giải thích lý do)
+      setStatus({
+        type: "error",
+        message: err.response?.status === 409 && err.response?.data?.message
+          ? err.response.data.message
+          : tx("Xóa CV thất bại."),
+      });
     }
   };
+
+  const showError = (message) => setStatus({ type: "error", message });
 
   const lastUpdated =
     generatedCvs.length > 0
@@ -882,6 +888,7 @@ const CVManagerPage = () => {
                   cv={cv}
                   onEdit={() => navigate(`/candidate/cv-builder/${cv.id}`)}
                   onDelete={() => handleDelete(cv.id)}
+                  onError={showError}
                 />
               ))}
             </div>
@@ -896,7 +903,7 @@ const CVManagerPage = () => {
               )}
             </h2>
           </div>
-          {!isFetching && <UploadedCvList cvs={uploadedCvs} onDelete={handleDelete} />}
+          {!isFetching && <UploadedCvList cvs={uploadedCvs} onDelete={handleDelete} onError={showError} />}
         </div>
       </div>
 

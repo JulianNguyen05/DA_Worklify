@@ -16,4 +16,8 @@ public interface ApplicationRepository {
     java.util.List<java.time.LocalDateTime> findAppliedAtSince(java.time.LocalDateTime since);
     void delete(Application application);
     java.util.List<Application> findByCvId(Long cvId);
+    /** Số đơn theo trạng thái trên mọi tin của một công ty. */
+    java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId);
+    /** Đơn vào mọi tin của một công ty, mới nhất trước. */
+    DomainPage<Application> findByCompanyId(Long companyId, DomainPageable pageable);
 }

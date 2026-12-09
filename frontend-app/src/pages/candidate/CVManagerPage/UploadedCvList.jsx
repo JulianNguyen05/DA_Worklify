@@ -1,13 +1,21 @@
 import React from "react";
 import { FileText, ExternalLink, Trash2 } from "lucide-react";
-import { getFileUrl } from "@/utils/fileUrl";
+import cvFileService from "@/features/files/cvFileService";
 import { tx, locale } from "@/i18n";
 
 /**
  * CV ứng viên tự tải lên (file PDF có sẵn, isGenerated = false). Dùng để ứng tuyển như CV tạo trên Worklify,
  * nhưng không chỉnh sửa được trên trình tạo CV.
  */
-export default function UploadedCvList({ cvs, onDelete }) {
+export default function UploadedCvList({ cvs, onDelete, onError }) {
+  const handleView = async (cvId) => {
+    try {
+      await cvFileService.openCvPdf(cvId);
+    } catch {
+      onError?.(tx("Không mở được file PDF của CV."));
+    }
+  };
+
   if (cvs.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
@@ -31,14 +39,13 @@ export default function UploadedCvList({ cvs, onDelete }) {
               })}
             </p>
           </div>
-          <a
-            href={getFileUrl(cv.filePath)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => handleView(cv.id)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <ExternalLink className="h-4 w-4" /> {tx("Xem")}
-          </a>
+          </button>
           <button
             type="button"
             onClick={() => onDelete(cv.id)}

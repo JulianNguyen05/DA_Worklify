@@ -30,7 +30,6 @@ import {
   CV_PAGE_HEIGHT_PX,
   applyCvPageBreaks,
 } from "../../../components/cv-builder/templates/cvTemplateCore";
-import { getFileUrl } from "@/utils/fileUrl";
 // Danh sách mẫu dùng chung toàn ứng dụng (thêm mẫu mới ở registry.js)
 import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 import { tx } from "@/i18n";
@@ -152,10 +151,6 @@ const CVBuilderPage = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewPageCount, setPreviewPageCount] = useState(1);
   const previewContentRefs = useRef([]);
-  const [thumbnailPath, setThumbnailPath] = useState(null);
-  const thumbnailUrl = thumbnailPath
-    ? `${getFileUrl(thumbnailPath)}?t=${Date.now()}`
-    : null;
 
   useEffect(() => {
     if (!paperRef.current) return;
@@ -253,7 +248,6 @@ const CVBuilderPage = () => {
         const fetchedCv = response.data;
 
         if (fetchedCv && fetchedCv.rawText) {
-          setThumbnailPath(fetchedCv.thumbnailPath);
           const parsedData = JSON.parse(fetchedCv.rawText);
           const templateName = parsedData.settings?.template || "simple";
           const tplConfig =

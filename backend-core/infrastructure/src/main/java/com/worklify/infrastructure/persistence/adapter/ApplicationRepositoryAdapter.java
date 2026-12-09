@@ -71,6 +71,21 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
     }
 
     @Override
+    public java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId) {
+        java.util.Map<ApplicationStatus, Long> counts = new java.util.EnumMap<>(ApplicationStatus.class);
+        for (Object[] row : jpaRepository.countByCompanyIdGroupByStatus(companyId)) {
+            counts.put((ApplicationStatus) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
+    @Override
+    public DomainPage<Application> findByCompanyId(Long companyId, DomainPageable pageable) {
+        Page<ApplicationJpaEntity> page = jpaRepository.findByCompanyId(companyId, PaginationMapper.toSpringPageable(pageable));
+        return PaginationMapper.toDomainPage(page, mapper::toDomain);
+    }
+
+    @Override
     public java.util.List<java.time.LocalDateTime> findAppliedAtSince(java.time.LocalDateTime since) {
         return jpaRepository.findAppliedAtSince(since);
     }

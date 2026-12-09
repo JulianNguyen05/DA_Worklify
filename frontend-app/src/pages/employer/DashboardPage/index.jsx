@@ -51,46 +51,29 @@ export default function EmployerDashboardPage() {
       setUser(currentUser);
 
       try {
-        // 1. Lấy thông tin công ty
-        const profileResult = await employerService.getCompanyProfile(currentUser.userId);
-        const companyId = profileResult.data?.id;
+        // Số liệu tính ở backend trên toàn bộ tin/đơn của công ty (trước đây gọi API cho từng tin và chỉ lấy
+        // 20 đơn đầu mỗi tin, nên đếm thiếu khi nhiều đơn).
+        const [dashboardRes, jobsRes] = await Promise.all([
+          employerService.getDashboard(6),
+          employerService.getCompanyProfile(currentUser.userId)
+            .then((profile) => profile.data?.id
+              ? employerService.getMyJobs(profile.data.id, 0, 5)
+              : null),
+        ]);
+        const dashboard = dashboardRes.data || {};
+        const byStatus = dashboard.applicationsByStatus || {};
 
-        if (!companyId) {
-          setLoading(false);
-          return;
-        }
-
-        // 2. Lấy danh sách việc làm của công ty
-        const jobsRes = await employerService.getMyJobs(companyId, 0, 50);
-        const jobItems = jobsRes.data?.content || jobsRes.data || [];
-        const activeJobsCount = jobItems.filter(j => j.status === 'ACTIVE').length;
-
-        // 3. Lấy hồ sơ ứng tuyển bằng cách quét qua danh sách việc làm
-        const appPromises = jobItems.map(job => employerService.getApplicationsForJob(job.id, 0, 20));
-        const appResponses = await Promise.allSettled(appPromises);
-
-        let allApps = [];
-        appResponses.forEach(res => {
-          if (res.status === 'fulfilled') {
-            const apps = res.value.data?.content || res.value.data || [];
-            allApps = [...allApps, ...apps];
-          }
-        });
-
-        // 4. Sắp xếp hồ sơ mới nhất lên đầu
-        allApps.sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt));
-
-        // 5. Tính toán các chỉ số
         setStats({
-          activeJobs: activeJobsCount,
-          totalApplications: allApps.length,
-          pendingApplications: allApps.filter(a => a.status === 'PENDING').length,
-          acceptedApplications: allApps.filter(a => a.status === 'ACCEPTED').length,
+          activeJobs: dashboard.openJobs ?? 0,
+          totalApplications: dashboard.totalApplications ?? 0,
+          pendingApplications: byStatus.PENDING ?? 0,
+          acceptedApplications: byStatus.ACCEPTED ?? 0,
         });
-
-        setRecentJobs(jobItems.slice(0, 5));
-        setRecentApplications(allApps.slice(0, 6));
+        setRecentJobs(jobsRes?.data?.content || []);
+        setRecentApplications(dashboard.recentApplications || []);
       } catch (err) {
+        // Chưa tạo hồ sơ công ty: hiện bảng trống thay vì báo lỗi
+        if (err.response?.status === 404) return;
         console.error('[EmployerDashboard Error]', err);
         setError(tx("Không thể tải dữ liệu tổng quan. Vui lòng thử lại."));
       } finally {

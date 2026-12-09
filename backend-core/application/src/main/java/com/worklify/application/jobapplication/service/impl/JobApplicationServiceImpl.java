@@ -3,6 +3,7 @@ package com.worklify.application.jobapplication.service.impl;
 import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.jobapplication.dto.ApplicationRequest;
 import com.worklify.application.jobapplication.dto.ApplicationResponse;
+import com.worklify.application.jobapplication.dto.EmployerDashboardResponse;
 import com.worklify.application.jobapplication.service.JobApplicationService;
 import com.worklify.domain.application.model.Application;
 import com.worklify.domain.application.model.ApplicationStatus;
@@ -130,6 +131,35 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         }
         application.ensureWithdrawable();
         applicationRepository.delete(application);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmployerDashboardResponse getEmployerDashboard(Long employerUserId, int recentLimit) {
+        var company = companyProfileRepository.findByUserId(employerUserId)
+                .orElseThrow(() -> new com.worklify.application.common.exception.ResourceNotFoundException(
+                        "Bạn chưa tạo hồ sơ công ty."));
+        Long companyId = company.getId();
+
+        java.util.Map<ApplicationStatus, Long> byStatus = new java.util.EnumMap<>(ApplicationStatus.class);
+        for (ApplicationStatus s : ApplicationStatus.values()) {
+            byStatus.put(s, 0L);
+        }
+        byStatus.putAll(applicationRepository.countByCompanyIdGroupByStatus(companyId));
+        long total = byStatus.values().stream().mapToLong(Long::longValue).sum();
+
+        int limit = Math.max(1, Math.min(recentLimit, 20));
+        var recent = applicationRepository.findByCompanyId(companyId, new com.worklify.domain.common.SearchPageable(0, limit))
+                .getContent().stream().map(this::mapToResponse).toList();
+
+        return EmployerDashboardResponse.builder()
+                .companyId(companyId)
+                .totalJobs(jobPostingRepository.countByCompanyId(companyId))
+                .openJobs(jobPostingRepository.countOpenJobsByCompany(companyId, java.time.LocalDateTime.now()))
+                .totalApplications(total)
+                .applicationsByStatus(byStatus)
+                .recentApplications(recent)
+                .build();
     }
 
     private ApplicationResponse mapToResponse(Application app) {

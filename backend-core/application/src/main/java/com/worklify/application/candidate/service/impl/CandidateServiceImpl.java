@@ -59,6 +59,7 @@ public class CandidateServiceImpl implements CandidateService {
     private final CvParsingPort cvParsingPort;
     private final CvDigitalPdfExportRunner cvDigitalPdfExportRunner;
     private final CvPdfImportPort cvPdfImportPort;
+    private final com.worklify.domain.application.repository.ApplicationRepository applicationRepository;
 
     @Override
     public CandidateProfileResponse createProfile(Long userId, CandidateProfileRequest request) {
@@ -237,7 +238,47 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("Bạn không có quyền xóa CV này.");
         }
 
+        // applications.cv_id là ON DELETE SET NULL: xoá CV đang nằm trong đơn chưa xử lý xong thì NTD mất CV
+        // của đơn đó, nên chặn lại. Đơn đã ACCEPTED/REJECTED thì cho xoá.
+        long openApplications = applicationRepository.findByCvId(cvId).stream()
+                .filter(app -> !app.getStatus().nextStatuses().isEmpty())
+                .count();
+        if (openApplications > 0) {
+            throw new IllegalStateException("CV đang được dùng trong " + openApplications
+                    + " đơn ứng tuyển chưa có kết quả. Hãy rút đơn hoặc chờ nhà tuyển dụng xử lý rồi xoá.");
+        }
+
+        List<String> files = java.util.stream.Stream.of(cv.getFilePath(), cv.getDigitalPdfPath(), cv.getThumbnailPath())
+                .filter(path -> path != null && path.startsWith("/uploads/"))
+                .map(path -> path.substring("/uploads/".length()))
+                .toList();
         cvDocumentRepository.deleteById(cvId);
+        deleteFilesAfterCommit(files);
+    }
+
+    /** Xoá file sau khi transaction commit, để không mất file nếu xoá bản ghi bị rollback. Lỗi xoá file chỉ ghi log. */
+    private void deleteFilesAfterCommit(List<String> relativePaths) {
+        if (relativePaths.isEmpty()) {
+            return;
+        }
+        Runnable task = () -> relativePaths.forEach(path -> {
+            try {
+                fileStoragePort.deleteFile(path);
+            } catch (RuntimeException e) {
+                log.warn("Không xoá được file CV {}: {}", path, e.getMessage());
+            }
+        });
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            task.run();
+                        }
+                    });
+        } else {
+            task.run();
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import employerService from "../../../features/employer/employerService";
+import cvFileService from "@/features/files/cvFileService";
 import authService from "../../../features/auth/authService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
@@ -133,7 +134,7 @@ export default function ApplicationDetailPage() {
 
   const handleViewCV = async () => {
     try {
-      await employerService.openCvFile(application.cvId);
+      await cvFileService.openCvPdf(application.cvId);
     } catch (error) {
       console.error(error);
       setStatusMsg({

@@ -82,6 +82,11 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public long countByCompanyId(Long companyId) {
+        return jpaRepository.countByCompanyId(companyId);
+    }
+
+    @Override
     public java.util.List<java.time.LocalDateTime> findCreatedAtSince(java.time.LocalDateTime since) {
         return jpaRepository.findCreatedAtSince(since);
     }

@@ -114,7 +114,7 @@ public class LocalFileStorageService implements FileStoragePort {
     @Override
     public byte[] readFile(String filePath) {
         try {
-            Path file = this.rootLocation.resolve(filePath).normalize();
+            Path file = resolveInsideRoot(filePath);
             Resource resource = new UrlResource(file.toUri());
 
             if (resource.exists() && resource.isReadable()) {
@@ -132,7 +132,7 @@ public class LocalFileStorageService implements FileStoragePort {
     @Override
     public void deleteFile(String filePath) {
         try {
-            Path file = this.rootLocation.resolve(filePath).normalize();
+            Path file = resolveInsideRoot(filePath);
             Files.deleteIfExists(file);
             log.info("Đã xóa file: {}", filePath);
         } catch (IOException ex) {
@@ -158,10 +158,12 @@ public class LocalFileStorageService implements FileStoragePort {
         }
     }
 
-    private String getFileExtension(String fileName) {
-        if (fileName == null || fileName.lastIndexOf(".") == -1) {
-            return "";
+    /** Đường dẫn (lấy từ DB) phải nằm trong thư mục lưu trữ, không cho "../" thoát ra ngoài. */
+    private Path resolveInsideRoot(String filePath) {
+        Path file = this.rootLocation.resolve(filePath).normalize();
+        if (!file.startsWith(this.rootLocation) || file.equals(this.rootLocation)) {
+            throw new IllegalArgumentException("Đường dẫn file không hợp lệ: " + filePath);
         }
-        return fileName.substring(fileName.lastIndexOf(".") + 1);
+        return file;
     }
 }

@@ -24,4 +24,6 @@ public interface JobPostingRepository {
     /** Tin ACTIVE, chưa hết hạn của một công ty. */
     DomainPage<JobPosting> findOpenJobsByCompany(Long companyId, LocalDateTime now, DomainPageable pageable);
     long countOpenJobsByCompany(Long companyId, LocalDateTime now);
+    /** Tổng số tin của một công ty (mọi trạng thái). */
+    long countByCompanyId(Long companyId);
 }

@@ -5,6 +5,7 @@ import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.common.security.AccessControlService;
 import com.worklify.application.jobapplication.dto.ApplicationRequest;
 import com.worklify.application.jobapplication.dto.ApplicationResponse;
+import com.worklify.application.jobapplication.dto.EmployerDashboardResponse;
 import com.worklify.application.jobapplication.service.JobApplicationService;
 import com.worklify.domain.application.model.ApplicationStatus;
 import com.worklify.domain.common.DomainPageable;
@@ -44,6 +45,16 @@ public class JobApplicationController {
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size) {
         return ApiResponse.success(applicationService.getApplicationsByCandidate(candidateId, createPageable(page, size)), "Tải danh sách đơn ứng tuyển thành công");
+    }
+
+    @GetMapping("/employers/me/dashboard")
+    @PreAuthorize("hasRole('EMPLOYER')")
+    @Operation(summary = "Tổng quan của nhà tuyển dụng đang đăng nhập: số tin, số đơn theo trạng thái, đơn mới nhất")
+    public ApiResponse<EmployerDashboardResponse> getEmployerDashboard(
+            Principal principal,
+            @RequestParam(name = "recent", defaultValue = "6") int recent) {
+        Long userId = accessControlService.requireUserId(principal.getName());
+        return ApiResponse.success(applicationService.getEmployerDashboard(userId, recent));
     }
 
     @GetMapping("/jobs/{jobId}/review-board")

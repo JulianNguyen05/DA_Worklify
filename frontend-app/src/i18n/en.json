@@ -1067,5 +1067,6 @@
   "Chưa có CV tải lên. Bấm \"Tải CV có sẵn (PDF)\" để dùng file CV bạn đã có khi ứng tuyển.": "No uploaded CVs yet. Click \"Upload an existing CV (PDF)\" to apply with a CV file you already have.",
   "Tải lên ngày {{date}}": "Uploaded {{date}}",
   "Xem": "View",
-  "Bạn chỉ xem được CV khi ứng viên đã ứng tuyển vào tin của công ty bạn. Hãy xem hồ sơ trực tuyến.": "You can only open a CV once the candidate has applied to one of your jobs. View their online profile instead."
+  "Bạn chỉ xem được CV khi ứng viên đã ứng tuyển vào tin của công ty bạn. Hãy xem hồ sơ trực tuyến.": "You can only open a CV once the candidate has applied to one of your jobs. View their online profile instead.",
+  "Không mở được file PDF của CV.": "Could not open the CV PDF."
 }

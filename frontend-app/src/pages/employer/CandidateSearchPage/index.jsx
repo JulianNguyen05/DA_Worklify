@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import employerService from "../../../features/employer/employerService";
+import cvFileService from "@/features/files/cvFileService";
 import Toast from "../../../components/common/Toast";
 import { tx } from "@/i18n";
 
@@ -27,7 +28,7 @@ export default function CandidateSearchPage() {
 
   const handleOpenCv = async (cvId) => {
     try {
-      await employerService.openCvFile(cvId);
+      await cvFileService.openCvPdf(cvId);
     } catch (err) {
       setStatusMsg({
         type: "error",
