@@ -1039,5 +1039,22 @@
   "Xong": "Done",
   "Kỹ năng hoặc ngôn ngữ chưa có trong danh mục mà bạn đã đề xuất. Sau khi được duyệt, bạn có thể chọn chúng trong hồ sơ.": "Skills or languages you suggested adding to the catalog. Once approved, you can pick them in your profile.",
   "Bạn chưa gửi đề xuất nào. Khi tìm kỹ năng/ngôn ngữ không có trong danh sách, hãy bấm \"Gửi đề xuất thêm\".": "You haven't sent any suggestions. When a skill or language isn't in the list, click \"Suggest adding\".",
-  "Ghi chú của admin: {{note}}": "Admin note: {{note}}"
+  "Ghi chú của admin: {{note}}": "Admin note: {{note}}",
+  "Bị khoá": "Banned",
+  "Chưa kích hoạt": "Inactive",
+  "Tài khoản đăng ký mới": "New accounts",
+  "Email": "Email",
+  "Ngày tạo": "Created",
+  "Tin tuyển dụng đăng mới": "New job postings",
+  "Tiêu đề": "Title",
+  "Số đơn": "Applications",
+  "Không tải được báo cáo.": "Couldn't load the report.",
+  "Tổng": "Total",
+  "Thống kê tài khoản, tin tuyển dụng và đơn ứng tuyển theo khoảng thời gian; xem trước rồi tải CSV hoặc in ra PDF.": "Accounts, job postings and applications over a date range; preview, then download CSV or print to PDF.",
+  "Xem báo cáo": "View report",
+  "Tải CSV (Excel)": "Download CSV (Excel)",
+  "Trình duyệt đã chặn cửa sổ in, hãy cho phép cửa sổ bật lên rồi thử lại.": "The browser blocked the print window. Allow pop-ups and try again.",
+  "In / Lưu PDF": "Print / Save PDF",
+  "Không có dữ liệu trong khoảng thời gian này.": "No data in this date range.",
+  "Đang xem trước {{shown}}/{{total}} dòng; file tải về có đầy đủ dữ liệu.": "Previewing {{shown}}/{{total}} rows; the downloaded file has all of them."
 }

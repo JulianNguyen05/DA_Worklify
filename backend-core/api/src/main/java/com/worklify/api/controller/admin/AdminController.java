@@ -2,6 +2,7 @@ package com.worklify.api.controller.admin;
 
 import com.worklify.api.common.response.ApiResponse;
 import com.worklify.application.admin.dto.*;
+import com.worklify.application.admin.service.AdminReportService;
 import com.worklify.application.admin.service.AdminService;
 import com.worklify.application.auth.dto.UserResponse;
 import com.worklify.application.common.dto.PageResponse;
@@ -16,10 +17,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -30,6 +33,7 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AdminReportService adminReportService;
     private final AccessControlService accessControl;
 
     /** Admin đang đăng nhập, ghi vào nhật ký hệ thống thay cho một id cố định. */
@@ -43,6 +47,15 @@ public class AdminController {
         return ApiResponse.success(adminService.getDashboardStats());
     }
 
+    @GetMapping("/reports")
+    @Operation(summary = "Báo cáo thống kê theo khoảng ngày: USERS (tài khoản mới), JOBS (tin mới), APPLICATIONS (đơn ứng tuyển)")
+    public ApiResponse<AdminReportResponse> getReport(
+            @RequestParam("type") String type,
+            @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ApiResponse.success(adminReportService.getReport(type, from, to));
+    }
+
     // ==========================================
     // TIN TUYỂN DỤNG
     // ==========================================
@@ -51,12 +64,6 @@ public class AdminController {
     public ApiResponse<List<AdminJobResponse>> getJobs(
             @RequestParam(value = "status", required = false) JobStatus status) {
         return ApiResponse.success(adminService.getJobsByStatus(status));
-    }
-
-    @GetMapping("/jobs/pending")
-    @Operation(summary = "Lấy danh sách tin tuyển dụng đang chờ duyệt")
-    public ApiResponse<List<AdminJobResponse>> getPendingJobs() {
-        return ApiResponse.success(adminService.getJobsByStatus(JobStatus.PENDING));
     }
 
     @PatchMapping("/jobs/{jobId}/moderate")
@@ -78,12 +85,6 @@ public class AdminController {
     public ApiResponse<List<CompanyProfileResponse>> getCompanies(
             @RequestParam(value = "status", required = false) VerificationStatus status) {
         return ApiResponse.success(adminService.getCompaniesByStatus(status));
-    }
-
-    @GetMapping("/companies/pending")
-    @Operation(summary = "Lấy danh sách doanh nghiệp đang chờ duyệt")
-    public ApiResponse<List<CompanyProfileResponse>> getPendingCompanies() {
-        return ApiResponse.success(adminService.getCompaniesByStatus(VerificationStatus.PENDING));
     }
 
     @PatchMapping("/companies/{companyId}/moderate")

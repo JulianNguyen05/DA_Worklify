@@ -37,11 +37,6 @@ const employerService = {
     const response = await axiosClient.get(`/applications/jobs/${jobId}/review-board?page=${page}&size=${size}`);
     return response.data;
   },
-  getAiScore: async (applicationId) => {
-    // Sửa: loại bỏ /api/v1/ dư thừa
-    const response = await axiosClient.get(`/applications/${applicationId}/ai-score`);
-    return response.data;
-  },
   updateApplicationStatus: async (companyId, applicationId, status) => {
     // Sửa: loại bỏ /api/v1/ dư thừa
     const response = await axiosClient.patch(`/applications/employers/${companyId}/${applicationId}/status?status=${status}`);

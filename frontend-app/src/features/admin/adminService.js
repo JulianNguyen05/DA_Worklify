@@ -33,12 +33,6 @@ const adminService = {
     return response.data;
   },
 
-  // Lấy danh sách doanh nghiệp chờ duyệt
-  getPendingCompanies: async () => {
-    const response = await axiosClient.get('/admin/companies/pending');
-    return response.data;
-  },
-
   // Duyệt hoặc từ chối doanh nghiệp
   moderateCompany: async (companyId, action, reason = '') => {
     const response = await axiosClient.patch(`/admin/companies/${companyId}/moderate`, {
@@ -48,15 +42,15 @@ const adminService = {
     return response.data;
   },
 
-  // Lấy danh sách tin chờ duyệt
-  getPendingJobs: async () => {
-    const response = await axiosClient.get(`/admin/jobs/pending`);
-    return response.data;
-  },
-
   // Danh sách theo trạng thái (tab lịch sử): PENDING | APPROVED | REJECTED
   getCompanies: async (status = 'PENDING') => {
     const response = await axiosClient.get('/admin/companies', { params: { status } });
+    return response.data;
+  },
+
+  // Báo cáo theo khoảng ngày: type = USERS | JOBS | APPLICATIONS, from/to dạng yyyy-MM-dd
+  getReport: async (type, from, to) => {
+    const response = await axiosClient.get('/admin/reports', { params: { type, from, to } });
     return response.data;
   },
 
