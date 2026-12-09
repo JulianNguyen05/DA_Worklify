@@ -63,6 +63,13 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public DomainPage<JobPosting> findByStatus(JobStatus status, DomainPageable pageable) {
+        return PaginationMapper.toDomainPage(
+                jpaRepository.findByStatusOrderByCreatedAtDescIdDesc(status, PaginationMapper.toSpringPageable(pageable)),
+                mapper::toDomain);
+    }
+
+    @Override
     public DomainPage<JobPosting> findOpenJobsByCompany(Long companyId, LocalDateTime now, DomainPageable pageable) {
         Page<JobPostingJpaEntity> page = jpaRepository.findOpenByCompany(
                 companyId, JobStatus.ACTIVE, now, PaginationMapper.toSpringPageable(pageable));

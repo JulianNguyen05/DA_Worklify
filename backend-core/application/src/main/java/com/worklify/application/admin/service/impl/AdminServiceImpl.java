@@ -146,14 +146,11 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AdminJobResponse> getJobsByStatus(JobStatus status) {
+    public PageResponse<AdminJobResponse> getJobsByStatus(JobStatus status, DomainPageable pageable) {
         JobStatus effective = status != null ? status : JobStatus.PENDING;
         // Tên công ty: tra một lần cho mỗi công ty thay vì mỗi tin
         java.util.Map<Long, String> companyNames = new java.util.HashMap<>();
-        return jobPostingRepository.findByStatus(effective).stream()
-                .sorted(java.util.Comparator.comparing(JobPosting::getCreatedAt,
-                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
-                .map(job -> {
+        return toPageResponse(jobPostingRepository.findByStatus(effective, pageable), job -> {
                     String companyName = companyNames.computeIfAbsent(job.getCompanyId(), id ->
                             companyProfileRepository.findById(id)
                                     .map(CompanyProfile::getCompanyName)
@@ -174,8 +171,19 @@ public class AdminServiceImpl implements AdminService {
                             .createdAt(job.getCreatedAt())
                             .expiresAt(job.getExpiresAt())
                             .build();
-                })
-                .collect(Collectors.toList());
+                });
+    }
+
+    /** Đổi trang của domain sang PageResponse, ánh xạ từng phần tử. */
+    private static <T, R> PageResponse<R> toPageResponse(com.worklify.domain.common.DomainPage<T> page,
+                                                        java.util.function.Function<T, R> mapper) {
+        return PageResponse.<R>builder()
+                .content(page.getContent().stream().map(mapper).collect(Collectors.toList()))
+                .totalElements(page.getTotalElements())
+                .totalPages(page.getTotalPages())
+                .pageNumber(page.getPageNumber())
+                .pageSize(page.getPageSize())
+                .build();
     }
 
     // ==========================================
@@ -184,18 +192,16 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SuggestionResponse> getSuggestions(SuggestionStatus status) {
+    public PageResponse<SuggestionResponse> getSuggestions(SuggestionStatus status, DomainPageable pageable) {
         SuggestionStatus effectiveStatus = status != null ? status : SuggestionStatus.PENDING;
         java.util.Map<Long, String[]> requesters = new java.util.HashMap<>();
-        return referenceValueSuggestionRepository.findByStatus(effectiveStatus).stream()
-                .map(s -> {
-                    SuggestionResponse response = mapToSuggestionResponse(s);
-                    String[] who = requesters.computeIfAbsent(s.getRequestedByUserId(), this::describeUser);
-                    response.setRequesterEmail(who[0]);
-                    response.setRequesterName(who[1]);
-                    return response;
-                })
-                .collect(Collectors.toList());
+        return toPageResponse(referenceValueSuggestionRepository.findByStatus(effectiveStatus, pageable), s -> {
+            SuggestionResponse response = mapToSuggestionResponse(s);
+            String[] who = requesters.computeIfAbsent(s.getRequestedByUserId(), this::describeUser);
+            response.setRequesterEmail(who[0]);
+            response.setRequesterName(who[1]);
+            return response;
+        });
     }
 
     /** [email, tên hiển thị] của người dùng, dùng để admin biết ai gửi đề xuất. */
@@ -462,10 +468,10 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status) {
+    public PageResponse<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status, DomainPageable pageable) {
         VerificationStatus effective = status != null ? status : VerificationStatus.PENDING;
-        return companyProfileRepository.findByVerificationStatus(effective).stream()
-                .map(profile -> CompanyProfileResponse.builder()
+        return toPageResponse(companyProfileRepository.findByVerificationStatus(effective, pageable),
+                profile -> CompanyProfileResponse.builder()
                         .id(profile.getId())
                         .userId(profile.getUserId())
                         .companyName(profile.getCompanyName())
@@ -478,8 +484,7 @@ public class AdminServiceImpl implements AdminService {
                         .isLiked(false)
                         .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(
                                 profile.getId(), java.time.LocalDateTime.now()))
-                        .build())
-                .collect(Collectors.toList());
+                        .build());
     }
 
     @Override

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Wallet, Clock, ChevronRight } from 'lucide-react';
 import Avatar from '../../common/Avatar';
 import { tx, locale } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 const WORK_TYPE_LABEL = {
   FULL_TIME: tx("Toàn thời gian"),
@@ -23,9 +24,7 @@ export default function JobCard({ job }) {
 
   let displayLogo = null;
   if (actualLogoUrl) {
-    displayLogo = actualLogoUrl.startsWith('http')
-      ? actualLogoUrl
-      : `http://localhost:8080${actualLogoUrl.startsWith('/') ? '' : '/'}${actualLogoUrl}`;
+    displayLogo = getFileUrl(actualLogoUrl);
   }
 
   return (

@@ -36,6 +36,24 @@ public class AdminController {
     private final AdminReportService adminReportService;
     private final AccessControlService accessControl;
 
+    private static final int MAX_PAGE_SIZE = 100;
+
+    /** Phân trang từ tham số query; trang âm về 0, cỡ trang giới hạn 1..100. */
+    private static DomainPageable pageable(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        return new DomainPageable() {
+            @Override
+            public int getPageNumber() { return safePage; }
+            @Override
+            public int getPageSize() { return safeSize; }
+            @Override
+            public org.springframework.data.domain.Pageable toSpringPageable() {
+                return org.springframework.data.domain.PageRequest.of(safePage, safeSize);
+            }
+        };
+    }
+
     /** Admin đang đăng nhập, ghi vào nhật ký hệ thống thay cho một id cố định. */
     private Long adminId(Principal principal) {
         return accessControl.requireUserId(principal.getName());
@@ -61,9 +79,11 @@ public class AdminController {
     // ==========================================
     @GetMapping("/jobs")
     @Operation(summary = "Danh sách tin tuyển dụng theo trạng thái (mặc định PENDING)")
-    public ApiResponse<List<AdminJobResponse>> getJobs(
-            @RequestParam(value = "status", required = false) JobStatus status) {
-        return ApiResponse.success(adminService.getJobsByStatus(status));
+    public ApiResponse<PageResponse<AdminJobResponse>> getJobs(
+            @RequestParam(value = "status", required = false) JobStatus status,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ApiResponse.success(adminService.getJobsByStatus(status, pageable(page, size)));
     }
 
     @PatchMapping("/jobs/{jobId}/moderate")
@@ -82,9 +102,11 @@ public class AdminController {
     // ==========================================
     @GetMapping("/companies")
     @Operation(summary = "Danh sách hồ sơ doanh nghiệp theo trạng thái xác minh (mặc định PENDING)")
-    public ApiResponse<List<CompanyProfileResponse>> getCompanies(
-            @RequestParam(value = "status", required = false) VerificationStatus status) {
-        return ApiResponse.success(adminService.getCompaniesByStatus(status));
+    public ApiResponse<PageResponse<CompanyProfileResponse>> getCompanies(
+            @RequestParam(value = "status", required = false) VerificationStatus status,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ApiResponse.success(adminService.getCompaniesByStatus(status, pageable(page, size)));
     }
 
     @PatchMapping("/companies/{companyId}/moderate")
@@ -107,18 +129,7 @@ public class AdminController {
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
 
-        DomainPageable pageable = new DomainPageable() {
-            @Override
-            public int getPageNumber() { return page; }
-            @Override
-            public int getPageSize() { return size; }
-            @Override
-            public org.springframework.data.domain.Pageable toSpringPageable() {
-                return org.springframework.data.domain.PageRequest.of(page, size);
-            }
-        };
-
-        return ApiResponse.success(adminService.getAllUsers(pageable));
+        return ApiResponse.success(adminService.getAllUsers(pageable(page, size)));
     }
 
     @PatchMapping("/users/{userId}/ban")
@@ -176,9 +187,11 @@ public class AdminController {
     // ==========================================
     @GetMapping("/suggestions")
     @Operation(summary = "Lấy danh sách đề xuất Skill/Language theo trạng thái (mặc định PENDING)")
-    public ApiResponse<List<SuggestionResponse>> getSuggestions(
-            @RequestParam(value = "status", required = false) SuggestionStatus status) {
-        return ApiResponse.success(adminService.getSuggestions(status));
+    public ApiResponse<PageResponse<SuggestionResponse>> getSuggestions(
+            @RequestParam(value = "status", required = false) SuggestionStatus status,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ApiResponse.success(adminService.getSuggestions(status, pageable(page, size)));
     }
 
     @PatchMapping("/suggestions/{suggestionId}/approve")

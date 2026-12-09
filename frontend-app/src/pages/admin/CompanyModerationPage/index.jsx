@@ -13,14 +13,18 @@ import adminService from "../../../features/admin/adminService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
+import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
 import { tx } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 const STATUS_TABS = [
   { value: "PENDING", label: tx("Chờ duyệt") },
   { value: "APPROVED", label: tx("Đã duyệt") },
   { value: "REJECTED", label: tx("Đã từ chối") },
 ];
+
+const PAGE_SIZE = 10;
 
 const EMPTY_TEXT = {
   PENDING: tx("Không có hồ sơ chờ duyệt"),
@@ -31,6 +35,8 @@ const EMPTY_TEXT = {
 export default function CompanyModerationPage() {
   const [statusFilter, setStatusFilter] = useState("PENDING");
   const [companies, setCompanies] = useState([]);
+  const [page, setPage] = useState(1); // bắt đầu từ 1 như Pagination
+  const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
 
@@ -43,14 +49,21 @@ export default function CompanyModerationPage() {
   const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
-    fetchCompanies(statusFilter);
-  }, [statusFilter]);
+    fetchCompanies(statusFilter, page);
+  }, [statusFilter, page]);
 
-  const fetchCompanies = async (status) => {
+  const fetchCompanies = async (status, pageNumber) => {
     setIsLoading(true);
     try {
-      const res = await adminService.getCompanies(status);
-      setCompanies(res.data || []);
+      const res = await adminService.getCompanies(status, pageNumber - 1, PAGE_SIZE);
+      const data = res.data || {};
+      // Trang hiện tại trống (vừa duyệt hết) thì lùi về trang trước
+      if ((data.content || []).length === 0 && pageNumber > 1) {
+        setPage(pageNumber - 1);
+        return;
+      }
+      setCompanies(data.content || []);
+      setTotalPages(data.totalPages || 0);
     } catch (error) {
       setStatusMsg({
         type: "error",
@@ -73,7 +86,7 @@ export default function CompanyModerationPage() {
         type: "success",
         message: tx("Đã duyệt hồ sơ doanh nghiệp thành công."),
       });
-      setCompanies(companies.filter((c) => c.id !== companyId));
+      fetchCompanies(statusFilter, page);
       setIsDetailModalOpen(false);
     } catch (err) {
       setStatusMsg({
@@ -107,7 +120,7 @@ export default function CompanyModerationPage() {
         type: "success",
         message: tx("Đã từ chối hồ sơ doanh nghiệp."),
       });
-      setCompanies(companies.filter((c) => c.id !== selectedCompany.id));
+      fetchCompanies(statusFilter, page);
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
@@ -127,7 +140,7 @@ export default function CompanyModerationPage() {
           <div className="w-10 h-10 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0">
             {row.logoUrl ? (
               <img
-                src={`http://localhost:8080${row.logoUrl}`}
+                src={getFileUrl(row.logoUrl)}
                 alt="Logo"
                 className="w-full h-full object-contain"
               />
@@ -210,7 +223,7 @@ export default function CompanyModerationPage() {
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
-            onClick={() => setStatusFilter(tab.value)}
+            onClick={() => { setStatusFilter(tab.value); setPage(1); }}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
             {tab.label}
@@ -233,6 +246,7 @@ export default function CompanyModerationPage() {
             </div>
           }
         />
+        <Pagination className="mb-4" currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
 
       {/* --- MODAL 1: XEM CHI TIẾT --- */}
@@ -248,7 +262,7 @@ export default function CompanyModerationPage() {
               <div className="w-20 h-20 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
                 {selectedCompany.logoUrl ? (
                   <img
-                    src={`http://localhost:8080${selectedCompany.logoUrl}`}
+                    src={getFileUrl(selectedCompany.logoUrl)}
                     alt="Logo"
                     className="w-full h-full object-contain p-1"
                   />

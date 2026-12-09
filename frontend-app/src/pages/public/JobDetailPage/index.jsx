@@ -23,6 +23,7 @@ import { PageLoader } from '../../../components/common/Spinner';
 import { MatchScoreCard } from '../../../components/shared/MatchScore';
 import CvAdvicePanel from '../../../components/shared/CvAdvicePanel';
 import { tx, locale } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 export default function JobDetailPage() {
   const { id } = useParams();
@@ -229,9 +230,7 @@ export default function JobDetailPage() {
 
   let displayLogo = null;
   if (actualLogoUrl) {
-    displayLogo = actualLogoUrl.startsWith('http')
-      ? actualLogoUrl
-      : `http://localhost:8080${actualLogoUrl.startsWith('/') ? '' : '/'}${actualLogoUrl}`;
+    displayLogo = getFileUrl(actualLogoUrl);
   }
 
   const WORK_TYPE_LABEL = {

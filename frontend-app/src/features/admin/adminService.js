@@ -43,8 +43,9 @@ const adminService = {
   },
 
   // Danh sách theo trạng thái (tab lịch sử): PENDING | APPROVED | REJECTED
-  getCompanies: async (status = 'PENDING') => {
-    const response = await axiosClient.get('/admin/companies', { params: { status } });
+  // Trả về trang: { content, totalPages, totalElements, pageNumber, pageSize }; page bắt đầu từ 0
+  getCompanies: async (status = 'PENDING', page = 0, size = 10) => {
+    const response = await axiosClient.get('/admin/companies', { params: { status, page, size } });
     return response.data;
   },
 
@@ -55,8 +56,8 @@ const adminService = {
   },
 
   // PENDING | ACTIVE | REJECTED | CLOSED
-  getJobs: async (status = 'PENDING') => {
-    const response = await axiosClient.get('/admin/jobs', { params: { status } });
+  getJobs: async (status = 'PENDING', page = 0, size = 10) => {
+    const response = await axiosClient.get('/admin/jobs', { params: { status, page, size } });
     return response.data;
   },
 
@@ -88,9 +89,9 @@ const adminService = {
   // ==========================================
 
   // status: 'PENDING' | 'APPROVED' | 'REJECTED' | undefined (undefined -> BE mặc định PENDING)
-  getSuggestions: async (status) => {
+  getSuggestions: async (status, page = 0, size = 10) => {
     const response = await axiosClient.get('/admin/suggestions', {
-      params: status ? { status } : {},
+      params: { ...(status ? { status } : {}), page, size },
     });
     return response.data;
   },

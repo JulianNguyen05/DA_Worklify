@@ -3,6 +3,7 @@ import adminService from "../../../features/admin/adminService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
+import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
 import { tx, locale } from "@/i18n";
 
@@ -12,6 +13,8 @@ const STATUS_TABS = [
   { value: "REJECTED", label: tx("Đã từ chối") },
   { value: "CLOSED", label: tx("Đã đóng") },
 ];
+
+const PAGE_SIZE = 10;
 
 const EMPTY_TEXT = {
   PENDING: tx("Không có tin tuyển dụng nào chờ duyệt."),
@@ -30,6 +33,8 @@ const WORK_TYPE_LABEL = {
 export default function JobModerationPage() {
   const [statusFilter, setStatusFilter] = useState("PENDING");
   const [jobs, setJobs] = useState([]);
+  const [page, setPage] = useState(1); // bắt đầu từ 1 như Pagination
+  const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
 
@@ -42,14 +47,21 @@ export default function JobModerationPage() {
   const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
-    fetchJobs(statusFilter);
-  }, [statusFilter]);
+    fetchJobs(statusFilter, page);
+  }, [statusFilter, page]);
 
-  const fetchJobs = async (status) => {
+  const fetchJobs = async (status, pageNumber) => {
     setIsLoading(true);
     try {
-      const res = await adminService.getJobs(status);
-      setJobs(res.data || []);
+      const res = await adminService.getJobs(status, pageNumber - 1, PAGE_SIZE);
+      const data = res.data || {};
+      // Trang hiện tại trống (vừa duyệt hết) thì lùi về trang trước
+      if ((data.content || []).length === 0 && pageNumber > 1) {
+        setPage(pageNumber - 1);
+        return;
+      }
+      setJobs(data.content || []);
+      setTotalPages(data.totalPages || 0);
     } catch (err) {
       setStatusMsg({
         type: "error",
@@ -72,7 +84,7 @@ export default function JobModerationPage() {
         type: "success",
         message: tx("Đã phê duyệt tin tuyển dụng."),
       });
-      setJobs(jobs.filter((j) => j.id !== jobId));
+      fetchJobs(statusFilter, page);
       setIsDetailModalOpen(false);
     } catch (err) {
       setStatusMsg({
@@ -96,7 +108,7 @@ export default function JobModerationPage() {
     try {
       await adminService.moderateJob(selectedJob.id, "REJECTED", rejectReason);
       setStatusMsg({ type: "success", message: tx("Đã từ chối tin tuyển dụng.") });
-      setJobs(jobs.filter((j) => j.id !== selectedJob.id));
+      fetchJobs(statusFilter, page);
       setIsRejectModalOpen(false);
       setIsDetailModalOpen(false);
     } catch (err) {
@@ -177,7 +189,7 @@ export default function JobModerationPage() {
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
-            onClick={() => setStatusFilter(tab.value)}
+            onClick={() => { setStatusFilter(tab.value); setPage(1); }}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-white"}`}
           >
             {tab.label}
@@ -191,6 +203,7 @@ export default function JobModerationPage() {
         isLoading={isLoading}
         emptyMessage={EMPTY_TEXT[statusFilter]}
       />
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
 
       {/* --- MODAL XEM CHI TIẾT TIN TUYỂN DỤNG --- */}
       <Modal

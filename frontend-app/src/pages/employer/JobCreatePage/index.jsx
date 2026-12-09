@@ -9,6 +9,7 @@ import RichTextEditor from '../../../components/common/RichTextEditor';
 import JobPreviewCard from '../../../components/shared/JobPreviewCard';
 import SalaryRangeFields, { toSalaryNumber, validateSalaryRange } from '../../../components/shared/SalaryRangeFields';
 import { tx } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 // Loại bỏ thẻ HTML để kiểm tra rỗng — dùng cho validate vì
 // RichTextEditor lưu HTML nên input required native không còn tác dụng
@@ -51,9 +52,7 @@ export default function JobCreatePage() {
             setCompanyId(profile.data.id);
 
             const rawLogo = profile.data.logoUrl || profile.data.logo_url;
-            const resolvedLogo = rawLogo
-              ? (rawLogo.startsWith('http') ? rawLogo : `http://localhost:8080${rawLogo.startsWith('/') ? '' : '/'}${rawLogo}`)
-              : '';
+            const resolvedLogo = getFileUrl(rawLogo) || '';
 
             setCompanyInfo({
               companyName: profile.data.companyName || profile.data.name || '',

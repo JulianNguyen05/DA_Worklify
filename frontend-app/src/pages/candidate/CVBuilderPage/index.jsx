@@ -30,6 +30,7 @@ import {
   CV_PAGE_HEIGHT_PX,
   applyCvPageBreaks,
 } from "../../../components/cv-builder/templates/cvTemplateCore";
+import { getFileUrl } from "@/utils/fileUrl";
 // Danh sách mẫu dùng chung toàn ứng dụng (thêm mẫu mới ở registry.js)
 import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 import { tx } from "@/i18n";
@@ -153,7 +154,7 @@ const CVBuilderPage = () => {
   const previewContentRefs = useRef([]);
   const [thumbnailPath, setThumbnailPath] = useState(null);
   const thumbnailUrl = thumbnailPath
-    ? `http://localhost:8080${thumbnailPath}?t=${Date.now()}`
+    ? `${getFileUrl(thumbnailPath)}?t=${Date.now()}`
     : null;
 
   useEffect(() => {

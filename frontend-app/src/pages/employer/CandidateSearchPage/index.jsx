@@ -25,6 +25,19 @@ export default function CandidateSearchPage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
 
+  const handleOpenCv = async (cvId) => {
+    try {
+      await employerService.openCvFile(cvId);
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        message: err.response?.status === 403
+          ? tx("Bạn chỉ xem được CV khi ứng viên đã ứng tuyển vào tin của công ty bạn. Hãy xem hồ sơ trực tuyến.")
+          : tx("Lỗi! Không thể tải được file CV từ máy chủ."),
+      });
+    }
+  };
+
   // Nạp ngẫu nhiên một vài ứng viên khi vừa vào trang
   useEffect(() => {
     handleSearch(null, { isInitialLoad: true });
@@ -300,12 +313,7 @@ export default function CandidateSearchPage() {
                   </button>
                   {candidate.cvId && (
                     <button
-                      onClick={() =>
-                        window.open(
-                          `http://localhost:8080/api/v1/files/cv/${candidate.cvId}`,
-                          "_blank",
-                        )
-                      }
+                      onClick={() => handleOpenCv(candidate.cvId)}
                       className="flex-1 bg-brand-600 text-white border-2 border-brand-600 hover:bg-brand-700 font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
                     >
                       <FileText className="w-4 h-4" /> {tx("Tải CV")}

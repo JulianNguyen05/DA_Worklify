@@ -1056,5 +1056,16 @@
   "Trình duyệt đã chặn cửa sổ in, hãy cho phép cửa sổ bật lên rồi thử lại.": "The browser blocked the print window. Allow pop-ups and try again.",
   "In / Lưu PDF": "Print / Save PDF",
   "Không có dữ liệu trong khoảng thời gian này.": "No data in this date range.",
-  "Đang xem trước {{shown}}/{{total}} dòng; file tải về có đầy đủ dữ liệu.": "Previewing {{shown}}/{{total}} rows; the downloaded file has all of them."
+  "Đang xem trước {{shown}}/{{total}} dòng; file tải về có đầy đủ dữ liệu.": "Previewing {{shown}}/{{total}} rows; the downloaded file has all of them.",
+  "Chỉ hỗ trợ CV dạng PDF.": "Only PDF CVs are supported.",
+  "File vượt quá {{mb}}MB.": "The file is larger than {{mb}}MB.",
+  "Đã tải CV lên. Bạn có thể chọn CV này khi ứng tuyển.": "CV uploaded. You can pick it when applying.",
+  "Tải CV lên thất bại.": "Couldn't upload the CV.",
+  "Đang tải lên...": "Uploading...",
+  "⬆ Tải CV có sẵn (PDF)": "⬆ Upload an existing CV (PDF)",
+  "CV đã tải lên": "Uploaded CVs",
+  "Chưa có CV tải lên. Bấm \"Tải CV có sẵn (PDF)\" để dùng file CV bạn đã có khi ứng tuyển.": "No uploaded CVs yet. Click \"Upload an existing CV (PDF)\" to apply with a CV file you already have.",
+  "Tải lên ngày {{date}}": "Uploaded {{date}}",
+  "Xem": "View",
+  "Bạn chỉ xem được CV khi ứng viên đã ứng tuyển vào tin của công ty bạn. Hãy xem hồ sơ trực tuyến.": "You can only open a CV once the candidate has applied to one of your jobs. View their online profile instead."
 }

@@ -19,6 +19,8 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
 
     List<JobPostingJpaEntity> findByStatus(JobStatus status);
 
+    Page<JobPostingJpaEntity> findByStatusOrderByCreatedAtDescIdDesc(JobStatus status, Pageable pageable);
+
     List<JobPostingJpaEntity> findBySalaryMinIsNullAndSalaryMaxIsNullAndSalaryRangeIsNotNull();
 
     /**

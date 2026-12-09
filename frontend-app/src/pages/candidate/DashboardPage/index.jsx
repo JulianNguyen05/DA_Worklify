@@ -172,7 +172,7 @@ const DashboardPage = () => {
               {data.topCompanies.map((company) => (
                 <li key={company.id}>
                   <Link to={`/companies/${company.id}`} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/80">
-                    <Avatar src={company.logoUrl ? `http://localhost:8080${company.logoUrl}` : null} name={company.companyName || "C"} square />
+                    <Avatar src={company.logoUrl ? getFileUrl(company.logoUrl) : null} name={company.companyName || "C"} square />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-brand-700">
                         {company.companyName || tx("Công ty chưa cập nhật tên")}

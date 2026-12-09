@@ -1,5 +1,7 @@
 package com.worklify.domain.referencedata.repository;
 
+import com.worklify.domain.common.DomainPage;
+import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
 import com.worklify.domain.referencedata.model.SuggestionStatus;
 
@@ -17,6 +19,9 @@ public interface ReferenceValueSuggestionRepository {
     Optional<ReferenceValueSuggestion> findById(Long id);
 
     List<ReferenceValueSuggestion> findByStatus(SuggestionStatus status);
+
+    /** Đề xuất theo trạng thái, mới nhất trước. */
+    DomainPage<ReferenceValueSuggestion> findByStatus(SuggestionStatus status, DomainPageable pageable);
 
     List<ReferenceValueSuggestion> findByType(String type);
 

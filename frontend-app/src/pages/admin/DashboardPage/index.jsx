@@ -45,11 +45,11 @@ export default function AdminDashboardPage() {
         setIsLoading(true);
         const [statsRes, jobsRes] = await Promise.all([
           adminService.getDashboardStats(),
-          adminService.getJobs('PENDING'),
+          adminService.getJobs('PENDING', 0, 5),
         ]);
 
         setStats(statsRes.data);
-        setPendingJobsList((jobsRes.data || []).slice(0, 5));
+        setPendingJobsList(jobsRes.data?.content || []);
       } catch (err) {
         setError(tx("Không thể kết nối đến máy chủ để tải dữ liệu."));
       } finally {

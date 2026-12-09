@@ -6,6 +6,7 @@ import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
 import { tx } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 export default function CompanyProfilePage() {
   const [userId, setUserId] = useState(null);
@@ -51,7 +52,7 @@ export default function CompanyProfilePage() {
         setRejectionReason(res.data.rejectionReason || null);
 
         if (res.data.logoUrl) {
-          const fullLogoUrl = `http://localhost:8080${res.data.logoUrl}`;
+          const fullLogoUrl = getFileUrl(res.data.logoUrl);
           setLogoPreview(fullLogoUrl);
           setOriginalLogo(fullLogoUrl);
         }

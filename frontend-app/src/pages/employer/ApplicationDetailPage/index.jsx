@@ -133,16 +133,7 @@ export default function ApplicationDetailPage() {
 
   const handleViewCV = async () => {
     try {
-      // Gọi service tải file
-      const blobData = await employerService.downloadCvFile(application.cvId);
-
-      // Tạo một URL tạm thời cho file PDF trên trình duyệt
-      const fileUrl = window.URL.createObjectURL(
-        new Blob([blobData], { type: "application/pdf" }),
-      );
-
-      // Mở sang một Tab mới để xem PDF
-      window.open(fileUrl, "_blank");
+      await employerService.openCvFile(application.cvId);
     } catch (error) {
       console.error(error);
       setStatusMsg({

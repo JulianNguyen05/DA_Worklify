@@ -8,6 +8,7 @@ import {
   Loader2,
   Building2,
 } from "lucide-react";
+import { getFileUrl } from "@/utils/fileUrl";
 
 // Import chính xác 2 file service của bạn
 import jobService from "../../../features/job/jobService";
@@ -115,7 +116,7 @@ export default function CompanyDetailPage() {
             <div className="w-32 h-32 bg-white rounded-2xl shadow-raised flex items-center justify-center border-4 border-white flex-shrink-0 overflow-hidden relative">
               {company.logoUrl ? (
                 <img
-                  src={`http://localhost:8080${company.logoUrl}`}
+                  src={getFileUrl(company.logoUrl)}
                   alt={company.companyName}
                   className="w-full h-full object-cover bg-white"
                   onError={(e) => {

@@ -1,5 +1,5 @@
 // src/pages/admin/SuggestionModerationPage/index.jsx
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Check, X } from "lucide-react";
 import Table from "../../../components/common/Table";
 import Badge from "../../../components/common/Badge";
@@ -54,6 +54,7 @@ const SuggestionModerationPage = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
   const [toast, setToast] = useState({
     show: false,
     message: "",
@@ -71,26 +72,26 @@ const SuggestionModerationPage = () => {
   const fetchSuggestions = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await adminService.getSuggestions(statusFilter);
-      setSuggestions(res?.data || []);
-      setCurrentPage(1);
+      const res = await adminService.getSuggestions(statusFilter, currentPage - 1, PAGE_SIZE);
+      const data = res?.data || {};
+      // Trang hiện tại trống (vừa duyệt hết) thì lùi về trang trước
+      if ((data.content || []).length === 0 && currentPage > 1) {
+        setCurrentPage(currentPage - 1);
+        return;
+      }
+      setSuggestions(data.content || []);
+      setTotalPages(data.totalPages || 0);
     } catch (error) {
       showToast("error", tx("Không tải được danh sách đề xuất."));
     } finally {
       setIsLoading(false);
     }
-  }, [statusFilter, showToast]);
+  }, [statusFilter, currentPage, showToast]);
 
   useEffect(() => {
     fetchSuggestions();
   }, [fetchSuggestions]);
 
-  const pagedData = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return suggestions.slice(start, start + PAGE_SIZE);
-  }, [suggestions, currentPage]);
-
-  const totalPages = Math.max(1, Math.ceil(suggestions.length / PAGE_SIZE));
 
   const handleApprove = async (suggestion) => {
     if (
@@ -250,7 +251,7 @@ const SuggestionModerationPage = () => {
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
-            onClick={() => setStatusFilter(tab.value)}
+            onClick={() => { setStatusFilter(tab.value); setCurrentPage(1); }}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${ statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50" }`}
           >
             {tab.label}
@@ -261,7 +262,7 @@ const SuggestionModerationPage = () => {
       <div className="card p-4">
         <Table
           columns={columns}
-          data={pagedData}
+          data={suggestions}
           isLoading={isLoading}
           emptyMessage={tx("Không có đề xuất nào ở trạng thái này.")}
         />

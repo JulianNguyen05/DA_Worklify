@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import UploadedCvList from "./UploadedCvList";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../components/common/Button";
 import Modal from "../../../components/common/Modal";
@@ -10,6 +11,7 @@ import mapImportedCvJson, {
   UnrecognizedCvJsonError,
 } from "../../../components/cv-builder/shared/mapExternalCvJson";
 import { tx, locale } from "@/i18n";
+import { getFileUrl } from "@/utils/fileUrl";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -450,11 +452,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const buildFileUrl = (path) => {
-  if (!path) return null;
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `http://localhost:8080${normalized}`;
-};
+const buildFileUrl = getFileUrl;
 
 const CvCard = ({ cv, onEdit, onDelete }) => {
   const thumbSrc = buildFileUrl(cv.thumbnailPath);
@@ -672,6 +670,33 @@ const CVManagerPage = () => {
   const [isFetching, setIsFetching] = useState(true);
   const [status, setStatus] = useState({ type: null, message: "" });
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const uploadInputRef = useRef(null);
+
+  const MAX_UPLOAD_MB = 10;
+  const handleUploadCv = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setStatus({ type: "error", message: tx("Chỉ hỗ trợ CV dạng PDF.") });
+      return;
+    }
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setStatus({ type: "error", message: tx("File vượt quá {{mb}}MB.", { mb: MAX_UPLOAD_MB }) });
+      return;
+    }
+    setIsUploading(true);
+    try {
+      await candidateService.uploadCv(userId, file);
+      setStatus({ type: "success", message: tx("Đã tải CV lên. Bạn có thể chọn CV này khi ứng tuyển.") });
+      await loadCvs();
+    } catch (err) {
+      setStatus({ type: "error", message: err.response?.data?.message || tx("Tải CV lên thất bại.") });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const loadCvs = async () => {
     if (!userId) return;
@@ -697,6 +722,7 @@ const CVManagerPage = () => {
   }, [status]);
 
   const generatedCvs = cvList.filter((cv) => cv.isGenerated);
+  const uploadedCvs = cvList.filter((cv) => !cv.isGenerated);
 
   const handleDelete = async (cvId) => {
     if (!window.confirm(tx("Xóa CV này? Thao tác không thể hoàn tác."))) return;
@@ -764,6 +790,20 @@ const CVManagerPage = () => {
               >
                 {tx("📥 Nhập từ PDF")}
               </button>
+              <button
+                className="wl-btn-ghost"
+                onClick={() => uploadInputRef.current?.click()}
+                disabled={isUploading}
+              >
+                {isUploading ? tx("Đang tải lên...") : tx("⬆ Tải CV có sẵn (PDF)")}
+              </button>
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={handleUploadCv}
+              />
               {!isFetching && generatedCvs.length > 0 && (
                 <span className="wl-btn-ghost" style={{ cursor: "default" }}>
                   📄 {generatedCvs.length} {tx("CV đang có")}
@@ -846,6 +886,17 @@ const CVManagerPage = () => {
               ))}
             </div>
           )}
+
+          <div className="wl-section-head" style={{ marginTop: 40 }}>
+            <h2 className="wl-section-title">
+              <span className="wl-section-title-dot" />
+              {tx("CV đã tải lên")}
+              {!isFetching && uploadedCvs.length > 0 && (
+                <span className="wl-count-badge">{uploadedCvs.length}</span>
+              )}
+            </h2>
+          </div>
+          {!isFetching && <UploadedCvList cvs={uploadedCvs} onDelete={handleDelete} />}
         </div>
       </div>
 

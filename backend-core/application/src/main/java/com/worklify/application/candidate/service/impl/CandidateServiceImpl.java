@@ -135,13 +135,46 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân trước khi tải CV lên."));
 
-        String savedRelativePath = fileStoragePort.storeFile(file, "cv", String.valueOf(userId));
-        String uploadedFilePath = "/uploads/" + savedRelativePath;
-        String extractedText = "Extracted text from " + file.getOriginalFilename();
+        requirePdf(file);
 
-        CvDocument cv = CvDocument.upload(profile.getId(), uploadedFilePath, file.getOriginalFilename(), extractedText);
+        // Tên file trên đĩa là UUID: không trùng/ghi đè giữa các lần tải, không đoán được đường dẫn /uploads/...
+        String savedRelativePath = fileStoragePort.storeFile(
+                file, "cv", String.valueOf(userId), java.util.UUID.randomUUID() + ".pdf");
+
+        // cv_data (JSON) chỉ dành cho CV tạo bằng trình tạo CV; CV tải lên chỉ có file PDF
+        CvDocument cv = CvDocument.upload(profile.getId(), "/uploads/" + savedRelativePath, displayFileName(file), null);
 
         return mapToCvResponse(cvDocumentRepository.save(cv));
+    }
+
+    private static final int MAX_FILE_NAME_LENGTH = 200;
+
+    /** Chỉ nhận PDF thật (kiểm tra chữ ký "%PDF-" ở đầu file, không tin đuôi file hay Content-Type). */
+    static void requirePdf(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng chọn file CV.");
+        }
+        byte[] header = new byte[5];
+        try (java.io.InputStream in = file.getInputStream()) {
+            if (in.readNBytes(header, 0, header.length) < header.length
+                    || !"%PDF-".equals(new String(header, java.nio.charset.StandardCharsets.US_ASCII))) {
+                throw new IllegalArgumentException("Chỉ hỗ trợ CV dạng PDF.");
+            }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Không đọc được file CV.", e);
+        }
+    }
+
+    /** Tên hiển thị: bỏ đường dẫn, giới hạn độ dài, luôn có đuôi .pdf. */
+    static String displayFileName(MultipartFile file) {
+        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        name = name.replaceAll(".*[/\\\\]", "").replaceAll("[\\p{Cntrl}]", "").trim();
+        if (name.isEmpty()) name = "CV.pdf";
+        if (!name.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) name += ".pdf";
+        if (name.length() > MAX_FILE_NAME_LENGTH) {
+            name = name.substring(0, MAX_FILE_NAME_LENGTH - 4) + ".pdf";
+        }
+        return name;
     }
 
     @Override

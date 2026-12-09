@@ -1,8 +1,11 @@
 package com.worklify.infrastructure.persistence.adapter;
 
+import com.worklify.domain.common.DomainPage;
+import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
 import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
+import com.worklify.infrastructure.persistence.adapter.util.PaginationMapper;
 import com.worklify.infrastructure.persistence.mapper.ReferenceDataEntityMapper;
 import com.worklify.infrastructure.persistence.repository.ReferenceValueSuggestionJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +37,13 @@ public class ReferenceValueSuggestionRepositoryAdapter implements ReferenceValue
         return jpaRepository.findByStatus(status).stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public DomainPage<ReferenceValueSuggestion> findByStatus(SuggestionStatus status, DomainPageable pageable) {
+        return PaginationMapper.toDomainPage(
+                jpaRepository.findByStatusOrderByCreatedAtDescIdDesc(status, PaginationMapper.toSpringPageable(pageable)),
+                mapper::toDomain);
     }
 
     @Override

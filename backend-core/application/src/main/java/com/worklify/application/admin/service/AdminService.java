@@ -23,9 +23,9 @@ public interface AdminService {
     DashboardStatsResponse getDashboardStats();
 
     void moderateJob(Long adminId, Long jobId, boolean approve, String reason);
-    List<AdminJobResponse> getJobsByStatus(JobStatus status);
+    PageResponse<AdminJobResponse> getJobsByStatus(JobStatus status, DomainPageable pageable);
 
-    List<SuggestionResponse> getSuggestions(SuggestionStatus status);
+    PageResponse<SuggestionResponse> getSuggestions(SuggestionStatus status, DomainPageable pageable);
     SuggestionResponse approveSuggestion(Long adminId, Long suggestionId);
     SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote);
 
@@ -40,6 +40,6 @@ public interface AdminService {
     void banUser(Long adminId, Long userId);
     void unbanUser(Long adminId, Long userId);
 
-    List<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status);
+    PageResponse<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status, DomainPageable pageable);
     void moderateCompany(Long adminId, Long companyId, boolean approve, String reason);
 }

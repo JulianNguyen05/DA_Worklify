@@ -125,7 +125,7 @@ export default function CompanyListPage() {
                   <div className="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 mb-5 overflow-hidden">
                     {company.logoUrl ? (
                        <img 
-                          src={`http://localhost:8080${company.logoUrl}`} 
+                          src={getFileUrl(company.logoUrl)} 
                           alt={company.companyName} 
                           className="w-full h-full object-cover bg-white" 
                           onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/150?text=Logo'; }}
@@ -174,3 +174,4 @@ export default function CompanyListPage() {
     </div>
   );
 }
+import { getFileUrl } from "@/utils/fileUrl";

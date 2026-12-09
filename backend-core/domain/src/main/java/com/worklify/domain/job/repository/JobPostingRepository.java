@@ -15,6 +15,9 @@ public interface JobPostingRepository {
     /** Tin ACTIVE, chưa hết hạn tại thời điểm now, khớp bộ lọc; mới nhất trước. */
     DomainPage<JobPosting> searchOpenJobs(JobSearchFilter filter, LocalDateTime now, DomainPageable pageable);
     List<JobPosting> findByStatus(JobStatus status);
+
+    /** Tin theo trạng thái, mới nhất trước (danh sách kiểm duyệt của admin). */
+    DomainPage<JobPosting> findByStatus(JobStatus status, DomainPageable pageable);
     long countByStatus(JobStatus status);
     /** Thời điểm đăng của các tin tạo từ `since` trở đi (dùng cho biểu đồ hoạt động ở dashboard admin). */
     List<LocalDateTime> findCreatedAtSince(LocalDateTime since);

@@ -97,6 +97,23 @@ const employerService = {
     return response.data;
   },
 
+  /**
+   * Mở file CV (PDF) ở tab mới. File cần token nên không mở thẳng URL được: tải về dạng blob rồi mở.
+   * Tab được mở ngay lúc bấm (tránh bị chặn popup), sau đó mới gán địa chỉ.
+   */
+  openCvFile: async (cvId) => {
+    const tab = window.open('', '_blank');
+    try {
+      const blob = await employerService.downloadCvFile(cvId);
+      const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      if (tab) tab.location.href = url; else window.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      if (tab) tab.close();
+      throw err;
+    }
+  },
+
   // --- Tìm kiếm ứng viên ---
   searchCandidates: async (keyword, page = 0, size = 10) => {
     // Gọi API tìm kiếm ứng viên. Nếu Backend chưa có API này, bạn cần tạo thêm ở BE.
