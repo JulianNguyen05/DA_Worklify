@@ -1068,5 +1068,6 @@
   "Tải lên ngày {{date}}": "Uploaded {{date}}",
   "Xem": "View",
   "Bạn chỉ xem được CV khi ứng viên đã ứng tuyển vào tin của công ty bạn. Hãy xem hồ sơ trực tuyến.": "You can only open a CV once the candidate has applied to one of your jobs. View their online profile instead.",
-  "Không mở được file PDF của CV.": "Could not open the CV PDF."
+  "Không mở được file PDF của CV.": "Could not open the CV PDF.",
+  "Chưa có doanh nghiệp nào.": "No companies yet."
 }

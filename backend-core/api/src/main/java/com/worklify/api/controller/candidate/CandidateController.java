@@ -138,7 +138,7 @@ public class CandidateController {
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "20") int size) {
 
-        DomainPageable pageable = new SearchPageable(page, size);
+        DomainPageable pageable = new SearchPageable(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         return ApiResponse.success(candidateService.searchCandidates(keyword, pageable));
     }
 

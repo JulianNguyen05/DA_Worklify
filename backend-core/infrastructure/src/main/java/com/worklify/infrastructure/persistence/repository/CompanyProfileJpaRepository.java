@@ -15,4 +15,11 @@ public interface CompanyProfileJpaRepository extends JpaRepository<CompanyProfil
     org.springframework.data.domain.Page<CompanyProfileJpaEntity> findByVerificationStatus(VerificationStatus status, org.springframework.data.domain.Pageable pageable);
     long countByVerificationStatus(VerificationStatus status);
     Optional<CompanyProfileJpaEntity> findFirstByUserId(Long userId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM CompanyProfileJpaEntity c WHERE c.verificationStatus = :status " +
+            "AND (:keyword IS NULL OR LOWER(c.companyName) LIKE LOWER(CONCAT('%', :keyword, '%'))) ORDER BY c.id DESC")
+    org.springframework.data.domain.Page<CompanyProfileJpaEntity> searchByStatus(
+            @org.springframework.data.repository.query.Param("status") VerificationStatus status,
+            @org.springframework.data.repository.query.Param("keyword") String keyword,
+            org.springframework.data.domain.Pageable pageable);
 }

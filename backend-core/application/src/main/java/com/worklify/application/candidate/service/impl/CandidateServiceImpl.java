@@ -11,6 +11,7 @@ import com.worklify.application.common.exception.CvPdfImportException;
 import com.worklify.application.common.exception.ReferenceValueSuggestionPendingException;
 import com.worklify.application.common.port.CvParsingPort;
 import com.worklify.application.common.port.FileStoragePort;
+import com.worklify.application.common.upload.UploadedFiles;
 import com.worklify.application.referencedata.ReferenceValueType;
 import com.worklify.application.referencedata.dto.ReferenceValueResponse;
 import com.worklify.application.referencedata.dto.SuggestionRequest;
@@ -125,10 +126,15 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
 
-        String savedRelativePath = fileStoragePort.storeFile(file, "avatars", String.valueOf(userId));
+        String extension = UploadedFiles.requireImage(file);
+        String oldAvatar = profile.getAvatarUrl();
+        String savedRelativePath = fileStoragePort.storeFile(
+                file, "avatars", String.valueOf(userId), UploadedFiles.randomName(extension));
         profile.updateAvatar("/uploads/" + savedRelativePath);
 
-        return mapToProfileResponse(candidateProfileRepository.save(profile));
+        CandidateProfileResponse response = mapToProfileResponse(candidateProfileRepository.save(profile));
+        UploadedFiles.deleteAfterCommit(fileStoragePort, oldAvatar);
+        return response;
     }
 
     @Override
@@ -248,37 +254,8 @@ public class CandidateServiceImpl implements CandidateService {
                     + " đơn ứng tuyển chưa có kết quả. Hãy rút đơn hoặc chờ nhà tuyển dụng xử lý rồi xoá.");
         }
 
-        List<String> files = java.util.stream.Stream.of(cv.getFilePath(), cv.getDigitalPdfPath(), cv.getThumbnailPath())
-                .filter(path -> path != null && path.startsWith("/uploads/"))
-                .map(path -> path.substring("/uploads/".length()))
-                .toList();
         cvDocumentRepository.deleteById(cvId);
-        deleteFilesAfterCommit(files);
-    }
-
-    /** Xoá file sau khi transaction commit, để không mất file nếu xoá bản ghi bị rollback. Lỗi xoá file chỉ ghi log. */
-    private void deleteFilesAfterCommit(List<String> relativePaths) {
-        if (relativePaths.isEmpty()) {
-            return;
-        }
-        Runnable task = () -> relativePaths.forEach(path -> {
-            try {
-                fileStoragePort.deleteFile(path);
-            } catch (RuntimeException e) {
-                log.warn("Không xoá được file CV {}: {}", path, e.getMessage());
-            }
-        });
-        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
-            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
-                    new org.springframework.transaction.support.TransactionSynchronization() {
-                        @Override
-                        public void afterCommit() {
-                            task.run();
-                        }
-                    });
-        } else {
-            task.run();
-        }
+        UploadedFiles.deleteAfterCommit(fileStoragePort, cv.getFilePath(), cv.getDigitalPdfPath(), cv.getThumbnailPath());
     }
 
     @Override
@@ -604,9 +581,13 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
         }
 
-        String customFileName = cvId + ".jpg";
+        String customFileName = cvId + "." + UploadedFiles.requireImage(file);
+        String oldThumbnail = cv.getThumbnailPath();
 
         String savedRelativePath = fileStoragePort.storeFile(file, "cv_thumbnails", String.valueOf(userId), customFileName);
+        if (oldThumbnail != null && !oldThumbnail.equals("/uploads/" + savedRelativePath)) {
+            UploadedFiles.deleteAfterCommit(fileStoragePort, oldThumbnail);
+        }
         String thumbnailPath = "/uploads/" + savedRelativePath;
 
         cv.updateThumbnail(thumbnailPath);

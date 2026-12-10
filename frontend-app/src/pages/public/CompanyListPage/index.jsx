@@ -4,34 +4,44 @@ import { Heart, Building2, MapPin, Loader2 } from 'lucide-react';
 import Input from '../../../components/common/Input';
 import employerService from '../../../features/employer/employerService';
 import authService from '../../../features/auth/authService';
-import { tx } from "@/i18n"; // BỔ SUNG: Import authService
+import Pagination from '../../../components/common/Pagination';
+import { tx } from "@/i18n";
+
+const PAGE_SIZE = 12;
 
 export default function CompanyListPage() {
   const [keyword, setKeyword] = useState('');
+  const [query, setQuery] = useState(''); // từ khoá đã gửi lên server (trễ 300ms sau khi gõ)
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
   const [companies, setCompanies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const t = setTimeout(() => { setQuery(keyword.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
+  }, [keyword]);
+
+  // Tìm và phân trang ở server (trước đây chỉ tải 50 công ty đầu rồi lọc trên trình duyệt).
+  // Trạng thái "đã thích" do backend tính theo người đang đăng nhập (token), không gửi userId.
+  useEffect(() => {
+    let cancelled = false;
     const fetchCompanies = async () => {
       setIsLoading(true);
       try {
-        // Lấy thông tin người dùng đang đăng nhập
-        const currentUser = authService.getCurrentUser();
-        const currentUserId = currentUser ? currentUser.userId : null;
-
-        // Bổ sung currentUserId vào hàm
-        const res = await employerService.getAllCompanies(0, 50, currentUserId);
-        
-        const data = res.data?.items || res.data?.content || res.data || [];
-        setCompanies(data);
+        const res = await employerService.getAllCompanies(page - 1, PAGE_SIZE, query);
+        if (cancelled) return;
+        setCompanies(res.data?.content || []);
+        setTotalPages(res.data?.totalPages || 0);
       } catch (error) {
         console.error("Lỗi tải danh sách công ty", error);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
     fetchCompanies();
-  }, []);
+    return () => { cancelled = true; };
+  }, [page, query]);
 
   // Xử lý sự kiện Like
   const handleLike = async (e, companyId) => {
@@ -62,17 +72,13 @@ export default function CompanyListPage() {
 
     try {
       // 4. ĐÃ SỬA: Gọi API thực tế lên Backend, truyền thêm tham số currentUser.userId
-      await employerService.likeCompany(companyId, currentUser.userId);
+      await employerService.likeCompany(companyId);
     } catch (error) {
       console.error("Lỗi khi like công ty:", error);
       // Nếu API lỗi, bạn có thể rollback state ở đây
     }
   };
 
-  // Lọc local theo từ khóa
-  const filteredCompanies = companies.filter(c => 
-    c.companyName?.toLowerCase().includes(keyword.toLowerCase())
-  );
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
@@ -101,7 +107,7 @@ export default function CompanyListPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredCompanies.map(company => (
+            {companies.map(company => (
               <Link 
                 key={company.id} 
                 to={`/companies/${company.id}`} 
@@ -163,12 +169,18 @@ export default function CompanyListPage() {
               </Link>
             ))}
 
-            {filteredCompanies.length === 0 && (
+            {companies.length === 0 && (
               <div className="col-span-full py-16 text-center text-slate-500">
-                {tx("Không tìm thấy doanh nghiệp nào phù hợp với từ khóa \"")}{keyword}".
+                {query
+                  ? <>{tx("Không tìm thấy doanh nghiệp nào phù hợp với từ khóa \"")}{query}".</>
+                  : tx("Chưa có doanh nghiệp nào.")}
               </div>
             )}
           </div>
+        )}
+
+        {!isLoading && totalPages > 1 && (
+          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} className="justify-center" />
         )}
       </div>
     </div>

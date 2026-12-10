@@ -71,8 +71,12 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     }
 
     @Override
-    public Page<CompanyProfile> findAll(Pageable pageable) {
-        return null;
+    public DomainPage<CompanyProfile> searchByStatus(VerificationStatus status, String keyword, DomainPageable pageable) {
+        String k = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        return PaginationMapper.toDomainPage(
+                jpaRepository.searchByStatus(status, k, PaginationMapper.toSpringPageable(pageable)),
+                mapper::toDomain
+        );
     }
 
     @Override

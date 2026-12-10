@@ -68,19 +68,18 @@ const employerService = {
   },
 
   // File: frontend-app/src/features/employer/employerService.js
-  getAllCompanies: async (page = 0, size = 5, userId = null) => {
-    let url = `/employers?page=${page}&size=${size}`;
-    if (userId) {
-      url += `&userId=${userId}`; // Truyền userId lên BE nếu có đăng nhập
-    }
-    const response = await axiosClient.get(url);
+  // Công ty đã duyệt, lọc theo tên; "đã thích" tính theo người đăng nhập (token)
+  getAllCompanies: async (page = 0, size = 5, keyword = '') => {
+    const response = await axiosClient.get('/employers', {
+      params: { page, size, ...(keyword ? { keyword } : {}) },
+    });
     return response.data;
   },
 
   // API Like công ty
-  likeCompany: async (companyId, userId) => {
-    // Truyền userId lên BE thông qua query string (?userId=...)
-    const response = await axiosClient.post(`/employers/${companyId}/like?userId=${userId}`);
+  // Thích / bỏ thích công ty (người đang đăng nhập)
+  likeCompany: async (companyId) => {
+    const response = await axiosClient.post(`/employers/${companyId}/like`);
     return response.data;
   },
 

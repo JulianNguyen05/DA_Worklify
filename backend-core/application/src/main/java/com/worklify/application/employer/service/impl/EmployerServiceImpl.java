@@ -5,7 +5,9 @@
 package com.worklify.application.employer.service.impl;
 
 import com.worklify.application.common.dto.PageResponse;
+import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.worklify.application.common.port.FileStoragePort;
+import com.worklify.application.common.upload.UploadedFiles;
 import com.worklify.application.employer.dto.CompanyProfileRequest;
 import com.worklify.application.employer.dto.CompanyProfileResponse;
 import com.worklify.application.employer.service.EmployerService;
@@ -78,18 +80,23 @@ public class EmployerServiceImpl implements EmployerService {
         CompanyProfile profile = companyProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Vui lòng tạo thông tin doanh nghiệp trước khi tải logo."));
 
-        String savedPath = fileStoragePort.storeFile(file, "companies/logos", "logo_owner_" + userId);
+        String extension = UploadedFiles.requireImage(file);
+        String oldLogo = profile.getLogoUrl();
+        String savedPath = fileStoragePort.storeFile(
+                file, "companies/logos", String.valueOf(userId), UploadedFiles.randomName(extension));
         profile.updateLogo("/uploads/" + savedPath);
 
-        return mapToResponse(companyProfileRepository.save(profile), null);
+        CompanyProfileResponse response = mapToResponse(companyProfileRepository.save(profile), null);
+        UploadedFiles.deleteAfterCommit(fileStoragePort, oldLogo);
+        return response;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<CompanyProfileResponse> getAllProfiles(DomainPageable pageable, Long currentUserId) {
+    public PageResponse<CompanyProfileResponse> getAllProfiles(String keyword, DomainPageable pageable, Long currentUserId) {
         // Dùng DomainPage — không import Spring Page ở tầng Application
         // Danh sách công khai chỉ gồm công ty đã được admin duyệt
-        DomainPage<CompanyProfile> page = companyProfileRepository.findByVerificationStatus(VerificationStatus.APPROVED, pageable);
+        DomainPage<CompanyProfile> page = companyProfileRepository.searchByStatus(VerificationStatus.APPROVED, keyword, pageable);
 
         return PageResponse.<CompanyProfileResponse>builder()
                 .content(page.getContent().stream()
@@ -137,12 +144,11 @@ public class EmployerServiceImpl implements EmployerService {
 
     @Override
     @Transactional(readOnly = true)
-    public CompanyProfileResponse getProfileById(Long companyId) {
-        CompanyProfileResponse response = mapToResponse(
-                companyProfileRepository.findById(companyId)
-                        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin doanh nghiệp.")),
-                null
-        );
+    public CompanyProfileResponse getProfileById(Long companyId, boolean includeUnapproved) {
+        CompanyProfile profile = companyProfileRepository.findById(companyId)
+                .filter(p -> includeUnapproved || p.isApproved())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp."));
+        CompanyProfileResponse response = mapToResponse(profile, null);
         // Trang công khai: lý do từ chối chỉ dành cho chủ doanh nghiệp
         response.setRejectionReason(null);
         return response;

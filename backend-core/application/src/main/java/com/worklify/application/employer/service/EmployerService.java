@@ -10,7 +10,9 @@ public interface EmployerService {
     CompanyProfileResponse updateProfile(Long userId, CompanyProfileRequest request);
     CompanyProfileResponse getProfileByUserId(Long userId);
     CompanyProfileResponse uploadLogo(Long userId, MultipartFile file);
-    PageResponse<CompanyProfileResponse> getAllProfiles(DomainPageable pageable, Long currentUserId);
+    /** Công ty đã duyệt, lọc theo tên (keyword có thể null); currentUserId = null khi chưa đăng nhập. */
+    PageResponse<CompanyProfileResponse> getAllProfiles(String keyword, DomainPageable pageable, Long currentUserId);
     void toggleLikeCompany(Long currentUserId, Long companyId);
-    CompanyProfileResponse getProfileById(Long companyId);
+    /** Trang công khai; công ty chưa được duyệt chỉ chủ doanh nghiệp/admin xem được (includeUnapproved = true), người khác nhận 404. */
+    CompanyProfileResponse getProfileById(Long companyId, boolean includeUnapproved);
 }

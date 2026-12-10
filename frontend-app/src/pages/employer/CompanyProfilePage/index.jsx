@@ -230,7 +230,7 @@ export default function CompanyProfilePage() {
                   {/* Lớp overlay khi hover vào ảnh để chọn file */}
                   <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                     <Camera className="w-6 h-6 text-white" />
-                    <input type="file" accept="image/png, image/jpeg, image/jpg" onChange={handleFileChange} className="hidden" />
+                    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={handleFileChange} className="hidden" />
                   </label>
                 </div>
                 <div className="text-sm text-slate-500">

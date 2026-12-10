@@ -57,7 +57,7 @@ const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = fals
         )}
       </div>
 
-      <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+      <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={handleFileChange} className="hidden" />
     </div>
   );
 };
