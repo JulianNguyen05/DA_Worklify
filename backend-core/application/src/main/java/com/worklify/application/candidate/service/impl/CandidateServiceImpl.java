@@ -8,7 +8,6 @@ import com.worklify.application.candidate.service.CandidateService;
 import com.worklify.application.candidate.service.CvDigitalPdfExportRunner;
 import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.common.exception.CvPdfImportException;
-import com.worklify.application.common.exception.ReferenceValueSuggestionPendingException;
 import com.worklify.application.common.port.CvParsingPort;
 import com.worklify.application.common.port.FileStoragePort;
 import com.worklify.application.common.upload.UploadedFiles;
@@ -21,6 +20,7 @@ import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.referencedata.model.ReferenceValue;
 import com.worklify.domain.referencedata.model.ReferenceValueSuggestion;
+import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.model.SuggestionType;
 import com.worklify.domain.referencedata.repository.ReferenceValueRepository;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
@@ -81,12 +81,10 @@ public class CandidateServiceImpl implements CandidateService {
 
         CandidateProfile saved = candidateProfileRepository.save(profile);
 
-        // Đồng bộ kỹ năng từ chuỗi phân cách dấu phẩy (nếu có) — gom lại skill nào bị bỏ qua để báo cho candidate
-        List<String> skippedSkills = syncSkillsFromCsv(saved.getId(), request.getSkills());
+        // Thêm kỹ năng từ chuỗi phân cách dấu phẩy (nếu có), giữ nguyên kỹ năng đã có
+        addSkillsFromCsv(userId, saved.getId(), request.getSkills());
 
-        CandidateProfileResponse response = mapToProfileResponse(saved);
-        response.setSkippedSkillSuggestions(skippedSkills);
-        return response;
+        return mapToProfileResponse(saved);
     }
 
     @Override
@@ -279,20 +277,9 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
 
-        ReferenceValue skill = referenceValueRepository
-                .findByTypeAndNameIgnoreCase(ReferenceValueType.SKILL, request.getSkillName())
-                .orElseGet(() -> {
-                    referenceValueSuggestionRepository.save(
-                            ReferenceValueSuggestion.createNew(ReferenceValueType.SKILL, request.getSkillName(), userId)
-                    );
-                    return null;
-                });
-
-        if (skill == null) {
-            throw new ReferenceValueSuggestionPendingException(
-                    "Kỹ năng '" + request.getSkillName() + "' chưa có trong hệ thống. " +
-                            "Đã gửi đề xuất bổ sung, vui lòng chờ admin duyệt."
-            );
+        ReferenceValue skill = resolveOrAddSkill(userId, request.getSkillName());
+        if (candidateSkillRepository.findByCandidateIdAndSkillId(profile.getId(), skill.getId()).isPresent()) {
+            throw new IllegalStateException("Kỹ năng '" + skill.getName() + "' đã có trong hồ sơ.");
         }
 
         CandidateSkill cs = CandidateSkill.builder()
@@ -314,26 +301,14 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
 
-        ReferenceValue targetSkill = referenceValueRepository
-                .findByTypeAndNameIgnoreCase(ReferenceValueType.SKILL, request.getSkillName())
-                .orElseGet(() -> {
-                    referenceValueSuggestionRepository.save(
-                            ReferenceValueSuggestion.createNew(ReferenceValueType.SKILL, request.getSkillName(), userId)
-                    );
-                    return null;
-                });
-
-        if (targetSkill == null) {
-            throw new ReferenceValueSuggestionPendingException(
-                    "Kỹ năng '" + request.getSkillName() + "' chưa có trong hệ thống. " +
-                            "Đã gửi đề xuất bổ sung, vui lòng chờ admin duyệt."
-            );
-        }
-
         CandidateSkill oldCs = candidateSkillRepository.findByCandidateIdAndSkillId(profile.getId(), skillId)
                 .orElseThrow(() -> new IllegalArgumentException("Kỹ năng này chưa được thêm vào hồ sơ."));
+        ReferenceValue targetSkill = resolveOrAddSkill(userId, request.getSkillName());
 
         if (!oldCs.getSkillId().equals(targetSkill.getId())) {
+            if (candidateSkillRepository.findByCandidateIdAndSkillId(profile.getId(), targetSkill.getId()).isPresent()) {
+                throw new IllegalStateException("Kỹ năng '" + targetSkill.getName() + "' đã có trong hồ sơ.");
+            }
             candidateSkillRepository.deleteByCandidateIdAndSkillId(profile.getId(), skillId);
         }
 
@@ -436,34 +411,48 @@ public class CandidateServiceImpl implements CandidateService {
     // PRIVATE HELPERS
     // ====================================================
 
-    private List<String> syncSkillsFromCsv(Long candidateId, String csvSkills) {
-        List<String> skipped = new ArrayList<>();
-        if (csvSkills == null || csvSkills.trim().isEmpty()) return skipped;
+    /** Thêm các kỹ năng trong chuỗi "a, b, c" vào hồ sơ; kỹ năng đã có thì bỏ qua, không xoá kỹ năng cũ. */
+    private void addSkillsFromCsv(Long userId, Long candidateId, String csvSkills) {
+        if (csvSkills == null || csvSkills.isBlank()) return;
 
-        candidateSkillRepository.deleteByCandidateId(candidateId);
-
+        int order = nextSkillDisplayOrder(candidateId);
         for (String skillName : csvSkills.split(",")) {
-            String trimmed = skillName.trim();
-            if (trimmed.isEmpty()) continue;
+            if (skillName.isBlank()) continue;
+            ReferenceValue skill = resolveOrAddSkill(userId, skillName);
+            if (candidateSkillRepository.findByCandidateIdAndSkillId(candidateId, skill.getId()).isPresent()) continue;
 
-            Optional<ReferenceValue> skill = referenceValueRepository
-                    .findByTypeAndNameIgnoreCase(ReferenceValueType.SKILL, trimmed);
-
-            if (skill.isEmpty()) {
-                // Không tự tạo — chỉ đề xuất, admin duyệt sau. Không gán vào candidate_skills.
-                referenceValueSuggestionRepository.save(
-                        ReferenceValueSuggestion.createNew(ReferenceValueType.SKILL, trimmed, candidateId)
-                );
-                log.info("Skill '{}' chưa tồn tại, đã tạo suggestion PENDING, bỏ qua gán cho candidateId={}",
-                        trimmed, candidateId);
-                skipped.add(trimmed);
-                continue;
-            }
-
-            candidateSkillRepository.save(new CandidateSkill(candidateId, skill.get().getId()));
+            CandidateSkill cs = new CandidateSkill(candidateId, skill.getId());
+            cs.reorder(order++);
+            candidateSkillRepository.save(cs);
         }
-        return skipped;
     }
+
+    /**
+     * Tìm kỹ năng trong danh mục theo tên (không phân biệt hoa thường). Chưa có thì thêm ngay
+     * để ứng viên dùng được, đồng thời ghi một đề xuất PENDING để admin hậu kiểm
+     * (giữ, hoặc gộp vào kỹ năng có sẵn / xoá khi từ chối).
+     */
+    private ReferenceValue resolveOrAddSkill(Long userId, String rawName) {
+        String name = rawName == null ? "" : rawName.trim().replaceAll("\\s+", " ");
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Tên kỹ năng không được để trống.");
+        }
+        if (name.length() > MAX_SKILL_NAME_LENGTH) {
+            throw new IllegalArgumentException("Tên kỹ năng tối đa " + MAX_SKILL_NAME_LENGTH + " ký tự.");
+        }
+        return referenceValueRepository.findByTypeAndNameIgnoreCase(ReferenceValueType.SKILL, name)
+                .orElseGet(() -> {
+                    ReferenceValue created = referenceValueRepository.save(
+                            ReferenceValue.create(ReferenceValueType.SKILL, name));
+                    referenceValueSuggestionRepository.save(ReferenceValueSuggestion.recordAddedByCandidate(
+                            ReferenceValueType.SKILL, created.getName(), userId, created.getId()));
+                    log.info("Ứng viên userId={} thêm kỹ năng mới '{}' (id={}), chờ admin hậu kiểm",
+                            userId, created.getName(), created.getId());
+                    return created;
+                });
+    }
+
+    private static final int MAX_SKILL_NAME_LENGTH = 60;
 
     // [SỬA] Cập nhật thêm các field mới vào response
     private CandidateProfileResponse mapToProfileResponse(CandidateProfile profile) {
@@ -1129,13 +1118,15 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public SuggestionResponse suggestReferenceValue(Long userId, SuggestionRequest request) {
-        SuggestionType requestType = parseRequestType(request.getRequestType());
-
-        return switch (requestType) {
-            case CREATE -> handleCreateSuggestion(userId, request);
-            case EDIT -> handleEditSuggestion(userId, request);
-            case DELETE -> handleDeleteSuggestion(userId, request);
-        };
+        // Ứng viên chỉ còn đề xuất THÊM ngôn ngữ. Kỹ năng mới được thêm thẳng vào hồ sơ (admin hậu kiểm),
+        // còn sửa/xoá giá trị dùng chung do admin làm trực tiếp ở trang danh mục.
+        if (parseRequestType(request.getRequestType()) != SuggestionType.CREATE) {
+            throw new IllegalArgumentException("Chỉ có thể đề xuất thêm giá trị mới.");
+        }
+        if (!ReferenceValueType.LANGUAGE.equalsIgnoreCase(request.getType())) {
+            throw new IllegalArgumentException("Kỹ năng mới được thêm trực tiếp trong hồ sơ, không cần gửi đề xuất.");
+        }
+        return handleCreateSuggestion(userId, request);
     }
 
     @Override
@@ -1152,36 +1143,17 @@ public class CandidateServiceImpl implements CandidateService {
         if (existing.isPresent()) {
             throw new IllegalArgumentException("'" + request.getName() + "' đã tồn tại trong hệ thống, không cần đề xuất.");
         }
+        boolean alreadyPending = referenceValueSuggestionRepository.findByRequestedByUserId(userId).stream()
+                .anyMatch(s -> s.getStatus() == SuggestionStatus.PENDING
+                        && s.getType().equalsIgnoreCase(request.getType())
+                        && s.getName().equalsIgnoreCase(request.getName().trim()));
+        if (alreadyPending) {
+            throw new IllegalStateException("Bạn đã gửi đề xuất '" + request.getName().trim() + "', đang chờ admin duyệt.");
+        }
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.save(
                 ReferenceValueSuggestion.createNew(request.getType(), request.getName(), userId)
         );
         return mapToSuggestionResponse(suggestion);
-    }
-
-    private SuggestionResponse handleEditSuggestion(Long userId, SuggestionRequest request) {
-        requireTargetId(request);
-        ReferenceValue target = referenceValueRepository.findById(request.getTargetReferenceValueId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giá trị cần sửa."));
-        ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.save(
-                ReferenceValueSuggestion.createEdit(target.getType(), request.getName(), userId, target.getId())
-        );
-        return mapToSuggestionResponse(suggestion);
-    }
-
-    private SuggestionResponse handleDeleteSuggestion(Long userId, SuggestionRequest request) {
-        requireTargetId(request);
-        ReferenceValue target = referenceValueRepository.findById(request.getTargetReferenceValueId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giá trị cần xóa."));
-        ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.save(
-                ReferenceValueSuggestion.createDelete(target.getType(), target.getName(), userId, target.getId())
-        );
-        return mapToSuggestionResponse(suggestion);
-    }
-
-    private void requireTargetId(SuggestionRequest request) {
-        if (request.getTargetReferenceValueId() == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được để trống với yêu cầu EDIT/DELETE.");
-        }
     }
 
     private SuggestionType parseRequestType(String raw) {

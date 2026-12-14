@@ -6,6 +6,7 @@ import com.worklify.application.employer.dto.CompanyProfileResponse;
 import com.worklify.application.referencedata.ReferenceValueType;
 import com.worklify.domain.auth.model.Role;
 import com.worklify.domain.auth.model.User;
+import com.worklify.domain.candidate.model.CandidateSkill;
 import com.worklify.domain.candidate.repository.CandidateProfileRepository;
 import com.worklify.domain.candidate.repository.CandidateSkillRepository;
 import com.worklify.domain.candidate.repository.LanguageRepository;
@@ -222,7 +223,8 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
         switch (suggestion.getRequestType()) {
-            case CREATE -> applyCreate(suggestion);
+            // Kỹ năng ứng viên đã tự thêm: giá trị đã có trong danh mục (có thể admin đã đổi tên), duyệt = giữ lại
+            case CREATE -> { if (!suggestion.alreadyInCatalog()) applyCreate(suggestion); }
             case EDIT -> applyEdit(suggestion);
             case DELETE -> applyDelete(suggestion);
         }
@@ -355,19 +357,66 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote) {
+    public SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote, Long replaceWithId) {
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
         suggestion.reject(adminId, reviewNote);
+        String outcome = suggestion.alreadyInCatalog()
+                ? retractAddedValue(suggestion.getTargetReferenceValueId(), replaceWithId)
+                : "";
         ReferenceValueSuggestion saved = referenceValueSuggestionRepository.save(suggestion);
 
         systemLogRepository.save(SystemLog.record(
                 adminId, "REJECT_SUGGESTION",
-                "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote
+                "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote + outcome
         ));
 
         return mapToSuggestionResponse(saved);
+    }
+
+    /**
+     * Hậu kiểm: gỡ một kỹ năng ứng viên đã tự thêm. Hồ sơ đang dùng được chuyển sang kỹ năng
+     * replaceWithId (giữ trình độ/vị trí; hồ sơ đã có sẵn kỹ năng đó thì chỉ bỏ dòng cũ),
+     * hoặc bị gỡ kỹ năng nếu không chọn kỹ năng thay thế. Sau đó xoá giá trị khỏi danh mục.
+     */
+    private String retractAddedValue(Long valueId, Long replaceWithId) {
+        Optional<ReferenceValue> found = referenceValueRepository.findById(valueId);
+        if (found.isEmpty()) return " (giá trị đã bị xoá trước đó)";
+        ReferenceValue value = found.get();
+        if (!ReferenceValueType.SKILL.equals(value.getType())) {
+            throw new IllegalStateException("Chỉ kỹ năng mới có thể gộp/gỡ khi từ chối.");
+        }
+
+        ReferenceValue replacement = null;
+        if (replaceWithId != null) {
+            replacement = referenceValueRepository.findById(replaceWithId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy kỹ năng thay thế."));
+            if (replacement.getId().equals(value.getId()) || !value.getType().equals(replacement.getType())) {
+                throw new IllegalArgumentException("Kỹ năng thay thế phải là một kỹ năng khác trong danh mục.");
+            }
+        }
+
+        List<CandidateSkill> users = candidateSkillRepository.findBySkillId(value.getId());
+        for (CandidateSkill cs : users) {
+            candidateSkillRepository.deleteByCandidateIdAndSkillId(cs.getCandidateId(), value.getId());
+            if (replacement != null
+                    && candidateSkillRepository.findByCandidateIdAndSkillId(cs.getCandidateId(), replacement.getId()).isEmpty()) {
+                candidateSkillRepository.save(CandidateSkill.builder()
+                        .candidateId(cs.getCandidateId())
+                        .skillId(replacement.getId())
+                        .level(cs.getLevel())
+                        .note(cs.getNote())
+                        .yearsOfEx(cs.getYearsOfEx())
+                        .displayOrder(cs.getDisplayOrder())
+                        .build());
+            }
+        }
+        referenceValueRepository.deleteById(value.getId());
+
+        return replacement != null
+                ? ". Gộp '" + value.getName() + "' vào '" + replacement.getName() + "' (" + users.size() + " hồ sơ)"
+                : ". Gỡ '" + value.getName() + "' khỏi " + users.size() + " hồ sơ";
     }
 
     private SuggestionResponse mapToSuggestionResponse(ReferenceValueSuggestion s) {

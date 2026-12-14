@@ -195,20 +195,21 @@ public class AdminController {
     }
 
     @PatchMapping("/suggestions/{suggestionId}/approve")
-    @Operation(summary = "Duyệt đề xuất — áp dụng thêm/sửa/xóa vào danh mục")
+    @Operation(summary = "Duyệt đề xuất — áp dụng vào danh mục (kỹ năng ứng viên đã tự thêm thì chỉ xác nhận giữ lại)")
     public ApiResponse<SuggestionResponse> approveSuggestion(
             @PathVariable("suggestionId") Long suggestionId, Principal principal) {
         return ApiResponse.success(adminService.approveSuggestion(adminId(principal), suggestionId), "Đã duyệt đề xuất");
     }
 
     @PatchMapping("/suggestions/{suggestionId}/reject")
-    @Operation(summary = "Từ chối đề xuất, kèm lý do để candidate biết")
+    @Operation(summary = "Từ chối đề xuất, kèm lý do; kỹ năng ứng viên đã tự thêm sẽ được gộp vào replaceWithId hoặc gỡ khỏi hồ sơ")
     public ApiResponse<SuggestionResponse> rejectSuggestion(
             @PathVariable("suggestionId") Long suggestionId,
             @RequestBody SuggestionModerationRequest request,
             Principal principal) {
         return ApiResponse.success(
-                adminService.rejectSuggestion(adminId(principal), suggestionId, request.getReviewNote()),
+                adminService.rejectSuggestion(adminId(principal), suggestionId,
+                        request.getReviewNote(), request.getReplaceWithId()),
                 "Đã từ chối đề xuất"
         );
     }

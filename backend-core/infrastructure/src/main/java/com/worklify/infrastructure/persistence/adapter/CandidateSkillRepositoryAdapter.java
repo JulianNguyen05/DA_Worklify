@@ -57,6 +57,13 @@ public class CandidateSkillRepositoryAdapter implements CandidateSkillRepository
     }
 
     @Override
+    public List<CandidateSkill> findBySkillId(Long skillId) {
+        return jpaRepository.findBySkillId(skillId).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<CandidateSkill> saveAll(List<CandidateSkill> candidateSkills) {
         List<CandidateSkillJpaEntity> entities = candidateSkills.stream()
                 .map(mapper::toEntity)

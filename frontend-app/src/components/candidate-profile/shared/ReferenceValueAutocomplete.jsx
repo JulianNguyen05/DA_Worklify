@@ -1,12 +1,13 @@
 // src/components/candidate-profile/shared/ReferenceValueAutocomplete.jsx
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, Loader2, Send } from 'lucide-react';
+import { Search, Loader2, Send, Plus } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import { tx } from "@/i18n";
 
 /**
  * Ô tìm kiếm + chọn 1 giá trị từ danh mục dùng chung (SKILL/LANGUAGE).
- * Nếu không tìm thấy, cho phép gửi đề xuất thêm mới cho admin duyệt.
+ * allowCreate (kỹ năng): chưa có thì thêm ngay (onSelect với id = null), admin hậu kiểm sau.
+ * Ngược lại (ngôn ngữ): chưa có thì gửi đề xuất thêm mới cho admin duyệt.
  *
  * @param {string}   type      - 'SKILL' | 'LANGUAGE'
  * @param {number}   userId
@@ -14,8 +15,9 @@ import { tx } from "@/i18n";
  * @param {Function} onSelect  - ({ id, name }) => void
  * @param {Function} onToast   - ({ type, message }) => void — bắn toast lên component cha
  * @param {boolean}  [compact] - true = thu gọn padding/font để nhúng trực tiếp trong card sandbox
+ * @param {boolean}  [allowCreate] - true = cho thêm giá trị chưa có trong danh mục
  */
-const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, compact = false }) => {
+const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, compact = false, allowCreate = false }) => {
   const [keyword, setKeyword] = useState(value?.name || '');
   const [results, setResults] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -58,6 +60,16 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
     setIsOpen(false);
   };
 
+  const typed = keyword.trim().replace(/\s+/g, ' ');
+  const hasExactMatch = results.some((item) => item.name.toLowerCase() === typed.toLowerCase());
+
+  const handleCreate = () => {
+    if (!typed) return;
+    onSelect({ id: null, name: typed });
+    setKeyword(typed);
+    setIsOpen(false);
+  };
+
   const handleSuggest = async () => {
     if (!keyword.trim()) return;
     setIsSuggesting(true);
@@ -96,6 +108,16 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
 
       {isOpen && keyword.trim() && (
         <div className="absolute z-20 mt-1 w-full bg-white border border-graphite/10 rounded-lg shadow-lg max-h-56 overflow-y-auto">
+          {allowCreate && !isSearching && !hasExactMatch && (
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="w-full flex items-center gap-1.5 text-left px-3 py-2 text-[15px] font-semibold text-ink hover:bg-ink-light border-b border-graphite/10"
+            >
+              <Plus size={12} />
+              {tx("Thêm \"{{v0}}\"", { v0: typed })}
+            </button>
+          )}
           {results.length > 0 ? (
             results.map((item) => (
               <button
@@ -107,7 +129,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
                 {item.name}
               </button>
             ))
-          ) : !isSearching ? (
+          ) : !isSearching && !allowCreate ? (
             <div className="px-3 py-2.5">
               <p className="text-[14px] text-graphite/60 mb-1.5">{tx("Không tìm thấy \"")}{keyword.trim()}".</p>
               <button

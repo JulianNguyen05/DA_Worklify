@@ -22,7 +22,8 @@ Script tạo:
 - Dữ liệu cho trang quản trị:
   - 2 công ty chờ duyệt (Xanh Việt, EduStar) và 1 công ty bị từ chối có lý do (Nhanh 24h).
   - 4 tin chờ duyệt, 1 tin bị từ chối có lý do, 1 tin đã đóng (của các công ty đã duyệt).
-  - 7 đề xuất Skill/Language: 5 chờ duyệt (có 1 đề xuất sửa), 1 đã duyệt, 1 đã từ chối.
+  - Trang kiểm duyệt Kỹ năng/Ngôn ngữ: 3 kỹ năng ứng viên tự thêm đang chờ hậu kiểm (Golang, Next.js, NestJS),
+    1 đề xuất ngôn ngữ chờ duyệt, 1 kỹ năng đã giữ lại, 1 kỹ năng đã bị gỡ.
   - 1 tài khoản bị khoá (`spam.account@demo.worklify.test`).
 
 Nếu đã có tài khoản demo, script dừng lại để không tạo trùng.

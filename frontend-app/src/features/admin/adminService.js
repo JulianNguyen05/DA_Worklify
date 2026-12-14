@@ -101,8 +101,9 @@ const adminService = {
     return response.data;
   },
 
-  rejectSuggestion: async (suggestionId, reviewNote = '') => {
-    const response = await axiosClient.patch(`/admin/suggestions/${suggestionId}/reject`, { reviewNote });
+  // replaceWithId: chỉ dùng cho kỹ năng ứng viên đã tự thêm — chuyển các hồ sơ đang dùng sang kỹ năng này
+  rejectSuggestion: async (suggestionId, reviewNote = '', replaceWithId = null) => {
+    const response = await axiosClient.patch(`/admin/suggestions/${suggestionId}/reject`, { reviewNote, replaceWithId });
     return response.data;
   },
 };

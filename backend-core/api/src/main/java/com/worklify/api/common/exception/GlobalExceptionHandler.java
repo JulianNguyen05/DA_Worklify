@@ -5,7 +5,6 @@ import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.exception.CvPdfImportException;
 import com.worklify.application.common.exception.EmailDeliveryException;
 import com.worklify.application.common.exception.ForbiddenOperationException;
-import com.worklify.application.common.exception.ReferenceValueSuggestionPendingException;
 import com.worklify.application.common.exception.ResourceNotFoundException; // Nhớ import file này nhé!
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
@@ -179,18 +178,6 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY) // HTTP 422
     public ApiResponse<Void> handleCvPdfImportException(CvPdfImportException ex) {
         return ApiResponse.error(422, ex.getMessage());
-    }
-
-    /**
-     * 1b. Bắt trường hợp candidate submit skill/language chưa tồn tại trong hệ thống.
-     * Request đã được ghi nhận dưới dạng ReferenceValueSuggestion (PENDING), nhưng
-     * hành động chính (gán skill vào hồ sơ) CHƯA xảy ra ngay — dùng 409 Conflict để
-     * FE dễ xử lý qua nhánh catch lỗi chung (status >= 400) như các lỗi nghiệp vụ khác.
-     */
-    @ExceptionHandler(ReferenceValueSuggestionPendingException.class)
-    @ResponseStatus(HttpStatus.CONFLICT) // HTTP 409
-    public ApiResponse<Void> handleReferenceValueSuggestionPendingException(ReferenceValueSuggestionPendingException ex) {
-        return ApiResponse.error(409, ex.getMessage());
     }
 
     /**
