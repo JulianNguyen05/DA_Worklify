@@ -84,11 +84,12 @@ public class AuthController {
     @PutMapping("/{userId}/password")
     @PreAuthorize("isAuthenticated() and @accessControl.isSelf(#userId, authentication.name)")
     @Operation(summary = "Đổi mật khẩu người dùng")
-    public ApiResponse<Void> changePassword(
+    public ApiResponse<com.worklify.application.auth.dto.AuthResponse> changePassword(
             @PathVariable("userId") Long userId, // <--- THÊM "userId" VÀO ĐÂY
             @Valid @RequestBody ChangePasswordRequest request) {
 
-        authService.changePassword(userId, request);
-        return ApiResponse.success(null, "Đổi mật khẩu thành công");
+        // Trả phiên mới: các thiết bị khác bị đăng xuất, thiết bị này dùng token mới
+        return ApiResponse.success(authService.changePassword(userId, request),
+                "Đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.");
     }
 }

@@ -74,7 +74,7 @@ class AuthServiceImplTest {
     void setUp() {
         EmailSenderPort mailer = (to, subject, body) -> outbox.add(new Mail(to, subject, body));
         service = new AuthServiceImpl(users, ENCODER, tokens, mock(CandidateProfileRepository.class),
-                mock(CompanyProfileRepository.class), codes, mailer);
+                mock(CompanyProfileRepository.class), codes, mailer, new LoginAttemptGuard());
         ReflectionTestUtils.setField(service, "frontendBaseUrl", "http://localhost:5173/");
         ReflectionTestUtils.setField(service, "passwordResetMinutes", 30L);
         ReflectionTestUtils.setField(service, "mfaCodeMinutes", 5L);
@@ -121,6 +121,28 @@ class AuthServiceImplTest {
     @Test
     void dangNhapSaiMatKhauBaoLoiChung() {
         assertThatThrownBy(() -> service.login(login("sai"))).hasMessage("Email hoặc mật khẩu không chính xác.");
+    }
+
+    @Test
+    void saiNamLanThiTamKhoaCaMatKhauDung() {
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+        }
+        // Lần thứ 6 bị chặn trước khi kiểm tra mật khẩu, kể cả khi mật khẩu đúng
+        assertThatThrownBy(() -> service.login(login(PASSWORD)))
+                .isInstanceOf(com.worklify.application.common.exception.TooManyRequestsException.class);
+    }
+
+    @Test
+    void dangNhapDungThiXoaBoDemSai() {
+        for (int i = 0; i < 4; i++) {
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+        }
+        service.login(login(PASSWORD));
+        for (int i = 0; i < 4; i++) {
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThat(service.login(login(PASSWORD)).getAccessToken()).isEqualTo("jwt-token");
     }
 
     @Test
@@ -244,7 +266,7 @@ class AuthServiceImplTest {
     void loiGuiEmailQuenMatKhauKhongLoRaNgoai() {
         EmailSenderPort broken = (to, s, b) -> { throw new EmailDeliveryException("SMTP tắt", null); };
         AuthServiceImpl svc = new AuthServiceImpl(users, ENCODER, tokens, mock(CandidateProfileRepository.class),
-                mock(CompanyProfileRepository.class), codes, broken);
+                mock(CompanyProfileRepository.class), codes, broken, new LoginAttemptGuard());
         ReflectionTestUtils.setField(svc, "frontendBaseUrl", "http://localhost:5173");
         svc.forgotPassword(EMAIL);   // không ném lỗi -> không lộ email nào có tài khoản
     }

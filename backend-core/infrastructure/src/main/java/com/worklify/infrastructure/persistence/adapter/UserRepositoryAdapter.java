@@ -31,6 +31,17 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     @Override
+    public java.util.Map<Long, User> findAllByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, User> out = new java.util.HashMap<>();
+        jpaRepository.findAllById(new java.util.HashSet<>(ids)).forEach(e -> {
+            User d = mapper.toDomain(e);
+            out.put(d.getId(), d);
+        });
+        return out;
+    }
+
+    @Override
     public Optional<User> findByEmail(String email) {
         return jpaRepository.findByEmail(email).map(mapper::toDomain);
     }
@@ -49,6 +60,14 @@ public class UserRepositoryAdapter implements UserRepository {
     public DomainPage<User> findAll(DomainPageable pageable) {
         org.springframework.data.domain.Page<UserJpaEntity> page =
                 jpaRepository.findAll(PaginationMapper.toSpringPageable(pageable));
+        return PaginationMapper.toDomainPage(page, mapper::toDomain);
+    }
+
+    @Override
+    public DomainPage<User> search(String keyword, com.worklify.domain.auth.model.Role role, DomainPageable pageable) {
+        String kw = LikePatterns.contains(keyword);
+        org.springframework.data.domain.Page<UserJpaEntity> page =
+                jpaRepository.search(kw, role, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 

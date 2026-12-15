@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Input from '../../../components/common/Input';
 import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
@@ -27,6 +27,7 @@ const errorMessageOf = (err, fallback) => {
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
@@ -43,7 +44,10 @@ const LoginPage = () => {
 
   const finishLogin = (role) => {
     setToast({ show: true, message: tx("Đăng nhập thành công! Đang chuyển hướng..."), type: 'success' });
-    setTimeout(() => navigate(dashboardOf(role)), 1500);
+    // Bị RequireRole chuyển tới đây thì quay lại trang đang mở (chỉ đường dẫn nội bộ)
+    const from = location.state?.from;
+    const target = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : dashboardOf(role);
+    setTimeout(() => navigate(target), 1500);
   };
 
   const handleSubmit = async (e) => {
@@ -52,7 +56,7 @@ const LoginPage = () => {
     closeToast();
 
     try {
-      // authService.login đã lưu user/accessToken/userRole vào localStorage (khi không cần MFA).
+      // authService.login đã lưu phiên vào localStorage["user"] (khi không cần MFA).
       const response = await authService.login(formData);
       const data = response.data;
 

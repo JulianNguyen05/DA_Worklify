@@ -64,11 +64,11 @@ const ResetPasswordPage = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label={tx("Mật khẩu mới")} icon={Lock} type="password" name="newPassword"
-              value={form.newPassword} onChange={handleChange} minLength={6} required autoFocus
+              value={form.newPassword} onChange={handleChange} minLength={8} required autoFocus
             />
             <Input
               label={tx("Xác nhận mật khẩu mới")} icon={Lock} type="password" name="confirmPassword"
-              value={form.confirmPassword} onChange={handleChange} minLength={6} required
+              value={form.confirmPassword} onChange={handleChange} minLength={8} required
             />
             <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
               {isLoading ? tx("Đang lưu...") : tx("Lưu mật khẩu mới")}

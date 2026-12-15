@@ -209,7 +209,7 @@ const RegisterPage = () => {
             value={formData.password}
             onChange={handleChange}
             required
-            placeholder={tx("Tối thiểu 6 ký tự")}
+            placeholder={tx("Tối thiểu 8 ký tự, gồm chữ và số")}
           />
           
           <Input

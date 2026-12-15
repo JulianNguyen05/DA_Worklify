@@ -87,7 +87,7 @@ export default function SettingsPage() {
                             onChange={(e) => setNewPassword(e.target.value)} 
                             required 
                             placeholder={tx("Nhập mật khẩu mới")}
-                            minLength={6}
+                            minLength={8}
                             style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
                         />
                     </div>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
                             onChange={(e) => setConfirmPassword(e.target.value)} 
                             required 
                             placeholder={tx("Nhập lại mật khẩu mới")}
-                            minLength={6}
+                            minLength={8}
                             style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
                         />
                     </div>

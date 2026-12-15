@@ -18,4 +18,7 @@ public class UserResponse {
     private LocalDateTime createdAt;
     private String fullName;
     private String phone;
+    /** Gói đang dùng (FREE/PRO/PREMIUM); null với admin. Chỉ điền ở danh sách người dùng của admin. */
+    private String planTier;
+    private LocalDateTime planExpiresAt;
 }

@@ -67,6 +67,10 @@ public class JwtService implements TokenProviderPort {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    public Date extractIssuedAt(String token) {
+        return extractClaim(token, Claims::getIssuedAt);
+    }
+
     public boolean isTokenValid(String token, String userDetailsEmail) {
         final String username = extractUsername(token);
         return (username.equals(userDetailsEmail)) && !isTokenExpired(token);
