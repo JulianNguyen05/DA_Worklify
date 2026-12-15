@@ -1,6 +1,7 @@
+import { getRole } from '@/features/auth/session';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, UserRound, Building2, Settings, LayoutDashboard } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound, Building2, Settings, LayoutDashboard, Crown } from 'lucide-react';
 import authService from '../../../features/auth/authService';
 import Avatar from '../../common/Avatar';
 import { ROLE_HOME, ROLE_LABEL } from '../navConfig';
@@ -10,10 +11,12 @@ import { tx } from "@/i18n";
 const ROLE_ITEMS = {
   CANDIDATE: [
     { name: tx("Hồ sơ của tôi"), path: '/candidate/profile', icon: UserRound },
+    { name: tx("Gói dịch vụ"), path: '/candidate/plan', icon: Crown },
     { name: tx("Cài đặt tài khoản"), path: '/candidate/settings', icon: Settings },
   ],
   EMPLOYER: [
     { name: tx("Hồ sơ công ty"), path: '/employer/profile', icon: Building2 },
+    { name: tx("Gói dịch vụ"), path: '/employer/plan', icon: Crown },
     { name: tx("Cài đặt tài khoản"), path: '/employer/settings', icon: Settings },
   ],
   ADMIN: [],
@@ -26,7 +29,7 @@ export default function UserMenu() {
   const ref = useRef(null);
 
   const currentUser = authService.getCurrentUser();
-  const role = localStorage.getItem('userRole') || '';
+  const role = getRole() || '';
   const displayName = currentUser?.fullName || currentUser?.email?.split('@')[0] || tx("bạn");
 
   useEffect(() => {

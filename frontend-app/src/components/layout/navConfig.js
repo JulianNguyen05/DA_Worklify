@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Briefcase, Building2, UserRound, FileText, Send, Settings,
-  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart,
+  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart, Crown,
 } from 'lucide-react';
 import { tx } from "@/i18n";
 
@@ -9,6 +9,7 @@ import { tx } from "@/i18n";
 export const PUBLIC_LINKS = [
   { name: tx("Việc làm"), path: '/jobs', icon: Briefcase },
   { name: tx("Công ty"), path: '/companies', icon: Building2 },
+  { name: tx("Bảng giá"), path: '/pricing', icon: Crown },
 ];
 
 export const CANDIDATE_LINKS = [
@@ -36,6 +37,7 @@ export const EMPLOYER_NAV = [
     label: tx("Doanh nghiệp"),
     items: [
       { name: tx("Hồ sơ công ty"), path: '/employer/profile', icon: Building2 },
+      { name: tx("Gói dịch vụ"), path: '/employer/plan', icon: Crown },
       { name: tx("Cài đặt"), path: '/employer/settings', icon: Settings },
     ],
   },
