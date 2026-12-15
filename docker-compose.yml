@@ -7,8 +7,13 @@
 # backend-core, frontend trên máy. HAI FILE DÙNG CHUNG TÊN CONTAINER (worklify-mysql, worklify-ml...)
 # nên chỉ chạy một trong hai: muốn đổi thì `docker compose down` ở bên đang chạy trước.
 #
-# Hạn chế khi chạy bằng file này: xuất CV ra PDF (backend-core mở trang /cv-print bằng Playwright) chưa chạy
-# được trong container vì image Java dùng Alpine, Playwright cần trình duyệt Chromium + thư viện glibc.
+# Xuất CV ra PDF: backend-core (image Ubuntu jammy có sẵn Chromium) mở http://frontend-app:5173/cv-print bằng
+# Playwright; vite.config.js phải cho phép tên máy "frontend-app" (allowedHosts), nếu không Vite trả 403.
+
+# Ghim tên project: chạy từ thư mục nào (repo chính hay git worktree) cũng dùng chung container, mạng và
+# volume dữ liệu da_worklify_mysql_data. Không có dòng này, Compose lấy tên thư mục làm tên project và báo
+# trùng tên container (worklify-mysql...) khi chạy từ thư mục khác.
+name: da_worklify
 
 services:
   mysql:
@@ -21,7 +26,7 @@ services:
       MYSQL_USER: worklify
       MYSQL_PASSWORD: worklify_password
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./backend-core/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -44,7 +49,7 @@ services:
       PMA_USER: root
       PMA_PASSWORD: root123
     ports:
-      - "8089:80"
+      - "127.0.0.1:8089:80"
 
   backend-core:
     build:
@@ -52,7 +57,7 @@ services:
     container_name: worklify-java-backend
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: worklify
@@ -66,6 +71,13 @@ services:
       FRONTEND_BASE_URL: http://localhost:5173
     volumes:
       - uploads:/app/uploads
+    # wget được cài trong Dockerfile; /api/v1/health trả 503 khi mất kết nối MySQL
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -78,8 +90,8 @@ services:
     container_name: worklify-mailpit
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
   # LLM cho agent gợi ý sửa CV. Lần đầu: docker compose exec ollama ollama pull qwen2.5:3b
   ollama:
@@ -87,7 +99,7 @@ services:
     container_name: worklify-ollama
     restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
@@ -100,7 +112,7 @@ services:
     container_name: worklify-ml
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       CORE_BASE_URL: http://backend-core:8080
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-only-change-me}
@@ -126,7 +138,7 @@ services:
     container_name: worklify-frontend
     restart: unless-stopped
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     environment:
       # Trình duyệt gọi API qua cổng 8080 của máy host
       VITE_API_BASE_URL: http://localhost:8080/api/v1

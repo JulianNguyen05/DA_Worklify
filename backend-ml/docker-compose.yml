@@ -20,7 +20,7 @@ services:
     container_name: worklify-ml
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       # backend-core chạy trên máy host (IDE) -> từ trong container gọi ra qua host.docker.internal
       CORE_BASE_URL: ${CORE_BASE_URL:-http://host.docker.internal:8080}
@@ -53,7 +53,7 @@ services:
     container_name: worklify-ollama
     restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     environment:
       OLLAMA_KEEP_ALIVE: 30m   # giữ model trong RAM 30 phút sau lần gọi cuối, tránh nạp lại mỗi lần
     volumes:

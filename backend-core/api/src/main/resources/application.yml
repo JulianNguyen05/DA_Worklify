@@ -15,7 +15,8 @@ spring:
     hibernate:
       # Để none vì chúng ta đã dùng file init.sql để tạo bảng từ đầu
       ddl-auto: none
-    show-sql: true
+    # Chỉ bật log SQL ở profile dev (application-dev.yml)
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
@@ -26,7 +27,6 @@ spring:
     jwt:
       secret: c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=
       expiration: 86400000
-      refresh-expiration: 604800000
 
   servlet:
     multipart:
@@ -99,6 +99,12 @@ worklify:
   # Link trong email đặt lại mật khẩu trỏ về trang frontend này
   frontend:
     base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  # Giới hạn số lần thử theo IP (đăng nhập, quên mật khẩu, đăng ký, checkout) - xem RateLimitFilter
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+  # Origin được gọi API từ trình duyệt (CORS), phân cách bằng dấu phẩy. Mặc định chỉ frontend.
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${worklify.frontend.base-url},http://127.0.0.1:5173}
   mail:
     from: ${MAIL_FROM:Worklify <no-reply@worklify.local>}
   auth:

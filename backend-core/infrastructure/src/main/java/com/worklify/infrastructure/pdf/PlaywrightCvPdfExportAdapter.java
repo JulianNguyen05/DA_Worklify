@@ -51,10 +51,12 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
 
     @Override
     public byte[] exportDigitalPdf(String rawTextJson) {
+        Future<byte[]> future = renderExecutor.submit(() -> renderAndEmbed(rawTextJson));
         try {
-            Future<byte[]> future = renderExecutor.submit(() -> renderAndEmbed(rawTextJson));
             return future.get(renderTimeoutMs, TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
+            // Huỷ để luồng render không tiếp tục chạy vô ích (pool chỉ có 2 luồng)
+            future.cancel(true);
             throw new CvPdfExportException("Render PDF quá " + renderTimeoutMs + "ms", e);
         } catch (Exception e) {
             throw new CvPdfExportException("Không thể sinh PDF số", e);
@@ -63,10 +65,19 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
 
     private byte[] renderAndEmbed(String rawTextJson) throws Exception {
         log.info("[cv-pdf] Bước 1: lấy/khởi tạo Browser...");
-        Browser browser = browserHolder.get().browser();
+        BrowserHolder holder = browserHolder.get();
+        if (!holder.browser().isConnected()) {
+            // Chromium của luồng này đã chết (crash, bị kill): khởi tạo lại thay vì lỗi mãi
+            log.warn("[cv-pdf] Chromium mất kết nối trên {}, khởi tạo lại", Thread.currentThread().getName());
+            resetBrowser(holder);
+            holder = browserHolder.get();
+        }
+        Browser browser = holder.browser();
         log.info("[cv-pdf] Bước 1 xong. Bước 2: mở context + navigate...");
 
         try (BrowserContext context = browser.newContext()) {
+            // Mọi thao tác (kể cả page.pdf) không chờ lâu hơn hạn render tổng
+            context.setDefaultTimeout(renderTimeoutMs);
             Page page = context.newPage();
             page.navigate(printBaseUrl, new Page.NavigateOptions()
                     .setWaitUntil(WaitUntilState.LOAD)
@@ -91,6 +102,20 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
 
             log.info("[cv-pdf] Chụp xong, {} bytes. Nhúng JSON...", rawPdf.length);
             return embedCvJson(rawPdf, rawTextJson);
+        } catch (com.microsoft.playwright.PlaywrightException e) {
+            // Lỗi phía trình duyệt (vd. Chromium bị kill, TargetClosedError): bỏ Chromium hiện tại, lần sau
+            // luồng này khởi tạo cái mới. Không dựa vào isConnected() vì Playwright có thể chưa kịp nhận ra.
+            resetBrowser(holder);
+            throw e;
+        }
+    }
+
+    private void resetBrowser(BrowserHolder holder) {
+        browserHolder.remove();
+        try {
+            holder.close();
+        } catch (Exception closeError) {
+            log.debug("[cv-pdf] Đóng Chromium cũ lỗi: {}", closeError.getMessage());
         }
     }
     /** Nhúng JSON gốc làm embedded file chuẩn PDF (kiểu Factur-X) + marker ở metadata. */
@@ -143,6 +168,9 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
             this.browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
         }
         Browser browser() { return browser; }
+        void close() {
+            try { browser.close(); } finally { playwright.close(); }
+        }
     }
 
     @Override
