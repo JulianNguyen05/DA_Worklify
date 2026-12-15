@@ -28,6 +28,22 @@ public class CvDocumentRepositoryAdapter implements CvDocumentRepository {
     }
 
     @Override
+    public java.util.Map<Long, CvDocument> findAllByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, CvDocument> out = new java.util.HashMap<>();
+        jpaRepository.findAllById(new java.util.HashSet<>(ids)).forEach(e -> {
+            CvDocument d = mapper.toDomain(e);
+            out.put(d.getId(), d);
+        });
+        return out;
+    }
+
+    @Override
+    public long countByCandidateId(Long candidateId) {
+        return jpaRepository.countByCandidateId(candidateId);
+    }
+
+    @Override
     public List<CvDocument> findByCandidateId(Long candidateId) {
         return jpaRepository.findByCandidateId(candidateId).stream()
                 .map(mapper::toDomain)

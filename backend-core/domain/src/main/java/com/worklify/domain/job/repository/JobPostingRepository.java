@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface JobPostingRepository {
     JobPosting save(JobPosting jobPosting);
     Optional<JobPosting> findById(Long id);
+    /** Tin theo id, một truy vấn cho cả trang. Danh sách rỗng → map rỗng, không truy vấn. */
+    java.util.Map<Long, JobPosting> findAllByIds(java.util.Collection<Long> ids);
     DomainPage<JobPosting> findByCompanyId(Long companyId, DomainPageable pageable);
     /** Tin ACTIVE, chưa hết hạn tại thời điểm now, khớp bộ lọc; mới nhất trước. */
     DomainPage<JobPosting> searchOpenJobs(JobSearchFilter filter, LocalDateTime now, DomainPageable pageable);
@@ -24,6 +26,8 @@ public interface JobPostingRepository {
     /** Tin ACTIVE, chưa hết hạn của một công ty. */
     DomainPage<JobPosting> findOpenJobsByCompany(Long companyId, LocalDateTime now, DomainPageable pageable);
     long countOpenJobsByCompany(Long companyId, LocalDateTime now);
+    /** Tin đang chiếm hạn mức của gói: chờ duyệt hoặc đang hiển thị chưa hết hạn. */
+    long countLiveJobsByCompany(Long companyId, LocalDateTime now);
     /** Tổng số tin của một công ty (mọi trạng thái). */
     long countByCompanyId(Long companyId);
 }
