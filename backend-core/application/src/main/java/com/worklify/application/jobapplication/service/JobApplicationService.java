@@ -13,7 +13,7 @@ public interface JobApplicationService {
 
     PageResponse<ApplicationResponse> getApplicationsForReviewBoard(Long jobId, DomainPageable pageable);
 
-    ApplicationResponse updateApplicationStatus(Long companyId, Long applicationId, ApplicationStatus status);
+    ApplicationResponse updateApplicationStatus(Long companyId, Long applicationId, ApplicationStatus status, String note);
 
     ApplicationResponse getApplicationById(Long id);
 

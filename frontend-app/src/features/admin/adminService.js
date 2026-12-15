@@ -27,9 +27,18 @@ const adminService = {
     return response.data;
   },
 
+  // Cấp gói Pro/Premium (ghi đè thời hạn, tính từ hôm nay) hoặc thu hồi (tier = "FREE")
+  setUserPlan: async (userId, tier, months) => {
+    const response = await axiosClient.put(`/admin/users/${userId}/plan`, { tier, months });
+    return response.data;
+  },
+
   // --- Các hàm lấy danh sách ---
-  getUsers: async (page = 0, size = 10) => {
-    const response = await axiosClient.get(`/admin/users?page=${page}&size=${size}`);
+  // Lọc, tìm và phân trang ở server (role = null/"ALL" là tất cả)
+  getUsers: async (page = 0, size = 10, { keyword, role } = {}) => {
+    const response = await axiosClient.get(`/admin/users`, {
+      params: { page, size, keyword: keyword?.trim() || undefined, role: role && role !== "ALL" ? role : undefined },
+    });
     return response.data;
   },
 

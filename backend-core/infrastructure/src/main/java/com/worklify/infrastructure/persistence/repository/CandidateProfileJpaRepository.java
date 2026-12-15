@@ -14,17 +14,22 @@ import java.util.Optional;
 public interface CandidateProfileJpaRepository extends JpaRepository<CandidateProfileJpaEntity, Long> {
     Optional<CandidateProfileJpaEntity> findByUserId(Long userId);
 
+    @Query("SELECT c.userId, c.fullName FROM CandidateProfileJpaEntity c WHERE c.userId IN :userIds")
+    java.util.List<Object[]> findFullNamesByUserIds(@Param("userIds") java.util.Collection<Long> userIds);
+
     @Query("SELECT DISTINCT c FROM CandidateProfileJpaEntity c " +
             "LEFT JOIN CandidateSkillJpaEntity cs ON c.id = cs.candidateId " +
             "LEFT JOIN ReferenceValueJpaEntity s ON cs.skillId = s.id AND s.type = 'SKILL' " +
-            "WHERE :keyword IS NULL OR :keyword = '' " +
-            "OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "OR LOWER(c.summary) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "OR LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+            "WHERE :keyword IS NULL " +
+            "OR LOWER(c.fullName) LIKE :keyword ESCAPE '!' " +
+            "OR LOWER(c.summary) LIKE :keyword ESCAPE '!' " +
+            "OR LOWER(s.name) LIKE :keyword ESCAPE '!'")
     Page<CandidateProfileJpaEntity> searchCandidates(
             @Param("keyword") String keyword,
             Pageable pageable
     );
 
     Optional<CandidateProfileJpaEntity> findFirstByUserId(Long userId);
+
+    java.util.List<CandidateProfileJpaEntity> findByUserIdIn(java.util.Collection<Long> userIds);
 }

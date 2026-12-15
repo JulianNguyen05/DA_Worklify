@@ -11,6 +11,13 @@ import java.util.Optional;
 public interface CompanyProfileRepository {
     CompanyProfile save(CompanyProfile companyProfile);
     Optional<CompanyProfile> findByUserId(Long userId);
+
+    /** userId → tên công ty, một truy vấn cho cả danh sách. */
+    /** Chủ doanh nghiệp đang bị admin khoá (khi đó công ty và tin không hiện công khai, không nhận hồ sơ). */
+    boolean isOwnerBanned(Long companyId);
+    java.util.Map<Long, String> findCompanyNamesByUserIds(java.util.Collection<Long> userIds);
+    /** Công ty theo id, một truy vấn cho cả trang. Danh sách rỗng → map rỗng, không truy vấn. */
+    java.util.Map<Long, CompanyProfile> findAllByIds(java.util.Collection<Long> ids);
     Optional<CompanyProfile> findById(Long id);
     List<CompanyProfile> findByVerificationStatus(VerificationStatus status);
     long countAll();

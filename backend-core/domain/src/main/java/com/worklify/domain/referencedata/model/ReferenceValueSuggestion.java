@@ -75,37 +75,8 @@ public class ReferenceValueSuggestion {
         return requestType == SuggestionType.CREATE && targetReferenceValueId != null;
     }
 
-    /** Đề xuất SỬA TÊN 1 giá trị đã tồn tại. "name" là tên mới mong muốn. */
-    public static ReferenceValueSuggestion createEdit(String type, String name, Long requestedByUserId,
-                                                      Long targetReferenceValueId) {
-        validateTypeAndName(type, name);
-        requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất EDIT");
-        }
-        return new ReferenceValueSuggestion(
-                null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.EDIT, targetReferenceValueId,
-                SuggestionStatus.PENDING, null, null,
-                LocalDateTime.now(), null
-        );
-    }
-
-    /** Đề xuất XÓA 1 giá trị đã tồn tại. "name" lưu lại tên hiện tại để admin đối chiếu khi duyệt. */
-    public static ReferenceValueSuggestion createDelete(String type, String name, Long requestedByUserId,
-                                                        Long targetReferenceValueId) {
-        validateTypeAndName(type, name);
-        requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất DELETE");
-        }
-        return new ReferenceValueSuggestion(
-                null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.DELETE, targetReferenceValueId,
-                SuggestionStatus.PENDING, null, null,
-                LocalDateTime.now(), null
-        );
-    }
+    // EDIT/DELETE không còn tạo mới (admin sửa danh mục trực tiếp); chỉ còn trong dữ liệu cũ,
+    // được dựng lại qua restore() và admin vẫn xử lý được.
 
     /** Dựng lại từ persistence. */
     public static ReferenceValueSuggestion restore(Long id, String type, String name, Long requestedByUserId,

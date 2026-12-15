@@ -84,6 +84,14 @@ public class GlobalExceptionHandler {
     /**
      * 4. Bắt các lỗi hệ thống phát sinh ngoài ý muốn (NullPointerException, lỗi kết nối DB,...)
      */
+    @ExceptionHandler(com.worklify.application.common.exception.TooManyRequestsException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> handleTooManyRequests(
+            com.worklify.application.common.exception.TooManyRequestsException ex) {
+        return org.springframework.http.ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(ApiResponse.error(429, ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // Trả về HTTP Status 500 ra Network tab
     public ApiResponse<Void> handleGeneralException(Exception ex) {
@@ -201,6 +209,18 @@ public class GlobalExceptionHandler {
     /**
      * 7. Đã đăng nhập nhưng không có quyền trên tài nguyên (vd xem ứng viên của công ty khác).
      */
+    /** Vượt hạn mức/tính năng của gói → 402, kèm gói cần nâng cấp để giao diện hiện nút "Nâng cấp". */
+    @ExceptionHandler(com.worklify.application.common.exception.PlanUpgradeRequiredException.class)
+    @ResponseStatus(HttpStatus.PAYMENT_REQUIRED)
+    public ApiResponse<java.util.Map<String, String>> handlePlanUpgradeRequired(
+            com.worklify.application.common.exception.PlanUpgradeRequiredException ex) {
+        return ApiResponse.<java.util.Map<String, String>>builder()
+                .code(402)
+                .message(ex.getMessage())
+                .data(java.util.Map.of("feature", ex.getFeature(), "requiredTier", ex.getRequiredTier()))
+                .build();
+    }
+
     @ExceptionHandler(ForbiddenOperationException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN) // HTTP 403
     public ApiResponse<Void> handleForbiddenOperationException(ForbiddenOperationException ex) {

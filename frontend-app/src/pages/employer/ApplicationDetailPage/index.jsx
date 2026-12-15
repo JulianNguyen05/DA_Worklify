@@ -73,17 +73,19 @@ export default function ApplicationDetailPage() {
 
   // 2. XỬ LÝ CẬP NHẬT TRẠNG THÁI (DUYỆT/LOẠI)
   const [updatingStatus, setUpdatingStatus] = useState(null);
+  const [statusNote, setStatusNote] = useState("");
   const handleAction = async (newStatus) => {
     if (newStatus === "REJECTED" && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
     setUpdatingStatus(newStatus);
     try {
       if (!companyId) throw new Error(tx("Không xác định được công ty sở hữu."));
 
-      const res = await employerService.updateApplicationStatus(companyId, id, newStatus);
+      const res = await employerService.updateApplicationStatus(companyId, id, newStatus, statusNote);
       setStatusMsg({
         type: "success",
-        message: tx("Đã chuyển hồ sơ sang: {{v0}}", { v0: APPLICATION_STATUS_LABEL[newStatus] }),
+        message: tx("Đã chuyển hồ sơ sang: {{v0}}. Ứng viên sẽ nhận email thông báo.", { v0: APPLICATION_STATUS_LABEL[newStatus] }),
       });
+      setStatusNote("");
 
       // Backend trả đơn đã cập nhật (kèm nextStatuses mới)
       setApplication((prev) => ({ ...prev, ...(res?.data || { status: newStatus, nextStatuses: undefined }) }));
@@ -245,6 +247,33 @@ export default function ApplicationDetailPage() {
               {tx("Quyết định")}
             </h3>
             {/* Các bước hợp lệ theo quy trình: Chờ duyệt → Đã xem → Mời phỏng vấn → Nhận / Loại */}
+            {application.statusNote && (
+              <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {tx("Lời nhắn đã gửi ứng viên")}
+                </p>
+                <p className="whitespace-pre-wrap text-slate-700">{application.statusNote}</p>
+              </div>
+            )}
+            {getNextStatuses(application).length > 0 && (
+              <div className="mb-4">
+                <label htmlFor="status-note" className="mb-1 block text-sm font-medium text-slate-700">
+                  {tx("Lời nhắn gửi ứng viên (không bắt buộc)")}
+                </label>
+                <textarea
+                  id="status-note"
+                  value={statusNote}
+                  onChange={(e) => setStatusNote(e.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  placeholder={tx("VD: lịch phỏng vấn, địa điểm, giấy tờ cần mang...")}
+                  className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  {tx("Lời nhắn được gửi kèm email báo trạng thái và hiện ở trang ứng tuyển của ứng viên.")}
+                </p>
+              </div>
+            )}
             <div className="flex flex-col gap-3">
               {getNextStatuses(application).length === 0 ? (
                 <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500">
@@ -324,7 +353,7 @@ export default function ApplicationDetailPage() {
               </div>
             ) : (
               <p className="text-slate-400 text-sm italic bg-slate-50 p-4 rounded-xl text-center">
-                {tx("Ứng viên không đính kèm file CV.")}
+                {tx("Đơn này không còn CV đính kèm (ứng viên đã xoá CV sau khi đơn có kết quả).")}
               </p>
             )}
           </div>

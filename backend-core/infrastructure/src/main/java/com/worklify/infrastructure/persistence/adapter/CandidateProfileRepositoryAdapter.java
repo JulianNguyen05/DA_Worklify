@@ -25,6 +25,14 @@ public class CandidateProfileRepositoryAdapter implements CandidateProfileReposi
     }
 
     @Override
+    public java.util.Map<Long, String> findFullNamesByUserIds(java.util.Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, String> out = new java.util.HashMap<>();
+        for (Object[] row : jpaRepository.findFullNamesByUserIds(userIds)) out.put((Long) row[0], (String) row[1]);
+        return out;
+    }
+
+    @Override
     public Optional<CandidateProfile> findByUserId(Long userId) {
         // Đổi từ jpaRepository.findByUserId(...) thành:
         return jpaRepository.findFirstByUserId(userId)
@@ -40,9 +48,20 @@ public class CandidateProfileRepositoryAdapter implements CandidateProfileReposi
     }
 
     @Override
+    public java.util.Map<Long, CandidateProfile> findAllByUserIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, CandidateProfile> out = new java.util.HashMap<>();
+        jpaRepository.findByUserIdIn(new java.util.HashSet<>(ids)).forEach(e -> {
+            CandidateProfile d = mapper.toDomain(e);
+            out.put(d.getUserId(), d);
+        });
+        return out;
+    }
+
+    @Override
     public DomainPage<CandidateProfile> searchCandidates(String keyword, DomainPageable pageable) {
         Page<CandidateProfileJpaEntity> page = jpaRepository.searchCandidates(
-                keyword,
+                LikePatterns.contains(keyword),
                 PaginationMapper.toSpringPageable(pageable)
         );
         return PaginationMapper.toDomainPage(page, mapper::toDomain);

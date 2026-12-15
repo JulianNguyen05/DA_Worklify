@@ -61,6 +61,7 @@ public class CandidateServiceImpl implements CandidateService {
     private final CvDigitalPdfExportRunner cvDigitalPdfExportRunner;
     private final CvPdfImportPort cvPdfImportPort;
     private final com.worklify.domain.application.repository.ApplicationRepository applicationRepository;
+    private final com.worklify.application.subscription.PlanGuard planGuard;
 
     @Override
     public CandidateProfileResponse createProfile(Long userId, CandidateProfileRequest request) {
@@ -141,6 +142,7 @@ public class CandidateServiceImpl implements CandidateService {
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân trước khi tải CV lên."));
 
         requirePdf(file);
+        requireCvRoom(userId, profile.getId());
 
         // Tên file trên đĩa là UUID: không trùng/ghi đè giữa các lần tải, không đoán được đường dẫn /uploads/...
         String savedRelativePath = fileStoragePort.storeFile(
@@ -188,6 +190,8 @@ public class CandidateServiceImpl implements CandidateService {
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân trước khi lưu bản thảo CV."));
 
         Long candidateId = profile.getId();
+        requireCvRoom(userId, candidateId);
+        requireTemplateAllowed(userId, rawText, null);
 
         CvDocument cv = CvDocument.generate(candidateId, "CV_Tu_Tao", rawText);
         CvDocument saved = cvDocumentRepository.save(cv);
@@ -242,7 +246,7 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("Bạn không có quyền xóa CV này.");
         }
 
-        // applications.cv_id là ON DELETE SET NULL: xoá CV đang nằm trong đơn chưa xử lý xong thì NTD mất CV
+        // Xoá CV đang nằm trong đơn chưa xử lý xong thì NTD mất CV
         // của đơn đó, nên chặn lại. Đơn đã ACCEPTED/REJECTED thì cho xoá.
         long openApplications = applicationRepository.findByCvId(cvId).stream()
                 .filter(app -> !app.getStatus().nextStatuses().isEmpty())
@@ -252,6 +256,8 @@ public class CandidateServiceImpl implements CandidateService {
                     + " đơn ứng tuyển chưa có kết quả. Hãy rút đơn hoặc chờ nhà tuyển dụng xử lý rồi xoá.");
         }
 
+        // Đơn đã đóng vẫn giữ lại, chỉ gỡ CV (DB tạo bằng ddl-auto không có khoá ngoại ON DELETE SET NULL).
+        applicationRepository.detachCv(cvId);
         cvDocumentRepository.deleteById(cvId);
         UploadedFiles.deleteAfterCommit(fileStoragePort, cv.getFilePath(), cv.getDigitalPdfPath(), cv.getThumbnailPath());
     }
@@ -326,43 +332,34 @@ public class CandidateServiceImpl implements CandidateService {
         return mapToCandidateSkillResponse(newCs, targetSkill);
     }
 
-    @Override
-    public void addSkillToCandidate(Long userId, Long skillId) {
-        CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
-        referenceValueRepository.findById(skillId)
-                .orElseThrow(() -> new IllegalArgumentException("Kỹ năng không tồn tại."));
-        CandidateSkill cs = new CandidateSkill(profile.getId(), skillId);
-        cs.reorder(nextSkillDisplayOrder(profile.getId()));
-        candidateSkillRepository.save(cs);
+    /** Gói Miễn phí/Pro giới hạn số CV lưu được (CV_LIMIT). */
+    private void requireCvRoom(Long userId, Long candidateId) {
+        planGuard.requireRoomFor(userId, com.worklify.application.subscription.PlanFeature.CV_LIMIT,
+                cvDocumentRepository.countByCandidateId(candidateId));
     }
 
-    @Override
-    public List<CandidateSkillResponse> reorderSkills(Long userId, SkillReorderRequest request) {
-        CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+    /** Mẫu CV chỉ dành cho gói Pro/Premium (khớp cờ premium trong registry.js của frontend). */
+    static final java.util.Set<String> PREMIUM_TEMPLATE_IDS = java.util.Set.of("modern", "minimal", "elegant");
 
-        List<CandidateSkill> current = candidateSkillRepository.findByCandidateId(profile.getId());
-        Map<Long, CandidateSkill> bySkillId = current.stream()
-                .collect(Collectors.toMap(CandidateSkill::getSkillId, cs -> cs));
+    /**
+     * Lưu CV dùng mẫu cao cấp cần gói có PREMIUM_TEMPLATES. CV đang dùng sẵn mẫu đó (tạo khi còn gói)
+     * vẫn sửa được, chỉ chặn khi đổi sang mẫu cao cấp.
+     */
+    private void requireTemplateAllowed(Long userId, String rawText, String previousRawText) {
+        String template = templateIdOf(rawText);
+        if (template == null || !PREMIUM_TEMPLATE_IDS.contains(template)) return;
+        if (template.equals(templateIdOf(previousRawText))) return;
+        planGuard.requireFeature(userId, com.worklify.application.subscription.PlanFeature.PREMIUM_TEMPLATES);
+    }
 
-        for (SkillReorderItem item : request.getItems()) {
-            CandidateSkill cs = bySkillId.get(item.getSkillId());
-            if (cs == null) {
-                throw new IllegalArgumentException("Skill không thuộc hồ sơ này: " + item.getSkillId());
-            }
-            cs.reorder(item.getDisplayOrder());
+    private String templateIdOf(String rawText) {
+        if (rawText == null || rawText.isBlank()) return null;
+        try {
+            com.fasterxml.jackson.databind.JsonNode node = objectMapper.readTree(rawText).path("settings").path("template");
+            return node.isTextual() ? node.asText() : null;
+        } catch (Exception e) {
+            return null;
         }
-
-        List<CandidateSkill> saved = candidateSkillRepository.saveAll(current);
-        return saved.stream()
-                .sorted(Comparator.comparingInt(CandidateSkill::getDisplayOrder))
-                .map(cs -> {
-                    ReferenceValue skill = referenceValueRepository.findById(cs.getSkillId())
-                            .orElseThrow(() -> new IllegalArgumentException("Kỹ năng không tồn tại."));
-                    return mapToCandidateSkillResponse(cs, skill);
-                })
-                .collect(Collectors.toList());
     }
 
     private int nextSkillDisplayOrder(Long candidateId) {
@@ -478,14 +475,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public PageResponse<CandidateProfileResponse> searchCandidates(String keyword, DomainPageable pageable) {
         DomainPage<CandidateProfile> page = candidateProfileRepository.searchCandidates(keyword, pageable);
+        // Kỹ năng của cả trang lấy bằng 1 truy vấn (trước đây 1 truy vấn cho mỗi kỹ năng của mỗi hồ sơ)
+        java.util.Map<Long, List<String>> skillsByCandidate = candidateSkillRepository.findSkillNamesByCandidateIds(
+                page.getContent().stream().map(CandidateProfile::getId).toList());
 
         return PageResponse.<CandidateProfileResponse>builder()
                 .content(page.getContent().stream().map(profile -> {
-                    List<String> skills = candidateSkillRepository.findByCandidateId(profile.getId()).stream()
-                            .map(cs -> referenceValueRepository.findById(cs.getSkillId())
-                                    .map(ReferenceValue::getName).orElse(""))
-                            .filter(name -> !name.isEmpty())
-                            .collect(Collectors.toList());
+                    List<String> skills = skillsByCandidate.getOrDefault(profile.getId(), List.of());
 
                     // Sử dụng luôn hàm mapToProfileResponse đã được khai báo ở trên
                     CandidateProfileResponse response = mapToProfileResponse(profile);
@@ -550,6 +546,7 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
         }
 
+        requireTemplateAllowed(userId, rawText, cv.getRawText());
         cv.updateRawText(rawText);
         CvDocument saved = cvDocumentRepository.save(cv);
 

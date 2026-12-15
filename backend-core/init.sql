@@ -22,7 +22,7 @@ USE worklify_db;
 --     linkedin_url, github_url
 --   + candidate_skills: skill_id giờ trỏ tới reference_values thay vì bảng skills cũ
 --   + cv_documents: thay raw_text bằng cv_data (JSON) + thumbnail_path
---   + applications: thêm cột blind_test_url
+--   + applications: status_note + status_updated_at (lời nhắn NTD kèm lần đổi trạng thái gần nhất)
 -- =========================================
 
 -- ============================================================
@@ -34,6 +34,7 @@ USE worklify_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- demo_products: bảng thử nghiệm cũ, không còn dùng; vẫn để trong lệnh DROP để dọn ở DB cũ.
 DROP TABLE IF EXISTS applications, saved_jobs, job_postings, cv_documents,
     candidate_profile_layouts, candidate_languages, candidate_hobbies, candidate_awards,
     candidate_activities, candidate_certifications, candidate_projects, candidate_experiences,
@@ -48,6 +49,7 @@ CREATE TABLE users (
     email           VARCHAR(191) NOT NULL UNIQUE,
     phone           VARCHAR(20),
     password_hash   VARCHAR(255) NOT NULL,
+    password_changed_at DATETIME(6) NULL,
     role            VARCHAR(50) NOT NULL COMMENT 'ADMIN, EMPLOYER, CANDIDATE',
     status          VARCHAR(50) DEFAULT 'ACTIVE' COMMENT 'ACTIVE, INACTIVE, BANNED',
     is_mfa_enabled  BOOLEAN DEFAULT FALSE,
@@ -321,7 +323,8 @@ CREATE TABLE applications (
     cover_letter   TEXT,
     status         VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED',
     applied_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    blind_test_url VARCHAR(255),
+    status_note    TEXT COMMENT 'Lời nhắn của NTD kèm lần đổi trạng thái gần nhất',
+    status_updated_at TIMESTAMP NULL,
     UNIQUE KEY uk_job_candidate (job_id, candidate_id),
     CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES candidate_profiles(id) ON DELETE CASCADE,
     CONSTRAINT fk_app_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE,
@@ -357,3 +360,42 @@ CREATE TABLE one_time_codes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- =========================================
+-- GÓI DỊCH VỤ (Pro / Premium), thanh toán giả lập
+-- =========================================
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT NOT NULL,
+    tier        VARCHAR(20) NOT NULL COMMENT 'FREE, PRO, PREMIUM (hết hạn thì coi như FREE)',
+    started_at  DATETIME(6) NULL,
+    expires_at  DATETIME(6) NULL,
+    updated_at  DATETIME(6) NULL,
+    UNIQUE KEY uk_subscription_user (user_id),
+    CONSTRAINT fk_subscription_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payment_transactions (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT NOT NULL,
+    tier         VARCHAR(20) NOT NULL,
+    months       INT NOT NULL,
+    amount       BIGINT NOT NULL COMMENT 'VNĐ',
+    status       VARCHAR(20) NOT NULL COMMENT 'PENDING, PAID, CANCELLED',
+    provider     VARCHAR(30) NOT NULL COMMENT 'SIMULATED (giả lập)',
+    provider_ref VARCHAR(100) NULL,
+    created_at   DATETIME(6) NOT NULL,
+    paid_at      DATETIME(6) NULL,
+    KEY idx_payment_user (user_id, created_at),
+    CONSTRAINT fk_payment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS feature_usages (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    feature    VARCHAR(50) NOT NULL,
+    period     VARCHAR(7) NOT NULL COMMENT 'yyyy-MM',
+    used_count INT NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_feature_usage (user_id, feature, period),
+    CONSTRAINT fk_usage_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

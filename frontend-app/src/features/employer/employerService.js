@@ -37,9 +37,12 @@ const employerService = {
     const response = await axiosClient.get(`/applications/jobs/${jobId}/review-board?page=${page}&size=${size}`);
     return response.data;
   },
-  updateApplicationStatus: async (companyId, applicationId, status) => {
-    // Sửa: loại bỏ /api/v1/ dư thừa
-    const response = await axiosClient.patch(`/applications/employers/${companyId}/${applicationId}/status?status=${status}`);
+  // note: lời nhắn gửi ứng viên (không bắt buộc), được lưu và gửi kèm email báo trạng thái
+  updateApplicationStatus: async (companyId, applicationId, status, note) => {
+    const response = await axiosClient.patch(`/applications/employers/${companyId}/${applicationId}/status`, {
+      status,
+      note: note?.trim() ? note.trim() : null,
+    });
     return response.data;
   },
 
@@ -58,6 +61,12 @@ const employerService = {
   // Đóng tin tuyển dụng (ngừng nhận hồ sơ)
   closeJob: async (companyId, jobId) => {
     const response = await axiosClient.patch(`/jobs/employers/${companyId}/${jobId}/close`);
+    return response.data;
+  },
+
+  // Gia hạn nộp hồ sơ cho tin đã duyệt (không phải duyệt lại). expiresAt: "YYYY-MM-DDTHH:mm:ss"
+  extendJobDeadline: async (companyId, jobId, expiresAt) => {
+    const response = await axiosClient.patch(`/jobs/employers/${companyId}/${jobId}/extend`, { expiresAt });
     return response.data;
   },
 

@@ -36,7 +36,7 @@ public interface AdminService {
     void deleteReferenceValue(Long adminId, Long id);
 
     PageResponse<SystemLogResponse> getSystemLogs(DomainPageable pageable);
-    PageResponse<UserResponse> getAllUsers(DomainPageable pageable);
+    PageResponse<UserResponse> getAllUsers(String keyword, com.worklify.domain.auth.model.Role role, DomainPageable pageable);
 
     void banUser(Long adminId, Long userId);
     void unbanUser(Long adminId, Long userId);

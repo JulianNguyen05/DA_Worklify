@@ -71,6 +71,11 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
     }
 
     @Override
+    public void detachCv(Long cvId) {
+        jpaRepository.detachCv(cvId);
+    }
+
+    @Override
     public java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId) {
         java.util.Map<ApplicationStatus, Long> counts = new java.util.EnumMap<>(ApplicationStatus.class);
         for (Object[] row : jpaRepository.countByCompanyIdGroupByStatus(companyId)) {

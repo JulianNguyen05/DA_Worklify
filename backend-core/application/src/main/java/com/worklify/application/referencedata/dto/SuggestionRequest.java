@@ -11,12 +11,9 @@ public class SuggestionRequest {
     @NotBlank(message = "Tên đề xuất không được để trống")
     private String name;
 
-    /**
-     * CREATE / EDIT / DELETE. Để trống mặc định hiểu là CREATE (giữ tương thích
-     * ngược với các request cũ chưa gửi field này).
-     */
+    /** Chỉ còn nhận CREATE (để trống cũng hiểu là CREATE); EDIT/DELETE trả 400. */
     private String requestType;
 
-    /** Bắt buộc khi requestType = EDIT hoặc DELETE; bỏ trống khi CREATE. */
+    /** Không dùng cho CREATE, giữ để client cũ gửi lên không bị lỗi parse. */
     private Long targetReferenceValueId;
 }

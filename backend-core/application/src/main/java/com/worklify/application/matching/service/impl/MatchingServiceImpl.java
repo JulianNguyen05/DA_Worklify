@@ -78,6 +78,7 @@ public class MatchingServiceImpl implements MatchingService {
     private final CompanyProfileRepository companyProfileRepository;
     private final UserRepository userRepository;
     private final CvJdScoringPort cvJdScoringPort;
+    private final com.worklify.application.subscription.PlanGuard planGuard;
 
     @Override
     public CvJdScoreResponse scoreCandidateForJob(String candidateEmail, Long jobId) {
@@ -94,7 +95,9 @@ public class MatchingServiceImpl implements MatchingService {
     @Override
     public List<ApplicationMatchResponse> rankApplicationsForJob(String employerEmail, Long jobId) {
         JobPosting job = findJob(jobId);
-        assertEmployerOwnsJob(findUserByEmail(employerEmail), job);
+        User employer = findUserByEmail(employerEmail);
+        assertEmployerOwnsJob(employer, job);
+        planGuard.requireFeature(employer.getId(), com.worklify.application.subscription.PlanFeature.AI_RANKING);
 
         List<Application> applications = applicationRepository.findByJobId(jobId, firstPage(MAX_APPLICATIONS)).getContent();
 
@@ -161,13 +164,24 @@ public class MatchingServiceImpl implements MatchingService {
                     "Hồ sơ của bạn chưa có phần giới thiệu, kinh nghiệm hay dự án nào để AI gợi ý chỉnh sửa.");
         }
 
-        return cvAdvicePort.advise(CvAdviceRequest.builder()
-                .sections(sections)
-                .skills(collectSkills(profile))
-                .yearsOfExperience(totalYearsOfExperience(profile.getExperiences()))
-                .context(buildContextText(profile))
-                .jd(toJdInput(job))
-                .build());
+        // Hạn mức lượt AI mỗi tháng theo gói: giữ lượt trước khi gọi agent (25-60 giây), lỗi thì trả lại
+        // để chỉ tính lượt khi có kết quả. Giữ trước nên gửi nhiều request cùng lúc cũng không vượt hạn mức.
+        var feature = com.worklify.application.subscription.PlanFeature.AI_ADVICE_PER_MONTH;
+        planGuard.reserveMonthlyUse(candidate.getId(), feature);
+        CvAdviceResponse advice;
+        try {
+            advice = cvAdvicePort.advise(CvAdviceRequest.builder()
+                    .sections(sections)
+                    .skills(collectSkills(profile))
+                    .yearsOfExperience(totalYearsOfExperience(profile.getExperiences()))
+                    .context(buildContextText(profile))
+                    .jd(toJdInput(job))
+                    .build());
+        } catch (RuntimeException e) {
+            planGuard.releaseMonthlyUse(candidate.getId(), feature);
+            throw e;
+        }
+        return advice;
     }
 
     @Override

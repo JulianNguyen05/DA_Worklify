@@ -42,6 +42,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     private final CvDocumentRepository cvDocumentRepository;
     private final UserRepository userRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final ApplicationStatusNotifier statusNotifier;
 
     @Override
     public ApplicationResponse applyJob(Long candidateId, ApplicationRequest request) {
@@ -51,7 +52,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         JobPosting jobPosting = jobPostingRepository.findById(request.getJobId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng tương ứng"));
 
-        if (jobPosting.getStatus() != JobStatus.ACTIVE) {
+        if (jobPosting.getStatus() != JobStatus.ACTIVE || companyProfileRepository.isOwnerBanned(jobPosting.getCompanyId())) {
             throw new IllegalArgumentException("Tin tuyển dụng hiện tại không còn hoạt động hoặc đã đóng");
         }
         if (!jobPosting.isOpenForApplications(LocalDateTime.now())) {
@@ -99,7 +100,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     }
 
     @Override
-    public ApplicationResponse updateApplicationStatus(Long companyId, Long applicationId, ApplicationStatus status) {
+    public ApplicationResponse updateApplicationStatus(Long companyId, Long applicationId, ApplicationStatus status, String note) {
         Application application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn ứng tuyển"));
 
@@ -110,8 +111,11 @@ public class JobApplicationServiceImpl implements JobApplicationService {
             throw new ForbiddenOperationException("Bạn không có quyền thay đổi trạng thái đơn ứng tuyển của công việc này");
         }
 
-        application.updateStatus(status); // kiểm tra đúng quy trình, sai thì IllegalStateException → 409
-        return mapToResponse(applicationRepository.save(application));
+        application.updateStatus(status, note); // kiểm tra đúng quy trình, sai thì IllegalStateException → 409
+        Application saved = applicationRepository.save(application);
+        ApplicationResponse response = mapToResponse(saved);
+        statusNotifier.notifyCandidate(saved, response.getJobTitle(), response.getCompanyName());
+        return response;
     }
 
     @Override
@@ -150,7 +154,9 @@ public class JobApplicationServiceImpl implements JobApplicationService {
 
         int limit = Math.max(1, Math.min(recentLimit, 20));
         var recent = applicationRepository.findByCompanyId(companyId, new com.worklify.domain.common.SearchPageable(0, limit))
-                .getContent().stream().map(this::mapToResponse).toList();
+                .getContent();
+        LookupCache cache = prefetch(recent);
+        var recentResponses = recent.stream().map(app -> mapToResponse(app, cache)).toList();
 
         return EmployerDashboardResponse.builder()
                 .companyId(companyId)
@@ -158,27 +164,55 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 .openJobs(jobPostingRepository.countOpenJobsByCompany(companyId, java.time.LocalDateTime.now()))
                 .totalApplications(total)
                 .applicationsByStatus(byStatus)
-                .recentApplications(recent)
+                .recentApplications(recentResponses)
                 .build();
     }
 
     private ApplicationResponse mapToResponse(Application app) {
-        JobPosting job = jobPostingRepository.findById(app.getJobId()).orElse(null);
+        return mapToResponse(app, prefetch(java.util.List.of(app)));
+    }
+
+    /**
+     * Dữ liệu kèm theo của một trang đơn (tin, công ty, CV, hồ sơ và tài khoản ứng viên), mỗi loại lấy bằng
+     * một truy vấn cho cả trang thay vì truy vấn lại cho từng đơn.
+     */
+    private record LookupCache(java.util.Map<Long, JobPosting> jobs,
+                               java.util.Map<Long, CompanyProfile> companies,
+                               java.util.Map<Long, CvDocument> cvs,
+                               java.util.Map<Long, CandidateProfile> candidatesByUserId,
+                               java.util.Map<Long, User> users) {
+    }
+
+    private LookupCache prefetch(java.util.Collection<Application> apps) {
+        java.util.Map<Long, JobPosting> jobs = jobPostingRepository.findAllByIds(
+                apps.stream().map(Application::getJobId).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
+        java.util.Set<Long> candidateIds = apps.stream().map(Application::getCandidateId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        return new LookupCache(
+                jobs,
+                companyProfileRepository.findAllByIds(
+                        jobs.values().stream().map(JobPosting::getCompanyId).collect(Collectors.toSet())),
+                cvDocumentRepository.findAllByIds(
+                        apps.stream().map(Application::getCvId).filter(java.util.Objects::nonNull).collect(Collectors.toSet())),
+                candidateProfileRepository.findAllByUserIds(candidateIds),
+                userRepository.findAllByIds(candidateIds));
+    }
+
+    private ApplicationResponse mapToResponse(Application app, LookupCache cache) {
+        JobPosting job = cache.jobs().get(app.getJobId());
         String jobTitle = (job != null) ? job.getTitle() : null;
 
         String companyName = null;
         String companyLogo = null;
         if (job != null) {
-            CompanyProfile company = companyProfileRepository.findById(job.getCompanyId()).orElse(null);
+            CompanyProfile company = cache.companies().get(job.getCompanyId());
             if (company != null) {
                 companyName = company.getCompanyName();
                 companyLogo = company.getLogoUrl();
             }
         }
 
-        CvDocument cv = (app.getCvId() != null)
-                ? cvDocumentRepository.findById(app.getCvId()).orElse(null)
-                : null;
+        CvDocument cv = (app.getCvId() != null) ? cache.cvs().get(app.getCvId()) : null;
         String cvFileName = (cv != null) ? cv.getFileName() : null;
 
         String candidateName = null;
@@ -186,15 +220,15 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         String candidateEmail = null;
 
         if (app.getCandidateId() != null) {
-            CandidateProfile candidate = candidateProfileRepository.findByUserId(app.getCandidateId()).orElse(null);
+            CandidateProfile candidate = cache.candidatesByUserId().get(app.getCandidateId());
             if (candidate != null) {
                 candidateName = candidate.getFullName();
                 candidatePhone = candidate.getPhone();
             }
 
-            User user = userRepository.findById(app.getCandidateId()).orElse(null);
+            User user = cache.users().get(app.getCandidateId());
             if (user != null && user.getEmail() != null) {
-                candidateEmail = user.getEmail().value(); // ĐÃ SỬA CHỖ NÀY
+                candidateEmail = user.getEmail().value();
             }
         }
 
@@ -206,7 +240,8 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 .coverLetter(app.getCoverLetter())
                 .status(app.getStatus())
                 .appliedAt(app.getAppliedAt())
-                .blindTestUrl(null)
+                .statusNote(app.getStatusNote())
+                .statusUpdatedAt(app.getStatusUpdatedAt())
                 .jobTitle(jobTitle)
                 .companyName(companyName)
                 .companyLogo(companyLogo)
@@ -219,9 +254,10 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     }
 
     private PageResponse<ApplicationResponse> mapToPageResponse(DomainPage<Application> page) {
+        LookupCache cache = prefetch(page.getContent());
         return PageResponse.<ApplicationResponse>builder()
                 .content(page.getContent().stream()
-                        .map(this::mapToResponse)
+                        .map(app -> mapToResponse(app, cache))
                         .collect(Collectors.toList()))
                 .totalElements(page.getTotalElements())
                 .totalPages(page.getTotalPages())

@@ -122,7 +122,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 4. QUẢN LÝ SKILLS (giữ nguyên + bổ sung reorder/assign/remove)
+  // 4. QUẢN LÝ SKILLS
   // ==========================================
 
   getSkills: async (userId) => {
@@ -140,21 +140,8 @@ const candidateService = {
     return response.data;
   },
 
-  // [MỚI] Gán nhanh 1 skill đã tồn tại (chọn từ dropdown), không cần nhập tên
-  assignSkill: async (userId, skillId) => {
-    const response = await axiosClient.post(`/candidates/${userId}/skills/${skillId}/assign`);
-    return response.data;
-  },
-
   removeSkill: async (userId, skillId) => {
     const response = await axiosClient.delete(`/candidates/${userId}/skills/${skillId}`);
-    return response.data;
-  },
-
-  // [MỚI] Kéo-thả sắp xếp lại thứ tự skill — Tiến độ 6
-  // items: [{ skillId, displayOrder }, ...]
-  reorderSkills: async (userId, items) => {
-    const response = await axiosClient.put(`/candidates/${userId}/skills/reorder`, { items });
     return response.data;
   },
 

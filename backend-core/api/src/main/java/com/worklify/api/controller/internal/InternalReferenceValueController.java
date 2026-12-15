@@ -46,7 +46,10 @@ public class InternalReferenceValueController {
             @RequestParam("type") String type,
             @RequestHeader("X-Internal-Api-Key") String apiKey) {
 
-        if (!internalApiKey.equals(apiKey)) {
+        // So sánh thời gian hằng (không lộ độ dài khớp qua thời gian phản hồi)
+        if (apiKey == null || !java.security.MessageDigest.isEqual(
+                internalApiKey.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                apiKey.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "API key không hợp lệ");
         }
 

@@ -1,20 +1,18 @@
 package com.worklify.domain.application.model;
 
-import com.worklify.domain.application.event.ApplicationSubmittedEvent;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 
 @Getter
 @Builder
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Application {
+    public static final int MAX_STATUS_NOTE_LENGTH = 1000;
+
     private Long id;
     private Long candidateId;
     private Long jobId;
@@ -22,13 +20,13 @@ public class Application {
     private String coverLetter;
     private ApplicationStatus status;
     private LocalDateTime appliedAt;
-
-    @Builder.Default
-    private final List<Object> domainEvents = new ArrayList<>();
+    /** Lời nhắn của nhà tuyển dụng gửi kèm lần đổi trạng thái gần nhất (lịch phỏng vấn, lý do từ chối...). */
+    private String statusNote;
+    private LocalDateTime statusUpdatedAt;
 
     // Factory Method: Tạo đơn ứng tuyển mới
     public static Application createNew(Long jobId, Long cvId, Long candidateId, String coverLetter) {
-        Application application = Application.builder()
+        return Application.builder()
                 .jobId(jobId)
                 .cvId(cvId)
                 .candidateId(candidateId)
@@ -36,19 +34,15 @@ public class Application {
                 .status(ApplicationStatus.PENDING)
                 .appliedAt(LocalDateTime.now())
                 .build();
-
-        application.domainEvents.add(new ApplicationSubmittedEvent(
-                application.getId(), candidateId, jobId, application.getAppliedAt()
-        ));
-        return application;
     }
 
     /**
-     * Business Behavior: chuyển trạng thái theo đúng quy trình tuyển dụng
+     * Chuyển trạng thái theo đúng quy trình tuyển dụng
      * PENDING → REVIEWED → INTERVIEW_SCHEDULED → ACCEPTED / REJECTED.
      * Có thể từ chối ở bất kỳ bước nào trước khi có kết quả; ACCEPTED/REJECTED là trạng thái cuối.
+     * {@code note} là lời nhắn gửi ứng viên (không bắt buộc); lần đổi trạng thái sau sẽ thay lời nhắn cũ.
      */
-    public void updateStatus(ApplicationStatus next) {
+    public void updateStatus(ApplicationStatus next, String note) {
         if (next == null) {
             throw new IllegalArgumentException("Trạng thái mới không được để trống.");
         }
@@ -56,7 +50,13 @@ public class Application {
             throw new IllegalStateException(String.format(
                     "Không thể chuyển hồ sơ từ trạng thái %s sang %s.", this.status, next));
         }
+        String trimmed = note == null ? null : note.strip();
+        if (trimmed != null && trimmed.length() > MAX_STATUS_NOTE_LENGTH) {
+            throw new IllegalArgumentException("Lời nhắn tối đa " + MAX_STATUS_NOTE_LENGTH + " ký tự.");
+        }
         this.status = next;
+        this.statusNote = (trimmed == null || trimmed.isEmpty()) ? null : trimmed;
+        this.statusUpdatedAt = LocalDateTime.now();
     }
 
     /** Ứng viên chỉ rút được đơn khi nhà tuyển dụng chưa xử lý. */
@@ -64,43 +64,5 @@ public class Application {
         if (this.status != ApplicationStatus.PENDING) {
             throw new IllegalStateException("Chỉ có thể rút hồ sơ khi nhà tuyển dụng chưa xem xét (đang chờ).");
         }
-    }
-
-    // Business Behavior: Employer/Admin chuyển sang đã xem xét
-    public void markAsReviewed() {
-        if (this.status != ApplicationStatus.PENDING) {
-            throw new IllegalStateException("Chỉ có thể xem xét hồ sơ đang ở trạng thái PENDING.");
-        }
-        this.status = ApplicationStatus.REVIEWED;
-    }
-
-    // Business Behavior: Employer/Admin mời phỏng vấn
-    public void scheduleInterview() {
-        if (this.status != ApplicationStatus.REVIEWED) {
-            throw new IllegalStateException("Chỉ có thể mời phỏng vấn hồ sơ đã được xem xét (REVIEWED).");
-        }
-        this.status = ApplicationStatus.INTERVIEW_SCHEDULED;
-    }
-
-    // Business Behavior: Chấp nhận ứng viên
-    public void accept() {
-        if (this.status == ApplicationStatus.REJECTED) {
-            throw new IllegalStateException("Không thể chấp nhận một hồ sơ đã bị từ chối.");
-        }
-        if (this.status != ApplicationStatus.ACCEPTED) {
-            this.status = ApplicationStatus.ACCEPTED;
-        }
-    }
-
-    // Business Behavior: Từ chối ứng viên
-    public void reject() {
-        if (this.status == ApplicationStatus.ACCEPTED) {
-            throw new IllegalStateException("Không thể từ chối một hồ sơ đã được chấp nhận.");
-        }
-        this.status = ApplicationStatus.REJECTED;
-    }
-
-    public void clearDomainEvents() {
-        this.domainEvents.clear();
     }
 }

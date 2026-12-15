@@ -22,6 +22,7 @@ import EmptyState from '../../../components/common/EmptyState';
 import { PageLoader } from '../../../components/common/Spinner';
 import { MatchScoreCard } from '../../../components/shared/MatchScore';
 import CvAdvicePanel from '../../../components/shared/CvAdvicePanel';
+import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
 import { tx, locale } from "@/i18n";
 import { getFileUrl } from "@/utils/fileUrl";
 
@@ -382,6 +383,7 @@ export default function JobDetailPage() {
                     <Button variant="outline" onClick={() => setIsAdviceOpen(true)} className="mt-4 w-full">
                       <Sparkles className="h-4 w-4 text-brand-600" /> {tx("Nhờ AI gợi ý sửa hồ sơ")}
                     </Button>
+                    <PlanQuotaHint feature="AI_ADVICE_PER_MONTH" className="mt-2 text-center" />
                   </>
                 ) : (
                   <>

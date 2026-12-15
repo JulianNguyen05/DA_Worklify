@@ -2,6 +2,7 @@ package com.worklify.api.controller.job;
 
 import com.worklify.api.common.response.ApiResponse;
 import com.worklify.application.common.dto.PageResponse;
+import com.worklify.application.job.dto.JobDeadlineExtendRequest;
 import com.worklify.application.job.dto.JobPostingRequest;
 import com.worklify.application.job.dto.JobPostingResponse;
 import com.worklify.application.job.service.JobService;
@@ -85,6 +86,17 @@ public class JobController {
             @PathVariable("companyId") Long companyId,
             @PathVariable("jobId") Long jobId) {
         return ApiResponse.success(jobService.closeJobPosting(companyId, jobId), "Đã đóng tin tuyển dụng");
+    }
+
+    @PatchMapping("/employers/{companyId}/{jobId}/extend")
+    @PreAuthorize(OWNS_COMPANY)
+    @Operation(summary = "Nhà tuyển dụng gia hạn nộp hồ sơ cho tin đã duyệt (kể cả đã hết hạn), không cần duyệt lại")
+    public ApiResponse<JobPostingResponse> extendDeadline(
+            @PathVariable("companyId") Long companyId,
+            @PathVariable("jobId") Long jobId,
+            @Valid @RequestBody JobDeadlineExtendRequest request) {
+        return ApiResponse.success(jobService.extendJobDeadline(companyId, jobId, request.getExpiresAt()),
+                "Đã gia hạn tin tuyển dụng");
     }
 
     @GetMapping("/public/employers/{companyId}")

@@ -12,6 +12,8 @@ import LayoutSidebar from "./LayoutSidebar";
 import TextFormatToolbar from "./TextFormatToolbar";
 import { CV_FONT_SIZES } from "../templates/cvTemplateCore";
 import { TEMPLATE_LIST } from "../templates/registry";
+import { usePlan, hasFeature } from "@/features/subscription/planMeta";
+import { showUpgradePrompt } from "@/features/subscription/upgradePrompt";
 import { tx } from "@/i18n";
 
 const FONT_OPTIONS = [
@@ -66,6 +68,7 @@ const TabPanel = ({
   handleSettingChange,
   selectedSection,
 }) => {
+  const { plan } = usePlan(); // khoá mẫu cao cấp với gói Miễn phí
   const handleSectionLayoutChange = (layoutType) => {
     const currentLayouts = cvData.settings.sectionLayouts || {};
     handleSettingChange("sectionLayouts", {
@@ -293,13 +296,23 @@ const TabPanel = ({
               {/* Danh sách mẫu lấy từ templates/registry.js */}
               {TEMPLATE_LIST.map((tpl) => {
                 const active = cvData.settings.template === tpl.id;
+                const locked = tpl.premium && plan && !hasFeature(plan, "PREMIUM_TEMPLATES") && !active;
                 return (
                   <button
                     key={tpl.id}
-                    onClick={() => handleTemplateChange(tpl.id)}
+                    onClick={() => (locked
+                      ? showUpgradePrompt(tx("Mẫu \"{{name}}\" dành cho gói Pro trở lên.", { name: tpl.name }))
+                      : handleTemplateChange(tpl.id))}
                     className={`block w-full p-4 rounded-xl font-medium border-2 transition-all text-left hover:shadow-sm ${active ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-700 hover:border-brand-600"}`}
                   >
-                    <div className="font-bold mb-1 text-sm">{tpl.name}</div>
+                    <div className="font-bold mb-1 text-sm flex items-center gap-2">
+                      {tpl.name}
+                      {tpl.premium && (
+                        <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {locked ? "🔒 PRO" : "PRO"}
+                        </span>
+                      )}
+                    </div>
                     <div className="text-[11px] text-slate-500 font-normal">{tpl.description}</div>
                   </button>
                 );

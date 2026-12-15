@@ -4,6 +4,8 @@ import { ArrowRight, Check, Lightbulb, Loader2, ShieldCheck, Sparkles, TrendingU
 import matchingService, { getMatchingErrorMessage } from '../../../features/matching/matchingService';
 import Button from '../../common/Button';
 import { getMatchLevel } from '../MatchScore';
+import { Link } from 'react-router-dom';
+import { notifyPlanChanged } from '@/features/subscription/planMeta';
 import { tx } from "@/i18n";
 
 const SECTION_LABELS = { summary: tx("Giới thiệu bản thân"), experience: tx("Kinh nghiệm"), project: tx("Dự án") };
@@ -18,6 +20,7 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
   const [advice, setAdvice] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [needsUpgrade, setNeedsUpgrade] = useState(false);
   const [applied, setApplied] = useState({});      // key -> true
   const [applyingKey, setApplyingKey] = useState(null);
   const [applyError, setApplyError] = useState('');
@@ -30,8 +33,12 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
       try {
         const res = await matchingService.getAdviceForJob(jobId);
         if (!cancelled) setAdvice(res.data);
+        notifyPlanChanged(); // cập nhật số lượt AI còn lại
       } catch (err) {
-        if (!cancelled) setError(getMatchingErrorMessage(err));
+        if (!cancelled) {
+          setError(getMatchingErrorMessage(err));
+          setNeedsUpgrade(err?.response?.status === 402);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -66,7 +73,16 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
   }
 
   if (error) {
-    return <div className="m-5 flex gap-2 text-sm text-rose-700 bg-rose-50 border border-rose-100 rounded-lg p-4">{error}</div>;
+    return (
+      <div className="m-5 flex flex-col gap-3 text-sm text-rose-700 bg-rose-50 border border-rose-100 rounded-lg p-4">
+        <span>{error}</span>
+        {needsUpgrade && (
+          <Link to="/pricing" className="self-start rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
+            {tx("Xem bảng giá")}
+          </Link>
+        )}
+      </div>
+    );
   }
 
   const current = getMatchLevel(advice.currentScore);

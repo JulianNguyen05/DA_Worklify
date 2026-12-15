@@ -15,7 +15,9 @@ public class ApplicationResponse {
     private String coverLetter;
     private ApplicationStatus status;
     private LocalDateTime appliedAt;
-    private String blindTestUrl;
+    // Lời nhắn của nhà tuyển dụng kèm lần đổi trạng thái gần nhất
+    private String statusNote;
+    private LocalDateTime statusUpdatedAt;
 
     private String jobTitle;
     private String companyName;

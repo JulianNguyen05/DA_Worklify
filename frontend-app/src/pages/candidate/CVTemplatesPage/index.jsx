@@ -1,3 +1,5 @@
+import { usePlan, hasFeature } from '@/features/subscription/planMeta';
+import { showUpgradePrompt } from '@/features/subscription/upgradePrompt';
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import authService from "../../../features/auth/authService";
@@ -54,6 +56,9 @@ const CATEGORIES = [
 
 const CVTemplatesPage = () => {
   const navigate = useNavigate();
+  const { plan } = usePlan();
+  // Khách chưa đăng nhập vẫn xem được; chỉ chặn khi đã biết gói không có mẫu cao cấp
+  const canUsePremium = !plan || hasFeature(plan, 'PREMIUM_TEMPLATES');
   const [activeCategory, setActiveCategory] = useState(tx("Tất cả"));
   const [isLoading, setIsLoading] = useState(false); // loading khi lấy từ Profile
   const [isImporting, setIsImporting] = useState(false); // loading khi import PDF Worklify
@@ -85,6 +90,10 @@ const CVTemplatesPage = () => {
 
   // 2. BẤM "Sử dụng mẫu này" -> chỉ MỞ MODAL hỏi nguồn dữ liệu, chưa điều hướng đi đâu cả
   const handleUseTemplate = (template) => {
+    if (template.premium && !canUsePremium) {
+      showUpgradePrompt(tx("Mẫu \"{{name}}\" dành cho gói Pro trở lên.", { name: template.name }));
+      return;
+    }
     setError(null);
     setSelectedTemplate(template);
     setIsSourceModalOpen(true);
@@ -241,6 +250,11 @@ const CVTemplatesPage = () => {
               {/* Thumbnail CV khổ A4 (Tỷ lệ 21/29.7) */}
               <div className="relative w-full aspect-[21/29.7] bg-white shadow-sm overflow-hidden border border-slate-200">
                 <TemplatePreview component={template.component} config={template.config} />
+                {template.premium && (
+                  <span className="absolute right-2 top-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white shadow">
+                    {canUsePremium ? "PRO" : "🔒 PRO"}
+                  </span>
+                )}
 
                 {/* Overlay khi Hover */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1px]">

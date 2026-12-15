@@ -35,6 +35,7 @@ public class AdminController {
     private final AdminService adminService;
     private final AdminReportService adminReportService;
     private final AccessControlService accessControl;
+    private final com.worklify.application.subscription.service.SubscriptionService subscriptionService;
 
     private static final int MAX_PAGE_SIZE = 100;
 
@@ -124,12 +125,14 @@ public class AdminController {
     // NGƯỜI DÙNG
     // ==========================================
     @GetMapping("/users")
-    @Operation(summary = "Lấy danh sách tất cả người dùng (Có phân trang)")
+    @Operation(summary = "Danh sách người dùng: lọc theo vai trò, tìm theo email/tên, phân trang")
     public ApiResponse<PageResponse<UserResponse>> getAllUsers(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "role", required = false) com.worklify.domain.auth.model.Role role,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
 
-        return ApiResponse.success(adminService.getAllUsers(pageable(page, size)));
+        return ApiResponse.success(adminService.getAllUsers(keyword, role, pageable(page, size)));
     }
 
     @PatchMapping("/users/{userId}/ban")
@@ -144,6 +147,16 @@ public class AdminController {
     public ApiResponse<Void> unbanUser(@PathVariable("userId") Long userId, Principal principal) {
         adminService.unbanUser(adminId(principal), userId);
         return ApiResponse.success(null, "Đã mở khóa tài khoản người dùng");
+    }
+
+    @PutMapping("/users/{userId}/plan")
+    @Operation(summary = "Cấp gói Pro/Premium cho người dùng (ghi đè thời hạn) hoặc thu hồi (tier = FREE)")
+    public ApiResponse<com.worklify.application.subscription.dto.MySubscriptionResponse> setUserPlan(
+            @PathVariable("userId") Long userId,
+            @Valid @RequestBody com.worklify.application.subscription.dto.AdminSetPlanRequest request,
+            Principal principal) {
+        return ApiResponse.success(subscriptionService.setPlanByAdmin(adminId(principal), userId, request.getTier(), request.getMonths()),
+                "Đã cập nhật gói của người dùng");
     }
 
     // ==========================================

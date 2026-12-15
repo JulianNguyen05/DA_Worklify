@@ -35,6 +35,19 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     }
 
     @Override
+    public boolean isOwnerBanned(Long companyId) {
+        return companyId != null && jpaRepository.isOwnerBanned(companyId);
+    }
+
+    @Override
+    public java.util.Map<Long, String> findCompanyNamesByUserIds(java.util.Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, String> out = new java.util.HashMap<>();
+        for (Object[] row : jpaRepository.findCompanyNamesByUserIds(userIds)) out.put((Long) row[0], (String) row[1]);
+        return out;
+    }
+
+    @Override
     public Optional<CompanyProfile> findByUserId(Long userId) {
         // Đổi từ jpaRepository.findByUserId(...) thành:
         return jpaRepository.findFirstByUserId(userId)
@@ -44,6 +57,17 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     @Override
     public Optional<CompanyProfile> findById(Long id) {
         return jpaRepository.findById(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public java.util.Map<Long, CompanyProfile> findAllByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, CompanyProfile> out = new java.util.HashMap<>();
+        jpaRepository.findAllById(new java.util.HashSet<>(ids)).forEach(e -> {
+            CompanyProfile d = mapper.toDomain(e);
+            out.put(d.getId(), d);
+        });
+        return out;
     }
 
     @Override
@@ -72,7 +96,7 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
 
     @Override
     public DomainPage<CompanyProfile> searchByStatus(VerificationStatus status, String keyword, DomainPageable pageable) {
-        String k = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        String k = LikePatterns.contains(keyword);
         return PaginationMapper.toDomainPage(
                 jpaRepository.searchByStatus(status, k, PaginationMapper.toSpringPageable(pageable)),
                 mapper::toDomain

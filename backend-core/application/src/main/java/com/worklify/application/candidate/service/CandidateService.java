@@ -27,7 +27,6 @@ public interface CandidateService {
     CandidateSkillResponse createSkill(Long userId, CandidateSkillRequest request);
     CandidateSkillResponse updateSkill(Long userId, Long skillId, CandidateSkillRequest request);
 
-    void addSkillToCandidate(Long userId, Long skillId);
     void removeSkillFromCandidate(Long userId, Long skillId);
 
     // [MỚI] Dropdown search + đề xuất bổ sung, dùng chung cho SKILL/LANGUAGE/...
@@ -99,8 +98,6 @@ public interface CandidateService {
 
     // Ẩn/hiện 1 block
     ProfileLayoutItemResponse toggleBlockVisibility(Long userId, String blockType, boolean visible);
-
-    List<CandidateSkillResponse> reorderSkills(Long userId, SkillReorderRequest request);
 
     CandidateProfileFullResponse getFullProfile(Long userId);
 

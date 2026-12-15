@@ -3,6 +3,8 @@ package com.worklify.infrastructure.persistence.repository;
 import com.worklify.domain.employer.model.VerificationStatus;
 import com.worklify.infrastructure.persistence.entity.CompanyProfileJpaEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,13 +13,22 @@ import java.util.Optional;
 @Repository
 public interface CompanyProfileJpaRepository extends JpaRepository<CompanyProfileJpaEntity, Long> {
     Optional<CompanyProfileJpaEntity> findByUserId(Long userId);
+
+    @Query("SELECT c.userId, c.companyName FROM CompanyProfileJpaEntity c WHERE c.userId IN :userIds")
+    List<Object[]> findCompanyNamesByUserIds(@Param("userIds") java.util.Collection<Long> userIds);
     List<CompanyProfileJpaEntity> findByVerificationStatus(VerificationStatus status);
     org.springframework.data.domain.Page<CompanyProfileJpaEntity> findByVerificationStatus(VerificationStatus status, org.springframework.data.domain.Pageable pageable);
     long countByVerificationStatus(VerificationStatus status);
     Optional<CompanyProfileJpaEntity> findFirstByUserId(Long userId);
 
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(c) > 0 FROM CompanyProfileJpaEntity c, UserJpaEntity u " +
+            "WHERE c.id = :companyId AND u.id = c.userId AND u.status = com.worklify.domain.auth.model.UserStatus.BANNED")
+    boolean isOwnerBanned(@org.springframework.data.repository.query.Param("companyId") Long companyId);
+
     @org.springframework.data.jpa.repository.Query("SELECT c FROM CompanyProfileJpaEntity c WHERE c.verificationStatus = :status " +
-            "AND (:keyword IS NULL OR LOWER(c.companyName) LIKE LOWER(CONCAT('%', :keyword, '%'))) ORDER BY c.id DESC")
+            "AND (:keyword IS NULL OR LOWER(c.companyName) LIKE :keyword ESCAPE '!') " +
+            "AND NOT EXISTS (SELECT 1 FROM UserJpaEntity bu WHERE bu.id = c.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +
+            "ORDER BY c.id DESC")
     org.springframework.data.domain.Page<CompanyProfileJpaEntity> searchByStatus(
             @org.springframework.data.repository.query.Param("status") VerificationStatus status,
             @org.springframework.data.repository.query.Param("keyword") String keyword,

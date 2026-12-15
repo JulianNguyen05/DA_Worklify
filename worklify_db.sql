@@ -35,7 +35,9 @@ CREATE TABLE `applications` (
   `cover_letter` text COLLATE utf8mb4_unicode_ci,
   `status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED',
   `applied_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `blind_test_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+  `blind_test_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status_note` text COLLATE utf8mb4_unicode_ci,
+  `status_updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -835,36 +837,6 @@ INSERT INTO `cv_documents` (`id`, `candidate_id`, `file_name`, `file_path`, `cv_
 -- --------------------------------------------------------
 
 --
--- Table structure for table `demo_products`
---
-
-CREATE TABLE `demo_products` (
-  `id` bigint NOT NULL,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `price` double DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `demo_products`
---
-
-INSERT INTO `demo_products` (`id`, `name`, `price`) VALUES
-(1, 'test2', 12333332222),
-(2, 'abcde', 12345),
-(3, 'Bàn phím cơ', 450000),
-(4, 'Chuột không dây', 250000),
-(5, 'Tai nghe Bluetooth', 600000),
-(6, 'Màn hình 24 inch', 3200000),
-(7, 'Ổ cứng SSD 1TB', 1500000),
-(8, 'Webcam HD', 350000),
-(9, 'Loa Bluetooth mini', 280000),
-(10, 'Giá đỡ laptop', 180000),
-(11, 'Bàn phím cơ mini', 520000),
-(12, 'Sạc dự phòng 10000mAh', 390000);
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `job_postings`
 --
 
@@ -1066,6 +1038,7 @@ CREATE TABLE `users` (
   `email` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
   `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_changed_at` datetime(6) DEFAULT NULL,
   `role` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'ADMIN, EMPLOYER, CANDIDATE',
   `status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'ACTIVE' COMMENT 'ACTIVE, INACTIVE, BANNED',
   `is_mfa_enabled` tinyint(1) DEFAULT '0',
@@ -1230,12 +1203,6 @@ ALTER TABLE `cv_documents`
   ADD KEY `fk_cv_candidate` (`candidate_id`);
 
 --
--- Indexes for table `demo_products`
---
-ALTER TABLE `demo_products`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Indexes for table `job_postings`
 --
 ALTER TABLE `job_postings`
@@ -1367,12 +1334,6 @@ ALTER TABLE `company_profiles`
 --
 ALTER TABLE `cv_documents`
   MODIFY `id` bigint NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
-
---
--- AUTO_INCREMENT for table `demo_products`
---
-ALTER TABLE `demo_products`
-  MODIFY `id` bigint NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `job_postings`
@@ -1539,3 +1500,42 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- =========================================
+-- GÓI DỊCH VỤ (Pro / Premium), thanh toán giả lập
+-- =========================================
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT NOT NULL,
+    tier        VARCHAR(20) NOT NULL COMMENT 'FREE, PRO, PREMIUM (hết hạn thì coi như FREE)',
+    started_at  DATETIME(6) NULL,
+    expires_at  DATETIME(6) NULL,
+    updated_at  DATETIME(6) NULL,
+    UNIQUE KEY uk_subscription_user (user_id),
+    CONSTRAINT fk_subscription_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payment_transactions (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT NOT NULL,
+    tier         VARCHAR(20) NOT NULL,
+    months       INT NOT NULL,
+    amount       BIGINT NOT NULL COMMENT 'VNĐ',
+    status       VARCHAR(20) NOT NULL COMMENT 'PENDING, PAID, CANCELLED',
+    provider     VARCHAR(30) NOT NULL COMMENT 'SIMULATED (giả lập)',
+    provider_ref VARCHAR(100) NULL,
+    created_at   DATETIME(6) NOT NULL,
+    paid_at      DATETIME(6) NULL,
+    KEY idx_payment_user (user_id, created_at),
+    CONSTRAINT fk_payment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS feature_usages (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    feature    VARCHAR(50) NOT NULL,
+    period     VARCHAR(7) NOT NULL COMMENT 'yyyy-MM',
+    used_count INT NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_feature_usage (user_id, feature, period),
+    CONSTRAINT fk_usage_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -18,6 +18,10 @@ public interface ApplicationJpaRepository extends JpaRepository<ApplicationJpaEn
     java.util.List<java.time.LocalDateTime> findAppliedAtSince(@org.springframework.data.repository.query.Param("since") java.time.LocalDateTime since);
     java.util.List<ApplicationJpaEntity> findByCvId(Long cvId);
 
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("UPDATE ApplicationJpaEntity a SET a.cvId = NULL WHERE a.cvId = :cvId")
+    int detachCv(@org.springframework.data.repository.query.Param("cvId") Long cvId);
+
     @org.springframework.data.jpa.repository.Query("SELECT a.status, COUNT(a) FROM ApplicationJpaEntity a, JobPostingJpaEntity j " +
             "WHERE j.id = a.jobId AND j.companyId = :companyId GROUP BY a.status")
     java.util.List<Object[]> countByCompanyIdGroupByStatus(@org.springframework.data.repository.query.Param("companyId") Long companyId);

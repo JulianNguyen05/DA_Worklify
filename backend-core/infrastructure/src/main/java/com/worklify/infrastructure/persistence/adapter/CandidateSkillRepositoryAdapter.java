@@ -24,6 +24,16 @@ public class CandidateSkillRepositoryAdapter implements CandidateSkillRepository
     }
 
     @Override
+    public java.util.Map<Long, List<String>> findSkillNamesByCandidateIds(java.util.Collection<Long> candidateIds) {
+        if (candidateIds == null || candidateIds.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, List<String>> out = new java.util.HashMap<>();
+        for (Object[] row : jpaRepository.findSkillNamesByCandidateIds(candidateIds)) {
+            if (row[1] != null) out.computeIfAbsent((Long) row[0], k -> new java.util.ArrayList<>()).add((String) row[1]);
+        }
+        return out;
+    }
+
+    @Override
     public List<CandidateSkill> findByCandidateId(Long candidateId) {
         return jpaRepository.findByCandidateId(candidateId).stream()
                 .map(mapper::toDomain)

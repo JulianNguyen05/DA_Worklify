@@ -36,13 +36,13 @@ import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.repository.ReferenceValueRepository;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
 import com.worklify.application.admin.dto.ReferenceValueAdminResponse;
-import com.worklify.application.common.port.EmailSenderPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -64,7 +64,8 @@ public class AdminServiceImpl implements AdminService {
     private final ReferenceValueRepository referenceValueRepository;
     private final ReferenceValueSuggestionRepository referenceValueSuggestionRepository;
     private final CandidateProfileRepository candidateProfileRepository;
-    private final EmailSenderPort emailSenderPort;
+    private final com.worklify.application.common.mail.NotificationMailer notificationMailer;
+    private final com.worklify.domain.subscription.repository.SubscriptionRepository subscriptionRepository;
 
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
     private String frontendBaseUrl = "http://localhost:5173";
@@ -458,22 +459,25 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getAllUsers(DomainPageable pageable) {
-        DomainPage<User> page = userRepository.findAll(pageable);
+    public PageResponse<UserResponse> getAllUsers(String keyword, com.worklify.domain.auth.model.Role role, DomainPageable pageable) {
+        DomainPage<User> page = userRepository.search(keyword, role, pageable);
+        LocalDateTime now = LocalDateTime.now();
+        java.util.Map<Long, com.worklify.domain.subscription.model.Subscription> subs = subscriptionRepository
+                .findByUserIds(page.getContent().stream().map(User::getId).toList()).stream()
+                .collect(Collectors.toMap(com.worklify.domain.subscription.model.Subscription::getUserId, s -> s));
+
+        // Tên hiển thị lấy theo lô (2 truy vấn cho cả trang) thay vì 1 truy vấn mỗi người
+        List<Long> ids = page.getContent().stream().map(User::getId).toList();
+        java.util.Map<Long, String> candidateNames = candidateProfileRepository.findFullNamesByUserIds(ids);
+        java.util.Map<Long, String> companyNames = companyProfileRepository.findCompanyNamesByUserIds(ids);
 
         List<UserResponse> content = page.getContent().stream().map(user -> {
             String emailStr = user.getEmail() != null ? user.getEmail().value() : "Chưa cập nhật";
 
-            String fullName = "Chưa cập nhật tên";
-            if (user.getRole() != null) {
-                if (user.getRole().name().equals("CANDIDATE")) {
-                    fullName = candidateProfileRepository.findByUserId(user.getId())
-                            .map(c -> c.getFullName()).orElse(fullName);
-                } else if (user.getRole().name().equals("EMPLOYER")) {
-                    fullName = companyProfileRepository.findByUserId(user.getId())
-                            .map(c -> c.getCompanyName()).orElse(fullName);
-                }
-            }
+            String name = null;
+            if (user.getRole() == com.worklify.domain.auth.model.Role.CANDIDATE) name = candidateNames.get(user.getId());
+            else if (user.getRole() == com.worklify.domain.auth.model.Role.EMPLOYER) name = companyNames.get(user.getId());
+            String fullName = name != null && !name.isBlank() ? name : "Chưa cập nhật tên";
 
             return UserResponse.builder()
                     .id(user.getId())
@@ -482,6 +486,8 @@ public class AdminServiceImpl implements AdminService {
                     .phone(user.getPhone() != null ? user.getPhone().value() : null)
                     .role(user.getRole())
                     .status(user.getStatus())
+                    .planTier(planTierOf(user, subs.get(user.getId()), now))
+                    .planExpiresAt(planExpiryOf(user, subs.get(user.getId()), now))
                     .build();
         }).collect(Collectors.toList());
 
@@ -565,9 +571,20 @@ public class AdminServiceImpl implements AdminService {
                 "/employer/profile");
     }
 
+    private static String planTierOf(User user, com.worklify.domain.subscription.model.Subscription sub, LocalDateTime now) {
+        if (user.getRole() == com.worklify.domain.auth.model.Role.ADMIN) return null;
+        return sub == null ? "FREE" : sub.effectiveTier(now).name();
+    }
+
+    private static LocalDateTime planExpiryOf(User user, com.worklify.domain.subscription.model.Subscription sub, LocalDateTime now) {
+        if (sub == null || user.getRole() == com.worklify.domain.auth.model.Role.ADMIN) return null;
+        return sub.effectiveTier(now) == com.worklify.domain.subscription.model.PlanTier.FREE ? null : sub.getExpiresAt();
+    }
+
     /**
-     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản. Lỗi gửi mail chỉ ghi log:
-     * kết quả duyệt đã lưu và nhà tuyển dụng vẫn thấy trên giao diện.
+     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản, sau khi commit và trên luồng riêng
+     * (trước đây gửi ngay trong transaction: lưu lỗi bị rollback thì NTD vẫn nhận email "đã duyệt",
+     * và SMTP chậm thì giữ transaction DB). Lỗi gửi mail chỉ ghi log.
      */
     private void notifyOwner(Long userId, String subject, String message, String path) {
         String email = userRepository.findById(userId)
@@ -575,11 +592,8 @@ public class AdminServiceImpl implements AdminService {
                 .orElse(null);
         if (email == null) return;
         String link = frontendBaseUrl.replaceAll("/+$", "") + path;
-        try {
-            emailSenderPort.send(email, "Worklify: " + subject,
-                    "Xin chào,\n\n" + message + "\n\nXem chi tiết: " + link + "\n\nĐội ngũ Worklify");
-        } catch (RuntimeException e) {
-            log.warn("Không gửi được email kiểm duyệt cho userId={}", userId, e);
-        }
+        notificationMailer.sendAfterCommit(email, "Worklify: " + subject,
+                "Xin chào,\n\n" + message + "\n\nXem chi tiết: " + link + "\n\nĐội ngũ Worklify",
+                "kiểm duyệt userId=" + userId);
     }
 }

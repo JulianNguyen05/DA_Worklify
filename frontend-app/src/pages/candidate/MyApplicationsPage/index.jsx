@@ -15,7 +15,7 @@ import { Skeleton } from '../../../components/common/Spinner';
 import { AppStatusBadge } from '../../../components/shared/StatusBadges';
 import {
   Briefcase, Building2, Calendar, FileText, Search, Clock, CheckCircle2,
-  XCircle, Eye, Users, ArrowUpRight, Inbox, AlertCircle, Undo2,
+  XCircle, Eye, Users, ArrowUpRight, Inbox, AlertCircle, Undo2, MessageSquare,
 } from 'lucide-react';
 import { tx, locale } from "@/i18n";
 
@@ -63,7 +63,8 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
     : '—';
 
   return (
-    <Link to={`/jobs/${app.jobId}`} className="card card-hover group flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+    <Link to={`/jobs/${app.jobId}`} className="card card-hover group flex flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
         <Avatar src={app.companyLogo} name={app.companyName} size="lg" square className="rounded-xl" />
         <div className="min-w-0 flex-1">
@@ -108,6 +109,16 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
         )}
         <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand-600" />
       </div>
+      </div>
+      {app.statusNote && (
+        <div className="flex gap-2 rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2.5 text-[13px] text-slate-700">
+          <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+          <div className="min-w-0">
+            <span className="font-semibold text-slate-800">{tx("Lời nhắn từ nhà tuyển dụng:")}</span>{" "}
+            <span className="whitespace-pre-wrap break-words">{app.statusNote}</span>
+          </div>
+        </div>
+      )}
     </Link>
   );
 };
