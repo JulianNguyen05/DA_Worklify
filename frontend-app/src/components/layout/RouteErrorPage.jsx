@@ -52,7 +52,7 @@ export default function RouteErrorPage() {
           : tx("Trang này gặp sự cố khi hiển thị. Bạn hãy thử tải lại, nếu vẫn lỗi thì quay về trang chủ.")}
       </p>
       {import.meta.env.DEV && !chunkError && (
-        <pre className="mb-6 max-w-2xl overflow-auto rounded-lg bg-slate-900 p-3 text-left text-xs text-slate-100">
+        <pre className="theme-light mb-6 max-w-2xl overflow-auto rounded-lg bg-slate-900 p-3 text-left text-xs text-slate-100">
           {String(error?.stack || error?.message || error)}
         </pre>
       )}

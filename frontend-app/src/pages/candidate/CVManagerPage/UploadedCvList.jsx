@@ -18,14 +18,14 @@ export default function UploadedCvList({ cvs, onDelete, onError }) {
 
   if (cvs.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
+      <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-6 text-center text-sm text-slate-500">
         {tx("Chưa có CV tải lên. Bấm \"Tải CV có sẵn (PDF)\" để dùng file CV bạn đã có khi ứng tuyển.")}
       </p>
     );
   }
 
   return (
-    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-surface">
       {cvs.map((cv) => (
         <li key={cv.id} className="flex items-center gap-3 px-4 py-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600">

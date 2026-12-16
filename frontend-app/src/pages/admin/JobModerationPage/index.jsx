@@ -190,7 +190,7 @@ export default function JobModerationPage() {
           <button
             key={tab.value}
             onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-white"}`}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-surface"}`}
           >
             {tab.label}
           </button>
@@ -256,7 +256,7 @@ export default function JobModerationPage() {
               <span className="font-semibold text-slate-900 block mb-1">
                 {tx("Mô tả công việc:")}
               </span>
-              <p className="whitespace-pre-wrap bg-white border p-3 rounded">
+              <p className="whitespace-pre-wrap bg-surface border p-3 rounded">
                 {selectedJob.description || tx("Không có mô tả.")}
               </p>
             </div>
@@ -265,13 +265,13 @@ export default function JobModerationPage() {
               <span className="font-semibold text-slate-900 block mb-1">
                 {tx("Yêu cầu chuyên môn:")}
               </span>
-              <p className="whitespace-pre-wrap bg-white border p-3 rounded">
+              <p className="whitespace-pre-wrap bg-surface border p-3 rounded">
                 {selectedJob.requirements || tx("Không có yêu cầu.")}
               </p>
             </div>
 
             {selectedJob.status === "PENDING" && (
-              <div className="flex justify-end gap-3 mt-4 border-t pt-4 sticky bottom-0 bg-white">
+              <div className="flex justify-end gap-3 mt-4 border-t pt-4 sticky bottom-0 bg-surface">
                 <Button
                   variant="outline"
                   onClick={handleOpenRejectModal}

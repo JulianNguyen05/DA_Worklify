@@ -227,7 +227,7 @@ export default function UserManagementPage() {
               ? tx("Danh sách Tất cả")
               : tx("Danh sách {{v0}}", { v0: tabs.find((t) => t.id === activeTab)?.label })}
           </h3>
-          <span className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full shadow-sm">
+          <span className="text-xs font-semibold bg-surface border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full shadow-sm">
             {tx("Hiển thị:")} {users.length} / {totalElements} {tx("kết quả")}
           </span>
         </div>
@@ -235,7 +235,7 @@ export default function UserManagementPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-white border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
+              <tr className="bg-surface border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
                 <th className="px-6 py-4 w-1/3">{tx("Thông tin định danh")}</th>
                 <th className="px-6 py-4">{tx("Phân quyền")}</th>
                 <th className="px-6 py-4">{tx("Gói")}</th>
@@ -418,8 +418,8 @@ export default function UserManagementPage() {
           __html: `
         .custom-scrollbar::-webkit-scrollbar { height: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--color-slate-200); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--color-slate-300); }
       `,
         }}
       />

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import authService from '../../../features/auth/authService';
 import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
+import ThemeSettingsCard from '../../../components/shared/ThemeSettingsCard';
 import { tx } from "@/i18n";
 
 export default function SettingsPage() {
@@ -53,85 +54,62 @@ export default function SettingsPage() {
         }
     };
 
-    return (
-        <div className="settings-page" style={{ maxWidth: '600px', margin: '40px auto', padding: '20px', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-            <h2 style={{ borderBottom: '1px solid #eee', paddingBottom: '10px', marginBottom: '20px' }}>
-                {tx("Cài đặt bảo mật")}
-            </h2>
-            
-            <div className="change-password-section">
-                <h3 style={{ marginBottom: '15px', color: '#333' }}>{tx("Đổi mật khẩu")}</h3>
-                
-                {/* Hiển thị thông báo */}
-                {message && <div style={{ padding: '10px', backgroundColor: '#d4edda', color: '#155724', borderRadius: '4px', marginBottom: '15px' }}>{message}</div>}
-                {error && <div style={{ padding: '10px', backgroundColor: '#f8d7da', color: '#721c24', borderRadius: '4px', marginBottom: '15px' }}>{error}</div>}
+    // Đổi từ style inline sang lớp Tailwind để theo giao diện sáng/tối.
+    const fields = [
+        { label: tx("Mật khẩu hiện tại"), value: oldPassword, set: setOldPassword, placeholder: tx("Nhập mật khẩu hiện tại") },
+        { label: tx("Mật khẩu mới"), value: newPassword, set: setNewPassword, placeholder: tx("Nhập mật khẩu mới"), minLength: 8 },
+        { label: tx("Xác nhận mật khẩu mới"), value: confirmPassword, set: setConfirmPassword, placeholder: tx("Nhập lại mật khẩu mới"), minLength: 8 },
+    ];
 
-                <form onSubmit={handleSubmit}>
-                    <div style={{ marginBottom: '15px' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>{tx("Mật khẩu hiện tại")} <span style={{ color: 'red' }}>*</span></label>
-                        <input 
-                            type="password" 
-                            value={oldPassword} 
-                            onChange={(e) => setOldPassword(e.target.value)} 
-                            required 
-                            placeholder={tx("Nhập mật khẩu hiện tại")}
-                            style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
-                        />
-                    </div>
-                    
-                    <div style={{ marginBottom: '15px' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>{tx("Mật khẩu mới")} <span style={{ color: 'red' }}>*</span></label>
-                        <input 
-                            type="password" 
-                            value={newPassword} 
-                            onChange={(e) => setNewPassword(e.target.value)} 
-                            required 
-                            placeholder={tx("Nhập mật khẩu mới")}
-                            minLength={8}
-                            style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
-                        />
-                    </div>
-                    
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>{tx("Xác nhận mật khẩu mới")} <span style={{ color: 'red' }}>*</span></label>
-                        <input 
-                            type="password" 
-                            value={confirmPassword} 
-                            onChange={(e) => setConfirmPassword(e.target.value)} 
-                            required 
-                            placeholder={tx("Nhập lại mật khẩu mới")}
-                            minLength={8}
-                            style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
-                        />
-                    </div>
-                    
-                    <button 
-                        type="submit" 
-                        disabled={isLoading} 
-                        style={{ 
-                            padding: '10px 20px', 
-                            backgroundColor: isLoading ? '#ccc' : '#007bff', 
-                            color: '#fff', 
-                            border: 'none', 
-                            borderRadius: '4px', 
-                            cursor: isLoading ? 'not-allowed' : 'pointer',
-                            fontWeight: 'bold'
-                        }}
-                    >
-                        {isLoading ? tx("Đang xử lý...") : tx("Lưu mật khẩu mới")}
-                    </button>
-                </form>
+    return (
+        <div className="settings-page mx-auto my-10 max-w-[600px] space-y-6">
+            <div className="card p-6">
+                <h2 className="mb-5 border-b border-slate-200 pb-3 text-xl font-bold text-slate-900">
+                    {tx("Cài đặt bảo mật")}
+                </h2>
+
+                <div className="change-password-section">
+                    <h3 className="mb-4 text-lg font-semibold text-slate-800">{tx("Đổi mật khẩu")}</h3>
+
+                    {/* Hiển thị thông báo */}
+                    {message && <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{message}</div>}
+                    {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        {fields.map((f) => (
+                            <div key={f.label}>
+                                <label className="field-label">{f.label} <span className="text-red-500">*</span></label>
+                                <input
+                                    type="password"
+                                    value={f.value}
+                                    onChange={(e) => f.set(e.target.value)}
+                                    required
+                                    placeholder={f.placeholder}
+                                    minLength={f.minLength}
+                                    className="field-input"
+                                />
+                            </div>
+                        ))}
+
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isLoading ? tx("Đang xử lý...") : tx("Lưu mật khẩu mới")}
+                        </button>
+                    </form>
+                </div>
             </div>
 
             {/* Bảo mật 2 lớp: mã đăng nhập gửi qua email */}
-            <div style={{ marginTop: '24px' }}>
-                <MfaSettingsCard />
-            </div>
+            <MfaSettingsCard />
 
             {/* Ngôn ngữ giao diện */}
-            <div style={{ marginTop: '24px' }}>
-                <LanguageSettingsCard />
-            </div>
+            <LanguageSettingsCard />
+
+            {/* Giao diện sáng / tối */}
+            <ThemeSettingsCard />
         </div>
     );
 }

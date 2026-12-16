@@ -31,9 +31,24 @@ import {
 import adminService from "../../../features/admin/adminService";
 import Toast from "../../../components/common/Toast";
 import { tx, locale } from "@/i18n";
+import { useTheme } from "@/theme";
+
+// Màu lưới/trục của recharts theo giao diện sáng/tối (giá trị đặt thẳng vào thuộc tính SVG)
+const CHART_THEME = {
+  light: { grid: "#f1f5f9", tick: "#94a3b8" },
+  dark: { grid: "#273246", tick: "#8592a8" },
+};
+// Tooltip là HTML nên dùng được biến CSS (tự đổi theo giao diện)
+const TOOLTIP_STYLE = {
+  border: "1px solid var(--color-slate-200)",
+  background: "var(--color-surface)",
+  color: "var(--color-slate-900)",
+  boxShadow: "var(--shadow-raised)",
+};
 
 
 export default function AdminDashboardPage() {
+  const chart = CHART_THEME[useTheme().resolved];
   const [stats, setStats] = useState(null);
   const [pendingJobsList, setPendingJobsList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -197,25 +212,25 @@ export default function AdminDashboardPage() {
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="#f1f5f9"
+                    stroke={chart.grid}
                   />
                   <XAxis
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#94a3b8", fontSize: 12 }}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
                     dy={10}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#94a3b8", fontSize: 12 }}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
                   />
                   <RechartsTooltip
                     contentStyle={{
                       borderRadius: "12px",
                       border: "none",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                      ...TOOLTIP_STYLE,
                     }}
                   />
                   <Area
@@ -277,14 +292,14 @@ export default function AdminDashboardPage() {
                     contentStyle={{
                       borderRadius: "8px",
                       border: "none",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                      ...TOOLTIP_STYLE,
                     }}
                   />
                   <Legend
                     verticalAlign="bottom"
                     height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: "13px", paddingTop: "20px" }}
+                    wrapperStyle={{ fontSize: "13px", paddingTop: "20px", color: "var(--color-slate-600)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -331,7 +346,7 @@ export default function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-white border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
+              <tr className="bg-surface border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
                 <th className="px-6 py-4 w-1/2">{tx("Tiêu đề công việc")}</th>
                 <th className="px-6 py-4">{tx("ID Doanh nghiệp")}</th>
                 <th className="px-6 py-4">{tx("Ngày đăng")}</th>
@@ -426,7 +441,7 @@ const StatCard = ({
   isLoading,
 }) => (
   <div
-    className={`p-6 rounded-3xl border transition-all duration-300 hover:shadow-md relative overflow-hidden group ${highlight ? "bg-amber-50 border-amber-200 shadow-sm" : "bg-white border-slate-100"}`}
+    className={`p-6 rounded-3xl border transition-all duration-300 hover:shadow-md relative overflow-hidden group ${highlight ? "bg-amber-50 border-amber-200 shadow-sm" : "bg-surface border-slate-100"}`}
   >
     {highlight && (
       <div className="absolute top-0 right-0 w-2 h-full bg-amber-400" />

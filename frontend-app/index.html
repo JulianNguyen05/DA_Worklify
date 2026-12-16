@@ -5,6 +5,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Worklify - Hệ thống tuyển dụng</title>
+    <script>
+      // Áp dụng giao diện sáng/tối trước khi React render để không nháy trắng.
+      // Giữ khớp với src/theme/index.js (cùng khoá localStorage, /cv-print luôn sáng).
+      (function () {
+        try {
+          if (location.pathname.indexOf('/cv-print') === 0) return;
+          var t = localStorage.getItem('worklify.theme');
+          var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark'; // nền tối ngay cả khi CSS chưa tải xong
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

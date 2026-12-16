@@ -274,7 +274,7 @@ const TextFormatToolbar = () => {
             <div className="relative inline-block text-left">
               <button
                 onClick={() => setShowSizeDropdown(!showSizeDropdown)}
-                className="px-2 py-1 text-[12px] font-semibold border border-slate-300 bg-white hover:bg-slate-50 rounded-md text-slate-700 outline-none cursor-pointer min-w-[90px] flex items-center justify-between gap-1 shadow-sm"
+                className="px-2 py-1 text-[12px] font-semibold border border-slate-300 bg-surface hover:bg-slate-50 rounded-md text-slate-700 outline-none cursor-pointer min-w-[90px] flex items-center justify-between gap-1 shadow-sm"
               >
                 {/* Hiển thị số px thực tế đang được chọn, nếu không có thì ghi 'Cỡ chữ' */}
                 <span>
@@ -286,7 +286,7 @@ const TextFormatToolbar = () => {
               </button>
 
               {showSizeDropdown && (
-                <div className="absolute left-0 mt-1 max-h-48 w-24 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 scrollbar-thin">
+                <div className="absolute left-0 mt-1 max-h-48 w-24 overflow-y-auto bg-surface border border-slate-200 rounded-lg shadow-lg z-50 py-1 scrollbar-thin">
                   {FONT_SIZE_OPTIONS.map((size) => (
                     <button
                       key={size}

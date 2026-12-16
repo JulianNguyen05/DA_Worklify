@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { Sparkles, ShieldCheck, Zap } from 'lucide-react';
 import Logo from '../../common/Logo';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
+import ThemeSwitcher from '../../common/ThemeSwitcher';
 import { tx } from "@/i18n";
 
 const HIGHLIGHTS = [
@@ -13,9 +14,9 @@ const HIGHLIGHTS = [
 
 export default function AuthLayout() {
   return (
-    <div className="flex min-h-screen w-full bg-white text-slate-900">
+    <div className="flex min-h-screen w-full bg-surface text-slate-900">
       {/* Panel thương hiệu (từ lg) */}
-      <div className="relative hidden w-[44%] max-w-[640px] flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex">
+      <div className="relative hidden w-[44%] max-w-[640px] flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex theme-light">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.15]"
           style={{
@@ -60,13 +61,16 @@ export default function AuthLayout() {
       </div>
 
       {/* Khu vực form */}
-      <div className="flex flex-1 flex-col bg-slate-50 lg:bg-white">
+      <div className="flex flex-1 flex-col bg-slate-50 lg:bg-surface">
         <div className="flex h-16 items-center justify-between px-6">
           <Logo className="lg:invisible" />
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+          </div>
         </div>
         <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-          <div className="w-full max-w-[420px] rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8 lg:border-0 lg:p-0 lg:shadow-none">
+          <div className="w-full max-w-[420px] rounded-2xl border border-slate-200 bg-surface p-6 shadow-card sm:p-8 lg:border-0 lg:p-0 lg:shadow-none">
             <Outlet />
           </div>
         </div>

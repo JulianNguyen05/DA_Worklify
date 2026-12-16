@@ -91,9 +91,9 @@ const DraggableItem = ({
         backgroundColor: isOverlay
           ? primaryColor
           : variant === "unused"
-            ? "#F8FAFC"
+            ? "var(--color-slate-50)"
             : "#ffffff",
-        borderColor: isOverlay ? primaryColor : "#E2E8F0",
+        borderColor: isOverlay ? primaryColor : "var(--color-slate-200)",
       }}
     >
       <GripVertical

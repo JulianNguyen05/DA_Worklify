@@ -34,7 +34,7 @@ function ScoreRing({ score, size = 88 }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} stroke="#e2e8f0" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={radius} style={{ stroke: "var(--color-slate-200)" }} strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2} cy={size / 2} r={radius} stroke={level.ring} strokeWidth={stroke} fill="none"
           strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"

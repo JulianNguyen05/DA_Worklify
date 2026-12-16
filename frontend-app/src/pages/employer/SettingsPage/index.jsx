@@ -4,6 +4,7 @@ import Button from '../../../components/common/Button';
 import Toast from '../../../components/common/Toast';
 import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
+import ThemeSettingsCard from '../../../components/shared/ThemeSettingsCard';
 import authService from '../../../features/auth/authService';
 import { tx } from "@/i18n";
 
@@ -108,6 +109,9 @@ export default function SettingsPage() {
 
         {/* Ngôn ngữ giao diện */}
         <LanguageSettingsCard />
+
+        {/* Giao diện sáng / tối */}
+        <ThemeSettingsCard />
       </div>
     </div>
   );

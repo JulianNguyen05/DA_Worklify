@@ -91,7 +91,7 @@ export default function CvAdvicePanel({ jobId, onApplied }) {
   return (
     <div className="p-5 sm:p-6 space-y-6">
       {/* Điểm hiện tại -> dự kiến */}
-      <div className="flex flex-wrap items-center gap-4 bg-gradient-to-r from-brand-50 to-white border border-brand-100 rounded-xl p-4">
+      <div className="flex flex-wrap items-center gap-4 bg-gradient-to-r from-brand-50 to-surface border border-brand-100 rounded-xl p-4">
         <TrendingUp className="w-6 h-6 text-brand-600 shrink-0" />
         <div className="flex items-center gap-3 text-2xl font-bold tabular-nums">
           <span className={current.text}>{Math.round(advice.currentScore)}</span>

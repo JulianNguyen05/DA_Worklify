@@ -76,7 +76,7 @@ const RichTextEditor = ({
       <div
         className={[
           'border rounded-xl bg-gray-50/50 overflow-hidden transition-all duration-200',
-          'focus-within:bg-white focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10',
+          'focus-within:bg-surface focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10',
           error ? 'border-red-400' : 'border-gray-200',
         ].join(' ')}
       >

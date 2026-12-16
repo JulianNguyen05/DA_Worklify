@@ -113,7 +113,7 @@ export default function PricingPage() {
               <div
                 key={plan.tier}
                 className={cn(
-                  'relative flex flex-col rounded-2xl border bg-white p-6 shadow-xs',
+                  'relative flex flex-col rounded-2xl border bg-surface p-6 shadow-xs',
                   highlighted ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200',
                 )}
               >

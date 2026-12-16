@@ -34,7 +34,7 @@ export default function TemplatePreview({ component: Template, config, color }) 
   };
 
   return (
-    <div ref={boxRef} className="relative w-full h-full overflow-hidden bg-white" aria-hidden="true">
+    <div ref={boxRef} className="theme-light relative w-full h-full overflow-hidden bg-surface" aria-hidden="true">
       {scale > 0 && (
         <div
           // inert + pointer-events-none: template có ô contentEditable, ở đây chỉ để xem

@@ -143,14 +143,14 @@ const RegisterPage = () => {
           <button
             type="button"
             onClick={() => handleRoleChange("CANDIDATE")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "CANDIDATE" ? "bg-white text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "CANDIDATE" ? "bg-surface text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
           >
             <UserRound className="h-4 w-4" /> {tx("Ứng viên")}
           </button>
           <button
             type="button"
             onClick={() => handleRoleChange("EMPLOYER")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "EMPLOYER" ? "bg-white text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm transition-colors ${ formData.role === "EMPLOYER" ? "bg-surface text-slate-900 font-semibold shadow-xs" : "text-slate-500 font-medium hover:text-slate-900" }`}
           >
             <Building2 className="h-4 w-4" /> {tx("Nhà tuyển dụng")}
           </button>

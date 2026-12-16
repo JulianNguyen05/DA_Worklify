@@ -103,8 +103,8 @@ const TabPanel = ({
     <div
       className={`transition-all duration-300 ${isPanelOpen ? "w-[320px] ml-4 my-4 mr-4" : "w-0 overflow-hidden"}`}
     >
-      <div className="w-[320px] h-full bg-white rounded-2xl shadow-lg border border-slate-100 flex flex-col overflow-hidden">
-        <div className="flex justify-between items-center p-4 border-b border-slate-100 sticky top-0 bg-white/90 backdrop-blur-sm z-10">
+      <div className="w-[320px] h-full bg-surface rounded-2xl shadow-lg border border-slate-100 flex flex-col overflow-hidden">
+        <div className="flex justify-between items-center p-4 border-b border-slate-100 sticky top-0 bg-surface/90 backdrop-blur-sm z-10">
           <h3 className="font-bold text-[15px] text-slate-800">
             {activeTab === "design" && tx("Thiết kế & Bố cục")}
             {activeTab === "layout" && tx("Tùy chỉnh Bố cục CV")}
@@ -136,7 +136,7 @@ const TabPanel = ({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => handleSectionLayoutChange("timeline")}
-                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "timeline" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "timeline" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                       >
                         <Clock size={16} />{" "}
                         <span className="text-[10px] font-medium">{tx("Dòng TG")}</span>
@@ -144,7 +144,7 @@ const TabPanel = ({
 
                       <button
                         onClick={() => handleSectionLayoutChange("row")}
-                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "row" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "row" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                       >
                         <List size={16} />{" "}
                         <span className="text-[10px] font-medium">
@@ -154,7 +154,7 @@ const TabPanel = ({
 
                       <button
                         onClick={() => handleSectionLayoutChange("tags")}
-                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "tags" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "tags" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                       >
                         <LayoutGrid size={16} />{" "}
                         <span className="text-[10px] font-medium">
@@ -164,7 +164,7 @@ const TabPanel = ({
 
                       <button
                         onClick={() => handleSectionLayoutChange("paragraph")}
-                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "paragraph" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                        className={`flex flex-col items-center justify-center gap-1.5 p-2 border rounded-lg transition-all ${getCurrentLayoutType(selectedSection) === "paragraph" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                       >
                         <AlignLeft size={16} />{" "}
                         <span className="text-[10px] font-medium">
@@ -185,7 +185,7 @@ const TabPanel = ({
                       onClick={() =>
                         handleSettingChange("avatarShape", "square")
                       }
-                      className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "square" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                      className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "square" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                     >
                       {" "}
                       <Square size={16} /> {tx("Vuông")}{" "}
@@ -194,7 +194,7 @@ const TabPanel = ({
                       onClick={() =>
                         handleSettingChange("avatarShape", "circle")
                       }
-                      className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "circle" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"}`}
+                      className={`flex-1 flex items-center justify-center gap-2 p-2 border rounded-lg transition-all ${cvData.settings.avatarShape === "circle" ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"}`}
                     >
                       {" "}
                       <Circle size={16} /> {tx("Tròn")}{" "}
@@ -211,7 +211,7 @@ const TabPanel = ({
                 <select
                   value={cvData.settings.font}
                   onChange={(e) => handleFontChange(e.target.value)}
-                  className="w-full p-2.5 border rounded-lg bg-white text-sm focus:ring-1 focus:ring-brand-600 outline-none mb-4"
+                  className="w-full p-2.5 border rounded-lg bg-surface text-sm focus:ring-1 focus:ring-brand-600 outline-none mb-4"
                 >
                   {FONT_OPTIONS.map((font) => (
                     <option key={font} value={font}>
@@ -238,7 +238,7 @@ const TabPanel = ({
                         className={`flex-1 py-1.5 text-[11px] font-medium border rounded transition-all ${
                           isActive
                             ? "border-brand-600 bg-brand-50 text-brand-600"
-                            : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
+                            : "border-slate-200 text-slate-600 bg-surface hover:bg-slate-50"
                         }`}
                       >
                         {size.label}
@@ -259,7 +259,7 @@ const TabPanel = ({
                       onClick={() =>
                         handleColorChange(theme.primary, theme.accent)
                       }
-                      className={`w-full flex items-center gap-3 p-2.5 border rounded-xl transition-all hover:shadow-sm ${cvData.settings.primaryColor === theme.primary ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-300 bg-white"}`}
+                      className={`w-full flex items-center gap-3 p-2.5 border rounded-xl transition-all hover:shadow-sm ${cvData.settings.primaryColor === theme.primary ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-300 bg-surface"}`}
                     >
                       <div
                         className="w-5 h-5 rounded-full shadow-sm overflow-hidden flex"

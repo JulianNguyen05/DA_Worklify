@@ -87,7 +87,7 @@ const ProfileBlockCard = ({
 
   return (
     <div
-      className={`h-full w-full flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden
+      className={`h-full w-full flex flex-col bg-surface border border-slate-200 rounded-xl overflow-hidden
         transition-opacity ${visible ? '' : 'opacity-40 saturate-0'}`}
       style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 1px 8px rgba(15,23,42,0.03)' }}
     >

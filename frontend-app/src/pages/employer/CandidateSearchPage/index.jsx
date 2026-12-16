@@ -140,7 +140,7 @@ export default function CandidateSearchPage() {
       )}
 
       {/* HEADER & THANH TÌM KIẾM — đồng bộ gradient Worklify #2563EB → #14B8A6 */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-3xl p-8 sm:p-12 text-white shadow-raised relative overflow-hidden">
+      <div className="theme-light bg-gradient-to-r from-brand-600 to-accent-500 rounded-3xl p-8 sm:p-12 text-white shadow-raised relative overflow-hidden">
         <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl">
@@ -165,13 +165,13 @@ export default function CandidateSearchPage() {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={tx("Nhập kỹ năng, chức danh, ngôn ngữ lập trình...")}
-                className="block w-full pl-11 pr-4 py-4 rounded-xl border-0 bg-white text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-accent-500/40 transition-shadow text-lg shadow-sm"
+                className="block w-full pl-11 pr-4 py-4 rounded-xl border-0 bg-surface text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-accent-500/40 transition-shadow text-lg shadow-sm"
               />
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-white hover:bg-slate-50 text-brand-600 font-bold px-8 py-4 rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
+              className="bg-surface hover:bg-slate-50 text-brand-600 font-bold px-8 py-4 rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -202,7 +202,7 @@ export default function CandidateSearchPage() {
               setKeyword(skill);
               handleSearch(null, { keywordOverride: skill });
             }}
-            className="px-4 py-1.5 bg-white border border-slate-200 text-slate-500 rounded-full text-sm font-medium hover:bg-brand-50 hover:text-brand-600 hover:border-brand-200 transition-colors whitespace-nowrap"
+            className="px-4 py-1.5 bg-surface border border-slate-200 text-slate-500 rounded-full text-sm font-medium hover:bg-brand-50 hover:text-brand-600 hover:border-brand-200 transition-colors whitespace-nowrap"
           >
             {skill}
           </button>
@@ -272,7 +272,7 @@ export default function CandidateSearchPage() {
                           tx("Ứng viên ẩn danh")}
                       </h3>
                       {candidate.experience && (
-                        <span className="bg-[#F0FDFA] text-accent-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
+                        <span className="bg-teal-50 text-accent-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
                           {candidate.experience} KN
                         </span>
                       )}
@@ -332,7 +332,7 @@ export default function CandidateSearchPage() {
                 <div className="flex items-center gap-3 pt-4 border-t border-slate-100 mt-auto">
                   <button
                     onClick={() => handleViewProfile(candidate)}
-                    className="flex-1 bg-white text-brand-600 border-2 border-brand-200 hover:bg-brand-50 font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 bg-surface text-brand-600 border-2 border-brand-200 hover:bg-brand-50 font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
                   >
                     <User className="w-4 h-4" /> {tx("Xem hồ sơ")}
                   </button>

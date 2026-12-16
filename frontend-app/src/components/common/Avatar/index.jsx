@@ -20,7 +20,7 @@ export default function Avatar({ src, name = '', size = 'md', square = false, cl
         src={src}
         alt={name}
         onError={() => setFailed(true)}
-        className={cn('shrink-0 border border-slate-200 bg-white object-cover', shape, SIZES[size], className)}
+        className={cn('shrink-0 border border-slate-200 bg-surface object-cover', shape, SIZES[size], className)}
       />
     );
   }

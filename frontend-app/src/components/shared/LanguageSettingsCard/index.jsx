@@ -34,7 +34,7 @@ export default function LanguageSettingsCard() {
               )}
             >
               <span>
-                <span className="mr-2 rounded bg-white px-1.5 py-0.5 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{l.short}</span>
+                <span className="mr-2 rounded bg-surface px-1.5 py-0.5 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{l.short}</span>
                 {l.label}
               </span>
               {active && <Check className="h-4 w-4" />}

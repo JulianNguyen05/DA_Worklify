@@ -92,7 +92,7 @@ export default function HomePage() {
   return (
     <div className="overflow-x-hidden">
       {/* ── HERO ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-surface">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -104,7 +104,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand-100/60 blur-[100px]" />
 
         <div className="page-container relative py-16 text-center sm:py-24">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 shadow-xs">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface px-3 py-1 text-xs font-medium text-brand-700 shadow-xs">
             <Sparkles className="h-3.5 w-3.5" /> {tx("Chấm điểm mức độ phù hợp CV bằng AI")}
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
@@ -151,14 +151,14 @@ export default function HomePage() {
                 key={k}
                 type="button"
                 onClick={() => goKeyword(k)}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700"
+                className="rounded-full border border-slate-200 bg-surface px-3 py-1 text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700"
               >
                 {k}
               </button>
             ))}
           </div>
 
-          <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white/70 py-4 backdrop-blur-sm">
+          <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-surface/70 py-4 backdrop-blur-sm">
             <div>
               <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.jobs ?? '—'}</dd>
               <dt className="mt-0.5 text-xs text-slate-500">{tx("Việc làm đang mở")}</dt>
@@ -219,7 +219,7 @@ export default function HomePage() {
       </section>
 
       {/* ── NGÀNH NGHỀ ─────────────────────────────────────── */}
-      <section className="border-y border-slate-200 bg-white">
+      <section className="border-y border-slate-200 bg-surface">
         <div className="page-container py-16 sm:py-20">
           <SectionHeading
             eyebrow={tx("Ngành nghề")}
@@ -262,7 +262,7 @@ export default function HomePage() {
       </section>
 
       {/* ── AI ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-slate-950 text-white">
+      <section className="theme-light relative overflow-hidden bg-slate-950 text-white">
         <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-brand-600/30 blur-[110px]" />
         <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-accent-500/20 blur-[110px]" />
         <div className="page-container relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-2">
@@ -274,7 +274,7 @@ export default function HomePage() {
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-400">
               {tx("Mô hình AI đọc hồ sơ online của bạn và mô tả công việc, chấm điểm từng thành phần rồi gợi ý chỉnh sửa dựa trên chính thông tin bạn đã khai báo.")}
             </p>
-            <Link to="/auth/register" className={buttonClasses({ size: 'lg', className: 'mt-8 bg-white text-slate-900 hover:bg-slate-100' })}>
+            <Link to="/auth/register" className={buttonClasses({ size: 'lg', className: 'mt-8 bg-surface text-slate-900 hover:bg-slate-100' })}>
               {tx("Tạo tài khoản miễn phí")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

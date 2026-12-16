@@ -427,7 +427,7 @@ export const ProfileEditorPanel = ({ data, handleDataChange }) => (
           value={data.gender}
           onChange={(e) => handleDataChange('gender', e.target.value)}
           className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
-            outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-white"
+            outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-surface"
         >
           <option value="Nam">{tx("Nam")}</option>
           <option value="Nữ">{tx("Nữ")}</option>
@@ -500,7 +500,7 @@ export const SkillEditorPanel = ({
         value={data.category}
         onChange={(e) => handleDataChange('category', e.target.value)}
         className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
-          outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-white"
+          outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-100 bg-surface"
       >
         {SKILL_CATEGORIES.map(c => <option key={c} value={c}>{tx(c)}</option>)}
       </select>
@@ -522,7 +522,7 @@ export const SkillEditorPanel = ({
             className={`py-2 px-3 rounded-lg text-sm font-medium border transition-all
               ${data.level === lv
                 ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300 hover:bg-brand-50'
+                : 'bg-surface text-slate-600 border-slate-200 hover:border-brand-300 hover:bg-brand-50'
               }`}
           >
             {tx(lv)}

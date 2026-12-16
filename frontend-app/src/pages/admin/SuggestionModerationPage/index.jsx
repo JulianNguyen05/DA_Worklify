@@ -337,7 +337,7 @@ const SuggestionModerationPage = () => {
                     className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500"
                   />
                   {replaceOptions.length > 0 && (
-                    <ul className="mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                    <ul className="mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-surface">
                       {replaceOptions.map((opt) => (
                         <li key={opt.id}>
                           <button
