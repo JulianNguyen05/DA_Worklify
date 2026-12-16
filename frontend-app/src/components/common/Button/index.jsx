@@ -8,13 +8,13 @@ const VARIANTS = {
   secondary:
     'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 focus-visible:ring-slate-400/40',
   outline:
-    'border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/40',
+    'border border-slate-300 bg-surface text-slate-700 shadow-xs hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/40',
   ghost:
     'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/40',
   danger:
     'bg-rose-600 text-white shadow-xs hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-500/40',
   'danger-outline':
-    'border border-rose-200 bg-white text-rose-600 shadow-xs hover:bg-rose-50 focus-visible:ring-rose-500/40',
+    'border border-rose-200 bg-surface text-rose-600 shadow-xs hover:bg-rose-50 focus-visible:ring-rose-500/40',
   success:
     'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 focus-visible:ring-emerald-500/40',
   link: 'h-auto! px-0! text-brand-600 hover:text-brand-700 hover:underline underline-offset-4',

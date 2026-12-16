@@ -181,7 +181,7 @@ export default function ApplicationListPage() {
                   type="button"
                   onClick={() => setActiveJobId(job.id)}
                   className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    activeJobId === job.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                    activeJobId === job.id ? 'bg-surface text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {job.title}
@@ -298,7 +298,7 @@ export default function ApplicationListPage() {
                           {isExpanded && aiResult?.match && (
                             <tr className="bg-brand-50/40">
                               <td colSpan="5" className="px-5 pb-5 pt-1">
-                                <div className="max-w-xl rounded-xl border border-brand-100 bg-white p-4 shadow-xs">
+                                <div className="max-w-xl rounded-xl border border-brand-100 bg-surface p-4 shadow-xs">
                                   <MatchScoreCard match={aiResult.match} compact />
                                 </div>
                               </td>

@@ -98,7 +98,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
           onFocus={() => { setIsOpen(true); if (results.length === 0) search(keyword); }}
           placeholder={placeholder || tx("Gõ để tìm kiếm...")}
           className={`w-full rounded-md text-graphite outline-none transition-colors
-            bg-ink-light/60 focus:bg-white border border-transparent focus:border-ink/30
+            bg-ink-light/60 focus:bg-surface border border-transparent focus:border-ink/30
             ${compact ? 'pl-7 pr-7 py-1.5 text-[15px]' : 'pl-9 pr-8 py-2.5 text-[17px]'}`}
         />
         {isSearching && (
@@ -107,7 +107,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
       </div>
 
       {isOpen && keyword.trim() && (
-        <div className="absolute z-20 mt-1 w-full bg-white border border-graphite/10 rounded-lg shadow-lg max-h-56 overflow-y-auto">
+        <div className="absolute z-20 mt-1 w-full bg-surface border border-graphite/10 rounded-lg shadow-lg max-h-56 overflow-y-auto">
           {allowCreate && !isSearching && !hasExactMatch && (
             <button
               type="button"

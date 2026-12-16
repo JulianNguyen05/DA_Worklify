@@ -9,7 +9,7 @@ import { tx } from '@/i18n';
 export function showUpgradePrompt(message) {
   toast.custom(
     (t) => (
-      <div className="pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border border-amber-200 bg-white p-4 shadow-pop">
+      <div className="pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border border-amber-200 bg-surface p-4 shadow-pop">
         <Crown className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-slate-900">{tx('Cần nâng cấp gói')}</p>

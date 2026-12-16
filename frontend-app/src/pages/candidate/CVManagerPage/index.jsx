@@ -22,7 +22,7 @@ const styles = `
 
   .wl-manager {
     min-height: 100vh;
-    background: #F0F4FF;
+    background: var(--color-brand-50);
   }
 
   /* Hero */
@@ -37,7 +37,7 @@ const styles = `
     position: absolute;
     top: -60px; right: -60px;
     width: 320px; height: 320px;
-    background: rgba(255,255,255,0.06);
+    background: color-mix(in oklab, var(--color-surface) 06%, transparent);
     border-radius: 50%;
   }
   .wl-hero::after {
@@ -45,7 +45,7 @@ const styles = `
     position: absolute;
     bottom: -80px; left: 10%;
     width: 200px; height: 200px;
-    background: rgba(255,255,255,0.05);
+    background: color-mix(in oklab, var(--color-surface) 05%, transparent);
     border-radius: 50%;
   }
   .wl-hero-inner {
@@ -59,8 +59,8 @@ const styles = `
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.25);
+    background: color-mix(in oklab, var(--color-surface) 15%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-surface) 25%, transparent);
     border-radius: 20px;
     padding: 4px 14px;
     font-size: 12px;
@@ -79,7 +79,7 @@ const styles = `
     line-height: 1.2;
   }
   .wl-hero p {
-    color: rgba(255,255,255,0.78);
+    color: color-mix(in oklab, var(--color-surface) 78%, transparent);
     font-size: 15px;
     margin: 0;
   }
@@ -94,7 +94,7 @@ const styles = `
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #fff;
+    background: var(--color-surface);
     color: #2563EB;
     font-weight: 700;
     font-size: 14px;
@@ -114,23 +114,23 @@ const styles = `
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.15);
+    background: color-mix(in oklab, var(--color-surface) 15%, transparent);
     color: #fff;
     font-weight: 600;
     font-size: 14px;
     padding: 11px 20px;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.3);
+    border: 1px solid color-mix(in oklab, var(--color-surface) 30%, transparent);
     cursor: pointer;
     transition: all 0.2s;
     font-family: 'Inter', sans-serif;
   }
-  .wl-btn-ghost:hover { background: rgba(255,255,255,0.22); }
+  .wl-btn-ghost:hover { background: color-mix(in oklab, var(--color-surface) 22%, transparent); }
 
   /* Stats */
   .wl-stats-strip {
-    background: #fff;
-    border-bottom: 1px solid #E2E8F0;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-slate-200);
   }
   .wl-stats-inner {
     max-width: 1100px;
@@ -141,20 +141,20 @@ const styles = `
   }
   .wl-stat {
     padding: 20px 32px 20px 0;
-    border-right: 1px solid #F1F5F9;
+    border-right: 1px solid var(--color-slate-100);
     margin-right: 32px;
   }
   .wl-stat:last-child { border-right: none; }
   .wl-stat-num {
     font-size: 26px;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--color-slate-900);
     line-height: 1;
   }
   .wl-stat-num span { color: #2563EB; }
   .wl-stat-label {
     font-size: 12px;
-    color: #94A3B8;
+    color: var(--color-slate-400);
     font-weight: 500;
     margin-top: 4px;
   }
@@ -174,7 +174,7 @@ const styles = `
   .wl-section-title {
     font-size: 20px;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--color-slate-900);
     margin: 0;
     display: flex;
     align-items: center;
@@ -187,7 +187,7 @@ const styles = `
     flex-shrink: 0;
   }
   .wl-count-badge {
-    background: #EFF6FF;
+    background: var(--color-brand-50);
     color: #2563EB;
     font-size: 12px;
     font-weight: 700;
@@ -204,22 +204,22 @@ const styles = `
 
   /* Card */
   .wl-card {
-    background: #fff;
-    border: 1px solid #E2E8F0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-slate-200);
     border-radius: 16px;
     overflow: hidden;
     transition: box-shadow 0.25s, border-color 0.25s, transform 0.25s;
   }
   .wl-card:hover {
     box-shadow: 0 12px 40px rgba(37,99,235,0.13);
-    border-color: #BFDBFE;
+    border-color: var(--color-brand-200);
     transform: translateY(-3px);
   }
 
   /* Thumbnail */
   .wl-card-thumb {
     height: 290px;
-    background: linear-gradient(160deg, #F0F4FF 0%, #E0E7FF 100%);
+    background: linear-gradient(160deg, var(--color-brand-50) 0%, var(--color-indigo-100) 100%);
     position: relative;
     overflow: hidden;
     cursor: pointer;
@@ -264,7 +264,7 @@ const styles = `
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(255,255,255,0.93);
+    background: color-mix(in oklab, var(--color-surface) 93%, transparent);
     border: none;
     border-radius: 10px;
     padding: 11px 22px;
@@ -276,7 +276,7 @@ const styles = `
     transition: background 0.2s;
     font-family: 'Inter', sans-serif;
   }
-  .wl-glass-btn:hover { background: #fff; }
+  .wl-glass-btn:hover { background: var(--color-surface); }
 
   /* Placeholder */
   .wl-thumb-placeholder {
@@ -291,16 +291,16 @@ const styles = `
     display: flex; align-items: center; justify-content: center;
     font-size: 24px;
   }
-  .wl-thumb-placeholder p { font-size: 12px; color: #94A3B8; margin: 0; font-weight: 500; }
+  .wl-thumb-placeholder p { font-size: 12px; color: var(--color-slate-400); margin: 0; font-weight: 500; }
 
   /* Card body */
   .wl-card-body { padding: 16px 18px 18px; }
   .wl-card-name {
-    font-size: 15px; font-weight: 700; color: #0F172A;
+    font-size: 15px; font-weight: 700; color: var(--color-slate-900);
     margin: 0 0 4px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .wl-card-date { font-size: 12px; color: #94A3B8; margin: 0 0 14px; }
+  .wl-card-date { font-size: 12px; color: var(--color-slate-400); margin: 0 0 14px; }
   .wl-card-actions { display: flex; gap: 8px; }
   .wl-action-edit {
     flex: 1;
@@ -316,37 +316,37 @@ const styles = `
   /* [MỚI] Nút tải PDF số — cạnh nút Sửa/Xoá trong wl-card-actions */
   .wl-action-pdf {
     display: inline-flex; align-items: center; justify-content: center;
-    background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB;
+    background: var(--color-brand-50); border: 1px solid var(--color-brand-200); color: #2563EB;
     border-radius: 8px; padding: 9px 13px;
     font-size: 13px; cursor: pointer; transition: background 0.2s, opacity 0.2s;
     font-family: 'Inter', sans-serif;
   }
-  .wl-action-pdf:hover { background: #DBEAFE; }
+  .wl-action-pdf:hover { background: var(--color-brand-100); }
   .wl-action-pdf:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .wl-action-delete {
     display: inline-flex; align-items: center; justify-content: center;
-    background: #FFF1F2; border: 1px solid #FECDD3; color: #E11D48;
+    background: var(--color-rose-50); border: 1px solid var(--color-rose-200); color: var(--color-rose-600);
     border-radius: 8px; padding: 9px 13px;
     font-size: 13px; cursor: pointer; transition: background 0.2s;
     font-family: 'Inter', sans-serif;
   }
-  .wl-action-delete:hover { background: #FFE4E6; }
+  .wl-action-delete:hover { background: var(--color-rose-100); }
 
   /* Empty */
   .wl-empty {
-    background: #fff; border: 2px dashed #BFDBFE;
+    background: var(--color-surface); border: 2px dashed var(--color-brand-200);
     border-radius: 20px; padding: 64px 32px; text-align: center;
   }
   .wl-empty-icon {
     width: 72px; height: 72px;
-    background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%);
+    background: linear-gradient(135deg, var(--color-brand-50) 0%, var(--color-sky-100) 100%);
     border-radius: 20px; font-size: 32px;
     display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 20px; border: 1px solid #BFDBFE;
+    margin: 0 auto 20px; border: 1px solid var(--color-brand-200);
   }
-  .wl-empty h3 { font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 8px; }
-  .wl-empty p { font-size: 14px; color: #64748B; margin: 0 0 24px; max-width: 320px; margin-inline: auto; line-height: 1.6; }
+  .wl-empty h3 { font-size: 18px; font-weight: 700; color: var(--color-slate-900); margin: 0 0 8px; }
+  .wl-empty p { font-size: 14px; color: var(--color-slate-500); margin: 0 0 24px; max-width: 320px; margin-inline: auto; line-height: 1.6; }
   .wl-empty-cta {
     display: inline-flex; align-items: center; gap: 8px;
     background: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
@@ -360,14 +360,14 @@ const styles = `
 
   /* Skeleton */
   .wl-skeleton {
-    background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+    background: linear-gradient(90deg, var(--color-slate-100) 25%, var(--color-slate-200) 50%, var(--color-slate-100) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite;
     border-radius: 8px;
   }
   @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
   .wl-card-skeleton {
-    background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden;
+    background: var(--color-surface); border: 1px solid var(--color-slate-200); border-radius: 16px; overflow: hidden;
   }
 
   /* Responsive */
@@ -384,41 +384,41 @@ const styles = `
 
   /* [MỚI] Modal "Nhập từ PDF" */
   .wl-import-body { padding: 24px 28px 28px; }
-  .wl-import-hint { font-size: 13px; color: #64748B; margin: 0 0 20px; line-height: 1.6; }
+  .wl-import-hint { font-size: 13px; color: var(--color-slate-500); margin: 0 0 20px; line-height: 1.6; }
 
   .wl-tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
   .wl-tpl-card {
-    border: 2px solid #E2E8F0; border-radius: 12px; padding: 16px 10px;
-    text-align: center; cursor: pointer; transition: all 0.2s ease; background: #fff;
+    border: 2px solid var(--color-slate-200); border-radius: 12px; padding: 16px 10px;
+    text-align: center; cursor: pointer; transition: all 0.2s ease; background: var(--color-surface);
   }
-  .wl-tpl-card:hover { border-color: #BFDBFE; background: #F8FAFF; }
+  .wl-tpl-card:hover { border-color: var(--color-brand-200); background: var(--color-slate-50); }
   .wl-tpl-card.selected {
     border-color: #2563EB;
-    background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
+    background: linear-gradient(135deg, var(--color-brand-50) 0%, var(--color-emerald-50) 100%);
     box-shadow: 0 0 0 1px #2563EB;
   }
   .wl-tpl-card-icon { font-size: 26px; margin-bottom: 8px; }
-  .wl-tpl-card-name { font-size: 13px; font-weight: 700; color: #0F172A; }
+  .wl-tpl-card-name { font-size: 13px; font-weight: 700; color: var(--color-slate-900); }
 
   .wl-dropzone {
-    border: 2px dashed #CBD5E1; border-radius: 12px; padding: 28px 16px;
-    text-align: center; cursor: pointer; transition: all 0.2s ease; background: #F8FAFC;
+    border: 2px dashed var(--color-slate-300); border-radius: 12px; padding: 28px 16px;
+    text-align: center; cursor: pointer; transition: all 0.2s ease; background: var(--color-slate-50);
   }
-  .wl-dropzone:hover { border-color: #2563EB; background: #EFF6FF; }
-  .wl-dropzone.has-file { border-color: #14B8A6; background: #F0FDFA; }
+  .wl-dropzone:hover { border-color: #2563EB; background: var(--color-brand-50); }
+  .wl-dropzone.has-file { border-color: #14B8A6; background: var(--color-teal-50); }
   .wl-dropzone-icon { font-size: 28px; margin-bottom: 8px; }
-  .wl-dropzone-text { font-size: 13px; color: #475569; font-weight: 500; }
-  .wl-dropzone-filename { font-size: 13px; color: #0F172A; font-weight: 700; margin-top: 4px; }
+  .wl-dropzone-text { font-size: 13px; color: var(--color-slate-600); font-weight: 500; }
+  .wl-dropzone-filename { font-size: 13px; color: var(--color-slate-900); font-weight: 700; margin-top: 4px; }
 
   .wl-import-error {
     margin-top: 14px; padding: 10px 14px; border-radius: 8px;
-    background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-size: 13px;
+    background: var(--color-red-50); border: 1px solid var(--color-red-200); color: var(--color-red-700); font-size: 13px;
   }
 
   .wl-import-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
   .wl-import-cancel-btn {
     padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
-    background: #F1F5F9; color: #475569; border: none; cursor: pointer;
+    background: var(--color-slate-100); color: var(--color-slate-600); border: none; cursor: pointer;
   }
   .wl-import-submit-btn {
     padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; color: #fff;
@@ -756,13 +756,13 @@ const CVManagerPage = () => {
       <div
         style={{
           minHeight: "100vh",
-          background: "#F0F4FF",
+          background: "var(--color-brand-50)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <p style={{ color: "#64748B", fontFamily: "Inter, sans-serif" }}>
+        <p style={{ color: "var(--color-slate-500)", fontFamily: "Inter, sans-serif" }}>
           {tx("Vui lòng đăng nhập để xem CV của bạn.")}
         </p>
       </div>

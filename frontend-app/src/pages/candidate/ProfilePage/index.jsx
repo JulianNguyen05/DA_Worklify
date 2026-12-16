@@ -69,7 +69,7 @@ const ProfilePage = () => {
   return (
     <div className="w-full h-full min-h-screen bg-paper">
       {/* ─── Header: Blueprint Dossier — nền trắng, viền mảnh, 1 màu mực ─── */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-graphite/10 bg-white sticky top-0 z-40">
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-graphite/10 bg-surface sticky top-0 z-40">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="shrink-0 p-2 bg-ink-light text-ink rounded-lg">
             <LayoutGrid size={18} strokeWidth={2} />
@@ -88,7 +88,7 @@ const ProfilePage = () => {
         <button
           type="button"
           onClick={() => setIsSuggestionsOpen(true)}
-          className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors font-body bg-white text-graphite border border-graphite/15 hover:border-ink hover:text-ink"
+          className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors font-body bg-surface text-graphite border border-graphite/15 hover:border-ink hover:text-ink"
         >
           <Lightbulb size={16} strokeWidth={2} />
           <span className="hidden sm:inline">{tx("Đề xuất của tôi")}</span>
@@ -96,7 +96,7 @@ const ProfilePage = () => {
         <button
           type="button"
           onClick={() => setIsEditMode((prev) => !prev)}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors shrink-0 font-body ${isEditMode ? 'bg-ink text-white hover:bg-ink-dark' : 'bg-white text-graphite border border-graphite/15 hover:border-ink hover:text-ink'}`}
+          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors shrink-0 font-body ${isEditMode ? 'bg-ink text-white hover:bg-ink-dark' : 'bg-surface text-graphite border border-graphite/15 hover:border-ink hover:text-ink'}`}
         >
           {isEditMode ? (
             <><Check size={16} strokeWidth={2} /> {tx("Xong")}</>

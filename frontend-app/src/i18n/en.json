@@ -1183,5 +1183,10 @@
   "Ứng dụng vừa được cập nhật": "The app has just been updated",
   "Đã có lỗi xảy ra": "Something went wrong",
   "Vui lòng tải lại trang để dùng phiên bản mới nhất.": "Please reload the page to use the latest version.",
-  "Trang này gặp sự cố khi hiển thị. Bạn hãy thử tải lại, nếu vẫn lỗi thì quay về trang chủ.": "This page failed to display. Try reloading; if it still fails, go back to the home page."
+  "Trang này gặp sự cố khi hiển thị. Bạn hãy thử tải lại, nếu vẫn lỗi thì quay về trang chủ.": "This page failed to display. Try reloading; if it still fails, go back to the home page.",
+  "Giao diện": "Appearance",
+  "Sáng": "Light",
+  "Tối": "Dark",
+  "Theo hệ thống": "System",
+  "Áp dụng cho trình duyệt này. CV và file PDF xuất ra luôn giữ nền trắng.": "Applies to this browser. Your CVs and exported PDFs always keep a white background."
 }

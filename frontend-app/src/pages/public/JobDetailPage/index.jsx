@@ -262,7 +262,7 @@ export default function JobDetailPage() {
       )}
 
       {/* ================= HEADER ================= */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-slate-200 bg-surface">
         <div className="page-container py-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-4 sm:gap-5">
@@ -356,7 +356,7 @@ export default function JobDetailPage() {
           {/* AI MATCHING: chỉ hiện cho khách và ứng viên (nhà tuyển dụng/admin không có hồ sơ ứng viên) */}
           {(!currentUser || currentUser.role === 'CANDIDATE') && (
             <Card className="overflow-hidden">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand-50 to-white px-5 py-4">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand-50 to-surface px-5 py-4">
                 <h3 className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
                     <Sparkles className="h-4 w-4" />
@@ -369,7 +369,7 @@ export default function JobDetailPage() {
                     onClick={handleCheckMatch}
                     disabled={isMatching}
                     title={tx("Chấm lại sau khi cập nhật hồ sơ")}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-brand-600 disabled:opacity-50"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-surface hover:text-brand-600 disabled:opacity-50"
                   >
                     <RefreshCw className={`h-4 w-4 ${isMatching ? 'animate-spin' : ''}`} />
                   </button>

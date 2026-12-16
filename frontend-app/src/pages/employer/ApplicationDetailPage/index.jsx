@@ -185,7 +185,7 @@ export default function ApplicationDetailPage() {
           {/* [MỚI] Nút xem hồ sơ đầy đủ của ứng viên */}
           <button
             onClick={handleViewProfile}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white text-brand-600 border-2 border-brand-100 hover:bg-brand-50 hover:border-brand-300 rounded-xl text-sm font-bold transition-colors"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-surface text-brand-600 border-2 border-brand-100 hover:bg-brand-50 hover:border-brand-300 rounded-xl text-sm font-bold transition-colors"
           >
             <User className="w-4 h-4" /> {tx("Xem hồ sơ ứng viên")}
           </button>

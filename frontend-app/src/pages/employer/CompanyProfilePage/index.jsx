@@ -218,7 +218,7 @@ export default function CompanyProfilePage() {
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-3">{tx("Logo Doanh Nghiệp")}</label>
               <div className="flex items-center gap-6">
-                <div className="relative w-28 h-28 rounded-xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden group hover:border-brand-500 transition-colors">
+                <div className="relative w-28 h-28 rounded-xl border-2 border-dashed border-slate-300 bg-surface flex items-center justify-center overflow-hidden group hover:border-brand-500 transition-colors">
                   {logoPreview ? (
                     <img src={logoPreview} alt="Preview" className="w-full h-full object-contain p-2" />
                   ) : (

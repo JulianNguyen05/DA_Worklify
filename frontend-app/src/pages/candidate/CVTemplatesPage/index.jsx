@@ -206,7 +206,7 @@ const CVTemplatesPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 bg-white min-h-screen">
+    <div className="max-w-7xl mx-auto px-4 py-8 bg-surface min-h-screen">
       {/* HEADER */}
       <div className="mb-8">
         <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
@@ -232,7 +232,7 @@ const CVTemplatesPage = () => {
             <button
               key={category.id}
               onClick={() => setActiveCategory(category.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium text-sm border transition-all duration-200 ${ isActive ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50 hover:border-slate-400" }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium text-sm border transition-all duration-200 ${ isActive ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "bg-surface text-slate-600 border-slate-300 hover:bg-slate-50 hover:border-slate-400" }`}
             >
               <Icon className="w-4 h-4" />
               {category.id}
@@ -248,7 +248,7 @@ const CVTemplatesPage = () => {
             {/* VÙNG CHỨA ẢNH (Nền xám nhạt, border bo góc) */}
             <div className="group relative bg-slate-100 p-4 rounded-xl border border-slate-200 transition-all hover:border-brand-600 hover:shadow-md">
               {/* Thumbnail CV khổ A4 (Tỷ lệ 21/29.7) */}
-              <div className="relative w-full aspect-[21/29.7] bg-white shadow-sm overflow-hidden border border-slate-200">
+              <div className="relative w-full aspect-[21/29.7] bg-surface shadow-sm overflow-hidden border border-slate-200">
                 <TemplatePreview component={template.component} config={template.config} />
                 {template.premium && (
                   <span className="absolute right-2 top-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white shadow">

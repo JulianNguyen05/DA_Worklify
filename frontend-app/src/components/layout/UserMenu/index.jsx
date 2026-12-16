@@ -76,7 +76,7 @@ export default function UserMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-64 origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-pop animate-pop-in">
+        <div className="absolute right-0 z-50 mt-2 w-64 origin-top-right rounded-xl border border-slate-200 bg-surface p-1.5 shadow-pop animate-pop-in">
           <div className="px-3 py-2.5">
             <p className="truncate text-sm font-semibold text-slate-900">{displayName}</p>
             <p className="truncate text-xs text-slate-500">{currentUser?.email}</p>

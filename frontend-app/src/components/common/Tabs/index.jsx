@@ -19,7 +19,7 @@ export default function Tabs({ items, value, onChange, variant = 'underline', cl
               onClick={() => onChange(it.value)}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800',
+                active ? 'bg-surface text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800',
               )}
             >
               {Icon && <Icon className="h-4 w-4" />}

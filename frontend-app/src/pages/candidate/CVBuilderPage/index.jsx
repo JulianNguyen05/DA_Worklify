@@ -46,27 +46,27 @@ const wlBuilderStyles = `
      unset -> quay về kế thừa bình thường từ style inline (fontFamily: settings.font). */
   .wl-builder .cv-paper-root, .wl-builder .cv-paper-root * { font-family: unset; }
 
-  .wl-builder-root { background: #F0F4FF; }
+  .wl-builder-root { background: var(--color-brand-50); }
 
   .wl-builder-header {
-    background: rgba(255,255,255,0.85);
+    background: color-mix(in oklab, var(--color-surface) 85%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--color-slate-200);
   }
 
-  .wl-back-btn { color: #64748B; transition: all 0.2s ease; }
-  .wl-back-btn:hover { color: #2563EB; background: #EFF6FF; transform: translateX(-2px); }
+  .wl-back-btn { color: var(--color-slate-500); transition: all 0.2s ease; }
+  .wl-back-btn:hover { color: #2563EB; background: var(--color-brand-50); transform: translateX(-2px); }
 
   .wl-title-input {
-    color: #0F172A;
+    color: var(--color-slate-900);
     border-bottom: 2px solid transparent;
     transition: border-color 0.2s ease;
   }
-  .wl-title-input:hover { border-bottom-color: #E2E8F0; }
+  .wl-title-input:hover { border-bottom-color: var(--color-slate-200); }
   .wl-title-input:focus { border-bottom-color: #2563EB; outline: none; }
 
-  .wl-dirty-badge { color: #D97706; background: #FFFBEB; border: 1px solid #FDE68A; }
+  .wl-dirty-badge { color: var(--color-amber-600); background: var(--color-amber-50); border: 1px solid var(--color-amber-200); }
 
   .wl-save-btn {
     background: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
@@ -80,14 +80,14 @@ const wlBuilderStyles = `
   }
   .wl-save-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-  .wl-sidebar { background: #fff; border-right: 1px solid #E2E8F0; }
+  .wl-sidebar { background: var(--color-surface); border-right: 1px solid var(--color-slate-200); }
 
-  .wl-tab-btn { color: #64748B; transition: all 0.2s ease; position: relative; }
-  .wl-tab-btn:hover { background: #F8FAFC; color: #2563EB; }
+  .wl-tab-btn { color: var(--color-slate-500); transition: all 0.2s ease; position: relative; }
+  .wl-tab-btn:hover { background: var(--color-slate-50); color: #2563EB; }
   .wl-tab-btn.active {
-    background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
+    background: linear-gradient(135deg, var(--color-brand-50) 0%, var(--color-emerald-50) 100%);
     color: #2563EB;
-    box-shadow: inset 0 0 0 1px #BFDBFE;
+    box-shadow: inset 0 0 0 1px var(--color-brand-200);
   }
   .wl-tab-dot {
     position: absolute; left: 4px; width: 3px; height: 22px; border-radius: 4px;
@@ -96,7 +96,7 @@ const wlBuilderStyles = `
   }
   .wl-tab-btn.active .wl-tab-dot { opacity: 1; }
 
-  .wl-canvas { background: linear-gradient(160deg, #E8EEFD 0%, #DCE6FB 100%); }
+  .wl-canvas { background: linear-gradient(160deg, var(--color-brand-100) 0%, var(--color-brand-100) 100%); }
 
   .wl-page-tag {
     background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
@@ -898,7 +898,7 @@ const CVBuilderPage = () => {
         >
           <div
             ref={paperRef}
-            className="cv-paper-root h-fit bg-white shadow-xl relative rounded-sm"
+            className="cv-paper-root h-fit bg-surface shadow-xl relative rounded-sm"
             style={{
               width: `${CV_PAGE_WIDTH_PX}px`,
               minHeight: `${CV_PAGE_HEIGHT_PX}px`,
@@ -952,7 +952,7 @@ const CVBuilderPage = () => {
           {Array.from({ length: previewPageCount }).map((_, pageIndex) => (
             <div
               key={pageIndex}
-              className="relative bg-white shadow-2xl rounded-sm overflow-hidden shrink-0"
+              className="relative bg-surface shadow-2xl rounded-sm overflow-hidden shrink-0"
               style={{
                 width: `${CV_PAGE_WIDTH_PX}px`,
                 maxWidth: "100%",
@@ -976,7 +976,7 @@ const CVBuilderPage = () => {
                 />
               </div>
 
-              <span className="absolute bottom-2 right-3 text-[11px] text-slate-400 font-medium bg-white/80 px-1.5 py-0.5 rounded">
+              <span className="absolute bottom-2 right-3 text-[11px] text-slate-400 font-medium bg-surface/80 px-1.5 py-0.5 rounded">
                 Trang {pageIndex + 1}/{previewPageCount}
               </span>
             </div>

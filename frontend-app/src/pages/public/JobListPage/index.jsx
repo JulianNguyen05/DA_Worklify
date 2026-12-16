@@ -100,7 +100,7 @@ export default function JobListPage() {
   return (
     <div>
       {/* ================= THANH TÌM KIẾM ================= */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-slate-200 bg-surface">
         <div className="page-container py-8 sm:py-10">
           <p className="eyebrow">{tx("Việc làm")}</p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

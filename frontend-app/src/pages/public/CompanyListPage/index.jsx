@@ -133,7 +133,7 @@ export default function CompanyListPage() {
                        <img 
                           src={getFileUrl(company.logoUrl)} 
                           alt={company.companyName} 
-                          className="w-full h-full object-cover bg-white" 
+                          className="w-full h-full object-cover bg-surface" 
                           onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/150?text=Logo'; }}
                         />
                     ) : (

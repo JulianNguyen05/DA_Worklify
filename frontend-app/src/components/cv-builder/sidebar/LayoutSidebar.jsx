@@ -104,11 +104,11 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
         {/* TÊN HÀNG & THANH CÔNG CỤ (Lên/Xuống/Xóa) */}
         <div className="flex shrink-0 items-center gap-2">
           <span className="whitespace-nowrap font-bold text-sm text-slate-700">{tx("Hàng")} {rowIndex + 1}</span>
-          <div className="flex bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+          <div className="flex bg-surface border border-slate-200 rounded-lg shadow-sm overflow-hidden">
             <button 
               onClick={() => onMoveRow(rowIndex, 'up')} 
               disabled={rowIndex === 0} 
-              className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-white transition-colors border-r border-slate-200"
+              className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-surface transition-colors border-r border-slate-200"
               title={tx("Di chuyển lên")}
             >
               <ArrowUp size={13}/>
@@ -116,7 +116,7 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
             <button 
               onClick={() => onMoveRow(rowIndex, 'down')} 
               disabled={isLastRow} 
-              className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-white transition-colors border-r border-slate-200"
+              className="p-1 hover:bg-brand-50 hover:text-brand-600 text-slate-500 disabled:opacity-30 disabled:hover:bg-surface transition-colors border-r border-slate-200"
               title={tx("Di chuyển xuống")}
             >
               <ArrowDown size={13}/>
@@ -134,7 +134,7 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
         <select 
           value={row.ratio}
           onChange={(e) => onChangeRatio(row.id, e.target.value)}
-          className="min-w-0 max-w-[55%] truncate text-xs border border-slate-300 p-1.5 rounded-md bg-white text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
+          className="min-w-0 max-w-[55%] truncate text-xs border border-slate-300 p-1.5 rounded-md bg-surface text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
         >
           <option value="10-90">{tx("2 cột (10-90)")}</option>
           <option value="20-80">{tx("2 cột (20-80)")}</option>
@@ -167,7 +167,7 @@ const DroppableColumn = ({ rowId, column, items, primaryColor, label, width }) =
   return (
     <div
       ref={setNodeRef}
-      className={`min-w-0 min-h-[120px] p-2 border-2 rounded-xl transition-all duration-300 ${isOver ? 'border-dashed' : 'border-slate-200'} bg-white`}
+      className={`min-w-0 min-h-[120px] p-2 border-2 rounded-xl transition-all duration-300 ${isOver ? 'border-dashed' : 'border-slate-200'} bg-surface`}
       style={{ width: width, borderColor: isOver ? primaryColor : '#e5e7eb', backgroundColor: isOver ? `${primaryColor}08` : '#ffffff' }}
     >
       <div className="text-[10px] font-semibold text-slate-400 mb-2 uppercase text-center truncate">{label}</div>
@@ -193,7 +193,7 @@ const UnusedItemsPool = ({ items, primaryColor }) => {
       <h4 className="font-bold text-sm text-slate-500 mb-3 uppercase">{tx("Mục chưa sử dụng")}</h4>
       <div
         ref={setNodeRef}
-        className={`p-3 min-h-[100px] border-2 rounded-xl transition-all ${isOver ? 'border-dashed' : 'border-slate-200'} bg-white`}
+        className={`p-3 min-h-[100px] border-2 rounded-xl transition-all ${isOver ? 'border-dashed' : 'border-slate-200'} bg-surface`}
         style={{ borderColor: isOver ? primaryColor : '#e5e7eb', backgroundColor: isOver ? `${primaryColor}08` : '#ffffff' }}
       >
         <SortableContext items={sortableItems} strategy={rectSortingStrategy}>

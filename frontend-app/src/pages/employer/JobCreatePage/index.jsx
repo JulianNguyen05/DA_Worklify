@@ -126,7 +126,7 @@ export default function JobCreatePage() {
   };
 
   // Class dùng chung cho các input field để đồng nhất UI
-  const inputClassName = "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 bg-slate-50/50 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 text-slate-700 placeholder-slate-400";
+  const inputClassName = "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 bg-slate-50/50 focus:bg-surface focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 text-slate-700 placeholder-slate-400";
 
   return (
     <div className="">

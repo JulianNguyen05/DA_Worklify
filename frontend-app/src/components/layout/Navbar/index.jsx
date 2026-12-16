@@ -5,6 +5,7 @@ import Logo from '../../common/Logo';
 import { buttonClasses } from '../../common/Button';
 import UserMenu from '../UserMenu';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
+import ThemeSwitcher from '../../common/ThemeSwitcher';
 import { PUBLIC_LINKS, CANDIDATE_LINKS, ROLE_HOME, findActivePath } from '../navConfig';
 import { cn } from '@/utils/cn';
 import { getRole } from '@/features/auth/session';
@@ -29,7 +30,7 @@ export default function Navbar() {
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/75">
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
@@ -49,6 +50,7 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeSwitcher className="hidden sm:inline-flex" />
           <LanguageSwitcher className="hidden sm:inline-flex" />
           {!isAuthenticated ? (
             <>
@@ -75,7 +77,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white lg:hidden animate-fade-in">
+        <div className="border-t border-slate-200 bg-surface lg:hidden animate-fade-in">
           <nav className="page-container grid gap-1 py-3">
             {links.map(({ name, path, icon: Icon }) => (
               <Link
@@ -90,7 +92,10 @@ export default function Navbar() {
                 {name}
               </Link>
             ))}
-            <LanguageSwitcher className="mt-2 w-fit sm:hidden" />
+            <div className="mt-2 flex items-center gap-2 sm:hidden">
+              <ThemeSwitcher />
+              <LanguageSwitcher />
+            </div>
             {!isAuthenticated && (
               <Link to="/auth/login" className={buttonClasses({ variant: 'outline', className: 'mt-2 w-full' })}>
                 {tx("Đăng nhập")}

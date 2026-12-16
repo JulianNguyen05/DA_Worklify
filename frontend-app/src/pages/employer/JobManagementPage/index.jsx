@@ -151,7 +151,7 @@ export default function JobManagementPage() {
       
       {/* Toast Notification Giao diện mới sạch sẽ */}
       {toastMessage && (
-        <div className="fixed top-20 right-5 bg-slate-900/95 backdrop-blur-sm text-white px-5 py-3 rounded-xl shadow-pop text-sm font-medium z-50 transition-all border border-slate-800 animate-fade-in flex items-center gap-2">
+        <div className="theme-light fixed top-20 right-5 bg-slate-900/95 backdrop-blur-sm text-white px-5 py-3 rounded-xl shadow-pop text-sm font-medium z-50 transition-all border border-slate-800 animate-fade-in flex items-center gap-2">
           <svg className="w-4 h-4 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -213,7 +213,7 @@ export default function JobManagementPage() {
               </svg>
             </div>
             <p className="text-slate-500 font-medium mb-4">{tx("Doanh nghiệp của bạn chưa đăng tin tuyển dụng nào.")}</p>
-            <Button onClick={() => navigate('/employer/jobs/create')} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors">
+            <Button onClick={() => navigate('/employer/jobs/create')} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors">
               {tx("Tạo bài đăng đầu tiên")}
             </Button>
           </div>

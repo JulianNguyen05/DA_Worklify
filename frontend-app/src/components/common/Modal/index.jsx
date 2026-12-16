@@ -37,7 +37,7 @@ export default function Modal({ isOpen, onClose, title, description, children, f
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] animate-fade-in sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 dark:bg-black/60 p-0 backdrop-blur-[2px] animate-fade-in sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose?.();
       }}
@@ -46,7 +46,7 @@ export default function Modal({ isOpen, onClose, title, description, children, f
         role="dialog"
         aria-modal="true"
         className={cn(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-pop animate-pop-in sm:max-h-[90vh] sm:rounded-xl',
+          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-pop animate-pop-in sm:max-h-[90vh] sm:rounded-xl',
           SIZES[size] || SIZES.auto,
           className,
         )}

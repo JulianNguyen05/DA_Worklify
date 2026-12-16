@@ -98,7 +98,7 @@ export default function CompanyDetailPage() {
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
       {/* 1. Khu vực Banner & Header Thông tin */}
-      <div className="bg-white border-b border-slate-200">
+      <div className="bg-surface border-b border-slate-200">
         <div className="max-w-6xl mx-auto">
           {/* Cover Image */}
           <div className="h-64 w-full overflow-hidden md:rounded-b-3xl relative">
@@ -113,12 +113,12 @@ export default function CompanyDetailPage() {
           {/* Info Section */}
           <div className="px-6 pb-10 flex flex-col md:flex-row gap-8 items-start relative -mt-16 z-10">
             {/* Logo - ĐÃ FIX LỖI BO GÓC BẰNG CÁCH BỎ padding VÀ ĐỔI sang object-cover */}
-            <div className="w-32 h-32 bg-white rounded-2xl shadow-raised flex items-center justify-center border-4 border-white flex-shrink-0 overflow-hidden relative">
+            <div className="w-32 h-32 bg-surface rounded-2xl shadow-raised flex items-center justify-center border-4 border-surface flex-shrink-0 overflow-hidden relative">
               {company.logoUrl ? (
                 <img
                   src={getFileUrl(company.logoUrl)}
                   alt={company.companyName}
-                  className="w-full h-full object-cover bg-white"
+                  className="w-full h-full object-cover bg-surface"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = "https://via.placeholder.com/150?text=Logo";

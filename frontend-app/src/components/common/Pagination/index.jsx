@@ -16,7 +16,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange, clas
   };
 
   const navBtn =
-    'inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-600 shadow-xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+    'inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-surface px-2.5 text-sm font-medium text-slate-600 shadow-xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface';
 
   return (
     <nav className={cn('mt-6 flex items-center justify-between gap-2 sm:justify-center', className)} aria-label={tx("Phân trang")}>
