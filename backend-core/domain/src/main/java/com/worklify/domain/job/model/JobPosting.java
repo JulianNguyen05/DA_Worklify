@@ -109,15 +109,27 @@ public class JobPosting {
         this.status = JobStatus.CLOSED;
     }
 
-    // Business Behavior: Gia hạn ngày hết hạn
-    public void extendExpirationDate(int daysToAdd) {
-        if (this.status == JobStatus.CLOSED) {
-            throw new IllegalStateException("Không thể gia hạn một tin tuyển dụng đã đóng.");
+    /** Gia hạn tối đa bao xa so với hiện tại. */
+    public static final int MAX_EXTEND_DAYS = 365;
+
+    /**
+     * Nhà tuyển dụng gia hạn nộp hồ sơ cho tin đã duyệt (kể cả tin đã quá hạn). Nội dung tin không đổi
+     * nên không phải gửi admin duyệt lại; muốn sửa nội dung thì dùng updateDetails (về PENDING).
+     */
+    public void extendDeadline(LocalDateTime newExpiresAt, LocalDateTime now) {
+        if (this.status != JobStatus.ACTIVE) {
+            throw new IllegalStateException("Chỉ gia hạn được tin đang hiển thị (đã được duyệt).");
         }
-        if (daysToAdd <= 0) {
-            throw new IllegalArgumentException("Số ngày gia hạn phải lớn hơn 0.");
+        if (newExpiresAt == null || !newExpiresAt.isAfter(now)) {
+            throw new IllegalArgumentException("Hạn nộp mới phải sau thời điểm hiện tại.");
         }
-        this.expiresAt = this.expiresAt.plusDays(daysToAdd);
+        if (this.expiresAt != null && !newExpiresAt.isAfter(this.expiresAt)) {
+            throw new IllegalArgumentException("Hạn nộp mới phải sau hạn hiện tại.");
+        }
+        if (newExpiresAt.isAfter(now.plusDays(MAX_EXTEND_DAYS))) {
+            throw new IllegalArgumentException("Chỉ gia hạn tối đa " + MAX_EXTEND_DAYS + " ngày kể từ hôm nay.");
+        }
+        this.expiresAt = newExpiresAt;
     }
 
     /** Tin đang mở (đã duyệt) và chưa quá hạn nộp. */

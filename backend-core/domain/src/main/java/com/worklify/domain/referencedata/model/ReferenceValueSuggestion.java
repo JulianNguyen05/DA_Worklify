@@ -51,37 +51,32 @@ public class ReferenceValueSuggestion {
         );
     }
 
-    /** Đề xuất SỬA TÊN 1 giá trị đã tồn tại. "name" là tên mới mong muốn. */
-    public static ReferenceValueSuggestion createEdit(String type, String name, Long requestedByUserId,
-                                                      Long targetReferenceValueId) {
+    /**
+     * Hậu kiểm: ứng viên đã tự thêm giá trị này vào danh mục (đang dùng được ngay),
+     * bản ghi này chỉ để admin xem lại. targetReferenceValueId = id giá trị vừa tạo.
+     */
+    public static ReferenceValueSuggestion recordAddedByCandidate(String type, String name, Long requestedByUserId,
+                                                                  Long createdValueId) {
         validateTypeAndName(type, name);
         requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất EDIT");
+        if (createdValueId == null) {
+            throw new IllegalArgumentException("createdValueId không được null");
         }
         return new ReferenceValueSuggestion(
                 null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.EDIT, targetReferenceValueId,
+                SuggestionType.CREATE, createdValueId,
                 SuggestionStatus.PENDING, null, null,
                 LocalDateTime.now(), null
         );
     }
 
-    /** Đề xuất XÓA 1 giá trị đã tồn tại. "name" lưu lại tên hiện tại để admin đối chiếu khi duyệt. */
-    public static ReferenceValueSuggestion createDelete(String type, String name, Long requestedByUserId,
-                                                        Long targetReferenceValueId) {
-        validateTypeAndName(type, name);
-        requireUserId(requestedByUserId);
-        if (targetReferenceValueId == null) {
-            throw new IllegalArgumentException("targetReferenceValueId không được null khi đề xuất DELETE");
-        }
-        return new ReferenceValueSuggestion(
-                null, normalizeType(type), name.trim(), requestedByUserId,
-                SuggestionType.DELETE, targetReferenceValueId,
-                SuggestionStatus.PENDING, null, null,
-                LocalDateTime.now(), null
-        );
+    /** true nếu giá trị đã được thêm vào danh mục từ trước khi admin xem (luồng hậu kiểm). */
+    public boolean alreadyInCatalog() {
+        return requestType == SuggestionType.CREATE && targetReferenceValueId != null;
     }
+
+    // EDIT/DELETE không còn tạo mới (admin sửa danh mục trực tiếp); chỉ còn trong dữ liệu cũ,
+    // được dựng lại qua restore() và admin vẫn xử lý được.
 
     /** Dựng lại từ persistence. */
     public static ReferenceValueSuggestion restore(Long id, String type, String name, Long requestedByUserId,

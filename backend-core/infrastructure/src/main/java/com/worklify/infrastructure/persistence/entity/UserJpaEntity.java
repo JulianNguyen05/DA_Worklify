@@ -31,6 +31,9 @@ public class UserJpaEntity {
     @Column(name = "password_hash", nullable = false)
     private String password;
 
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private Role role;

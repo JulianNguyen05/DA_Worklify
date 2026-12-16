@@ -31,6 +31,8 @@ import java.util.List;
 public class CandidateController {
 
     private final CandidateService candidateService;
+    private final com.worklify.application.subscription.PlanGuard planGuard;
+    private final com.worklify.application.common.security.AccessControlService accessControl;
 
     // ==========================================
     // 1. QUẢN LÝ THÔNG TIN CÁ NHÂN (PROFILE)
@@ -136,8 +138,15 @@ public class CandidateController {
     public ApiResponse<PageResponse<CandidateProfileResponse>> searchCandidates(
             @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
             @RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "size", defaultValue = "20") int size) {
+            @RequestParam(name = "size", defaultValue = "20") int size,
+            org.springframework.security.core.Authentication authentication) {
 
+        // Nhà tuyển dụng cần gói có "Tìm kiếm ứng viên"; admin không bị giới hạn
+        boolean isAdmin = authentication.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (!isAdmin) {
+            planGuard.requireFeature(accessControl.requireUserId(authentication.getName()),
+                    com.worklify.application.subscription.PlanFeature.CANDIDATE_SEARCH);
+        }
         DomainPageable pageable = new SearchPageable(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         return ApiResponse.success(candidateService.searchCandidates(keyword, pageable));
     }
@@ -474,15 +483,6 @@ public class CandidateController {
         return ApiResponse.success(null, "Xóa ngoại ngữ thành công");
     }
 
-    @PostMapping("/{userId}/skills/{skillId}/assign")
-    @Operation(summary = "Gán nhanh 1 kỹ năng đã tồn tại (theo skillId) vào hồ sơ, không cần nhập tên")
-    public ApiResponse<Void> assignSkill(
-            @PathVariable("userId") Long userId,
-            @PathVariable("skillId") Long skillId) {
-        candidateService.addSkillToCandidate(userId, skillId);
-        return ApiResponse.success(null, "Đã gán kỹ năng vào hồ sơ");
-    }
-
     @DeleteMapping("/{userId}/skills/{skillId}")
     @Operation(summary = "Gỡ 1 kỹ năng khỏi hồ sơ ứng viên")
     public ApiResponse<Void> removeSkill(
@@ -543,14 +543,6 @@ public class CandidateController {
     @Operation(summary = "Danh sách đề xuất danh mục của chính ứng viên (trạng thái, lý do từ chối)")
     public ApiResponse<List<SuggestionResponse>> getMySuggestions(@PathVariable("userId") Long userId) {
         return ApiResponse.success(candidateService.getMySuggestions(userId));
-    }
-
-    @PutMapping("/{userId}/skills/reorder")
-    @Operation(summary = "Kéo-thả sắp xếp lại thứ tự hiển thị các skill")
-    public ApiResponse<List<CandidateSkillResponse>> reorderSkills(
-            @PathVariable("userId") Long userId,
-            @Valid @RequestBody SkillReorderRequest request) {
-        return ApiResponse.success(candidateService.reorderSkills(userId, request), "Cập nhật thứ tự kỹ năng thành công");
     }
 
     @GetMapping("/{userId}/profile/full")

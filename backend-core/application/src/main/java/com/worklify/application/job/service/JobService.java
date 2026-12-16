@@ -13,6 +13,9 @@ public interface JobService {
     JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request);
     JobPostingResponse updateJobPosting(Long companyId, Long jobId, JobPostingRequest request);
     JobPostingResponse closeJobPosting(Long companyId, Long jobId);
+
+    /** Gia hạn nộp hồ sơ cho tin đã duyệt, không cần duyệt lại. */
+    JobPostingResponse extendJobDeadline(Long companyId, Long jobId, java.time.LocalDateTime newExpiresAt);
     /** Chi tiết tin cho người xem (email null = khách). Tin chưa duyệt/bị từ chối chỉ chủ tin hoặc admin xem được. */
     JobPostingResponse getJobForViewer(Long jobId, String viewerEmail);
     PageResponse<JobPostingResponse> getJobsByCompany(Long companyId, DomainPageable pageable);

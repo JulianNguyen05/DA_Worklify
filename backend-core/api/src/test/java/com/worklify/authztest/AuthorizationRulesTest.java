@@ -1,0 +1,157 @@
+package com.worklify.authztest;
+
+import com.worklify.api.common.exception.GlobalExceptionHandler;
+import com.worklify.api.controller.HealthController;
+import com.worklify.api.controller.admin.AdminController;
+import com.worklify.api.controller.candidate.CandidateController;
+import com.worklify.api.controller.file.FileController;
+import com.worklify.api.controller.subscription.SubscriptionController;
+import com.worklify.application.admin.service.AdminReportService;
+import com.worklify.application.admin.service.AdminService;
+import com.worklify.application.common.port.FileStoragePort;
+import com.worklify.application.candidate.service.CandidateService;
+import com.worklify.application.common.security.AccessControlService;
+import com.worklify.application.subscription.PlanGuard;
+import com.worklify.application.subscription.service.SubscriptionService;
+import com.worklify.domain.candidate.repository.CvDocumentRepository;
+import com.worklify.infrastructure.config.SecurityConfig;
+import com.worklify.infrastructure.security.JwtAuthenticationFilter;
+import com.worklify.infrastructure.security.JwtService;
+import com.worklify.infrastructure.security.WorklifyUserDetails;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+import io.jsonwebtoken.MalformedJwtException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Kiểm tra luật phân quyền trên chuỗi bảo mật thật (SecurityConfig, JwtAuthenticationFilter, @PreAuthorize,
+ * @accessControl), chỉ thay service/repository bằng mock. Token trong test là "Bearer <email>"; vai trò lấy
+ * theo tiền tố email (cand.../emp.../admin...).
+ */
+@WebMvcTest(properties = "worklify.cors.allowed-origins=http://localhost:5173")
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class,
+        AdminController.class, SubscriptionController.class, CandidateController.class,
+        FileController.class, HealthController.class})
+class AuthorizationRulesTest {
+
+    @Autowired MockMvc mvc;
+
+    @MockBean JwtService jwtService;
+    @MockBean UserDetailsService userDetailsService;
+    @MockBean AuthenticationProvider authenticationProvider;
+    @MockBean(name = "accessControl") AccessControlService accessControl;
+
+    @MockBean AdminService adminService;
+    @MockBean AdminReportService adminReportService;
+    @MockBean SubscriptionService subscriptionService;
+    @MockBean CandidateService candidateService;
+    @MockBean PlanGuard planGuard;
+    @MockBean CvDocumentRepository cvDocumentRepository;
+    @MockBean FileStoragePort fileStorage;
+    @MockBean DataSource dataSource;
+
+    @BeforeEach
+    void tokens() throws Exception {
+        when(jwtService.extractUsername(anyString())).thenAnswer(inv -> {
+            String token = inv.getArgument(0);
+            if (token.startsWith("broken")) throw new MalformedJwtException("hỏng");
+            return token;
+        });
+        when(jwtService.isTokenValid(anyString(), anyString())).thenReturn(true);
+        when(userDetailsService.loadUserByUsername(anyString())).thenAnswer(inv -> {
+            String email = inv.getArgument(0);
+            String role = email.startsWith("admin") ? "ADMIN" : email.startsWith("emp") ? "EMPLOYER" : "CANDIDATE";
+            return User.withUsername(email).password("x").roles(role).build();
+        });
+        Connection conn = mock(Connection.class);
+        when(conn.isValid(anyInt())).thenReturn(true);
+        when(dataSource.getConnection()).thenReturn(conn);
+    }
+
+    private static MockHttpServletRequestBuilder as(String email, MockHttpServletRequestBuilder req) {
+        return req.header("Authorization", "Bearer " + email);
+    }
+
+    @Test
+    void publicEndpointsNeedNoToken() throws Exception {
+        mvc.perform(get("/api/v1/subscriptions/plans").param("audience", "CANDIDATE")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/health")).andExpect(status().isOk());
+    }
+
+    @Test
+    void missingOrBrokenTokenOnProtectedEndpointIs401() throws Exception {
+        mvc.perform(get("/api/v1/subscriptions/me")).andExpect(status().isUnauthorized());
+        mvc.perform(as("broken-token", get("/api/v1/subscriptions/me"))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void adminAreaOnlyForAdmins() throws Exception {
+        mvc.perform(as("cand@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
+        mvc.perform(as("emp@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
+        mvc.perform(as("admin@x.test", get("/api/v1/admin/users"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void adminCannotBuyPlans() throws Exception {
+        mvc.perform(as("admin@x.test", post("/api/v1/subscriptions/checkout"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"tier\":\"PRO\",\"months\":1}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void candidateProfileOnlyForItsOwner() throws Exception {
+        when(accessControl.isSelf(7L, "cand@x.test")).thenReturn(true);
+        when(accessControl.isSelf(8L, "cand@x.test")).thenReturn(false);
+
+        mvc.perform(as("cand@x.test", get("/api/v1/candidates/7/profile"))).andExpect(status().isOk());
+        mvc.perform(as("cand@x.test", get("/api/v1/candidates/8/profile"))).andExpect(status().isForbidden());
+        // Nhà tuyển dụng không đọc API hồ sơ riêng của ứng viên (dù isSelf có trả gì)
+        when(accessControl.isSelf(anyLong(), eq("emp@x.test"))).thenReturn(true);
+        mvc.perform(as("emp@x.test", get("/api/v1/candidates/7/profile"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void cvFileNeedsCanViewCvOrAdmin() throws Exception {
+        when(accessControl.canViewCv(5L, "emp@x.test")).thenReturn(false);
+        mvc.perform(as("emp@x.test", get("/api/v1/files/cv/5"))).andExpect(status().isForbidden());
+        // Admin qua được bước phân quyền (CV không tồn tại trong mock → 404, không phải 403)
+        mvc.perform(as("admin@x.test", get("/api/v1/files/cv/5"))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void tokenIssuedBeforePasswordChangeIsRejected() throws Exception {
+        // Đổi mật khẩu 1 phút trước; token cũ cấp 1 giờ trước, token mới cấp ngay bây giờ
+        when(userDetailsService.loadUserByUsername("cand@x.test")).thenReturn(new WorklifyUserDetails(
+                "cand@x.test", "x", true, List.of(new SimpleGrantedAuthority("ROLE_CANDIDATE")),
+                LocalDateTime.now().minusMinutes(1)));
+        when(subscriptionService.getPlans(anyString())).thenReturn(List.of());
+
+        when(jwtService.extractIssuedAt(anyString())).thenReturn(new Date(System.currentTimeMillis() - 3_600_000));
+        mvc.perform(as("cand@x.test", get("/api/v1/subscriptions/me"))).andExpect(status().isUnauthorized());
+
+        when(jwtService.extractIssuedAt(anyString())).thenReturn(new Date());
+        mvc.perform(as("cand@x.test", get("/api/v1/subscriptions/me"))).andExpect(status().isOk());
+    }
+}

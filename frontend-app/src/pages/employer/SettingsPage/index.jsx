@@ -85,7 +85,7 @@ export default function SettingsPage() {
               name="newPassword"
               value={passwordForm.newPassword}
               onChange={handlePasswordChange}
-              minLength={6}
+              minLength={8}
               required
             />
             <Input
@@ -94,7 +94,7 @@ export default function SettingsPage() {
               name="confirmPassword"
               value={passwordForm.confirmPassword}
               onChange={handlePasswordChange}
-              minLength={6}
+              minLength={8}
               required
             />
             <Button type="submit" isLoading={isLoading} className="mt-2">

@@ -49,7 +49,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-                if (userDetails.isAccountNonLocked() && jwtService.isTokenValid(jwt, userDetails.getUsername())) {
+                // Token cấp trước lần đổi/đặt lại mật khẩu gần nhất không còn hiệu lực
+                boolean revoked = userDetails instanceof WorklifyUserDetails w
+                        && w.issuedBeforePasswordChange(jwtService.extractIssuedAt(jwt));
+                if (userDetails.isAccountNonLocked() && !revoked && jwtService.isTokenValid(jwt, userDetails.getUsername())) {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails,

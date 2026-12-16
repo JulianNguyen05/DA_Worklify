@@ -16,6 +16,8 @@ public interface ApplicationRepository {
     java.util.List<java.time.LocalDateTime> findAppliedAtSince(java.time.LocalDateTime since);
     void delete(Application application);
     java.util.List<Application> findByCvId(Long cvId);
+    /** Gỡ CV khỏi mọi đơn đang trỏ tới nó (gọi trước khi xoá CV; DB không nhất thiết có ON DELETE SET NULL). */
+    void detachCv(Long cvId);
     /** Số đơn theo trạng thái trên mọi tin của một công ty. */
     java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId);
     /** Đơn vào mọi tin của một công ty, mới nhất trước. */

@@ -36,6 +36,17 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public java.util.Map<Long, JobPosting> findAllByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Map.of();
+        java.util.Map<Long, JobPosting> out = new java.util.HashMap<>();
+        jpaRepository.findAllById(new java.util.HashSet<>(ids)).forEach(e -> {
+            JobPosting d = mapper.toDomain(e);
+            out.put(d.getId(), d);
+        });
+        return out;
+    }
+
+    @Override
     public DomainPage<JobPosting> findByCompanyId(Long companyId, DomainPageable pageable) {
         Page<JobPostingJpaEntity> page = jpaRepository.findByCompanyIdOrderByCreatedAtDesc(companyId, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
@@ -44,7 +55,7 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     @Override
     public DomainPage<JobPosting> searchOpenJobs(JobSearchFilter filter, LocalDateTime now, DomainPageable pageable) {
         Page<JobPostingJpaEntity> page = jpaRepository.searchOpenJobs(
-                filter.keyword(), filter.location(), filter.workType(),
+                LikePatterns.contains(filter.keyword()), LikePatterns.contains(filter.location()), filter.workType(),
                 filter.salaryMin(), filter.salaryMax(),
                 JobStatus.ACTIVE, now, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
@@ -79,6 +90,11 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     @Override
     public long countOpenJobsByCompany(Long companyId, LocalDateTime now) {
         return jpaRepository.countOpenByCompany(companyId, JobStatus.ACTIVE, now);
+    }
+
+    @Override
+    public long countLiveJobsByCompany(Long companyId, LocalDateTime now) {
+        return jpaRepository.countLiveByCompany(companyId, JobStatus.PENDING, JobStatus.ACTIVE, now);
     }
 
     @Override

@@ -43,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final CompanyProfileRepository companyProfileRepository;
     private final OneTimeCodeRepository oneTimeCodeRepository;
     private final EmailSenderPort emailSenderPort;
+    private final LoginAttemptGuard loginAttemptGuard;
 
     /** Trang frontend nhận link đặt lại mật khẩu: {base}/auth/reset-password?token=... */
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
@@ -69,6 +70,7 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Địa chỉ email này đã tồn tại trên hệ thống.");
         }
 
+        PasswordPolicy.check(request.getPassword(), emailAddress.value());
         String hashedPassword = passwordEncoder.encode(request.getPassword());
 
         User newUser = User.builder()
@@ -128,13 +130,15 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         EmailAddress emailAddress = new EmailAddress(request.getEmail());
+        // Sai mật khẩu nhiều lần với cùng email → tạm chặn (429), kể cả email không tồn tại để không lộ tài khoản
+        loginAttemptGuard.checkAllowed(emailAddress.value());
 
-        User user = userRepository.findByEmail(emailAddress.value())
-                .orElseThrow(() -> new IllegalArgumentException(INVALID_LOGIN));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+        User user = userRepository.findByEmail(emailAddress.value()).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            loginAttemptGuard.recordFailure(emailAddress.value());
             throw new IllegalArgumentException(INVALID_LOGIN);
         }
+        loginAttemptGuard.reset(emailAddress.value());
         ensureNotBanned(user);
 
         if (!user.isMfaEnabled()) {
@@ -303,9 +307,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findById(reset.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
-        if (request.getNewPassword() == null || request.getNewPassword().length() < 6) {
-            throw new IllegalArgumentException("Mật khẩu mới phải chứa ít nhất 6 ký tự.");
-        }
+        PasswordPolicy.check(request.getNewPassword(), user.getEmail().value());
 
         user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
@@ -318,13 +320,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public AuthResponse changePassword(Long userId, ChangePasswordRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
 
-        if (request.getNewPassword() == null || request.getNewPassword().length() < 6) {
-            throw new IllegalArgumentException("Mật khẩu mới phải chứa ít nhất 6 ký tự.");
-        }
+        PasswordPolicy.check(request.getNewPassword(), user.getEmail().value());
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
         }
@@ -335,5 +335,7 @@ public class AuthServiceImpl implements AuthService {
         user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
         oneTimeCodeRepository.invalidateActive(userId, OneTimeCodePurpose.PASSWORD_RESET, LocalDateTime.now());
+        // Token cũ (kể cả của thiết bị này) đã hết hiệu lực vì cấp trước passwordChangedAt: cấp token mới
+        return buildSession(user);
     }
 }

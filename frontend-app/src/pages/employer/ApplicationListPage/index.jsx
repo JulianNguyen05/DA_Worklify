@@ -1,3 +1,5 @@
+import { usePlan, hasFeature } from '@/features/subscription/planMeta';
+import { showUpgradePrompt } from '@/features/subscription/upgradePrompt';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import employerService from '../../../features/employer/employerService';
@@ -31,6 +33,8 @@ export default function ApplicationListPage() {
   // AI matching: applicationId -> { match, note }; null = chưa chấm cho tin đang chọn
   const [matchByAppId, setMatchByAppId] = useState(null);
   const [isRanking, setIsRanking] = useState(false);
+  const { plan } = usePlan();
+  const canRank = hasFeature(plan, 'AI_RANKING');
   const [expandedAppId, setExpandedAppId] = useState(null);
 
   // 1. LẤY THÔNG TIN CÔNG TY VÀ DANH SÁCH CÔNG VIỆC LÀM TABS
@@ -99,7 +103,7 @@ export default function ApplicationListPage() {
     setUpdatingId(`${appId}:${newStatus}`);
     try {
       const res = await employerService.updateApplicationStatus(companyId, appId, newStatus);
-      setStatusMsg({ type: 'success', message: tx("Đã chuyển hồ sơ sang: {{v0}}", { v0: APPLICATION_STATUS_LABEL[newStatus] }) });
+      setStatusMsg({ type: 'success', message: tx("Đã chuyển hồ sơ sang: {{v0}}. Ứng viên sẽ nhận email thông báo.", { v0: APPLICATION_STATUS_LABEL[newStatus] }) });
       // Backend trả đơn đã cập nhật (gồm nextStatuses mới)
       setApplications(prev => prev.map(app =>
         app.id === appId ? { ...app, ...(res?.data || { status: newStatus, nextStatuses: undefined }) } : app
@@ -113,6 +117,10 @@ export default function ApplicationListPage() {
 
   // 4. CHẤM ĐIỂM AI CHO TOÀN BỘ HỒ SƠ CỦA TIN ĐANG CHỌN
   const handleRankWithAi = async () => {
+    if (plan && !canRank) {
+      showUpgradePrompt(tx("AI xếp hạng hồ sơ dành cho gói Pro trở lên."));
+      return;
+    }
     setIsRanking(true);
     try {
       const res = await matchingService.rankApplicationsForJob(activeJobId);
@@ -198,6 +206,7 @@ export default function ApplicationListPage() {
               >
                 {!isRanking && <Sparkles className="h-4 w-4" />}
                 {isRanking ? tx("AI đang chấm điểm...") : matchByAppId ? tx("Chấm lại") : tx("Xếp hạng bằng AI")}
+                {plan && !canRank && <span className="rounded bg-white/25 px-1.5 text-[10px] font-bold">🔒 PRO</span>}
               </Button>
             </div>
 

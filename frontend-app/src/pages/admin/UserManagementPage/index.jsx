@@ -11,11 +11,20 @@ import {
 import adminService from "../../../features/admin/adminService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
+import Modal from "../../../components/common/Modal";
+import Pagination from "../../../components/common/Pagination";
+import { TIER_LABEL, TIER_BADGE_CLASS, formatDate } from "@/features/subscription/planMeta";
 import { tx } from "@/i18n";
+
+const PAGE_SIZE = 20;
 
 export default function UserManagementPage() {
   const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
+  // Phân trang + lọc ở server; page bắt đầu từ 1 như Pagination
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   // State quản lý bộ lọc
   const [searchTerm, setSearchTerm] = useState("");
@@ -23,13 +32,32 @@ export default function UserManagementPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
+  // Hộp thoại cấp gói: { user, tier, months }
+  const [planEdit, setPlanEdit] = useState(null);
+  const [savingPlan, setSavingPlan] = useState(false);
+
+  const handleSavePlan = async () => {
+    setSavingPlan(true);
+    try {
+      await adminService.setUserPlan(planEdit.user.id, planEdit.tier, Number(planEdit.months));
+      setStatusMsg({ type: "success", message: tx("Đã cập nhật gói cho {{email}}.", { email: planEdit.user.email }) });
+      setPlanEdit(null);
+      fetchUsers();
+    } catch (err) {
+      setStatusMsg({ type: "error", message: err.response?.data?.message || tx("Không cập nhật được gói.") });
+    } finally {
+      setSavingPlan(false);
+    }
+  };
 
   const fetchUsers = async () => {
     setIsLoading(true);
     try {
-      const res = await adminService.getUsers(0, 100);
-      const data = res.data?.content || res.data || [];
-      setUsers(data);
+      const res = await adminService.getUsers(page - 1, PAGE_SIZE, { keyword: debouncedSearch, role: activeTab });
+      const data = res.data || {};
+      setUsers(data.content || []);
+      setTotalPages(data.totalPages || 0);
+      setTotalElements(data.totalElements || 0);
     } catch (err) {
       console.error(err);
       setStatusMsg({
@@ -41,31 +69,19 @@ export default function UserManagementPage() {
     }
   };
 
+  // Gõ xong 400ms mới tìm, và quay về trang 1
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
   useEffect(() => {
     fetchUsers();
-  }, []);
-
-  // Xử lý bộ lọc kết hợp: Tab Vai trò + Thanh tìm kiếm
-  useEffect(() => {
-    let result = users;
-
-    // 1. Lọc theo Tab Vai trò
-    if (activeTab !== "ALL") {
-      result = result.filter((u) => u.role === activeTab);
-    }
-
-    // 2. Lọc theo Từ khóa tìm kiếm
-    if (searchTerm.trim()) {
-      const lowerTerm = searchTerm.toLowerCase();
-      result = result.filter(
-        (u) =>
-          (u.email && u.email.toLowerCase().includes(lowerTerm)) ||
-          (u.fullName && u.fullName.toLowerCase().includes(lowerTerm)),
-      );
-    }
-
-    setFilteredUsers(result);
-  }, [searchTerm, activeTab, users]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, debouncedSearch, activeTab]);
 
   const handleBanUser = async (userId) => {
     if (
@@ -186,16 +202,16 @@ export default function UserManagementPage() {
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => { setActiveTab(tab.id); setPage(1); }}
               className={`px-5 py-2.5 font-semibold text-sm whitespace-nowrap rounded-xl transition-all duration-200 ${ activeTab === tab.id ? "bg-brand-50 text-brand-700 border border-brand-200 shadow-sm" : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 border border-transparent" }`}
             >
               {tab.label}
-              {/* Hiển thị số lượng nhỏ bên cạnh Tab "Tất cả" */}
-              {tab.id === "ALL" && (
+              {/* Tổng số kết quả của tab đang chọn (theo bộ lọc hiện tại) */}
+              {tab.id === activeTab && !isLoading && (
                 <span
-                  className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeTab === "ALL" ? "bg-brand-200 text-brand-800" : "bg-slate-200 text-slate-600"}`}
+                  className={`ml-2 px-2 py-0.5 rounded-full text-xs bg-brand-200 text-brand-800`}
                 >
-                  {users.length}
+                  {totalElements}
                 </span>
               )}
             </button>
@@ -212,7 +228,7 @@ export default function UserManagementPage() {
               : tx("Danh sách {{v0}}", { v0: tabs.find((t) => t.id === activeTab)?.label })}
           </h3>
           <span className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full shadow-sm">
-            {tx("Hiển thị:")} {filteredUsers.length} {tx("kết quả")}
+            {tx("Hiển thị:")} {users.length} / {totalElements} {tx("kết quả")}
           </span>
         </div>
 
@@ -222,6 +238,7 @@ export default function UserManagementPage() {
               <tr className="bg-white border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
                 <th className="px-6 py-4 w-1/3">{tx("Thông tin định danh")}</th>
                 <th className="px-6 py-4">{tx("Phân quyền")}</th>
+                <th className="px-6 py-4">{tx("Gói")}</th>
                 <th className="px-6 py-4 text-center">{tx("Trạng thái")}</th>
                 <th className="px-6 py-4 text-right">{tx("Hành động")}</th>
               </tr>
@@ -251,10 +268,10 @@ export default function UserManagementPage() {
                     </td>
                   </tr>
                 ))
-              ) : filteredUsers.length === 0 ? (
+              ) : users.length === 0 ? (
                 // Empty State
                 <tr>
-                  <td colSpan="4" className="px-6 py-16 text-center">
+                  <td colSpan="5" className="px-6 py-16 text-center">
                     <div className="flex flex-col items-center">
                       <UserX className="w-12 h-12 text-slate-300 mb-3" />
                       <p className="text-lg font-bold text-slate-600">
@@ -268,7 +285,7 @@ export default function UserManagementPage() {
                 </tr>
               ) : (
                 // Render Data
-                filteredUsers.map((user) => (
+                users.map((user) => (
                   <tr
                     key={user.id}
                     className="hover:bg-brand-50/30 transition-colors group"
@@ -292,6 +309,27 @@ export default function UserManagementPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">{renderRoleBadge(user.role)}</td>
+                    <td className="px-6 py-4">
+                      {user.planTier ? (
+                        <div className="flex flex-col items-start gap-1">
+                          <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${TIER_BADGE_CLASS[user.planTier]}`}>
+                            {TIER_LABEL[user.planTier]}
+                          </span>
+                          {user.planExpiresAt && (
+                            <span className="text-[11px] text-slate-400">{tx("đến {{date}}", { date: formatDate(user.planExpiresAt) })}</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPlanEdit({ user, tier: user.planTier === "FREE" ? "PRO" : user.planTier, months: 1 })}
+                            className="text-[11px] font-semibold text-brand-600 hover:underline"
+                          >
+                            {tx("Đổi gói")}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-center">
                       {renderStatusBadge(user.status)}
                     </td>
@@ -323,7 +361,56 @@ export default function UserManagementPage() {
             </tbody>
           </table>
         </div>
+        <Pagination className="my-4" currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
+
+      <Modal
+        isOpen={!!planEdit}
+        onClose={() => !savingPlan && setPlanEdit(null)}
+        title={tx("Cấp / thu hồi gói")}
+        description={planEdit?.user?.email}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setPlanEdit(null)} disabled={savingPlan}>{tx("Huỷ")}</Button>
+            <Button onClick={handleSavePlan} isLoading={savingPlan}>{tx("Lưu")}</Button>
+          </div>
+        }
+      >
+        {planEdit && (
+          <div className="space-y-4 px-5 py-4">
+            <div>
+              <label htmlFor="plan-tier" className="mb-1 block text-sm font-medium text-slate-700">{tx("Gói")}</label>
+              <select
+                id="plan-tier"
+                value={planEdit.tier}
+                onChange={(e) => setPlanEdit((p) => ({ ...p, tier: e.target.value }))}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="FREE">{tx("Miễn phí (thu hồi gói)")}</option>
+                <option value="PRO">Pro</option>
+                <option value="PREMIUM">Premium</option>
+              </select>
+            </div>
+            {planEdit.tier !== "FREE" && (
+              <div>
+                <label htmlFor="plan-months" className="mb-1 block text-sm font-medium text-slate-700">{tx("Số tháng (tính từ hôm nay)")}</label>
+                <input
+                  id="plan-months"
+                  type="number"
+                  min={1}
+                  max={36}
+                  value={planEdit.months}
+                  onChange={(e) => setPlanEdit((p) => ({ ...p, months: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            )}
+            <p className="text-xs text-slate-500">
+              {tx("Gói do admin cấp ghi đè thời hạn hiện tại và không tạo giao dịch thanh toán.")}
+            </p>
+          </div>
+        )}
+      </Modal>
 
       {/* CSS cho thanh cuộn ngang của Tabs */}
       <style

@@ -5,11 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
-/**
- * [ĐÃ SỬA] Xóa field blindTestUrl vì cột này không tồn tại trong init.sql (bảng applications).
- * Nếu sau này cần tính năng blind test, cần bổ sung migration DB trước.
- * UniqueConstraint giữ nguyên để chống nộp đơn trùng.
- */
+/** UniqueConstraint chống nộp đơn trùng. */
 @Entity
 @Table(name = "applications",
         uniqueConstraints = @UniqueConstraint(columnNames = {"job_id", "candidate_id"}))
@@ -42,4 +38,10 @@ public class ApplicationJpaEntity {
 
     @Column(name = "applied_at", nullable = false, updatable = false)
     private LocalDateTime appliedAt;
+
+    @Column(name = "status_note", columnDefinition = "TEXT")
+    private String statusNote;
+
+    @Column(name = "status_updated_at")
+    private LocalDateTime statusUpdatedAt;
 }

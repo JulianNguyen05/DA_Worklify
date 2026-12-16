@@ -42,7 +42,7 @@ class JobPostingTest {
         job.closeJob();
         assertThat(job.isOpenForApplications(LocalDateTime.now())).isFalse();
         assertThatThrownBy(job::closeJob).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> job.extendExpirationDate(7)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> job.extendDeadline(IN_30_DAYS.plusDays(7), LocalDateTime.now())).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> job.updateDetails("Tiêu đề mới", "", "", null, null, null, "", "", IN_30_DAYS))
                 .isInstanceOf(IllegalStateException.class);
     }
@@ -76,11 +76,18 @@ class JobPostingTest {
     }
 
     @Test
-    void giaHanTinPhaiLonHon0Ngay() {
+    void giaHanTinDaDuyetKhongPhaiDuyetLai() {
         JobPosting job = newJob(null, null, null);
-        assertThatThrownBy(() -> job.extendExpirationDate(0)).isInstanceOf(IllegalArgumentException.class);
-        job.extendExpirationDate(5);
+        LocalDateTime now = LocalDateTime.now();
+        // tin chưa duyệt thì không gia hạn được
+        assertThatThrownBy(() -> job.extendDeadline(IN_30_DAYS.plusDays(5), now)).isInstanceOf(IllegalStateException.class);
+        job.publish();
+        assertThatThrownBy(() -> job.extendDeadline(IN_30_DAYS, now)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> job.extendDeadline(now.minusDays(1), now)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> job.extendDeadline(now.plusDays(400), now)).isInstanceOf(IllegalArgumentException.class);
+        job.extendDeadline(IN_30_DAYS.plusDays(5), now);
         assertThat(job.getExpiresAt()).isEqualTo(IN_30_DAYS.plusDays(5));
+        assertThat(job.getStatus()).isEqualTo(JobStatus.ACTIVE);
     }
 
     @Test

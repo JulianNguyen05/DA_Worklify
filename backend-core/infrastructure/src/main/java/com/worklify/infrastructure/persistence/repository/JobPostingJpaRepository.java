@@ -30,10 +30,13 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
      */
     @Query("SELECT j FROM JobPostingJpaEntity j WHERE j.status = :status " +
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now) " +
-            "AND (:keyword IS NULL OR LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "     OR LOWER(j.description) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "     OR LOWER(j.requirements) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "AND (:location IS NULL OR LOWER(j.location) LIKE LOWER(CONCAT('%', :location, '%'))) " +
+            // Tin của nhà tuyển dụng bị khoá không hiện công khai
+            "AND NOT EXISTS (SELECT 1 FROM CompanyProfileJpaEntity bc, UserJpaEntity bu WHERE bc.id = j.companyId " +
+            "     AND bu.id = bc.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +
+            "AND (:keyword IS NULL OR LOWER(j.title) LIKE :keyword ESCAPE '!' " +
+            "     OR LOWER(j.description) LIKE :keyword ESCAPE '!' " +
+            "     OR LOWER(j.requirements) LIKE :keyword ESCAPE '!') " +
+            "AND (:location IS NULL OR LOWER(j.location) LIKE :location ESCAPE '!') " +
             "AND (:workType IS NULL OR j.workType = :workType) " +
             "AND (:salaryMin IS NULL OR COALESCE(j.salaryMax, j.salaryMin) >= :salaryMin) " +
             "AND (:salaryMax IS NULL OR COALESCE(j.salaryMin, j.salaryMax) <= :salaryMax) " +
@@ -48,7 +51,10 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
                                              Pageable pageable);
 
     @Query("SELECT j FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND j.status = :status " +
-            "AND (j.expiresAt IS NULL OR j.expiresAt > :now) ORDER BY j.createdAt DESC")
+            "AND (j.expiresAt IS NULL OR j.expiresAt > :now) " +
+            "AND NOT EXISTS (SELECT 1 FROM CompanyProfileJpaEntity bc, UserJpaEntity bu WHERE bc.id = j.companyId " +
+            "     AND bu.id = bc.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +
+            "ORDER BY j.createdAt DESC")
     Page<JobPostingJpaEntity> findOpenByCompany(@Param("companyId") Long companyId,
                                                 @Param("status") JobStatus status,
                                                 @Param("now") LocalDateTime now,
@@ -58,6 +64,13 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now)")
     long countOpenByCompany(@Param("companyId") Long companyId,
                             @Param("status") JobStatus status,
+                            @Param("now") LocalDateTime now);
+
+    @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND (j.status = :pending " +
+            "OR (j.status = :active AND (j.expiresAt IS NULL OR j.expiresAt > :now)))")
+    long countLiveByCompany(@Param("companyId") Long companyId,
+                            @Param("pending") JobStatus pending,
+                            @Param("active") JobStatus active,
                             @Param("now") LocalDateTime now);
 
     long countByStatus(JobStatus status);

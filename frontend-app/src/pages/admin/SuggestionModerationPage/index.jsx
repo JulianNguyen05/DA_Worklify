@@ -37,6 +37,10 @@ const REQUEST_TYPE_BADGE = {
 const REQUEST_TYPE_LABEL = { CREATE: tx("Thêm mới"), EDIT: tx("Sửa"), DELETE: tx("Xóa") };
 const TYPE_LABEL = { SKILL: tx("Kỹ năng"), LANGUAGE: tx("Ngôn ngữ") };
 
+// Kỹ năng ứng viên đã tự thêm (hậu kiểm): đã nằm trong danh mục và đang được dùng.
+// Duyệt = giữ lại; từ chối = gộp vào kỹ năng có sẵn hoặc gỡ khỏi các hồ sơ.
+const isAdded = (s) => s.requestType === "CREATE" && s.targetReferenceValueId != null;
+
 const formatDateTime = (iso) => {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -63,6 +67,25 @@ const SuggestionModerationPage = () => {
   const [processingId, setProcessingId] = useState(null); // suggestionId đang gọi API duyệt/từ chối
   const [rejectTarget, setRejectTarget] = useState(null); // suggestion đang mở modal từ chối
   const [reviewNote, setReviewNote] = useState("");
+  const [replaceKeyword, setReplaceKeyword] = useState("");
+  const [replaceOptions, setReplaceOptions] = useState([]);
+  const [replaceWith, setReplaceWith] = useState(null); // { id, name } kỹ năng thay thế
+
+  // Tìm kỹ năng thay thế khi đang mở modal gộp/gỡ
+  useEffect(() => {
+    if (!rejectTarget || !isAdded(rejectTarget) || !replaceKeyword.trim()) {
+      setReplaceOptions([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      adminService.getReferenceValues(rejectTarget.type, replaceKeyword.trim())
+        .then((res) => setReplaceOptions((res?.data || [])
+          .filter((v) => v.id !== rejectTarget.targetReferenceValueId)
+          .slice(0, 8)))
+        .catch(() => setReplaceOptions([]));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [rejectTarget, replaceKeyword]);
 
   const showToast = useCallback(
     (type, message) => setToast({ show: true, type, message }),
@@ -96,7 +119,9 @@ const SuggestionModerationPage = () => {
   const handleApprove = async (suggestion) => {
     if (
       !window.confirm(
-        tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] }),
+        isAdded(suggestion)
+          ? tx("Giữ kỹ năng \"{{v0}}\" trong danh mục?", { v0: suggestion.name })
+          : tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] }),
       )
     )
       return;
@@ -120,14 +145,22 @@ const SuggestionModerationPage = () => {
   const openRejectModal = (suggestion) => {
     setRejectTarget(suggestion);
     setReviewNote("");
+    setReplaceKeyword("");
+    setReplaceOptions([]);
+    setReplaceWith(null);
   };
 
   const handleReject = async () => {
     if (!rejectTarget) return;
     setProcessingId(rejectTarget.id);
     try {
-      await adminService.rejectSuggestion(rejectTarget.id, reviewNote);
-      showToast("success", tx("Đã từ chối đề xuất."));
+      const added = isAdded(rejectTarget);
+      await adminService.rejectSuggestion(rejectTarget.id, reviewNote, added ? replaceWith?.id ?? null : null);
+      showToast("success", !added
+        ? tx("Đã từ chối đề xuất.")
+        : replaceWith
+          ? tx("Đã gộp \"{{v0}}\" vào \"{{v1}}\".", { v0: rejectTarget.name, v1: replaceWith.name })
+          : tx("Đã gỡ \"{{v0}}\" khỏi danh mục và các hồ sơ.", { v0: rejectTarget.name }));
       setRejectTarget(null);
       fetchSuggestions();
     } catch (error) {
@@ -146,7 +179,7 @@ const SuggestionModerationPage = () => {
       accessor: "requestType",
       render: (row) => (
         <Badge variant={REQUEST_TYPE_BADGE[row.requestType]}>
-          {REQUEST_TYPE_LABEL[row.requestType]}
+          {isAdded(row) ? tx("Ứng viên đã thêm") : REQUEST_TYPE_LABEL[row.requestType]}
         </Badge>
       ),
     },
@@ -160,6 +193,9 @@ const SuggestionModerationPage = () => {
       render: (row) => (
         <div>
           <p className="font-medium text-slate-800">{row.name}</p>
+          {isAdded(row) && (
+            <p className="text-xs text-slate-400">{tx("Đang dùng trong hồ sơ, chờ kiểm tra tên")}</p>
+          )}
           {row.requestType !== "CREATE" && (
             <p className="text-xs text-slate-400">
               {tx("Giá trị trong danh mục: #{{id}}", { id: row.targetReferenceValueId })}
@@ -213,14 +249,14 @@ const SuggestionModerationPage = () => {
               disabled={isProcessing}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg disabled:opacity-50"
             >
-              <Check size={14} /> {tx("Duyệt")}
+              <Check size={14} /> {isAdded(row) ? tx("Giữ") : tx("Duyệt")}
             </button>
             <button
               onClick={() => openRejectModal(row)}
               disabled={isProcessing}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg disabled:opacity-50"
             >
-              <X size={14} /> {tx("Từ chối")}
+              <X size={14} /> {isAdded(row) ? tx("Gộp / Gỡ") : tx("Từ chối")}
             </button>
           </div>
         );
@@ -232,10 +268,10 @@ const SuggestionModerationPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-          {tx("Duyệt đề xuất Skill / Language")}
+          {tx("Kiểm duyệt Kỹ năng / Ngôn ngữ")}
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          {tx("Candidate gửi đề xuất thêm mới, sửa hoặc xóa giá trị trong danh mục dùng chung (Skill/Language) — admin xét duyệt tại đây.")}
+          {tx("Kỹ năng mới do ứng viên thêm được dùng ngay; admin giữ lại, gộp vào kỹ năng có sẵn hoặc gỡ bỏ. Ngôn ngữ mới chỉ được thêm khi admin duyệt.")}
         </p>
       </div>
 
@@ -277,13 +313,55 @@ const SuggestionModerationPage = () => {
       <Modal
         isOpen={!!rejectTarget}
         onClose={() => setRejectTarget(null)}
-        title={tx("Từ chối đề xuất")}
+        title={rejectTarget && isAdded(rejectTarget) ? tx("Gộp hoặc gỡ kỹ năng") : tx("Từ chối đề xuất")}
       >
         <div className="p-5 min-w-[380px] max-w-[480px]">
-          <p className="text-sm text-slate-600 mb-3">
-            {tx("Từ chối đề xuất")}{" "}
-            <span className="font-semibold">"{rejectTarget?.name}"</span>{tx(". Lý do sẽ hiển thị cho candidate.")}
-          </p>
+          {rejectTarget && isAdded(rejectTarget) ? (
+            <div className="mb-3 space-y-2">
+              <p className="text-sm text-slate-600">
+                {tx("Kỹ năng \"{{v0}}\" sẽ bị xoá khỏi danh mục. Chọn kỹ năng có sẵn để chuyển các hồ sơ đang dùng sang; bỏ trống thì kỹ năng bị gỡ khỏi các hồ sơ đó.", { v0: rejectTarget.name })}
+              </p>
+              {replaceWith ? (
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm">
+                  <span>{tx("Gộp vào: {{v0}}", { v0: replaceWith.name })}</span>
+                  <button type="button" onClick={() => setReplaceWith(null)} className="text-xs font-semibold text-slate-500 hover:text-rose-600">
+                    {tx("Bỏ chọn")}
+                  </button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <input
+                    value={replaceKeyword}
+                    onChange={(e) => setReplaceKeyword(e.target.value)}
+                    placeholder={tx("Tìm kỹ năng thay thế (không bắt buộc)...")}
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500"
+                  />
+                  {replaceOptions.length > 0 && (
+                    <ul className="mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                      {replaceOptions.map((opt) => (
+                        <li key={opt.id}>
+                          <button
+                            type="button"
+                            onClick={() => { setReplaceWith({ id: opt.id, name: opt.name }); setReplaceKeyword(""); }}
+                            className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50"
+                          >
+                            {opt.name}
+                            <span className="ml-2 text-xs text-slate-400">{tx("{{n}} hồ sơ", { n: opt.usageCount ?? 0 })}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+              <p className="text-xs text-slate-400">{tx("Ghi chú (ứng viên đã thêm sẽ thấy):")}</p>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-600 mb-3">
+              {tx("Từ chối đề xuất")}{" "}
+              <span className="font-semibold">"{rejectTarget?.name}"</span>{tx(". Lý do sẽ hiển thị cho candidate.")}
+            </p>
+          )}
           <textarea
             rows={3}
             value={reviewNote}
@@ -299,7 +377,9 @@ const SuggestionModerationPage = () => {
               onClick={handleReject}
               isLoading={processingId === rejectTarget?.id}
             >
-              {tx("Xác nhận từ chối")}
+              {rejectTarget && isAdded(rejectTarget)
+                ? (replaceWith ? tx("Gộp kỹ năng") : tx("Gỡ kỹ năng"))
+                : tx("Xác nhận từ chối")}
             </Button>
           </div>
         </div>

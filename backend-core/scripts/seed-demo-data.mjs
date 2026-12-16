@@ -257,13 +257,15 @@ const MODERATION_JOBS = [
   },
 ];
 
-/** Đề xuất danh mục của ứng viên: không có status = đang chờ duyệt. */
+/**
+ * Kỹ năng ứng viên tự thêm (chưa có trong danh mục, chờ admin hậu kiểm) và đề xuất ngôn ngữ.
+ * Không có status = đang chờ. Kỹ năng REJECTED được gỡ khỏi hồ sơ như khi admin bấm "Gộp / Gỡ".
+ */
 const SUGGESTIONS = [
   { by: 'minh', type: 'SKILL', name: 'Golang' },
   { by: 'huy', type: 'SKILL', name: 'Next.js' },
   { by: 'thao', type: 'SKILL', name: 'NestJS' },
   { by: 'nam', type: 'LANGUAGE', name: 'Tiếng Tây Ban Nha' },
-  { by: 'lan', type: 'SKILL', name: 'HTML5/CSS3', requestType: 'EDIT', target: 'HTML/CSS' },
   { by: 'tuan', type: 'SKILL', name: 'Ansible', status: 'APPROVED' },
   { by: 'khoa', type: 'SKILL', name: 'Bán hàng giỏi', status: 'REJECTED', note: "Tên quá chung chung, đã có kỹ năng 'Tư vấn bán hàng'." },
 ];
@@ -448,19 +450,26 @@ async function main() {
 
   for (const s of SUGGESTIONS) {
     const { token, userId } = candidateAuth[s.by];
-    const body = { type: s.type, name: s.name, requestType: s.requestType || 'CREATE' };
-    if (s.target) {
-      body.targetReferenceValueId = Number(sql(`SELECT id FROM reference_values WHERE type='${s.type}' AND name='${esc(s.target)}';`).trim());
+    let suggestionId;
+    if (s.type === 'SKILL') {
+      // Kỹ năng chưa có: thêm thẳng vào hồ sơ, backend tự thêm vào danh mục và ghi một mục chờ hậu kiểm
+      await call('POST', `/candidates/${userId}/skills`, { skillName: s.name, level: 'Trung bình', description: '' }, token);
+      suggestionId = sql(`SELECT MAX(id) FROM reference_value_suggestions WHERE requested_by_user_id = ${userId} AND name = '${esc(s.name)}';`).trim();
+    } else {
+      suggestionId = (await call('POST', `/candidates/${userId}/reference-values/suggestions`, { type: s.type, name: s.name }, token)).id;
     }
-    const created = await call('POST', `/candidates/${userId}/reference-values/suggestions`, body, token);
     if (s.status) {
-      // Lịch sử đã xử lý (thay cho bước admin duyệt/từ chối trên giao diện)
-      if (s.status === 'APPROVED') sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ('${s.type}','${esc(s.name)}');`);
+      // Lịch sử đã xử lý (thay cho bước admin xử lý trên giao diện)
+      if (s.status === 'APPROVED' && s.type !== 'SKILL') sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ('${s.type}','${esc(s.name)}');`);
+      if (s.status === 'REJECTED' && s.type === 'SKILL') {
+        sql(`DELETE cs FROM candidate_skills cs JOIN reference_values rv ON rv.id = cs.skill_id WHERE rv.type = 'SKILL' AND rv.name = '${esc(s.name)}';`
+          + ` DELETE FROM reference_values WHERE type = 'SKILL' AND name = '${esc(s.name)}';`);
+      }
       sql(`UPDATE reference_value_suggestions SET status='${s.status}', review_note=${s.note ? `'${esc(s.note)}'` : 'NULL'}, `
-        + `reviewed_at=NOW(6), reviewed_by_admin_id=${adminId} WHERE id = ${created.id};`);
+        + `reviewed_at=NOW(6), reviewed_by_admin_id=${adminId} WHERE id = ${suggestionId};`);
     }
   }
-  console.log(`✓ Đề xuất danh mục: ${SUGGESTIONS.filter((s) => !s.status).length} chờ duyệt, ${SUGGESTIONS.filter((s) => s.status).length} đã xử lý`);
+  console.log(`✓ Kỹ năng/ngôn ngữ chờ kiểm duyệt: ${SUGGESTIONS.filter((s) => !s.status).length} chờ duyệt, ${SUGGESTIONS.filter((s) => s.status).length} đã xử lý`);
 
   await registerAndLogin(BANNED.email, 'CANDIDATE', BANNED.fullName);
   sql(`UPDATE users SET status='BANNED' WHERE email = '${BANNED.email}';`);

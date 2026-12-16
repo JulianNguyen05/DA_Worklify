@@ -11,12 +11,13 @@ const nextTempId = () => `temp-${Date.now()}-${tempIdCounter++}`;
 const LEVEL_OPTIONS = ["Cơ bản", "Trung bình", "Thành thạo", "Chuyên gia"];
 const PROFICIENCY_OPTIONS = ["Cơ bản", "Trung cấp", "Thành thạo", "Bản ngữ"];
 
-// Khác nhau giữa 2 loại: Skill gửi TÊN (text, BE tự đối chiếu/tạo đề xuất nếu
-// chưa có), Language bắt buộc gửi ID có sẵn trong danh mục (không nhận text tự do).
+// Khác nhau giữa 2 loại: Skill gửi TÊN (chưa có trong danh mục thì BE thêm ngay, admin hậu kiểm),
+// Language bắt buộc gửi ID có sẵn trong danh mục (chưa có thì gửi đề xuất cho admin duyệt).
 const CONFIG = {
   SKILL: {
     label: tx("kỹ năng"),
     refType: 'SKILL',
+    allowCreate: true,
     nameField: 'skillName',
     extraField: { name: 'level', label: tx("Trình độ"), options: LEVEL_OPTIONS, default: "Trung bình" },
     buildPayload: (selected, extraValue) => ({ skillName: selected.name, level: extraValue, description: '' }),
@@ -56,6 +57,11 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
     ? { id: item[config.refIdField] || item.id, name: item[config.nameField] }
     : null);
 
+  const notifyNewValue = (name) => onToast?.({
+    type: 'info',
+    message: tx("Đã thêm \"{{v0}}\" vào danh mục kỹ năng. Admin sẽ kiểm tra lại tên này.", { v0: name }),
+  });
+
   const persist = async (index, selected, extraValue) => {
     const item = localItems[index];
     const payload = config.buildPayload(selected, extraValue);
@@ -66,16 +72,18 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
         const saved = res?.data;
         if (saved) setLocalItems((prev) => prev.map((it, i) => (i === index ? saved : it)));
         onSaved?.();
+        if (config.allowCreate && selected.id == null) notifyNewValue(selected.name);
       } else {
         await candidateService[config.service.update](userId, item.id, payload);
         setLocalItems((prev) => prev.map((it, i) => (i === index
           ? { ...it, [config.nameField]: selected.name, [config.extraField.name]: extraValue }
           : it)));
         onSaved?.();
+        if (config.allowCreate && selected.id == null) notifyNewValue(selected.name);
       }
     } catch (error) {
       onToast?.({
-        type: error.response?.status === 409 ? 'info' : 'error',
+        type: 'error',
         message: error.response?.data?.message || tx("Không lưu được, thử lại."),
       });
     }
@@ -142,6 +150,7 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
               onToast={onToast}
               placeholder={tx("Chọn {{v0}}...", { v0: config.label })}
               compact
+              allowCreate={!!config.allowCreate}
             />
           </div>
           <select

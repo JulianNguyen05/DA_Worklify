@@ -27,7 +27,8 @@ public interface AdminService {
 
     PageResponse<SuggestionResponse> getSuggestions(SuggestionStatus status, DomainPageable pageable);
     SuggestionResponse approveSuggestion(Long adminId, Long suggestionId);
-    SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote);
+    /** Từ chối đề xuất. Với kỹ năng ứng viên đã tự thêm: gộp vào replaceWithId (nếu có) rồi xoá giá trị khỏi danh mục. */
+    SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote, Long replaceWithId);
 
     List<ReferenceValueAdminResponse> getReferenceValues(String type, String keyword);
     ReferenceValueAdminResponse createReferenceValue(Long adminId, String type, String name);
@@ -35,7 +36,7 @@ public interface AdminService {
     void deleteReferenceValue(Long adminId, Long id);
 
     PageResponse<SystemLogResponse> getSystemLogs(DomainPageable pageable);
-    PageResponse<UserResponse> getAllUsers(DomainPageable pageable);
+    PageResponse<UserResponse> getAllUsers(String keyword, com.worklify.domain.auth.model.Role role, DomainPageable pageable);
 
     void banUser(Long adminId, Long userId);
     void unbanUser(Long adminId, Long userId);

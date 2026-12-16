@@ -1,3 +1,5 @@
+import PlanQuotaHint from '@/components/shared/PlanQuotaHint';
+import { notifyPlanChanged } from '@/features/subscription/planMeta';
 import React, { useState, useEffect, useRef } from "react";
 import UploadedCvList from "./UploadedCvList";
 import { useNavigate } from "react-router-dom";
@@ -702,6 +704,7 @@ const CVManagerPage = () => {
       setIsFetching(true);
       const res = await candidateService.getCvs(userId);
       setCvList(Array.isArray(res) ? res : res?.data || []);
+      notifyPlanChanged(); // số CV đổi → cập nhật hạn mức
     } catch {
       setStatus({ type: "error", message: tx("Không thể tải danh sách CV.") });
     } finally {
@@ -774,6 +777,9 @@ const CVManagerPage = () => {
             <Toast type={status.type} message={status.message} />
           </div>
         )}
+
+        {/* Hạn mức số CV theo gói */}
+        <PlanQuotaHint feature="CV_LIMIT" className="mb-3 text-right" />
 
         {/* Hero */}
         <div className="wl-hero">

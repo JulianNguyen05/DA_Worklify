@@ -16,6 +16,8 @@ public class User {
     private Role role;
     private UserStatus status;
     private boolean isMfaEnabled;
+    /** Lần đổi/đặt lại mật khẩu gần nhất; JWT cấp trước mốc này bị từ chối. */
+    private java.time.LocalDateTime passwordChangedAt;
 
     // Business Behavior: Kích hoạt MFA
     public void enableMfa() {
@@ -55,5 +57,6 @@ public class User {
 
     public void updatePassword(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
+        this.passwordChangedAt = java.time.LocalDateTime.now();
     }
 }

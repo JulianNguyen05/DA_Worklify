@@ -1,14 +1,5 @@
 import axiosClient from '../../services/axiosClient';
-
-// Lưu phiên sau khi đăng nhập xong (AuthResponse có accessToken)
-const saveSession = (authData) => {
-  if (!authData || !authData.accessToken) return;
-  // Lưu dạng Object cho hàm getCurrentUser
-  localStorage.setItem('user', JSON.stringify(authData));
-  // Lưu 2 biến này để AxiosClient và Navbar hoạt động bình thường
-  localStorage.setItem('accessToken', authData.accessToken);
-  localStorage.setItem('userRole', authData.role);
-};
+import { saveSession, updateSession, clearSession, getSession } from './session';
 
 const authService = {
   register: async (userData) => {
@@ -50,26 +41,14 @@ const authService = {
 
   // Cập nhật trạng thái MFA trong phiên đang lưu (trang cài đặt đọc từ đây)
   setMfaEnabledInSession: (enabled) => {
-    const user = authService.getCurrentUser();
-    if (user) localStorage.setItem('user', JSON.stringify({ ...user, mfaEnabled: enabled }));
+    updateSession({ mfaEnabled: enabled });
   },
 
   logout: () => {
-    // Xóa sạch thông tin phiên đăng nhập
-    localStorage.removeItem('user');
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('userRole');
+    clearSession();
   },
 
-  getCurrentUser: () => {
-    const userStr = localStorage.getItem('user');
-    if (!userStr) return null;
-    try {
-      return JSON.parse(userStr);
-    } catch (e) {
-      return null;
-    }
-  },
+  getCurrentUser: () => getSession(),
 
   forgotPassword: async (email) => {
     // Gọi API: http://localhost:8080/api/v1/auth/forgot-password
@@ -80,6 +59,9 @@ const authService = {
   changePassword: async (userId, passwordData) => {
     // Gọi API: PUT http://localhost:8080/api/v1/auth/{userId}/password
     const response = await axiosClient.put(`/auth/${userId}/password`, passwordData);
+    // Backend thu hồi mọi token cũ khi đổi mật khẩu và trả phiên mới cho thiết bị này
+    const fresh = response.data?.data;
+    if (fresh?.accessToken) updateSession({ accessToken: fresh.accessToken });
     return response.data;
   },
 

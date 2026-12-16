@@ -7,10 +7,14 @@ import java.util.Optional;
 public interface CandidateSkillRepository {
     CandidateSkill save(CandidateSkill candidateSkill);
     List<CandidateSkill> findByCandidateId(Long candidateId);
+
+    /** candidateId → tên kỹ năng (theo thứ tự hiển thị), một truy vấn cho cả trang kết quả tìm kiếm. */
+    java.util.Map<Long, List<String>> findSkillNamesByCandidateIds(java.util.Collection<Long> candidateIds);
     Optional<CandidateSkill> findByCandidateIdAndSkillId(Long candidateId, Long skillId);
     void deleteByCandidateIdAndSkillId(Long candidateId, Long skillId);
     void deleteByCandidateId(Long candidateId);
     boolean existsBySkillId(Long skillId);
     long countBySkillId(Long skillId);
+    List<CandidateSkill> findBySkillId(Long skillId);
     List<CandidateSkill> saveAll(List<CandidateSkill> candidateSkills);
 }

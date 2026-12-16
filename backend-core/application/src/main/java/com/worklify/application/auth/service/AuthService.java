@@ -19,5 +19,6 @@ public interface AuthService {
 
     void resetPassword(ResetPasswordRequest request);
 
-    void changePassword(Long userId, ChangePasswordRequest request);
+    /** Đổi mật khẩu; mọi phiên cũ bị thu hồi, trả về phiên mới cho thiết bị đang dùng. */
+    AuthResponse changePassword(Long userId, ChangePasswordRequest request);
 }

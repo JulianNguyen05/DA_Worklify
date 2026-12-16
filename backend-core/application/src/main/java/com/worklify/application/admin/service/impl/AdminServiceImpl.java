@@ -6,6 +6,7 @@ import com.worklify.application.employer.dto.CompanyProfileResponse;
 import com.worklify.application.referencedata.ReferenceValueType;
 import com.worklify.domain.auth.model.Role;
 import com.worklify.domain.auth.model.User;
+import com.worklify.domain.candidate.model.CandidateSkill;
 import com.worklify.domain.candidate.repository.CandidateProfileRepository;
 import com.worklify.domain.candidate.repository.CandidateSkillRepository;
 import com.worklify.domain.candidate.repository.LanguageRepository;
@@ -35,13 +36,13 @@ import com.worklify.domain.referencedata.model.SuggestionStatus;
 import com.worklify.domain.referencedata.repository.ReferenceValueRepository;
 import com.worklify.domain.referencedata.repository.ReferenceValueSuggestionRepository;
 import com.worklify.application.admin.dto.ReferenceValueAdminResponse;
-import com.worklify.application.common.port.EmailSenderPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -63,7 +64,8 @@ public class AdminServiceImpl implements AdminService {
     private final ReferenceValueRepository referenceValueRepository;
     private final ReferenceValueSuggestionRepository referenceValueSuggestionRepository;
     private final CandidateProfileRepository candidateProfileRepository;
-    private final EmailSenderPort emailSenderPort;
+    private final com.worklify.application.common.mail.NotificationMailer notificationMailer;
+    private final com.worklify.domain.subscription.repository.SubscriptionRepository subscriptionRepository;
 
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
     private String frontendBaseUrl = "http://localhost:5173";
@@ -222,7 +224,8 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
         switch (suggestion.getRequestType()) {
-            case CREATE -> applyCreate(suggestion);
+            // Kỹ năng ứng viên đã tự thêm: giá trị đã có trong danh mục (có thể admin đã đổi tên), duyệt = giữ lại
+            case CREATE -> { if (!suggestion.alreadyInCatalog()) applyCreate(suggestion); }
             case EDIT -> applyEdit(suggestion);
             case DELETE -> applyDelete(suggestion);
         }
@@ -355,19 +358,66 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote) {
+    public SuggestionResponse rejectSuggestion(Long adminId, Long suggestionId, String reviewNote, Long replaceWithId) {
         ReferenceValueSuggestion suggestion = referenceValueSuggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề xuất."));
 
         suggestion.reject(adminId, reviewNote);
+        String outcome = suggestion.alreadyInCatalog()
+                ? retractAddedValue(suggestion.getTargetReferenceValueId(), replaceWithId)
+                : "";
         ReferenceValueSuggestion saved = referenceValueSuggestionRepository.save(suggestion);
 
         systemLogRepository.save(SystemLog.record(
                 adminId, "REJECT_SUGGESTION",
-                "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote
+                "Suggestion ID: " + suggestionId + ". Lý do: " + reviewNote + outcome
         ));
 
         return mapToSuggestionResponse(saved);
+    }
+
+    /**
+     * Hậu kiểm: gỡ một kỹ năng ứng viên đã tự thêm. Hồ sơ đang dùng được chuyển sang kỹ năng
+     * replaceWithId (giữ trình độ/vị trí; hồ sơ đã có sẵn kỹ năng đó thì chỉ bỏ dòng cũ),
+     * hoặc bị gỡ kỹ năng nếu không chọn kỹ năng thay thế. Sau đó xoá giá trị khỏi danh mục.
+     */
+    private String retractAddedValue(Long valueId, Long replaceWithId) {
+        Optional<ReferenceValue> found = referenceValueRepository.findById(valueId);
+        if (found.isEmpty()) return " (giá trị đã bị xoá trước đó)";
+        ReferenceValue value = found.get();
+        if (!ReferenceValueType.SKILL.equals(value.getType())) {
+            throw new IllegalStateException("Chỉ kỹ năng mới có thể gộp/gỡ khi từ chối.");
+        }
+
+        ReferenceValue replacement = null;
+        if (replaceWithId != null) {
+            replacement = referenceValueRepository.findById(replaceWithId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy kỹ năng thay thế."));
+            if (replacement.getId().equals(value.getId()) || !value.getType().equals(replacement.getType())) {
+                throw new IllegalArgumentException("Kỹ năng thay thế phải là một kỹ năng khác trong danh mục.");
+            }
+        }
+
+        List<CandidateSkill> users = candidateSkillRepository.findBySkillId(value.getId());
+        for (CandidateSkill cs : users) {
+            candidateSkillRepository.deleteByCandidateIdAndSkillId(cs.getCandidateId(), value.getId());
+            if (replacement != null
+                    && candidateSkillRepository.findByCandidateIdAndSkillId(cs.getCandidateId(), replacement.getId()).isEmpty()) {
+                candidateSkillRepository.save(CandidateSkill.builder()
+                        .candidateId(cs.getCandidateId())
+                        .skillId(replacement.getId())
+                        .level(cs.getLevel())
+                        .note(cs.getNote())
+                        .yearsOfEx(cs.getYearsOfEx())
+                        .displayOrder(cs.getDisplayOrder())
+                        .build());
+            }
+        }
+        referenceValueRepository.deleteById(value.getId());
+
+        return replacement != null
+                ? ". Gộp '" + value.getName() + "' vào '" + replacement.getName() + "' (" + users.size() + " hồ sơ)"
+                : ". Gỡ '" + value.getName() + "' khỏi " + users.size() + " hồ sơ";
     }
 
     private SuggestionResponse mapToSuggestionResponse(ReferenceValueSuggestion s) {
@@ -409,22 +459,25 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getAllUsers(DomainPageable pageable) {
-        DomainPage<User> page = userRepository.findAll(pageable);
+    public PageResponse<UserResponse> getAllUsers(String keyword, com.worklify.domain.auth.model.Role role, DomainPageable pageable) {
+        DomainPage<User> page = userRepository.search(keyword, role, pageable);
+        LocalDateTime now = LocalDateTime.now();
+        java.util.Map<Long, com.worklify.domain.subscription.model.Subscription> subs = subscriptionRepository
+                .findByUserIds(page.getContent().stream().map(User::getId).toList()).stream()
+                .collect(Collectors.toMap(com.worklify.domain.subscription.model.Subscription::getUserId, s -> s));
+
+        // Tên hiển thị lấy theo lô (2 truy vấn cho cả trang) thay vì 1 truy vấn mỗi người
+        List<Long> ids = page.getContent().stream().map(User::getId).toList();
+        java.util.Map<Long, String> candidateNames = candidateProfileRepository.findFullNamesByUserIds(ids);
+        java.util.Map<Long, String> companyNames = companyProfileRepository.findCompanyNamesByUserIds(ids);
 
         List<UserResponse> content = page.getContent().stream().map(user -> {
             String emailStr = user.getEmail() != null ? user.getEmail().value() : "Chưa cập nhật";
 
-            String fullName = "Chưa cập nhật tên";
-            if (user.getRole() != null) {
-                if (user.getRole().name().equals("CANDIDATE")) {
-                    fullName = candidateProfileRepository.findByUserId(user.getId())
-                            .map(c -> c.getFullName()).orElse(fullName);
-                } else if (user.getRole().name().equals("EMPLOYER")) {
-                    fullName = companyProfileRepository.findByUserId(user.getId())
-                            .map(c -> c.getCompanyName()).orElse(fullName);
-                }
-            }
+            String name = null;
+            if (user.getRole() == com.worklify.domain.auth.model.Role.CANDIDATE) name = candidateNames.get(user.getId());
+            else if (user.getRole() == com.worklify.domain.auth.model.Role.EMPLOYER) name = companyNames.get(user.getId());
+            String fullName = name != null && !name.isBlank() ? name : "Chưa cập nhật tên";
 
             return UserResponse.builder()
                     .id(user.getId())
@@ -433,6 +486,8 @@ public class AdminServiceImpl implements AdminService {
                     .phone(user.getPhone() != null ? user.getPhone().value() : null)
                     .role(user.getRole())
                     .status(user.getStatus())
+                    .planTier(planTierOf(user, subs.get(user.getId()), now))
+                    .planExpiresAt(planExpiryOf(user, subs.get(user.getId()), now))
                     .build();
         }).collect(Collectors.toList());
 
@@ -516,9 +571,20 @@ public class AdminServiceImpl implements AdminService {
                 "/employer/profile");
     }
 
+    private static String planTierOf(User user, com.worklify.domain.subscription.model.Subscription sub, LocalDateTime now) {
+        if (user.getRole() == com.worklify.domain.auth.model.Role.ADMIN) return null;
+        return sub == null ? "FREE" : sub.effectiveTier(now).name();
+    }
+
+    private static LocalDateTime planExpiryOf(User user, com.worklify.domain.subscription.model.Subscription sub, LocalDateTime now) {
+        if (sub == null || user.getRole() == com.worklify.domain.auth.model.Role.ADMIN) return null;
+        return sub.effectiveTier(now) == com.worklify.domain.subscription.model.PlanTier.FREE ? null : sub.getExpiresAt();
+    }
+
     /**
-     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản. Lỗi gửi mail chỉ ghi log:
-     * kết quả duyệt đã lưu và nhà tuyển dụng vẫn thấy trên giao diện.
+     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản, sau khi commit và trên luồng riêng
+     * (trước đây gửi ngay trong transaction: lưu lỗi bị rollback thì NTD vẫn nhận email "đã duyệt",
+     * và SMTP chậm thì giữ transaction DB). Lỗi gửi mail chỉ ghi log.
      */
     private void notifyOwner(Long userId, String subject, String message, String path) {
         String email = userRepository.findById(userId)
@@ -526,11 +592,8 @@ public class AdminServiceImpl implements AdminService {
                 .orElse(null);
         if (email == null) return;
         String link = frontendBaseUrl.replaceAll("/+$", "") + path;
-        try {
-            emailSenderPort.send(email, "Worklify: " + subject,
-                    "Xin chào,\n\n" + message + "\n\nXem chi tiết: " + link + "\n\nĐội ngũ Worklify");
-        } catch (RuntimeException e) {
-            log.warn("Không gửi được email kiểm duyệt cho userId={}", userId, e);
-        }
+        notificationMailer.sendAfterCommit(email, "Worklify: " + subject,
+                "Xin chào,\n\n" + message + "\n\nXem chi tiết: " + link + "\n\nĐội ngũ Worklify",
+                "kiểm duyệt userId=" + userId);
     }
 }

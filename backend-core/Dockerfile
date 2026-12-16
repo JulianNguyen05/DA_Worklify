@@ -19,18 +19,34 @@ COPY api/src api/src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q clean package -DskipTests
 
 ### Stage 2: Runtime
-FROM eclipse-temurin:21-jre-alpine
+# Debian/Ubuntu (jammy) thay cho Alpine: Playwright cần Chromium + glibc để xuất CV ra PDF
+# (mở trang /cv-print của frontend). Alpine không chạy được, CV tạo trên Worklify sẽ không có file PDF.
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-### Tạo user không root VÀ cấp quyền sở hữu thư mục /app cho user spring
-# /app/uploads tạo sẵn để volume uploads (docker-compose gốc) nhận quyền của user spring
-RUN addgroup -S spring && adduser -S spring -G spring && mkdir -p /app/uploads && chown -R spring:spring /app
+# Chromium cài ở thư mục chung để user không root dùng được
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-### Chuyển sang user spring SAU KHI đã cấp quyền
-USER spring
+### Tạo user không root; /app/uploads tạo sẵn để volume uploads (docker-compose gốc) nhận quyền của user spring
+RUN groupadd --system spring && useradd --system --gid spring --no-create-home spring \
+    && mkdir -p /app/uploads
 
-### Copy jar từ module api, thêm cờ --chown=spring:spring để user có quyền với file jar
 COPY --chown=spring:spring --from=builder /app/api/target/api-*.jar app.jar
+
+### Cài Chromium + thư viện hệ thống đúng phiên bản Playwright trong jar (gọi CLI của Playwright qua
+# PropertiesLauncher vì thư viện nằm trong fat jar). wget dùng cho healthcheck trong docker-compose.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget fonts-noto-core \
+    && java -Dloader.main=com.microsoft.playwright.CLI -cp app.jar \
+         org.springframework.boot.loader.launch.PropertiesLauncher install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /tmp/* \
+    && chown -R spring:spring /app /ms-playwright
+
+# Thay Times New Roman/Arial/Roboto bằng Noto (đủ dấu tiếng Việt) khi Chromium render CV
+COPY fontconfig-cv.conf /etc/fonts/local.conf
+
+### Chuyển sang user spring SAU KHI đã cài đặt và cấp quyền
+USER spring
 
 ### Run - Chạy trực tiếp file jar
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -7,6 +7,7 @@ import UserMenu from '../UserMenu';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
 import { PUBLIC_LINKS, CANDIDATE_LINKS, ROLE_HOME, findActivePath } from '../navConfig';
 import { cn } from '@/utils/cn';
+import { getRole } from '@/features/auth/session';
 import { tx } from "@/i18n";
 
 /** Thanh điều hướng trên cùng cho khu vực public + ứng viên (MainLayout). */
@@ -14,9 +15,8 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const token = localStorage.getItem('accessToken');
-  const role = localStorage.getItem('userRole');
-  const isAuthenticated = !!token;
+  const role = getRole();
+  const isAuthenticated = role !== null;
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
 

@@ -17,6 +17,10 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     port: 5173, // Ép chạy đúng cổng này
+    // Backend chạy trong Docker mở trang /cv-print bằng Playwright để xuất CV ra PDF, qua tên máy
+    // "frontend-app" (docker-compose gốc) hoặc "host.docker.internal" (frontend chạy trên máy).
+    // Vite mặc định chỉ nhận localhost/IP và trả 403 cho tên máy khác.
+    allowedHosts: ["frontend-app", "host.docker.internal"],
   },
   resolve: {
     alias: {

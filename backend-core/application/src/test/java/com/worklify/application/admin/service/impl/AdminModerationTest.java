@@ -1,7 +1,5 @@
 package com.worklify.application.admin.service.impl;
 
-import com.worklify.application.common.exception.EmailDeliveryException;
-import com.worklify.application.common.port.EmailSenderPort;
 import com.worklify.domain.admin.model.SystemLog;
 import com.worklify.domain.admin.repository.SystemLogRepository;
 import com.worklify.domain.common.valueobject.EmailAddress;
@@ -28,7 +26,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,7 +37,7 @@ class AdminModerationTest {
     @Mock UserRepository userRepository;
     @Mock CompanyProfileRepository companyProfileRepository;
     @Mock SystemLogRepository systemLogRepository;
-    @Mock EmailSenderPort emailSenderPort;
+    @Mock com.worklify.application.common.mail.NotificationMailer notificationMailer;
     @Mock ReferenceValueRepository referenceValueRepository;
     @Mock CandidateSkillRepository candidateSkillRepository;
     @InjectMocks AdminServiceImpl service;
@@ -66,19 +63,7 @@ class AdminModerationTest {
         ArgumentCaptor<SystemLog> logCaptor = ArgumentCaptor.forClass(SystemLog.class);
         verify(systemLogRepository).save(logCaptor.capture());
         assertThat(logCaptor.getValue().getUserId()).isEqualTo(ADMIN_ID);
-        verify(emailSenderPort).send(eq("ntd@example.com"), anyString(), contains("Thiếu mã số thuế"));
-    }
-
-    @Test
-    void loiGuiEmailKhongLamHongKetQuaDuyet() {
-        CompanyProfile company = pendingCompanyOwnedBy(3L);
-        doThrow(new EmailDeliveryException("SMTP down", null))
-                .when(emailSenderPort).send(anyString(), anyString(), anyString());
-
-        service.moderateCompany(ADMIN_ID, 5L, true, null);
-
-        assertThat(company.isApproved()).isTrue();
-        verify(companyProfileRepository).save(company);
+        verify(notificationMailer).sendAfterCommit(eq("ntd@example.com"), anyString(), contains("Thiếu mã số thuế"), anyString());
     }
 
     @Test

@@ -16,6 +16,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(nam
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.require_api_key and settings.internal_api_key == "local-dev-only-change-me":
+        # Giá trị mặc định nằm trong repo: chấp nhận khi dev, khi triển khai phải đặt INTERNAL_API_KEY riêng
+        logging.getLogger(__name__).warning(
+            "INTERNAL_API_KEY đang là giá trị mặc định trong repo; đặt khoá riêng khi triển khai thật."
+        )
     # Nạp model một lần khi khởi động; lần đầu có thể mất vài phút nếu phải tải model từ Hugging Face.
     embedder = create_embedder(settings)
     scorer = CvJdScorer(embedder, SkillDictionary(settings), settings)

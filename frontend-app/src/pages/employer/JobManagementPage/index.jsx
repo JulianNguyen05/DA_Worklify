@@ -5,6 +5,9 @@ import authService from '../../../features/auth/authService';
 import Button from '../../../components/common/Button';
 import Badge from '../../../components/common/Badge';
 import PageHeader from '../../../components/common/PageHeader';
+import Modal from '../../../components/common/Modal';
+import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
+import { notifyPlanChanged } from '@/features/subscription/planMeta';
 import { Plus } from 'lucide-react';
 import { tx, locale } from "@/i18n";
 
@@ -18,6 +21,9 @@ export default function JobManagementPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState('');
+  // Gia hạn tin: { job, date: "YYYY-MM-DD" } khi đang mở hộp thoại
+  const [extending, setExtending] = useState(null);
+  const [isExtending, setIsExtending] = useState(false);
 
   // LUỒNG 1: Lấy thông tin profile doanh nghiệp dựa trên userId tài khoản đang login
   useEffect(() => {
@@ -59,6 +65,7 @@ export default function JobManagementPage() {
       setLoading(true);
       const result = await employerService.getMyJobs(companyId, 0, 100);
       setJobs(result.data?.content || []);
+      notifyPlanChanged();
     } catch (error) {
       console.error('Lỗi khi tải danh sách tin:', error.response?.data || error.message);
       showToast(tx("Không thể tải danh sách tin tuyển dụng từ hệ thống."));
@@ -87,13 +94,45 @@ export default function JobManagementPage() {
     }
   };
 
-  const renderStatusBadge = (status) => {
-    switch (status) {
+  // Tin đã duyệt nhưng quá hạn nộp: không còn hiện ở trang tìm việc
+  const isExpired = (job) => job.status === 'ACTIVE' && job.expiresAt && new Date(job.expiresAt) <= new Date();
+
+  const toDateInput = (d) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  const openExtend = (job) => {
+    // Gợi ý: thêm 30 ngày tính từ hạn cũ (hoặc từ hôm nay nếu đã hết hạn)
+    const base = job.expiresAt && new Date(job.expiresAt) > new Date() ? new Date(job.expiresAt) : new Date();
+    base.setDate(base.getDate() + 30);
+    setExtending({ job, date: toDateInput(base) });
+  };
+
+  const handleExtend = async () => {
+    if (!extending?.date) return;
+    setIsExtending(true);
+    try {
+      // Hạn nộp tính tới cuối ngày đã chọn
+      await employerService.extendJobDeadline(companyId, extending.job.id, `${extending.date}T23:59:00`);
+      showToast(tx("Đã gia hạn tin tuyển dụng."));
+      setExtending(null);
+      loadJobs();
+    } catch (error) {
+      showToast(error.response?.data?.message || tx("Không gia hạn được tin tuyển dụng."));
+    } finally {
+      setIsExtending(false);
+    }
+  };
+
+  const renderStatusBadge = (job) => {
+    if (isExpired(job)) return <Badge variant="neutral">{tx("Hết hạn nộp")}</Badge>;
+    switch (job.status) {
       case 'ACTIVE': return <Badge variant="success">{tx("Đang hiển thị")}</Badge>;
       case 'PENDING': return <Badge variant="warning">{tx("Chờ duyệt")}</Badge>;
       case 'CLOSED': return <Badge variant="neutral">{tx("Đã đóng")}</Badge>;
       case 'REJECTED': return <Badge variant="danger">{tx("Bị từ chối")}</Badge>;
-      default: return <Badge variant="primary">{status}</Badge>;
+      default: return <Badge variant="primary">{job.status}</Badge>;
     }
   };
 
@@ -127,9 +166,12 @@ export default function JobManagementPage() {
           title={tx("Tin tuyển dụng")}
           description={tx("Theo dõi trạng thái hiển thị và hồ sơ ứng tuyển của các vị trí.")}
           actions={
-            <Button onClick={() => navigate('/employer/jobs/create')}>
-              <Plus className="h-4 w-4" /> {tx("Đăng tin mới")}
-            </Button>
+            <div className="flex flex-col items-end gap-1.5">
+              <Button onClick={() => navigate('/employer/jobs/create')}>
+                <Plus className="h-4 w-4" /> {tx("Đăng tin mới")}
+              </Button>
+              <PlanQuotaHint feature="OPEN_JOB_LIMIT" />
+            </div>
           }
         />
 
@@ -181,11 +223,11 @@ export default function JobManagementPage() {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50/70 border-b border-slate-100">
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-2/5">{tx("Vị trí tuyển dụng")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-2/5 min-w-[220px]">{tx("Vị trí tuyển dụng")}</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28">{tx("Trạng thái")}</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-32">{tx("Hạn nộp hồ sơ")}</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-center w-28">{tx("Hồ sơ đã nhận")}</th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-right w-36">{tx("Thao tác")}</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-right w-48">{tx("Thao tác")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -205,7 +247,10 @@ export default function JobManagementPage() {
                       </div>
                     </td>
                     <td className="p-4 align-middle">
-                      {renderStatusBadge(job.status)}
+                      {renderStatusBadge(job)}
+                      {isExpired(job) && (
+                        <p className="text-xs text-slate-400 mt-1.5 max-w-[220px]">{tx("Không còn hiện ở trang tìm việc.")}</p>
+                      )}
                       {job.status === 'REJECTED' && job.rejectionReason && (
                         <p className="text-xs text-rose-600 mt-1.5 max-w-[220px] whitespace-pre-wrap">
                           {tx("Lý do: {{reason}}", { reason: job.rejectionReason })}
@@ -227,13 +272,26 @@ export default function JobManagementPage() {
                       </Link>
                     </td>
                     <td className="p-4 text-right">
-                      <div className="flex justify-end items-center gap-4">
-                        <Link 
-                          to={`/employer/jobs/edit/${job.id}`} 
-                          className="text-slate-600 hover:text-brand-600 font-semibold text-xs transition-colors"
-                        >
-                          {tx("Chỉnh sửa")}
-                        </Link>
+                      <div className="flex justify-end items-center gap-4 whitespace-nowrap">
+                        {/* Tin đã đóng không sửa được (backend trả 409) */}
+                        {job.status !== 'CLOSED' && (
+                          <Link
+                            to={`/employer/jobs/edit/${job.id}`}
+                            className="text-slate-600 hover:text-brand-600 font-semibold text-xs transition-colors"
+                          >
+                            {tx("Chỉnh sửa")}
+                          </Link>
+                        )}
+
+                        {/* Gia hạn chỉ đổi hạn nộp, không phải gửi admin duyệt lại như khi sửa tin */}
+                        {job.status === 'ACTIVE' && (
+                          <button
+                            onClick={() => openExtend(job)}
+                            className={`font-semibold text-xs transition-colors ${isExpired(job) ? 'text-brand-600 hover:text-brand-700' : 'text-slate-600 hover:text-brand-600'}`}
+                          >
+                            {tx("Gia hạn")}
+                          </button>
+                        )}
                         
                         {/* Chỉ hiện nút Đóng tin nếu trạng thái là ACTIVE */}
                         {job.status === 'ACTIVE' && (
@@ -253,6 +311,33 @@ export default function JobManagementPage() {
           </div>
         )}
       </div>
+      <Modal
+        isOpen={!!extending}
+        onClose={() => !isExtending && setExtending(null)}
+        title={tx("Gia hạn nộp hồ sơ")}
+        description={extending?.job?.title}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setExtending(null)} disabled={isExtending}>{tx("Huỷ")}</Button>
+            <Button onClick={handleExtend} isLoading={isExtending} disabled={!extending?.date}>{tx("Gia hạn")}</Button>
+          </div>
+        }
+      >
+        <div className="px-5 py-4">
+        <label htmlFor="extend-date" className="mb-1 block text-sm font-medium text-slate-700">{tx("Hạn nộp mới")}</label>
+        <input
+          id="extend-date"
+          type="date"
+          value={extending?.date || ''}
+          min={toDateInput(new Date())}
+          onChange={(e) => setExtending((prev) => ({ ...prev, date: e.target.value }))}
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        />
+        <p className="mt-2 text-xs text-slate-500">
+          {tx("Tin giữ nguyên nội dung và tiếp tục hiển thị ngay, không cần admin duyệt lại. Tối đa 365 ngày kể từ hôm nay.")}
+        </p>
+        </div>
+      </Modal>
     </div>
   );
 }

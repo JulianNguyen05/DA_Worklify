@@ -29,9 +29,12 @@
 ### ✨ Điểm Nổi Bật
 
 - 🏛️ **Kiến Trúc Chuẩn Enterprise** — Backend được thiết kế theo mô hình **Domain-Driven Design (DDD)** kết hợp **Hexagonal Architecture (Ports & Adapters)**, đảm bảo tính bảo trì và mở rộng lâu dài.
-- 🔐 **Bảo Mật Nhiều Lớp** — Xác thực bằng JWT, phân quyền rõ ràng cho 3 vai trò: `CANDIDATE`, `EMPLOYER`, `ADMIN`.
-- 📂 **Quản Lý Hồ Sơ Toàn Diện** — Ứng viên upload CV (PDF), nhà tuyển dụng theo dõi và cập nhật trạng thái từng hồ sơ theo quy trình rõ ràng.
-- 📊 **Quản Trị Mạnh Mẽ** — Hệ thống Admin với đầy đủ công cụ kiểm duyệt nội dung, quản lý người dùng và xuất báo cáo.
+- 🤖 **AI Hỗ Trợ Tuyển Dụng** — Dịch vụ AI riêng (Python/FastAPI) chấm điểm mức độ phù hợp CV – tin tuyển dụng, xếp hạng hồ sơ cho nhà tuyển dụng, đọc CV từ PDF/ảnh (OCR) và **trợ lý gợi ý sửa hồ sơ** chạy LLM ngay trên máy (Ollama, `qwen2.5:3b`).
+- 📄 **Trình Tạo CV** — 6 mẫu CV, soạn trực quan, xuất PDF có nhúng dữ liệu để nhập lại; nhập CV từ file có sẵn.
+- 💎 **Gói Dịch Vụ Pro / Premium** — Hạn mức theo gói cho cả ứng viên và nhà tuyển dụng, mua theo tháng, tự hết hạn (thanh toán hiện là mô phỏng).
+- 🔐 **Bảo Mật Nhiều Lớp** — JWT, phân quyền theo vai trò `CANDIDATE` / `EMPLOYER` / `ADMIN` và theo chủ sở hữu dữ liệu, xác thực 2 lớp qua email, giới hạn số lần thử đăng nhập, thu hồi phiên khi đổi mật khẩu.
+- 📊 **Quản Trị & Kiểm Duyệt** — Duyệt công ty và tin tuyển dụng kèm lý do, quản lý người dùng và gói, hậu kiểm danh mục kỹ năng, báo cáo xuất CSV/PDF.
+- 🌏 **Song Ngữ** — Giao diện Tiếng Việt / English.
 
 ---
 
@@ -216,13 +219,15 @@
 
 | Trang | Mô tả chức năng |
 |---|---|
-| **Trang Chủ** | Banner chào đón, thanh tìm kiếm việc làm nhanh theo từ khóa và địa điểm, grid hiển thị việc làm nổi bật, danh sách công ty đối tác và lời kêu gọi hành động (CTA) đăng ký. |
-| **Danh Sách Việc Làm** | Tìm kiếm full-text, bộ lọc đa chiều (danh mục, địa điểm, mức lương, loại hình: full-time/part-time/remote), phân trang, sắp xếp theo độ mới hoặc mức lương. |
-| **Chi Tiết Việc Làm** | Thông tin toàn diện về vị trí. Ứng viên đã đăng nhập có thể nộp hồ sơ (upload CV PDF) trực tiếp. Hiển thị công ty liên quan và các vị trí tương tự. |
-| **Danh Sách Công Ty** | Duyệt công ty theo tên, ngành nghề, quy mô. Mỗi card hiển thị logo, số tin đang tuyển. |
-| **Chi Tiết Công Ty** | Mô tả doanh nghiệp, thông tin liên hệ, hình ảnh, văn hóa và toàn bộ vị trí đang mở tuyển dụng. |
-| **Đăng Nhập / Đăng Ký** | Form xác thực với validation phía client và server. Trả về JWT token, lưu `localStorage`. Phân biệt luồng cho ứng viên và nhà tuyển dụng. |
-| **Quên Mật Khẩu** | Yêu cầu đặt lại mật khẩu qua email, bảo vệ bằng token có thời hạn. |
+| **Trang Chủ** | Ô tìm việc theo từ khóa và địa điểm, số việc làm đang mở và doanh nghiệp đang tuyển, nhóm ngành phổ biến, giới thiệu các tính năng AI cho ứng viên và nhà tuyển dụng, lời kêu gọi đăng ký. |
+| **Danh Sách Việc Làm** | Tìm theo từ khóa (tiêu đề, mô tả, yêu cầu), lọc theo địa điểm, hình thức (toàn thời gian / bán thời gian / thực tập / từ xa) và khoảng lương (triệu VNĐ), phân trang ở server. Chỉ hiện tin đã duyệt, còn hạn, của công ty không bị khoá. |
+| **Chi Tiết Việc Làm** | Thông tin vị trí và công ty. Ứng viên đã đăng nhập chọn một CV (tạo bằng trình tạo CV hoặc PDF tải lên) để ứng tuyển, lưu tin, xem **điểm phù hợp do AI chấm** và mở **trợ lý AI gợi ý sửa hồ sơ** cho đúng tin đó. |
+| **Danh Sách Công Ty** | Tìm công ty theo tên, phân trang ở server, thích công ty. Chỉ hiện công ty đã được admin duyệt. |
+| **Chi Tiết Công Ty** | Giới thiệu doanh nghiệp, website, số lượt thích và các tin đang mở. |
+| **Bảng Giá** | So sánh gói Miễn phí / Pro / Premium cho ứng viên và nhà tuyển dụng; mua 1, 3 hoặc 12 tháng (giảm 0 / 10 / 20%). |
+| **Thanh Toán** | Xác nhận đơn hàng và thanh toán (hiện là cổng thanh toán **mô phỏng**, chưa trừ tiền thật). |
+| **Đăng Nhập / Đăng Ký** | Validation phía client và server, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu tối thiểu 8 ký tự, có chữ và số. Tài khoản bật **xác thực 2 lớp** nhập thêm mã 6 số gửi qua email. |
+| **Quên / Đặt Lại Mật Khẩu** | Link đặt lại gửi qua email, hiệu lực 30 phút, dùng một lần. Đổi hoặc đặt lại mật khẩu thì mọi phiên đăng nhập cũ bị đăng xuất. |
 
 ---
 
@@ -230,11 +235,14 @@
 
 | Trang | Mô tả chức năng |
 |---|---|
-| **Dashboard** | Thống kê nhanh: tổng hồ sơ đã nộp, số đang xét duyệt, tỉ lệ phản hồi và danh sách việc làm mới nhất trên hệ thống. |
-| **CV Builder** | Upload file PDF (CV) và xem trước trực tiếp trên trình duyệt. Quản lý phiên bản CV hiện tại được dùng khi ứng tuyển. |
-| **My Applications** | Danh sách tất cả hồ sơ đã nộp với trạng thái từng bước trong quy trình tuyển dụng. |
-| **Profile** | Form cập nhật thông tin cá nhân: họ tên, ảnh đại diện, số điện thoại, địa chỉ, tóm tắt bản thân, kỹ năng, kinh nghiệm, học vấn và mức lương mong muốn. |
-| **Settings** | Đổi mật khẩu, tuỳ chọn nhận email thông báo, xóa tài khoản. |
+| **Dashboard** | Số CV hiện có, số đơn đã nộp, số việc làm và công ty đang tuyển trên hệ thống, danh sách việc làm mới nhất và lối tắt tạo CV / tìm việc. |
+| **Hồ Sơ (Profile)** | Thông tin cá nhân, ảnh đại diện, tóm tắt, kỹ năng, ngôn ngữ, kinh nghiệm, học vấn, dự án, chứng chỉ, hoạt động; kéo thả sắp xếp các khối. Kỹ năng chưa có trong danh mục được thêm ngay (admin hậu kiểm). |
+| **Trình Tạo CV** | 6 mẫu (Simple, Professional, Harvard miễn phí; Modern, Minimal, Elegant cho gói trả phí), soạn trực quan và tự sinh **PDF có nhúng dữ liệu CV**. Nhập dữ liệu từ CV có sẵn: PDF/ảnh thường (đọc bằng OCR) hoặc PDF có JSON nhúng (Worklify, JSON Resume, Reactive Resume). |
+| **Quản Lý CV** | Danh sách CV, đổi tên, xoá (bị chặn khi CV đang nằm trong đơn chưa có kết quả), tải lên CV PDF có sẵn để ứng tuyển. |
+| **Việc Đã Lưu** | Các tin đã lưu để ứng tuyển sau. |
+| **Đơn Ứng Tuyển** | Trạng thái từng đơn (Chờ xét → Đã xem → Phỏng vấn → Nhận / Từ chối) kèm **ghi chú của nhà tuyển dụng**; rút đơn khi còn chờ xét. Mỗi lần đổi trạng thái có email báo. |
+| **Gói Của Tôi** | Gói hiện tại, ngày hết hạn (hết hạn tự về gói Miễn phí), hạn mức và mức đã dùng (số CV, lượt AI trong tháng) và lịch sử thanh toán. |
+| **Cài Đặt** | Đổi mật khẩu, bật/tắt xác thực 2 lớp, chọn ngôn ngữ giao diện (Tiếng Việt / English). |
 
 ---
 
@@ -242,14 +250,15 @@
 
 | Trang | Mô tả chức năng |
 |---|---|
-| **Dashboard** | Tổng quan hiệu quả tuyển dụng: số tin đăng, hồ sơ nhận hôm nay/tuần này, tỉ lệ xét duyệt và biểu đồ xu hướng. |
-| **Company Profile** | Cập nhật đầy đủ hồ sơ doanh nghiệp bao gồm upload logo (lưu local storage), mô tả, lĩnh vực, quy mô nhân sự và website. Hồ sơ cần Admin duyệt trước khi hiển thị công khai. |
-| **Job Management** | Bảng quản lý tất cả tin với bộ lọc trạng thái. Thao tác nhanh: mở/đóng tuyển dụng, điều hướng chỉnh sửa, xóa tin. |
-| **Job Create / Edit** | Form soạn thảo tin tuyển dụng đầy đủ với rich text editor cho phần mô tả, chọn danh mục, nhập kỹ năng yêu cầu, thiết lập mức lương và hạn nộp. Tin sau khi tạo sẽ chờ Admin duyệt. |
-| **Application List** | Xem toàn bộ hồ sơ cho một vị trí cụ thể, lọc theo trạng thái và sắp xếp theo thời gian nộp. |
-| **Application Detail** | Chi tiết hồ sơ ứng viên: xem CV (PDF viewer), thông tin cá nhân và khả năng cập nhật trạng thái xử lý. |
-| **Candidate Search** | Nhà tuyển dụng chủ động tìm kiếm ứng viên trong hệ thống theo kỹ năng, kinh nghiệm năm và địa điểm mong muốn. |
-| **Settings** | Quản lý thông tin tài khoản cá nhân, đổi mật khẩu và cài đặt thông báo. |
+| **Dashboard** | Số tin đang mở, số đơn theo trạng thái trên toàn công ty và các đơn mới nhất. |
+| **Hồ Sơ Công Ty** | Logo, mô tả, website. Hồ sơ mới hoặc vừa sửa phải chờ admin duyệt; bị từ chối thì thấy lý do và gửi duyệt lại. Chỉ công ty đã duyệt mới đăng tin được. |
+| **Quản Lý Tin** | Lọc theo trạng thái, sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, **gia hạn** tin đã duyệt (kể cả đã quá hạn, tối đa 365 ngày, không phải duyệt lại), xem lý do bị từ chối. |
+| **Đăng / Sửa Tin** | Soạn mô tả và yêu cầu bằng trình soạn thảo văn bản, nhập mức lương (khoảng số hoặc "thoả thuận"), địa điểm, hình thức và hạn nộp. Tin mới chờ admin duyệt. Số tin đang mở giới hạn theo gói. |
+| **Danh Sách Hồ Sơ** | Hồ sơ của từng tin, lọc theo trạng thái, **AI chấm điểm và xếp hạng** mức độ phù hợp (gói Pro trở lên). |
+| **Chi Tiết Hồ Sơ** | Xem CV (PDF), thông tin liên hệ, chuyển trạng thái theo quy trình kèm ghi chú gửi tới ứng viên. |
+| **Tìm Ứng Viên** | Tìm ứng viên theo tên, tóm tắt và kỹ năng, mở CV của họ (gói Premium). |
+| **Gói Của Tôi** | Gói hiện tại, hạn mức tin đang mở và lịch sử thanh toán. |
+| **Cài Đặt** | Đổi mật khẩu, bật/tắt xác thực 2 lớp, chọn ngôn ngữ giao diện. |
 
 ---
 
@@ -257,12 +266,41 @@
 
 | Trang | Mô tả chức năng |
 |---|---|
-| **Admin Dashboard** | Thống kê tổng thể hệ thống theo thời gian thực: tổng số người dùng, doanh nghiệp, tin đăng và hồ sơ. Biểu đồ tăng trưởng theo tháng. |
-| **User Management** | Tìm kiếm, xem và quản lý toàn bộ tài khoản trong hệ thống (ứng viên và nhà tuyển dụng). Hỗ trợ phân trang và lọc theo vai trò. |
-| **Job Moderation** | Duyệt tin tuyển dụng mới: Admin đọc nội dung, kiểm tra tính hợp lệ, phê duyệt (APPROVED) hoặc từ chối (REJECTED) với lý do được gửi thông báo về cho nhà tuyển dụng. |
-| **Company Moderation** | Duyệt hồ sơ công ty: kiểm tra logo, mô tả và thông tin hợp lệ trước khi cho phép công ty hiển thị trên nền tảng và đăng tin. |
-| **Category Management** | CRUD đầy đủ danh mục ngành nghề (Industry) và kỹ năng (Skill) — dữ liệu nền tảng phục vụ toàn bộ hệ thống lọc và tìm kiếm. |
-| **Report Export** | Chọn khoảng thời gian và loại báo cáo, xuất dữ liệu thống kê ra file Excel/CSV để phân tích ngoài hệ thống. |
+| **Dashboard** | Tổng số người dùng, công ty, tin, hồ sơ và biểu đồ hoạt động theo thời gian. |
+| **Quản Lý Người Dùng** | Tìm theo email, họ tên ứng viên hoặc tên công ty, lọc theo vai trò, phân trang ở server. Khoá / mở khoá tài khoản (khoá nhà tuyển dụng thì công ty và tin của họ bị ẩn khỏi trang công khai), cấp hoặc thu hồi gói dịch vụ. |
+| **Duyệt Tin Tuyển Dụng** | Duyệt hoặc từ chối tin đang chờ (từ chối bắt buộc có lý do); nhà tuyển dụng nhận email kết quả. |
+| **Duyệt Công Ty** | Duyệt hoặc từ chối hồ sơ công ty kèm lý do và email thông báo. |
+| **Danh Mục** | Sửa trực tiếp danh mục **Kỹ năng** và **Ngôn ngữ**, kèm số hồ sơ đang dùng; chỉ xoá được giá trị chưa ai dùng. |
+| **Đề Xuất Danh Mục** | Hậu kiểm kỹ năng ứng viên tự thêm ("Giữ" hoặc "Gộp / Gỡ" sang kỹ năng có sẵn) và duyệt đề xuất thêm ngôn ngữ. |
+| **Báo Cáo** | Báo cáo người dùng, tin hoặc hồ sơ theo khoảng ngày (tối đa 366 ngày): xem trước, xuất **CSV** (mở được bằng Excel) hoặc in ra PDF bằng trình duyệt. |
+
+---
+
+### 💎 Gói Dịch Vụ
+
+Giá theo tháng (VNĐ); mua 3 tháng giảm 10%, 12 tháng giảm 20%. Hết hạn tự về gói Miễn phí. Giá và hạn mức định nghĩa duy nhất ở `PlanCatalog`.
+
+| Ứng viên | Miễn phí | Pro (49.000đ) | Premium (99.000đ) |
+|---|---|---|---|
+| Số CV | 3 | 10 | Không giới hạn |
+| Lượt trợ lý AI sửa hồ sơ / tháng | 3 | 30 | Không giới hạn |
+| Mẫu CV cao cấp (Modern, Minimal, Elegant) | — | ✓ | ✓ |
+
+| Nhà tuyển dụng | Miễn phí | Pro (499.000đ) | Premium (1.490.000đ) |
+|---|---|---|---|
+| Số tin đang mở | 2 | 10 | Không giới hạn |
+| AI xếp hạng hồ sơ | — | ✓ | ✓ |
+| Tìm kiếm ứng viên | — | — | ✓ |
+
+---
+
+### 🔒 Bảo Mật & Vận Hành
+
+- **Phân quyền theo chủ sở hữu** — ngoài vai trò, mọi thao tác trên hồ sơ, công ty, tin, đơn và file CV đều kiểm tra người đăng nhập có quyền với đúng dữ liệu đó; có bộ test tích hợp cho các luật phân quyền.
+- **Chống dò mật khẩu và lạm dụng** — giới hạn số request theo IP cho đăng nhập, mã 2 lớp, quên/đặt lại mật khẩu, đăng ký, thanh toán; sai mật khẩu 5 lần trong 15 phút thì tạm khoá đăng nhập cho email đó (trả `429`).
+- **File CV không công khai** — CV và ảnh xem trước chỉ tải được qua API có kiểm tra quyền; ảnh tải lên được kiểm tra theo nội dung file, không tin đuôi file.
+- **Email thông báo** gửi sau khi dữ liệu đã lưu, chạy nền nên không làm chậm thao tác.
+- **Health check** `GET /api/v1/health` (kiểm tra kết nối MySQL), dùng làm healthcheck trong Docker.
 
 ---
 
@@ -305,10 +343,9 @@ Worklify được xây dựng trên nền tảng kiến trúc **Domain-Driven De
 
 Đây là tầng **không phụ thuộc vào bất kỳ framework nào**. Chứa toàn bộ logic nghiệp vụ cốt lõi:
 
-- **Entities & Aggregates** — Đối tượng nghiệp vụ chính (`Job`, `Candidate`, `Employer`, `JobApplication`, `SystemLog`...) với các thuộc tính được kiểm soát chặt chẽ (immutable via `@Builder`, private constructors).
-- **Value Objects** — Các kiểu dữ liệu bất biến có ý nghĩa nghiệp vụ, ví dụ: `Email`, `PhoneNumber`, `Salary`.
-- **Repository Interfaces (Output Ports)** — Các interface như `JobRepository`, `CandidateRepository`... định nghĩa *cách muốn* truy cập dữ liệu, không quan tâm *cách thực hiện*.
-- **Domain Events** — Sự kiện nghiệp vụ (`JobApplicationSubmittedEvent`) được phát ra khi có hành động quan trọng, cho phép decoupling giữa các bounded context.
+- **Entities & Aggregates** — Đối tượng nghiệp vụ chính (`JobPosting`, `CandidateProfile`, `CompanyProfile`, `Application`, `Subscription`, `SystemLog`...) tự giữ các quy tắc của mình, ví dụ `JobPosting.isOpenForApplications`, `JobPosting.extendDeadline`, `ApplicationStatus.nextStatuses()`, `Subscription.effectiveTier(now)`.
+- **Value Objects** — Kiểu dữ liệu bất biến có ý nghĩa nghiệp vụ: `EmailAddress`, `PhoneNumber`.
+- **Repository Interfaces (Output Ports)** — Các interface như `JobPostingRepository`, `CandidateProfileRepository`... định nghĩa *cách muốn* truy cập dữ liệu, không quan tâm *cách thực hiện*. Tầng này không import Spring Data/JPA (phân trang dùng `DomainPageable` / `DomainPage`).
 
 ### 🧠 Layer 2: Application — Điều Phối Use Cases
 
@@ -316,9 +353,9 @@ Worklify được xây dựng trên nền tảng kiến trúc **Domain-Driven De
 
 Tầng này điều phối luồng xử lý nghiệp vụ và định nghĩa rõ ràng **Input Ports** (những gì hệ thống có thể làm) và gọi đến **Output Ports** (domain interfaces):
 
-- **Application Services** — `JobService`, `AuthService`, `CandidateService`, `JobApplicationService`... triển khai từng use case cụ thể theo yêu cầu nghiệp vụ.
-- **DTOs (Data Transfer Objects)** — Các object dùng để truyền dữ liệu qua lại giữa API layer và application layer, tách biệt hoàn toàn khỏi domain entity.
-- **Port Interfaces** — Định nghĩa các hợp đồng (contract) cho hạ tầng như `FileStoragePort`, `DomainEventPublisher`.
+- **Application Services** — `JobService`, `AuthService`, `CandidateService`, `JobApplicationService`, `MatchingService`, `SubscriptionService`, `AdminService`... triển khai từng use case; hạn mức gói kiểm tra bằng `PlanGuard`.
+- **DTOs (Data Transfer Objects)** — Truyền dữ liệu giữa API layer và application layer, tách biệt khỏi domain entity.
+- **Port Interfaces** — Hợp đồng cho hạ tầng: `FileStoragePort`, `EmailSenderPort`, `TokenProviderPort`, `CvParsingPort`, `CvJdScoringPort`, `CvAdvicePort`, `CvPdfExportPort`, `PaymentGatewayPort`, `AdminReportPort`.
 
 ### ⚙️ Layer 3: Infrastructure — Hiện Thực Hóa Kỹ Thuật
 
@@ -326,10 +363,12 @@ Tầng này điều phối luồng xử lý nghiệp vụ và định nghĩa rõ
 
 Tầng này **triển khai (implement)** tất cả các port được định nghĩa ở tầng Application và Domain:
 
-- **Persistence Adapters** — Các class `*RepositoryAdapter` sử dụng Spring Data JPA để tương tác với MySQL. JPA Entity riêng biệt hoàn toàn với Domain Entity.
-- **Security** — `JwtService`, `JwtAuthenticationFilter`, `CustomUserDetailsService` xử lý luồng xác thực và phân quyền.
-- **File Storage** — `LocalFileStorageService` xử lý việc lưu trữ file (logo công ty, CV PDF) vào hệ thống file local.
-- **Configuration** — `SecurityConfig`, `AuthConfig`, `WebConfig` cấu hình toàn bộ hạ tầng Spring Boot.
+- **Persistence Adapters** — Các class `*RepositoryAdapter` dùng Spring Data JPA để làm việc với MySQL; JPA Entity tách riêng khỏi Domain Entity, chuyển đổi bằng MapStruct.
+- **Security** — `JwtService`, `JwtAuthenticationFilter`, `CustomUserDetailsService`, `RateLimitFilter` xử lý xác thực, phân quyền và giới hạn số request.
+- **AI Client** — Gọi dịch vụ `backend-ml` (chấm điểm, đọc CV, trợ lý sửa hồ sơ) kèm khoá nội bộ `X-Internal-Api-Key`.
+- **Mail / PDF / Payment** — Gửi email qua SMTP; Playwright render CV ra PDF và PDFBox nhúng/đọc dữ liệu CV; cổng thanh toán mô phỏng (`SimulatedPaymentGatewayAdapter`).
+- **File Storage** — `LocalFileStorageService` lưu logo, ảnh đại diện, CV vào thư mục local; file CV không phục vụ công khai.
+- **Configuration** — `SecurityConfig`, `WebConfig`... cấu hình hạ tầng Spring Boot (CORS, endpoint public, executor gửi mail).
 
 ### 📡 Layer 4: API — Cổng Giao Tiếp
 
@@ -348,139 +387,137 @@ Tầng ngoài cùng, chịu trách nhiệm tiếp nhận yêu cầu HTTP và tr�
 
 ### 📋 Yêu Cầu Môi Trường
 
-| Công nghệ | Phiên bản tối thiểu |
+| Công nghệ | Phiên bản |
 |---|---|
 | Java JDK | 21+ |
-| Apache Maven | 3.9+ |
-| Node.js | 18+ |
-| MySQL | 8.0+ |
-| Docker & Docker Compose | (Tuỳ chọn, khuyến nghị) |
+| Node.js | 20.19+ (khuyến nghị 22) |
+| Docker Desktop & Docker Compose | Bắt buộc cho MySQL, Mailpit và dịch vụ AI |
+| Python | 3.11 (chỉ khi chạy `backend-ml` ngoài Docker) |
+
+Có hai cách chạy. **Cách 1** dùng khi phát triển: hạ tầng chạy trong Docker, backend và frontend chạy trên máy. **Cách 2** dựng toàn bộ hệ thống bằng một lệnh.
 
 ---
 
-### Bước 1 — Khởi Tạo Cơ Sở Dữ Liệu
+### Cách 1 — Hạ tầng Docker, backend và frontend chạy trên máy
 
-```bash
-# Đăng nhập MySQL và chạy script khởi tạo
-mysql -u root -p < backend-core/init.sql
-```
-
-Sau khi chạy xong, database `worklify_db` cùng đầy đủ các bảng và dữ liệu mẫu ban đầu sẽ được tạo tự động.
-
----
-
-### Bước 2 — Cấu Hình Backend Core (Spring Boot)
+**Bước 1 — Khởi động hạ tầng** (MySQL, phpMyAdmin, Mailpit, dịch vụ AI, Ollama):
 
 ```bash
 cd backend-core
+docker compose up -d
+# Lần đầu: tải model LLM cho trợ lý gợi ý sửa CV (~1,9GB)
+docker compose exec ollama ollama pull qwen2.5:3b
 ```
 
-Mở file `api/src/main/resources/application-dev.yml` và cập nhật thông tin kết nối:
+MySQL tự chạy `backend-core/init.sql` ở lần khởi tạo đầu tiên (tạo `worklify_db`, các bảng và dữ liệu mẫu).
 
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/worklify_db
-    username: root          # ← Thay bằng username MySQL của bạn
-    password: your_password # ← Thay bằng password MySQL của bạn
-
-app:
-  jwt:
-    secret: your-super-secret-jwt-key-must-be-at-least-32-chars
-    expiration: 86400000  # 24 giờ (milliseconds)
-```
-
-**Build và chạy:**
+**Bước 2 — Chạy Backend Core (Spring Boot):**
 
 ```bash
-# Build toàn bộ multi-module project
+cd backend-core
 ./mvnw clean install -DskipTests
-
-# Chạy ứng dụng ở profile dev
 ./mvnw spring-boot:run -pl api -Dspring-boot.run.profiles=dev
 ```
 
-✅ Backend Core sẽ khởi động tại `http://localhost:8080`
-📚 Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+Profile `dev` đã cấu hình sẵn kết nối MySQL `localhost:3307`, SMTP Mailpit `localhost:1025` và dịch vụ AI `localhost:8000`, không cần sửa file cấu hình.
 
----
-
-### Bước 3 — Cài Đặt Frontend (React / Vite)
+**Bước 3 — Chạy Frontend (React / Vite):**
 
 ```bash
 cd frontend-app
-
-# Cài đặt dependencies
 npm install
-```
-
-Tạo file `.env.local` trong thư mục `frontend-app`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8080/api
-```
-
-**Khởi động development server:**
-
-```bash
 npm run dev
 ```
 
-✅ Frontend sẽ khởi động tại `http://localhost:5173`
+`frontend-app/.env.development` đã đặt sẵn `VITE_API_BASE_URL=http://localhost:8080/api/v1`.
+
+**Bước 4 (tuỳ chọn) — Tạo dữ liệu demo** (3 công ty, 6 tin, 8 ứng viên, 17 đơn; tài khoản `@demo.worklify.test`, xem `backend-core/scripts/README.md`):
+
+```bash
+cd backend-core
+node scripts/seed-demo-data.mjs
+```
+
+| Service | URL |
+|---|---|
+| 🌐 Frontend | `http://localhost:5173` |
+| 📡 Backend Core API | `http://localhost:8080/api/v1` |
+| 📚 Swagger UI | `http://localhost:8080/swagger-ui.html` |
+| ❤️ Health check | `http://localhost:8080/api/v1/health` |
+| 🤖 Dịch vụ AI (backend-ml) | `http://localhost:8000/docs` |
+| 📬 Mailpit (xem email gửi đi: mã 2 lớp, đặt lại mật khẩu, thông báo) | `http://localhost:8025` |
+| 🗄️ phpMyAdmin | `http://localhost:8089` |
 
 ---
 
-### 🐳 Khởi Động Bằng Docker Compose (Khuyến Nghị)
-
-Để khởi động toàn bộ hệ thống (MySQL + Backend Core + dịch vụ AI + Ollama + Frontend) chỉ với một lệnh:
+### Cách 2 — Toàn bộ hệ thống bằng Docker Compose
 
 ```bash
 # Ở thư mục gốc của dự án
 docker compose up --build -d
-# Lần đầu: tải model LLM cho agent gợi ý sửa CV (~1,9GB)
-docker compose exec ollama ollama pull qwen2.5:3b
+docker compose exec ollama ollama pull qwen2.5:3b   # lần đầu
 ```
 
-Truy cập các service:
+Lưu ý:
+- File này và `backend-core/docker-compose.yml` dùng chung tên container, chỉ chạy một trong hai.
+- Image backend-core dựa trên Ubuntu và có sẵn Chromium để xuất CV ra PDF, nên build lần đầu lâu hơn và image nặng khoảng 2GB.
+- Mọi cổng chỉ mở cho chính máy đang chạy (`127.0.0.1`), vì Mailpit chứa mã đăng nhập và link đặt lại mật khẩu, còn MySQL/phpMyAdmin dùng mật khẩu mẫu. Muốn truy cập từ máy khác thì sửa phần `ports` trong file compose.
 
-| Service | URL |
-|---|---|
-| 🌐 Frontend App | `http://localhost:5173` |
-| 📡 Backend Core API | `http://localhost:8080` |
-| 📚 Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
-| 🤖 Dịch vụ AI (backend-ml) | `http://localhost:8000/docs` |
-| 🗄️ phpMyAdmin | `http://localhost:8089` |
+---
 
-Lưu ý: file này và `backend-core/docker-compose.yml` dùng chung tên container, chỉ chạy một trong hai.
-Xuất CV ra PDF (Playwright) chưa chạy được khi backend-core nằm trong container; khi cần chức năng này hãy chạy
-backend-core trên máy như hướng dẫn ở trên.
+### ⚙️ Biến Môi Trường Chính (Backend Core)
 
-### 🧪 Chạy test
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `FRONTEND_BASE_URL` | `http://localhost:5173` | Địa chỉ frontend, dùng trong link email (đặt lại mật khẩu) |
+| `CORS_ALLOWED_ORIGINS` | frontend + `http://127.0.0.1:5173` | Các origin được gọi API |
+| `ML_BASE_URL` | `http://localhost:8000` | Địa chỉ dịch vụ AI |
+| `INTERNAL_API_KEY` | `local-dev-only-change-me` | Khoá giữa backend-core và backend-ml; profile `prod` không khởi động nếu còn giá trị mặc định hoặc ngắn hơn 24 ký tự |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Mailpit `localhost:1025` | SMTP gửi email |
+| `RATE_LIMIT_ENABLED` | `true` | Tắt giới hạn số request theo IP (khi chạy thử tải) |
+| `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Múi giờ nghiệp vụ (hạn nộp, giờ hiển thị); DB luôn lưu UTC |
+| `CV_PRINT_BASE_URL` | `http://localhost:5173/cv-print` | Trang frontend mà Playwright mở để xuất CV ra PDF |
+
+Dịch vụ AI đổi model bằng `OLLAMA_MODEL` (mặc định `qwen2.5:3b`).
+
+---
+
+### 🧪 Chạy Test
 
 ```bash
-cd backend-core && ./mvnw test      # JUnit 5 + Mockito (domain, phân quyền, xử lý lỗi)
+cd backend-core && ./mvnw test      # JUnit 5 + Mockito: domain, service, phân quyền (MockMvc), xử lý lỗi
 cd frontend-app && npm test         # Vitest
 cd backend-ml && pytest             # hoặc chạy trong container python:3.11-slim
 ```
+
+CI (`.github/workflows/ci.yml`) chạy cả ba bộ test và build frontend khi push lên `main` hoặc mở PR.
 
 ---
 
 ## 📁 Cấu Trúc Thư Mục
 
 ```
-da_SmartMatch/
+DA_Worklify/
 ├── 📁 backend-core/         # Spring Boot Multi-Module (DDD + Hexagonal)
-│   ├── 📁 domain/           #   → Layer 1: Entity, Repository Interface, Domain Event
-│   ├── 📁 application/      #   → Layer 2: Use Cases, Services, DTOs
-│   ├── 📁 infrastructure/   #   → Layer 3: JPA, Security, File Storage
-│   └── 📁 api/              #   → Layer 4: REST Controllers, Exception Handler
+│   ├── 📁 domain/           #   → Layer 1: Entity, Value Object, Repository Interface
+│   ├── 📁 application/      #   → Layer 2: Use Cases, Services, DTOs, Ports
+│   ├── 📁 infrastructure/   #   → Layer 3: JPA, Security, Mail, PDF, AI client, File Storage
+│   ├── 📁 api/              #   → Layer 4: REST Controllers, Exception Handler
+│   ├── 📁 scripts/          #   → Tạo / xoá dữ liệu demo
+│   ├── 📄 init.sql          #   → Schema + dữ liệu mẫu
+│   └── 📄 docker-compose.yml#   → Hạ tầng cho dev (MySQL, phpMyAdmin, Mailpit + backend-ml)
 │
-└── 📁 frontend-app/         # React + Vite + Tailwind CSS
-    └── 📁 src/
-        ├── 📁 pages/        #   → Toàn bộ các trang theo vai trò
-        ├── 📁 components/   #   → Common, Layout, Shared components
-        ├── 📁 features/     #   → Service layer gọi API theo tính năng
-        └── 📁 router/       #   → React Router cấu hình phân quyền
+├── 📁 backend-ml/           # Python + FastAPI: chấm điểm CV–JD, đọc CV (OCR), trợ lý sửa CV (Ollama)
+│
+├── 📁 frontend-app/         # React + Vite + Tailwind CSS
+│   └── 📁 src/
+│       ├── 📁 pages/        #   → Các trang theo vai trò (public, auth, candidate, employer, admin)
+│       ├── 📁 components/   #   → Common, Layout, Shared, CV builder
+│       ├── 📁 features/     #   → Service layer gọi API theo tính năng
+│       ├── 📁 i18n/         #   → Đa ngôn ngữ VI / EN
+│       └── 📁 router/       #   → Định tuyến, tải lazy theo trang
+│
+└── 📄 docker-compose.yml    # Toàn bộ hệ thống
 ```
 
 ---

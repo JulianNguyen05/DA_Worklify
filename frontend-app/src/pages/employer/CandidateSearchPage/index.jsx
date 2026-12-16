@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import {
   Search,
   MapPin,
@@ -16,10 +16,15 @@ import {
 import employerService from "../../../features/employer/employerService";
 import cvFileService from "@/features/files/cvFileService";
 import Toast from "../../../components/common/Toast";
+import { Crown } from "lucide-react";
+import { usePlan, hasFeature } from "@/features/subscription/planMeta";
+import { buttonClasses } from "../../../components/common/Button";
 import { tx } from "@/i18n";
 
 export default function CandidateSearchPage() {
   const navigate = useNavigate();
+  const { plan, loading: planLoading } = usePlan();
+  const canSearch = hasFeature(plan, "CANDIDATE_SEARCH");
   const [keyword, setKeyword] = useState("");
   const [candidates, setCandidates] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,11 +44,11 @@ export default function CandidateSearchPage() {
     }
   };
 
-  // Nạp ngẫu nhiên một vài ứng viên khi vừa vào trang
+  // Nạp ngẫu nhiên một vài ứng viên khi vừa vào trang (chỉ khi gói có tính năng tìm ứng viên)
   useEffect(() => {
-    handleSearch(null, { isInitialLoad: true });
+    if (canSearch) handleSearch(null, { isInitialLoad: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [canSearch]);
 
   // [SỬA] Nhận keywordOverride để tránh đọc state "keyword" cũ khi bấm Lọc nhanh
   const handleSearch = async (e, options = {}) => {
@@ -104,6 +109,25 @@ export default function CandidateSearchPage() {
     }
     navigate(`/employer/candidates/${candidate.userId}`);
   };
+
+  if (!planLoading && !canSearch) {
+    return (
+      <div className="max-w-3xl mx-auto py-12">
+        <div className="card p-10 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
+            <Crown className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold text-slate-900">{tx("Tìm kiếm ứng viên là tính năng của gói Premium")}</h1>
+          <p className="mx-auto mt-2 max-w-lg text-slate-600">
+            {tx("Nâng cấp lên Premium để chủ động tìm và xem hồ sơ ứng viên trong toàn bộ hệ thống, không cần chờ họ ứng tuyển.")}
+          </p>
+          <Link to="/pricing?for=employer" className={buttonClasses({ className: "mt-6" })}>
+            {tx("Xem bảng giá")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">

@@ -9,7 +9,8 @@ import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 import AdminLayout from "../components/layout/AdminLayout";
 import EmployerLayout from "../components/layout/EmployerLayout";
-import NotFoundPage from "../pages/public/NotFoundPage";
+import RouteErrorPage from "../components/layout/RouteErrorPage";
+import RequireRole from "../components/layout/RequireRole";
 
 // ==========================================
 // 2. TÁCH MÃ THEO TRANG (code splitting)
@@ -29,14 +30,14 @@ export const router = createBrowserRouter([
   {
     // Khung gốc: thanh tiến trình khi đang tải mã trang + <Outlet />
     element: <RootShell />,
-    errorElement: <NotFoundPage />,
+    errorElement: <RouteErrorPage />,
     hydrateFallbackElement: <PageLoader />,
     children: [
       // --- NHÓM 1: PUBLIC & CANDIDATE (Dùng chung MainLayout) ---
       {
         path: "/",
         element: <MainLayout />,
-        errorElement: <NotFoundPage />,
+        errorElement: <RouteErrorPage />,
         children: [
           // Public Routes
           { index: true, ...page(() => import("../pages/public/HomePage")) },
@@ -44,17 +45,25 @@ export const router = createBrowserRouter([
           { path: "jobs/:id", ...page(() => import("../pages/public/JobDetailPage")) },
           { path: "companies", ...page(() => import("../pages/public/CompanyListPage")) },
           { path: "companies/:id", ...page(() => import("../pages/public/CompanyDetailPage")) },
+          { path: "pricing", ...page(() => import("../pages/public/PricingPage")) },
+          { path: "checkout/:id", ...page(() => import("../pages/public/CheckoutPage")) },
 
-          // Candidate Routes
-          { path: "candidate/dashboard", ...page(() => import("../pages/candidate/DashboardPage")) },
-          { path: "candidate/cv-manager", ...page(() => import("../pages/candidate/CVManagerPage")) },
-          { path: "candidate/cv-templates", ...page(() => import("../pages/candidate/CVTemplatesPage")) },
-          { path: "candidate/cv-builder", ...page(() => import("../pages/candidate/CVBuilderPage")) },
-          { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage")) },
-          { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage")) },
-          { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage")) },
-          { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage")) },
-          { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage")) },
+          // Candidate Routes (chỉ vai trò CANDIDATE)
+          {
+            element: <RequireRole role="CANDIDATE" />,
+            children: [
+              { path: "candidate/dashboard", ...page(() => import("../pages/candidate/DashboardPage")) },
+              { path: "candidate/cv-manager", ...page(() => import("../pages/candidate/CVManagerPage")) },
+              { path: "candidate/cv-templates", ...page(() => import("../pages/candidate/CVTemplatesPage")) },
+              { path: "candidate/cv-builder", ...page(() => import("../pages/candidate/CVBuilderPage")) },
+              { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage")) },
+              { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage")) },
+              { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage")) },
+              { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage")) },
+              { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage")) },
+              { path: "candidate/plan", ...page(() => import("../pages/candidate/PlanPage")) },
+            ],
+          },
         ],
       },
 
@@ -86,6 +95,7 @@ export const router = createBrowserRouter([
           { path: "candidates/search", ...page(() => import("../pages/employer/CandidateSearchPage")) },
           { path: "candidates/:userId", ...page(() => import("../pages/employer/CandidateProfileViewPage")) },
           { path: "settings", ...page(() => import("../pages/employer/SettingsPage")) },
+          { path: "plan", ...page(() => import("../pages/employer/PlanPage")) },
         ],
       },
 

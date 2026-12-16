@@ -5,7 +5,6 @@ import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.exception.CvPdfImportException;
 import com.worklify.application.common.exception.EmailDeliveryException;
 import com.worklify.application.common.exception.ForbiddenOperationException;
-import com.worklify.application.common.exception.ReferenceValueSuggestionPendingException;
 import com.worklify.application.common.exception.ResourceNotFoundException; // Nhớ import file này nhé!
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
@@ -85,6 +84,14 @@ public class GlobalExceptionHandler {
     /**
      * 4. Bắt các lỗi hệ thống phát sinh ngoài ý muốn (NullPointerException, lỗi kết nối DB,...)
      */
+    @ExceptionHandler(com.worklify.application.common.exception.TooManyRequestsException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> handleTooManyRequests(
+            com.worklify.application.common.exception.TooManyRequestsException ex) {
+        return org.springframework.http.ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(ApiResponse.error(429, ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // Trả về HTTP Status 500 ra Network tab
     public ApiResponse<Void> handleGeneralException(Exception ex) {
@@ -182,18 +189,6 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 1b. Bắt trường hợp candidate submit skill/language chưa tồn tại trong hệ thống.
-     * Request đã được ghi nhận dưới dạng ReferenceValueSuggestion (PENDING), nhưng
-     * hành động chính (gán skill vào hồ sơ) CHƯA xảy ra ngay — dùng 409 Conflict để
-     * FE dễ xử lý qua nhánh catch lỗi chung (status >= 400) như các lỗi nghiệp vụ khác.
-     */
-    @ExceptionHandler(ReferenceValueSuggestionPendingException.class)
-    @ResponseStatus(HttpStatus.CONFLICT) // HTTP 409
-    public ApiResponse<Void> handleReferenceValueSuggestionPendingException(ReferenceValueSuggestionPendingException ex) {
-        return ApiResponse.error(409, ex.getMessage());
-    }
-
-    /**
      * 6. Dịch vụ AI (backend-ml) tắt hoặc trả lỗi — dùng 503 để FE hiện thông báo "thử lại sau"
      * thay vì lỗi hệ thống chung.
      */
@@ -214,6 +209,18 @@ public class GlobalExceptionHandler {
     /**
      * 7. Đã đăng nhập nhưng không có quyền trên tài nguyên (vd xem ứng viên của công ty khác).
      */
+    /** Vượt hạn mức/tính năng của gói → 402, kèm gói cần nâng cấp để giao diện hiện nút "Nâng cấp". */
+    @ExceptionHandler(com.worklify.application.common.exception.PlanUpgradeRequiredException.class)
+    @ResponseStatus(HttpStatus.PAYMENT_REQUIRED)
+    public ApiResponse<java.util.Map<String, String>> handlePlanUpgradeRequired(
+            com.worklify.application.common.exception.PlanUpgradeRequiredException ex) {
+        return ApiResponse.<java.util.Map<String, String>>builder()
+                .code(402)
+                .message(ex.getMessage())
+                .data(java.util.Map.of("feature", ex.getFeature(), "requiredTier", ex.getRequiredTier()))
+                .build();
+    }
+
     @ExceptionHandler(ForbiddenOperationException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN) // HTTP 403
     public ApiResponse<Void> handleForbiddenOperationException(ForbiddenOperationException ex) {

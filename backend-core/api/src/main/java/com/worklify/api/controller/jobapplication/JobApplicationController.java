@@ -6,8 +6,8 @@ import com.worklify.application.common.security.AccessControlService;
 import com.worklify.application.jobapplication.dto.ApplicationRequest;
 import com.worklify.application.jobapplication.dto.ApplicationResponse;
 import com.worklify.application.jobapplication.dto.EmployerDashboardResponse;
+import com.worklify.application.jobapplication.dto.ApplicationStatusUpdateRequest;
 import com.worklify.application.jobapplication.service.JobApplicationService;
-import com.worklify.domain.application.model.ApplicationStatus;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.common.SearchPageable;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,12 +69,13 @@ public class JobApplicationController {
 
     @PatchMapping("/employers/{companyId}/{applicationId}/status")
     @PreAuthorize("hasRole('EMPLOYER') and @accessControl.ownsCompany(#companyId, authentication.name)")
-    @Operation(summary = "Cập nhật trạng thái hồ sơ theo quy trình PENDING → REVIEWED → INTERVIEW_SCHEDULED → ACCEPTED/REJECTED")
+    @Operation(summary = "Cập nhật trạng thái hồ sơ (PENDING → REVIEWED → INTERVIEW_SCHEDULED → ACCEPTED/REJECTED), kèm lời nhắn và email báo ứng viên")
     public ApiResponse<ApplicationResponse> updateStatus(
             @PathVariable("companyId") Long companyId,
             @PathVariable("applicationId") Long applicationId,
-            @RequestParam(name = "status") ApplicationStatus status) {
-        return ApiResponse.success(applicationService.updateApplicationStatus(companyId, applicationId, status),
+            @Valid @RequestBody ApplicationStatusUpdateRequest request) {
+        return ApiResponse.success(applicationService.updateApplicationStatus(
+                        companyId, applicationId, request.getStatus(), request.getNote()),
                 "Cập nhật trạng thái thành công");
     }
 

@@ -146,7 +146,7 @@ public class EmployerServiceImpl implements EmployerService {
     @Transactional(readOnly = true)
     public CompanyProfileResponse getProfileById(Long companyId, boolean includeUnapproved) {
         CompanyProfile profile = companyProfileRepository.findById(companyId)
-                .filter(p -> includeUnapproved || p.isApproved())
+                .filter(p -> includeUnapproved || (p.isApproved() && !companyProfileRepository.isOwnerBanned(p.getId())))
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp."));
         CompanyProfileResponse response = mapToResponse(profile, null);
         // Trang công khai: lý do từ chối chỉ dành cho chủ doanh nghiệp

@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface CvDocumentJpaRepository extends JpaRepository<CvDocumentJpaEntity, Long> {
     List<CvDocumentJpaEntity> findByCandidateId(Long candidateId);
+
+    long countByCandidateId(Long candidateId);
 }

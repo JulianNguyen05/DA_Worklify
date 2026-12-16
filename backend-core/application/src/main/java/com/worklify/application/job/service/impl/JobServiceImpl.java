@@ -39,6 +39,7 @@ public class JobServiceImpl implements JobService {
     private final CompanyProfileRepository companyProfileRepository;
     private final UserRepository userRepository;
     private final AccessControlService accessControlService;
+    private final com.worklify.application.subscription.PlanGuard planGuard;
 
     @Override
     public JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request) {
@@ -49,6 +50,8 @@ public class JobServiceImpl implements JobService {
                     ? "Hồ sơ doanh nghiệp đã bị từ chối, vui lòng cập nhật hồ sơ để được duyệt lại trước khi đăng tin."
                     : "Hồ sơ doanh nghiệp đang chờ admin duyệt, bạn có thể đăng tin sau khi được duyệt.");
         }
+
+        requireOpenJobRoom(company);
 
         JobPosting job = JobPosting.createNewJob(
                 companyId,
@@ -68,6 +71,10 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse updateJobPosting(Long companyId, Long jobId, JobPostingRequest request) {
         JobPosting job = findOwnedJob(companyId, jobId);
+        // Tin bị từ chối / đã hết hạn chưa chiếm hạn mức; sửa xong sẽ về chờ duyệt nên phải còn chỗ
+        if (!job.isOpenForApplications(LocalDateTime.now()) && job.getStatus() != com.worklify.domain.job.model.JobStatus.PENDING) {
+            companyProfileRepository.findById(companyId).ifPresent(this::requireOpenJobRoom);
+        }
         job.updateDetails(
                 request.getTitle(),
                 request.getDescription(),
@@ -89,6 +96,19 @@ public class JobServiceImpl implements JobService {
         return mapToResponse(jobPostingRepository.save(job));
     }
 
+    /** Số tin đang mở (chờ duyệt + đang hiển thị) bị giới hạn theo gói (OPEN_JOB_LIMIT). */
+    private void requireOpenJobRoom(CompanyProfile company) {
+        planGuard.requireRoomFor(company.getUserId(), com.worklify.application.subscription.PlanFeature.OPEN_JOB_LIMIT,
+                jobPostingRepository.countLiveJobsByCompany(company.getId(), LocalDateTime.now()));
+    }
+
+    @Override
+    public JobPostingResponse extendJobDeadline(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
+        JobPosting job = findOwnedJob(companyId, jobId);
+        job.extendDeadline(newExpiresAt, LocalDateTime.now());
+        return mapToResponse(jobPostingRepository.save(job));
+    }
+
     @Override
     @Transactional(readOnly = true)
     public JobPostingResponse getJobForViewer(Long jobId, String viewerEmail) {
@@ -97,7 +117,9 @@ public class JobServiceImpl implements JobService {
 
         // Tin ACTIVE/CLOSED ai cũng xem được (tin đã đóng vẫn giữ link cho ứng viên đã nộp);
         // tin chờ duyệt hoặc bị từ chối chỉ chủ tin và admin xem được.
-        boolean publiclyVisible = job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED;
+        // Tin của nhà tuyển dụng bị khoá cũng ẩn với người ngoài.
+        boolean publiclyVisible = (job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED)
+                && !companyProfileRepository.isOwnerBanned(job.getCompanyId());
         if (!publiclyVisible && !isAdmin(viewerEmail) && !accessControlService.ownsJob(jobId, viewerEmail)) {
             throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
         }
@@ -141,13 +163,17 @@ public class JobServiceImpl implements JobService {
     @Transactional(readOnly = true)
     public PageResponse<SavedJobResponse> getSavedJobsByCandidate(Long candidateId, DomainPageable pageable) {
         DomainPage<SavedJob> page = savedJobRepository.findByCandidateId(candidateId, pageable);
+        // Lấy tin và công ty của cả trang bằng 2 truy vấn thay vì 2 truy vấn cho mỗi tin đã lưu
+        java.util.Map<Long, JobPosting> jobs = jobPostingRepository.findAllByIds(
+                page.getContent().stream().map(SavedJob::getJobId).collect(Collectors.toSet()));
+        java.util.Map<Long, CompanyProfile> companies = companiesOf(jobs.values());
 
         return PageResponse.<SavedJobResponse>builder()
                 .content(page.getContent().stream()
                         .map(saved -> {
-                            JobPostingResponse jobResponse = jobPostingRepository.findById(saved.getJobId())
-                                    .map(this::mapToResponse)
-                                    .orElse(null);
+                            JobPosting job = jobs.get(saved.getJobId());
+                            JobPostingResponse jobResponse = job == null ? null
+                                    : mapToResponse(job, companies.get(job.getCompanyId()));
                             return SavedJobResponse.builder()
                                     .id(saved.getId())
                                     .candidateId(saved.getCandidateId())
@@ -196,7 +222,15 @@ public class JobServiceImpl implements JobService {
     }
 
     private JobPostingResponse mapToResponse(JobPosting job) {
-        CompanyProfile companyProfile = companyProfileRepository.findById(job.getCompanyId()).orElse(null);
+        return mapToResponse(job, companyProfileRepository.findById(job.getCompanyId()).orElse(null));
+    }
+
+    private java.util.Map<Long, CompanyProfile> companiesOf(java.util.Collection<JobPosting> jobs) {
+        return companyProfileRepository.findAllByIds(
+                jobs.stream().map(JobPosting::getCompanyId).collect(Collectors.toSet()));
+    }
+
+    private JobPostingResponse mapToResponse(JobPosting job, CompanyProfile companyProfile) {
         String companyName = companyProfile != null ? companyProfile.getCompanyName() : null;
         String logoUrl = companyProfile != null ? companyProfile.getLogoUrl() : null;
 
@@ -222,9 +256,10 @@ public class JobServiceImpl implements JobService {
     }
 
     private PageResponse<JobPostingResponse> mapToPageResponse(DomainPage<JobPosting> page) {
+        java.util.Map<Long, CompanyProfile> companies = companiesOf(page.getContent());
         return PageResponse.<JobPostingResponse>builder()
                 .content(page.getContent().stream()
-                        .map(this::mapToResponse)
+                        .map(job -> mapToResponse(job, companies.get(job.getCompanyId())))
                         .collect(Collectors.toList()))
                 .totalElements(page.getTotalElements())
                 .totalPages(page.getTotalPages())

@@ -1,4 +1,6 @@
+import { getAccessToken, clearSession } from '@/features/auth/session';
 import axios from 'axios';
+import { showUpgradePrompt } from '../features/subscription/upgradePrompt';
 
 // Khởi tạo instance của axios
 const axiosClient = axios.create({
@@ -13,26 +15,9 @@ const axiosClient = axios.create({
 // File: axiosClient.js
 axiosClient.interceptors.request.use(
   (config) => {
-    let token = null;
-
-    // 1. Thử lấy từ Object 'user' trước (Vì dữ liệu thật nằm ở đây)
-    const userStr = localStorage.getItem('user');
-    if (userStr) {
-      try {
-        const userObj = JSON.parse(userStr);
-        token = userObj.accessToken; // Trích xuất token từ nội bộ object user
-      } catch (e) {
-        console.error("Không thể parse Object user từ localStorage", e);
-      }
-    }
-
-    // 2. Phương án dự phòng nếu bạn lưu lẻ ở ngoài
-    if (!token || token === 'undefined' || token === 'null') {
-      token = localStorage.getItem('accessToken');
-    }
-
-    // 3. Gắn token hợp lệ vào header
-    if (token && token !== 'undefined' && token !== 'null') {
+    // Token lấy từ phiên duy nhất ở localStorage['user'] (features/auth/session.js)
+    const token = getAccessToken();
+    if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -55,14 +40,16 @@ axiosClient.interceptors.response.use(
     if (error.response && error.response.status === 401 && sentToken) {
       console.warn("Token hết hạn hoặc chưa xác thực (401). Đang chuyển hướng...");
       // Xóa thông tin phiên làm việc
-      localStorage.removeItem('user');
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('userRole');
+      clearSession();
 
       // Chuyển hướng về trang Login
       if (window.location.pathname !== '/auth/login') {
         window.location.href = '/auth/login';
       }
+    }
+    // 402: vượt hạn mức / tính năng của gói → gợi ý nâng cấp (trang gọi API vẫn tự hiện lỗi của nó)
+    if (error.response?.status === 402) {
+      showUpgradePrompt(error.response.data?.message || '');
     }
     return Promise.reject(error);
   }
