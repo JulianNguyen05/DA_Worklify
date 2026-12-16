@@ -472,6 +472,8 @@ Lưu ý:
 | `FRONTEND_BASE_URL` | `http://localhost:5173` | Địa chỉ frontend, dùng trong link email (đặt lại mật khẩu) |
 | `CORS_ALLOWED_ORIGINS` | frontend + `http://127.0.0.1:5173` | Các origin được gọi API |
 | `ML_BASE_URL` | `http://localhost:8000` | Địa chỉ dịch vụ AI |
+| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | MySQL local cổng 3307, `worklify` / `worklify_password` | Kết nối CSDL (Docker dùng `SPRING_DATASOURCE_*` trong compose) |
+| `JWT_SECRET` | Chuỗi Base64 mặc định trong `application.yml` | Khoá ký JWT; profile `prod` không khởi động nếu còn giá trị mặc định hoặc ngắn hơn 32 byte (tạo bằng `openssl rand -base64 48`) |
 | `INTERNAL_API_KEY` | `local-dev-only-change-me` | Khoá giữa backend-core và backend-ml; profile `prod` không khởi động nếu còn giá trị mặc định hoặc ngắn hơn 24 ký tự |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Mailpit `localhost:1025` | SMTP gửi email |
 | `RATE_LIMIT_ENABLED` | `true` | Tắt giới hạn số request theo IP (khi chạy thử tải) |

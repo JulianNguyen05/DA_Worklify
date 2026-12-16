@@ -1,10 +1,8 @@
 spring:
   datasource:
     # Ở môi trường Prod trong Docker, các service gọi nhau bằng tên container và port nội bộ (3306)
-    url: jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: worklify
-    password: worklify_password
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    # username/password: DB_USERNAME / DB_PASSWORD (application.yml)
 
   jpa:
     hibernate:
