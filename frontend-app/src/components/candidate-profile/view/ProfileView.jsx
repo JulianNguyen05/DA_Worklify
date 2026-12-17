@@ -2,7 +2,7 @@
 // Chế độ XEM hồ sơ ứng viên (chủ hồ sơ ở /candidate/profile và NTD ở trang xem hồ sơ ứng viên).
 // Bố cục cố định: đầu trang (ảnh, tên, chức danh, liên hệ) + 2 cột cao theo nội dung, không có
 // thanh cuộn trong ô. Thứ tự và trạng thái ẩn/hiện các mục lấy từ layout người dùng đã lưu
-// (chỉnh ở chế độ "Chỉnh sửa hồ sơ" — lưới kéo thả ProfileLayoutSandbox).
+// (chỉnh ở chế độ "Chỉnh sửa hồ sơ" — ProfileEditor, cùng bố cục, kéo thả mục trong từng cột).
 import React, { useMemo } from 'react';
 import {
   Phone, Mail, MapPin, Calendar, Globe, Link2, Code2, ExternalLink, Plus, CheckCircle2, Circle,
@@ -13,7 +13,7 @@ import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from '@/i18n';
 
 // Mục nào nằm ở cột chính / cột phụ. PERSONAL_INFO, AVATAR, SOCIAL_LINKS hiện ở đầu trang.
-const MAIN_BLOCKS = ['EXPERIENCE', 'PROJECT', 'EDUCATION', 'ACTIVITY', 'AWARD'];
+const MAIN_BLOCKS = ['EXPERIENCE', 'EDUCATION', 'PROJECT', 'ACTIVITY', 'AWARD'];
 const SIDE_BLOCKS = ['SKILL', 'LANGUAGE', 'CERTIFICATION', 'HOBBY'];
 
 // Trình độ kỹ năng: giá trị lưu là tiếng Việt (InlineReferenceEntryList); dữ liệu cũ có thể là enum tiếng Anh.
@@ -509,5 +509,7 @@ export default function ProfileView({ profileData, layout, isOwner = false, onSt
   );
 }
 
-// Dùng lại ở nơi khác (vd test) nếu cần
-export { normalizeSkillLevel, period, duration };
+// Dùng chung với ProfileEditor (chế độ chỉnh sửa)
+export {
+  MAIN_BLOCKS, SIDE_BLOCKS, COMPLETENESS_CHECKS, CompletenessCard, normalizeSkillLevel, period, duration,
+};

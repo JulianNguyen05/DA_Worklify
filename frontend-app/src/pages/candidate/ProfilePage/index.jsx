@@ -4,8 +4,8 @@ import Toast from '../../../components/common/Toast';
 import candidateService from '../../../features/candidate/candidateService';
 import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
-import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
 import ProfileView from '../../../components/candidate-profile/view/ProfileView';
+import ProfileEditor from '../../../components/candidate-profile/view/ProfileEditor';
 import { UserRound, Pencil, Check, Lightbulb } from 'lucide-react';
 import MySuggestionsModal from '../../../components/candidate-profile/shared/MySuggestionsModal';
 import { tx } from "@/i18n";
@@ -18,7 +18,7 @@ const ProfilePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false); // false = chỉ xem portfolio, true = kéo-thả/resize + nhập trực tiếp
+  const [isEditMode, setIsEditMode] = useState(false); // false = xem (ProfileView), true = sửa trực tiếp + kéo thả mục trong cột (ProfileEditor)
 
   const showToast = useCallback(({ type, message }) => setToast({ show: true, type, message }), []);
 
@@ -120,28 +120,27 @@ const ProfilePage = () => {
         </div>
       )}
 
-      {!isEditMode && profileData ? (
+      {!profileData ? (
+        <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
+          {tx("Không tải được dữ liệu hồ sơ, vui lòng thử lại.")}
+        </div>
+      ) : isEditMode ? (
+        <ProfileEditor
+          profileData={profileData}
+          layout={layout}
+          userId={userId}
+          onReorder={handleReorder}
+          onToggleVisibility={handleToggleVisibility}
+          onSaved={fetchFullProfile}
+          onToast={showToast}
+        />
+      ) : (
         <ProfileView
           profileData={profileData}
           layout={layout}
           isOwner
           onStartEdit={() => setIsEditMode(true)}
         />
-      ) : layout.length > 0 ? (
-        <ProfileLayoutSandbox
-          layout={layout}
-          profileData={profileData}
-          onReorder={handleReorder}
-          onToggleVisibility={handleToggleVisibility}
-          isEditMode={isEditMode}
-          userId={userId}
-          onSaved={fetchFullProfile}
-          onToast={showToast}
-        />
-      ) : (
-        <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
-          {tx("Chưa có dữ liệu bố cục.")}
-        </div>
       )}
     </div>
   );

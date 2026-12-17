@@ -1204,5 +1204,12 @@
   "Bổ sung hồ sơ": "Complete your profile",
   "Đang làm tại {{company}}": "Currently at {{company}}",
   "Hồ sơ của bạn chưa có nội dung. Bấm \"Bổ sung hồ sơ\" để bắt đầu.": "Your profile is empty. Click \"Complete your profile\" to get started.",
-  "Đang chỉnh sửa hồ sơ": "Editing profile"
+  "Đang chỉnh sửa hồ sơ": "Editing profile",
+  "Ẩn mục này khi người khác xem hồ sơ": "Hide this section when others view your profile",
+  "Hiện mục này khi người khác xem hồ sơ": "Show this section when others view your profile",
+  "Đang hiện": "Visible",
+  "Đang ẩn": "Hidden",
+  "Kéo để đổi vị trí": "Drag to reorder",
+  "Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột.": "Edit each field in place; changes save when you leave the field. Drag the ⋮⋮ handle to reorder sections within a column.",
+  "Thông tin cá nhân và giới thiệu": "Personal details and about"
 }
