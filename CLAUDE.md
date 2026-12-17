@@ -12,7 +12,6 @@ Worklify: nền tảng tuyển dụng việc làm với 3 vai trò `CANDIDATE`, 
 - `backend-core/docker-compose.yml`: hạ tầng cho dev (MySQL 3307, phpMyAdmin 8089, Mailpit SMTP 1025 / giao diện 8025) và `include` `backend-ml/docker-compose.yml` (backend-ml 8000, Ollama 11434 — lần đầu phải `docker compose exec ollama ollama pull qwen2.5:3b`). Đây là file dùng khi chạy backend trên IDE. backend-ml chỉ được định nghĩa ở `backend-ml/docker-compose.yml`, sửa ở đó.
 - `worklify_db.sql`, `backend-core/init.sql`: schema + dữ liệu mẫu.
 - `backend-core/scripts/`: `seed-demo-data.mjs` tạo dữ liệu demo qua API (3 công ty, 7 tin đang mở, 8 ứng viên, 17 đơn ở nhiều trạng thái, gói dịch vụ, admin demo; tài khoản `@demo.worklify.test`; `--reset` xoá rồi tạo lại), `clean-demo-data.sql` xoá dữ liệu đó. Xem `backend-core/scripts/README.md`; kịch bản demo theo vai trò ở `DEMO.md`.
-- `gom_code.py`: script gom code để debug, không thuộc ứng dụng.
 
 ## Lệnh thường dùng
 
@@ -87,7 +86,7 @@ Múi giờ: DB lưu UTC (JDBC `serverTimezone=UTC`), API trả `LocalDateTime` k
 
 Danh sách nhiều dòng lấy dữ liệu kèm theo **theo lô**, không gọi `findById` trong vòng lặp: các repository có `findAllByIds`/`findAllByUserIds` trả `Map` (công ty, tin, CV, hồ sơ ứng viên, user); `JobServiceImpl.mapToPageResponse` và `JobApplicationServiceImpl.prefetch` là mẫu.
 
-Health check: `GET /api/v1/health` (public, 503 khi mất kết nối MySQL; docker-compose gốc dùng làm healthcheck). Profile prod không khởi động nếu `INTERNAL_API_KEY` còn là giá trị mặc định hoặc ngắn hơn 24 ký tự (`ProductionSecretsCheck`).
+Health check: `GET /api/v1/health` (public, 503 khi mất kết nối MySQL; docker-compose gốc dùng làm healthcheck). Profile prod không khởi động nếu `INTERNAL_API_KEY` còn là giá trị mặc định hoặc ngắn hơn 24 ký tự, hay `JWT_SECRET` còn là giá trị mặc định / không phải Base64 của ít nhất 32 byte (`ProductionSecretsCheck`).
 
 CORS chỉ cho các origin trong `worklify.cors.allowed-origins` (biến `CORS_ALLOWED_ORIGINS`, mặc định `worklify.frontend.base-url` và `http://127.0.0.1:5173`); token đi qua header nên không bật credentials. Đây là chỗ cấu hình CORS duy nhất (`WebConfig` không còn `addCorsMappings`).
 
@@ -123,5 +122,6 @@ Cấu hình: `application.yml` (`ddl-auto: none`) và `application-dev.yml` (`dd
 - Field `boolean isXxx` + Lombok: Jackson và MapStruct đều gọi property là `xxx` (getter `isXxx()`), trong khi frontend gửi `isXxx` và builder là `isXxx(...)`. `isCurrent` (Experience/Education/Project/Activity) đã được sửa bằng `@JsonProperty("isCurrent")` ở DTO và `@Mapping(target = "isCurrent", source = "current")` ở `CandidateEntityMapper`; field boolean mới nên tránh tiền tố `is`.
 - npm 10 (đi kèm Node 22) báo lỗi `Cannot read properties of null (reading 'edgesOut')` khi thêm/đổi phiên bản gói cạnh Vite 7 + Vitest 4; dùng `npx npm@11 install <gói>` để cập nhật lockfile. `npm ci`/`npm install` từ lockfile có sẵn vẫn chạy bình thường bằng npm 10. `overrides` trong `package.json` ghim `postcss-selector-parser` bản đã vá (phụ thuộc của `@tailwindcss/typography`).
 - Giới hạn upload là 10MB, phải đặt ở cả `spring.servlet.multipart` lẫn `server.tomcat.max-http-form-post-size`, nếu không Tomcat sẽ reset kết nối.
-- Mật khẩu DB và JWT secret đang ghi thẳng trong file cấu hình (chấp nhận được cho môi trường đồ án, đừng đưa thêm secret thật vào repo).
+- Mật khẩu DB và JWT secret đọc từ biến môi trường (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, khai báo một lần ở `application.yml`); giá trị mặc định trong file chỉ dùng cho local, đừng đưa secret thật vào repo.
+- File người dùng tải lên/sinh ra (`backend-core/api/uploads/`) bị gitignore vì có thông tin cá nhân; đừng commit lại.
 - Comment và message trong code chủ yếu viết bằng tiếng Việt; giữ nguyên phong cách đó.
