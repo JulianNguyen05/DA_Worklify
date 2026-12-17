@@ -3,7 +3,7 @@
 // - Đầu trang (ảnh, thông tin cá nhân, giới thiệu, liên kết) và thẻ hoàn thiện hồ sơ cố định.
 // - Các mục trong cột chính / cột phụ kéo thả để đổi thứ tự trong cột đó, có nút ẩn/hiện.
 // Thứ tự lưu qua API reorder (position tuyến tính: đầu trang → cột chính → cột phụ).
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
 } from '@dnd-kit/core';
@@ -11,7 +11,9 @@ import {
   SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Eye, EyeOff } from 'lucide-react';
+import {
+  GripVertical, Eye, EyeOff, ChevronDown, ChevronsDownUp, ChevronsUpDown,
+} from 'lucide-react';
 import { BLOCK_META, BLOCK_ICON } from '../shared/blockConfig';
 import InlineEntryList from '../shared/InlineEntryList';
 import InlineReferenceEntryList from '../shared/InlineReferenceEntryList';
@@ -38,7 +40,9 @@ function VisibilityToggle({ blockType, visible, onToggle }) {
   );
 }
 
-function SortableSection({ blockType, visible, count, onToggleVisibility, children }) {
+function SortableSection({
+  blockType, visible, count, collapsed, onToggleCollapse, onToggleVisibility, children,
+}) {
   const {
     attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging,
   } = useSortable({ id: blockType });
@@ -47,7 +51,7 @@ function SortableSection({ blockType, visible, count, onToggleVisibility, childr
     <section
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`card p-5 sm:p-6 ${isDragging ? 'relative z-10 shadow-lg ring-2 ring-brand-400' : ''}`}
+      className={`card ${collapsed ? 'px-4 py-3 sm:px-5' : 'p-5 sm:p-6'} ${isDragging ? 'relative z-10 shadow-lg ring-2 ring-brand-400' : ''}`}
     >
       <div className="flex items-center gap-2">
         <button
@@ -61,18 +65,37 @@ function SortableSection({ blockType, visible, count, onToggleVisibility, childr
         >
           <GripVertical className="h-4 w-4" />
         </button>
-        <h2 className={`flex flex-1 items-center gap-2.5 text-base font-semibold ${visible ? 'text-slate-900' : 'text-slate-400'}`}>
-          {Icon && (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-              <Icon className="h-4 w-4" />
+        <h2 className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-expanded={!collapsed}
+            className={`flex w-full min-w-0 items-center gap-2.5 text-left text-base font-semibold ${visible ? 'text-slate-900' : 'text-slate-400'}`}
+          >
+            {Icon && (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Icon className="h-4 w-4" />
+              </span>
+            )}
+            <span className="truncate">{BLOCK_META[blockType]?.label}</span>
+            <span className="shrink-0 text-sm font-normal text-slate-400">
+              · {count > 0 ? count : tx('Trống')}
             </span>
-          )}
-          {BLOCK_META[blockType]?.label}
-          {count > 0 && <span className="text-sm font-normal text-slate-400">· {count}</span>}
+          </button>
         </h2>
         <VisibilityToggle blockType={blockType} visible={visible} onToggle={onToggleVisibility} />
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          title={collapsed ? tx('Mở rộng') : tx('Thu gọn')}
+          aria-label={collapsed ? tx('Mở rộng') : tx('Thu gọn')}
+        >
+          <ChevronDown className={`h-4 w-4 transition-transform ${collapsed ? '-rotate-90' : ''}`} />
+        </button>
       </div>
-      <div className={`mt-4 ${visible ? '' : 'opacity-60'}`}>{children}</div>
+      {/* Thu gọn chỉ ẩn (không gỡ khỏi cây) để giữ nguyên dòng đang nhập dở */}
+      <div className={`mt-4 ${visible ? '' : 'opacity-60'} ${collapsed ? 'hidden' : ''}`}>{children}</div>
     </section>
   );
 }
@@ -115,6 +138,30 @@ export default function ProfileEditor({
   const isVisible = (type) => byType[type]?.visible !== false;
   const itemsOf = (type) => profileData?.[BLOCK_META[type]?.dataKey] || [];
 
+  // Mục đang thu gọn — nhớ theo người dùng trên trình duyệt này
+  const storageKey = `worklify.profileEditor.collapsed.${userId}`;
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return new Set(JSON.parse(window.localStorage.getItem(storageKey) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify([...collapsed]));
+    } catch {
+      // localStorage bị chặn: chỉ không nhớ được trạng thái thu gọn
+    }
+  }, [collapsed, storageKey]);
+  const toggleCollapse = (type) => setCollapsed((prev) => {
+    const next = new Set(prev);
+    if (next.has(type)) next.delete(type); else next.add(type);
+    return next;
+  });
+  const movable = [...MAIN_BLOCKS, ...SIDE_BLOCKS];
+  const allCollapsed = movable.every((t) => collapsed.has(t));
+
   const saveOrder = (nextMain, nextSide) => {
     const sequence = [...sortByPosition(HEADER_BLOCKS), ...nextMain, ...nextSide];
     const next = sequence.filter((t) => byType[t]).map((t, i) => ({ ...byType[t], position: i }));
@@ -139,6 +186,8 @@ export default function ProfileEditor({
       blockType={type}
       visible={isVisible(type)}
       count={itemsOf(type).length}
+      collapsed={collapsed.has(type)}
+      onToggleCollapse={() => toggleCollapse(type)}
       onToggleVisibility={onToggleVisibility}
     >
       {REFERENCE_BLOCKS.includes(type) ? (
@@ -153,9 +202,20 @@ export default function ProfileEditor({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
-      <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm text-brand-800">
-        {tx('Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột.')}
-      </p>
+      <div className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-brand-800">
+          {tx('Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột; thu gọn các mục để kéo dễ hơn.')}
+        </p>
+        <button
+          type="button"
+          onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(movable))}
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-surface px-3 py-1.5 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400"
+        >
+          {allCollapsed
+            ? <><ChevronsUpDown className="h-4 w-4" /> {tx('Mở rộng tất cả')}</>
+            : <><ChevronsDownUp className="h-4 w-4" /> {tx('Thu gọn tất cả')}</>}
+        </button>
+      </div>
 
       {/* ── Đầu trang: cố định, không kéo thả ───────────────── */}
       <section className="card overflow-hidden">

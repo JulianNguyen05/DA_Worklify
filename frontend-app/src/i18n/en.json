@@ -1210,7 +1210,6 @@
   "Đang hiện": "Visible",
   "Đang ẩn": "Hidden",
   "Kéo để đổi vị trí": "Drag to reorder",
-  "Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột.": "Edit each field in place; changes save when you leave the field. Drag the ⋮⋮ handle to reorder sections within a column.",
   "Thông tin cá nhân và giới thiệu": "Personal details and about",
   "PNG, JPG, GIF hoặc WebP": "PNG, JPG, GIF or WebP",
   "Chưa có mục nào.": "No entries yet.",
@@ -1218,5 +1217,11 @@
   "Chưa lưu": "Not saved",
   "Mỗi ý một dòng, bắt đầu bằng dấu \"-\" để hiện thành gạch đầu dòng.": "One point per line; start a line with \"-\" to show it as a bullet.",
   "Quận/huyện, tỉnh/thành phố": "District, city/province",
-  "2–4 câu về kinh nghiệm, thế mạnh và mục tiêu nghề nghiệp.": "2–4 sentences about your experience, strengths and career goals."
+  "2–4 câu về kinh nghiệm, thế mạnh và mục tiêu nghề nghiệp.": "2–4 sentences about your experience, strengths and career goals.",
+  "Trống": "Empty",
+  "Mở rộng": "Expand",
+  "Thu gọn": "Collapse",
+  "Mở rộng tất cả": "Expand all",
+  "Thu gọn tất cả": "Collapse all",
+  "Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột; thu gọn các mục để kéo dễ hơn.": "Edit each field in place; changes save when you leave the field. Drag the ⋮⋮ handle to reorder sections within a column; collapse sections to make dragging easier."
 }
