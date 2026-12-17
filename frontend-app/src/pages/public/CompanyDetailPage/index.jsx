@@ -2,15 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   MapPin, Globe, Briefcase, ExternalLink, Building2, Heart, BadgeCheck,
-  ArrowLeft, Share2, Check, Clock3, Search,
+  ArrowLeft, Share2, Check, Clock3, Search, Users, Calendar,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { getFileUrl } from "@/utils/fileUrl";
 import { isLoggedIn } from "@/features/auth/session";
 import jobService from "../../../features/job/jobService";
 import employerService from "../../../features/employer/employerService";
 import JobCard from "../../../components/shared/JobCard";
 import { tx } from "@/i18n";
+import { CompanyLogo, companySizeLabel, hostOf, withProtocol } from "@/components/company/companyMeta";
 
 const PAGE_SIZE = 10;
 const WORK_TYPE_LABEL = {
@@ -19,28 +19,6 @@ const WORK_TYPE_LABEL = {
   INTERNSHIP: tx("Thực tập"),
   REMOTE: tx("Từ xa"),
 };
-
-const withProtocol = (url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
-const hostOf = (url) => url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
-
-function CompanyLogo({ company, className = "" }) {
-  const [broken, setBroken] = useState(false);
-  const initial = company.companyName?.trim().charAt(0).toUpperCase() || "?";
-  return (
-    <div className={`relative z-10 flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-surface shadow-raised ring-1 ring-slate-200 ${className}`}>
-      {company.logoUrl && !broken ? (
-        <img
-          src={getFileUrl(company.logoUrl)}
-          alt={company.companyName}
-          className="h-full w-full object-cover"
-          onError={() => setBroken(true)}
-        />
-      ) : (
-        <span className="flex h-full w-full items-center justify-center bg-brand-50 text-4xl font-bold text-brand-600">{initial}</span>
-      )}
-    </div>
-  );
-}
 
 function Skeleton() {
   return (
@@ -183,6 +161,11 @@ export default function CompanyDetailPage() {
 
   const verified = company.verificationStatus === "APPROVED";
   const jobCount = totalJobs || company.activeJobsCount || 0;
+  const facts = [
+    company.industry,
+    company.companySize && companySizeLabel(company.companySize),
+    company.foundedYear && tx("Thành lập {{year}}", { year: company.foundedYear }),
+  ].filter(Boolean);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6">
@@ -207,6 +190,7 @@ export default function CompanyDetailPage() {
                 </span>
               )}
             </h1>
+            {facts.length > 0 && <p className="mt-1 text-sm text-slate-500">{facts.join(" · ")}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
               <span className="inline-flex items-center gap-1.5">
                 <Briefcase className="h-4 w-4 text-slate-400" />
@@ -342,6 +326,42 @@ export default function CompanyDetailPage() {
                         {hostOf(company.website)} <ExternalLink className="h-3 w-3 shrink-0" />
                       </a>
                     </dd>
+                  </div>
+                </div>
+              )}
+              {company.industry && (
+                <div className="flex items-start gap-3">
+                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div>
+                    <dt className="text-xs text-slate-400">{tx("Lĩnh vực")}</dt>
+                    <dd className="font-medium text-slate-800">{company.industry}</dd>
+                  </div>
+                </div>
+              )}
+              {company.companySize && (
+                <div className="flex items-start gap-3">
+                  <Users className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div>
+                    <dt className="text-xs text-slate-400">{tx("Quy mô")}</dt>
+                    <dd className="font-medium text-slate-800">{companySizeLabel(company.companySize)}</dd>
+                  </div>
+                </div>
+              )}
+              {company.foundedYear && (
+                <div className="flex items-start gap-3">
+                  <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div>
+                    <dt className="text-xs text-slate-400">{tx("Năm thành lập")}</dt>
+                    <dd className="font-medium text-slate-800">{company.foundedYear}</dd>
+                  </div>
+                </div>
+              )}
+              {company.address && (
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <dt className="text-xs text-slate-400">{tx("Trụ sở")}</dt>
+                    <dd className="font-medium text-slate-800">{company.address}</dd>
                   </div>
                 </div>
               )}
