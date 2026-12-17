@@ -1223,5 +1223,14 @@
   "Thu gọn": "Collapse",
   "Mở rộng tất cả": "Expand all",
   "Thu gọn tất cả": "Collapse all",
-  "Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột; thu gọn các mục để kéo dễ hơn.": "Edit each field in place; changes save when you leave the field. Drag the ⋮⋮ handle to reorder sections within a column; collapse sections to make dragging easier."
+  "Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột; thu gọn các mục để kéo dễ hơn.": "Edit each field in place; changes save when you leave the field. Drag the ⋮⋮ handle to reorder sections within a column; collapse sections to make dragging easier.",
+  "Bạn dùng được ngay, admin sẽ kiểm tra lại tên.": "You can use it right away; an admin will review the name.",
+  "Admin đã giữ kỹ năng này trong danh mục.": "An admin kept this skill in the catalog.",
+  "Đã gộp/gỡ": "Merged/removed",
+  "Admin đã gộp vào kỹ năng có sẵn hoặc gỡ khỏi danh mục.": "An admin merged it into an existing skill or removed it from the catalog.",
+  "Chọn được trong hồ sơ sau khi admin duyệt.": "You can pick it in your profile once an admin approves it.",
+  "Đã có trong danh mục, bạn có thể chọn trong hồ sơ.": "Now in the catalog; you can pick it in your profile.",
+  "Kỹ năng bạn tự thêm vào danh mục và ngôn ngữ bạn đề xuất, cùng kết quả admin kiểm tra.": "Skills you added to the catalog and languages you suggested, with the admin review result.",
+  "Chưa có đề xuất nào": "No suggestions yet",
+  "Khi bạn gõ một kỹ năng chưa có trong danh mục hoặc đề xuất ngôn ngữ mới, nó sẽ hiện ở đây.": "When you type a skill that is not in the catalog or suggest a new language, it shows up here."
 }
