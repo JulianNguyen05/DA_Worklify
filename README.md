@@ -431,7 +431,7 @@ npm run dev
 
 `frontend-app/.env.development` đã đặt sẵn `VITE_API_BASE_URL=http://localhost:8080/api/v1`.
 
-**Bước 4 (tuỳ chọn) — Tạo dữ liệu demo** (3 công ty, 6 tin, 8 ứng viên, 17 đơn; tài khoản `@demo.worklify.test`, xem `backend-core/scripts/README.md`):
+**Bước 4 (tuỳ chọn) — Tạo dữ liệu demo** (3 công ty, 7 tin, 8 ứng viên, 17 đơn, gói dịch vụ; kịch bản demo ở `DEMO.md`; tài khoản `@demo.worklify.test`, xem `backend-core/scripts/README.md`):
 
 ```bash
 cd backend-core

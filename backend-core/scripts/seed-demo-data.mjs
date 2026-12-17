@@ -3,22 +3,30 @@
  * Tạo dữ liệu demo cho Worklify qua API của backend-core (mật khẩu được mã hoá, dữ liệu đi qua
  * đúng logic nghiệp vụ như khi người dùng tự nhập).
  *
- * Tạo: danh mục kỹ năng, 3 công ty + 6 tin tuyển dụng đang mở, 8 ứng viên có hồ sơ đầy đủ + CV,
- * và các đơn ứng tuyển (cố ý có ứng viên hợp và không hợp để thử xếp hạng AI).
+ * Tạo: danh mục kỹ năng, 3 công ty + 7 tin tuyển dụng đang mở, 8 ứng viên có hồ sơ đầy đủ + CV,
+ * các đơn ứng tuyển (cố ý có ứng viên hợp và không hợp để thử xếp hạng AI) ở nhiều trạng thái, gói dịch vụ,
+ * tin đã lưu, lượt thích công ty, tình huống kiểm duyệt cho admin và ngày tạo rải trong 30 ngày gần đây.
+ * Kịch bản demo dùng dữ liệu này: DEMO.md ở gốc repo.
  * Mọi tài khoản demo có email đuôi @demo.worklify.test.
  *
  * Yêu cầu: backend-core đang chạy, MySQL chạy trong container `worklify-mysql`, Node 18+.
  * Chạy (trong thư mục backend-core):
  *   node scripts/seed-demo-data.mjs                     # backend ở http://localhost:8080
  *   node scripts/seed-demo-data.mjs http://localhost:8082
+ *   node scripts/seed-demo-data.mjs --reset             # xoá dữ liệu demo cũ (clean-demo-data.sql) rồi tạo lại
  * Biến môi trường tuỳ chọn: MYSQL_CONTAINER (mặc định worklify-mysql), MYSQL_DB (worklify_db),
  * MYSQL_ROOT_PASSWORD (root123).
  *
  * Xem scripts/README.md để biết mật khẩu chung và cách xoá dữ liệu demo.
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
-const API = `${(process.argv[2] || 'http://localhost:8080').replace(/\/$/, '')}/api/v1`;
+const ARGS = process.argv.slice(2);
+const RESET = ARGS.includes('--reset');
+const API = `${(ARGS.find((a) => !a.startsWith('--')) || 'http://localhost:8080').replace(/\/$/, '')}/api/v1`;
+const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:3b';
 const DEMO_PASSWORD = 'Demo@123456';
 const DOMAIN = 'demo.worklify.test';
 const MYSQL = {
@@ -53,6 +61,13 @@ const COMPANIES = [
         key: 'frontend', title: 'Frontend Developer (ReactJS)', salaryRange: '15 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
         description: '<p>Xây dựng giao diện ví điện tử và trang quản trị cho doanh nghiệp, phối hợp với backend để tích hợp API.</p>',
         requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm ReactJS, JavaScript/TypeScript</li><li>Thành thạo HTML/CSS, TailwindCSS</li><li>Biết Redux, làm việc với RESTful API</li></ul>',
+      },
+      {
+        // Tin dành cho phần demo trực tiếp: chưa ai ứng tuyển, Minh hợp một phần (thiếu Microservices, Kubernetes, PostgreSQL)
+        key: 'senior', title: 'Senior Java Developer (Microservices)', salaryRange: '30 - 45 triệu', salaryMin: 30, salaryMax: 45,
+        location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        description: '<p>Thiết kế và phát triển hệ thống thanh toán theo kiến trúc Microservices, xử lý hàng triệu giao dịch mỗi ngày.</p><p>Hướng dẫn kỹ thuật cho các bạn junior, review code và tham gia thiết kế hệ thống.</p>',
+        requirements: '<ul><li>Tối thiểu 3 năm kinh nghiệm Java, Spring Boot</li><li>Kinh nghiệm thiết kế Microservices, RESTful API</li><li>Thành thạo PostgreSQL, Redis; hiểu về transaction và khoá</li><li>Đã triển khai ứng dụng trên Docker, Kubernetes</li><li>Biết CI/CD, AWS là lợi thế</li></ul>',
       },
     ],
   },
@@ -272,6 +287,44 @@ const SUGGESTIONS = [
 
 const BANNED = { email: `spam.account@${DOMAIN}`, fullName: 'Tài khoản Spam' };
 
+/** Admin của bộ demo (API không cho đăng ký ADMIN: đăng ký ứng viên rồi đổi vai trò trong DB). */
+const DEMO_ADMIN = { email: `admin@${DOMAIN}`, fullName: 'Quản trị viên Demo' };
+
+// --- Dữ liệu cho kịch bản demo (xem DEMO.md ở gốc repo) ---------------------
+
+/**
+ * Trạng thái đơn đi qua đúng quy trình bằng API (kèm lời nhắn, ứng viên thấy ở trang Việc đã ứng tuyển).
+ * Đơn minh → backend cố ý để PENDING để nhà tuyển dụng xử lý trực tiếp khi demo.
+ */
+const STATUS_FLOWS = [
+  { app: 'thao:backend', steps: [['REVIEWED', 'Hồ sơ của bạn đã được bộ phận kỹ thuật xem, chúng tôi sẽ liên hệ trong tuần này.']] },
+  { app: 'lan:backend', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Mời bạn phỏng vấn kỹ thuật lúc 9h00 thứ Ba tuần sau tại văn phòng FinNova (12 Nguyễn Huệ, Quận 1). Vui lòng mang theo laptop.']] },
+  { app: 'huy:backend', steps: [['REJECTED', 'Cảm ơn bạn đã quan tâm. Vị trí này cần kinh nghiệm Java backend, chúng tôi sẽ lưu hồ sơ cho vị trí Frontend phù hợp hơn.']] },
+  { app: 'minh:devops', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Phỏng vấn online qua Google Meet lúc 14h00 thứ Năm, link sẽ gửi qua email trước 1 ngày.']] },
+  { app: 'minh:data', steps: [['REJECTED', 'Rất tiếc, vị trí cần kinh nghiệm Power BI và phân tích dữ liệu bán lẻ.']] },
+  { app: 'nam:data', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', ''], ['ACCEPTED', 'Chúc mừng bạn đã trúng tuyển! Phòng nhân sự sẽ gửi thư mời nhận việc, dự kiến bắt đầu từ ngày 05/01.']] },
+  { app: 'tuan:devops', steps: [['REVIEWED', 'Hồ sơ rất phù hợp, đang chờ trưởng nhóm hạ tầng xem.']] },
+  { app: 'mai:accountant', steps: [['REVIEWED', ''], ['ACCEPTED', 'Chúc mừng bạn! Vui lòng mang hồ sơ gốc tới văn phòng vào sáng thứ Hai.']] },
+  { app: 'khoa:sales', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Mời bạn phỏng vấn với trưởng phòng kinh doanh lúc 10h00 thứ Sáu.']] },
+];
+
+/** Tin đã lưu và công ty đã thích (số lượt thích hiện ở trang công ty). */
+const SAVED_JOBS = { minh: ['senior', 'frontend'], lan: ['senior'], huy: ['frontend'] };
+const COMPANY_LIKES = { minh: ['finnova'], lan: ['finnova'], huy: ['finnova'], thao: ['finnova', 'dataviet'], nam: ['dataviet'], tuan: ['dataviet'], mai: ['saomai'] };
+
+/**
+ * Gói dịch vụ mua qua đúng luồng checkout (cổng thanh toán giả lập) để có lịch sử giao dịch.
+ * DataViet để FREE: đang có 3 tin mở (vượt hạn mức 2) và chưa có AI xếp hạng → demo màn hình nâng cấp.
+ * Lan để FREE và đã dùng hết 3 lượt AI gợi ý tháng này → demo thông báo hết lượt.
+ */
+const PURCHASES = [
+  { who: 'finnova', tier: 'PRO', months: 3 },
+  { who: 'saomai', tier: 'PREMIUM', months: 12 },
+  { who: 'minh', tier: 'PRO', months: 1 },
+  { who: 'thao', tier: 'PREMIUM', months: 3 },
+];
+const EXHAUSTED_AI_ADVICE = 'lan';
+
 // ---------------------------------------------------------------------------
 // Tiện ích
 // ---------------------------------------------------------------------------
@@ -347,10 +400,15 @@ function buildCvJson(c) {
 async function main() {
   console.log(`API: ${API} | DB: ${MYSQL.container}/${MYSQL.db}`);
 
+  if (RESET) {
+    sql(readFileSync(new URL('./clean-demo-data.sql', import.meta.url), 'utf8'));
+    console.log('✓ Đã xoá dữ liệu demo cũ');
+  }
+
   // Đã có dữ liệu demo thì dừng, tránh tạo trùng
   const existing = sql(`SELECT COUNT(*) FROM users WHERE email LIKE '%@${DOMAIN}';`).trim();
   if (existing !== '0') {
-    console.log(`Đã có ${existing} tài khoản @${DOMAIN} — bỏ qua. Xoá dữ liệu demo cũ trước nếu muốn tạo lại (xem scripts/README.md).`);
+    console.log(`Đã có ${existing} tài khoản @${DOMAIN} — bỏ qua. Chạy lại với --reset để xoá và tạo lại (xem scripts/README.md).`);
     return;
   }
 
@@ -363,6 +421,7 @@ async function main() {
 
   // 2. Công ty + tin tuyển dụng
   const jobIds = {};
+  const jobOwner = {};
   const companyIds = [];
   const companyAuth = {};
   const candidateAuth = {};
@@ -371,15 +430,20 @@ async function main() {
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
     await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
     companyIds.push(profile.id);
-    companyAuth[co.key] = { token, companyId: profile.id };
+    companyAuth[co.key] = { token, userId, companyId: profile.id };
     // Chỉ công ty đã duyệt mới đăng tin được: duyệt thẳng trong DB (thay cho bước admin duyệt trên giao diện)
     sql(`UPDATE company_profiles SET verification_status='APPROVED', rejection_reason=NULL WHERE id = ${profile.id};`);
+    // Gói tạm để đăng đủ tin khi nạp (FREE chỉ mở được 2 tin); gói thật được mua ở bước 5
+    sql(`INSERT INTO subscriptions (user_id, tier, started_at, expires_at, updated_at) `
+      + `VALUES (${userId}, 'PREMIUM', UTC_TIMESTAMP(6), DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 1 DAY), UTC_TIMESTAMP(6));`);
     for (const job of co.jobs) {
       const created = await call('POST', `/jobs/employers/${profile.id}`, {
         title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
+        salaryMin: job.salaryMin, salaryMax: job.salaryMax,
         location: job.location, workType: job.workType, expiresAt: '2027-06-30T23:59:00',
       }, token);
       jobIds[job.key] = created.id;
+      jobOwner[job.key] = co.key;
     }
     console.log(`✓ ${co.name}: ${co.jobs.length} tin`);
   }
@@ -390,6 +454,7 @@ async function main() {
 
   // 3. Ứng viên + hồ sơ + CV + đơn ứng tuyển
   let applications = 0;
+  const applicationIds = {};
   for (const c of CANDIDATES) {
     const { token, userId } = await registerAndLogin(c.email, 'CANDIDATE', c.fullName);
     await call('POST', `/candidates/${userId}/profile`, {
@@ -408,9 +473,10 @@ async function main() {
     }
     const cv = await call('POST', `/candidates/${userId}/cvs/generated`, { rawText: buildCvJson(c) }, token);
     for (const jobKey of c.applyTo) {
-      await call('POST', `/applications/candidates/${userId}`, {
+      const application = await call('POST', `/applications/candidates/${userId}`, {
         jobId: jobIds[jobKey], cvId: cv.id, coverLetter: `Kính gửi nhà tuyển dụng, tôi là ${c.fullName}, mong muốn ứng tuyển vị trí này.`,
       }, token);
+      applicationIds[`${c.key}:${jobKey}`] = application.id;
       applications++;
     }
     for (const [i, lang] of (c.languages || [['Tiếng Anh', 'Trung cấp']]).entries()) {
@@ -421,7 +487,10 @@ async function main() {
   }
 
   // 4. Tình huống cho trang quản trị (kiểm duyệt công ty, tin, đề xuất danh mục, khoá tài khoản)
-  const adminId = sql(`SELECT COALESCE(MIN(id), 'NULL') FROM users WHERE role = 'ADMIN';`).trim();
+  const admin = await registerAndLogin(DEMO_ADMIN.email, 'CANDIDATE', DEMO_ADMIN.fullName);
+  sql(`DELETE FROM candidate_profiles WHERE user_id = ${admin.userId}; UPDATE users SET role='ADMIN' WHERE id = ${admin.userId};`);
+  const adminId = admin.userId;
+  console.log(`✓ Tài khoản admin demo: ${DEMO_ADMIN.email}`);
 
   for (const co of MODERATION_COMPANIES) {
     const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
@@ -475,8 +544,72 @@ async function main() {
   sql(`UPDATE users SET status='BANNED' WHERE email = '${BANNED.email}';`);
   console.log(`✓ Tài khoản bị khoá: ${BANNED.email}`);
 
+  // 5. Dữ liệu cho kịch bản demo
+  // 5a. Trạng thái đơn (qua API: đúng quy trình, có lời nhắn; email báo ứng viên rơi vào Mailpit)
+  for (const flow of STATUS_FLOWS) {
+    const jobKey = flow.app.split(':')[1];
+    const owner = companyAuth[jobOwner[jobKey]];
+    for (const [status, note] of flow.steps) {
+      await call('PATCH', `/applications/employers/${owner.companyId}/${applicationIds[flow.app]}/status`, { status, note }, owner.token);
+    }
+  }
+  console.log(`✓ Trạng thái đơn: ${STATUS_FLOWS.length} đơn đã xử lý, đơn Minh → Backend để chờ xử lý trực tiếp`);
+
+  // 5b. Tin đã lưu, thích công ty
+  for (const [who, jobs] of Object.entries(SAVED_JOBS)) {
+    for (const jobKey of jobs) await call('POST', `/saved-jobs/${jobIds[jobKey]}`, undefined, candidateAuth[who].token);
+  }
+  for (const [who, companies] of Object.entries(COMPANY_LIKES)) {
+    for (const co of companies) await call('POST', `/employers/${companyAuth[co].companyId}/like`, undefined, candidateAuth[who].token);
+  }
+  console.log('✓ Tin đã lưu và lượt thích công ty');
+
+  // 5c. Gói dịch vụ: bỏ gói tạm rồi mua gói thật qua checkout (cổng giả lập)
+  sql(`DELETE FROM subscriptions WHERE user_id IN (${Object.values(companyAuth).map((a) => a.userId).join(',')});`);
+  for (const p of PURCHASES) {
+    const auth = companyAuth[p.who] || candidateAuth[p.who];
+    const checkout = await call('POST', '/subscriptions/checkout', { tier: p.tier, months: p.months }, auth.token);
+    await call('POST', `/subscriptions/checkout/${checkout.id}/pay`, undefined, auth.token);
+  }
+  const period = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 7);
+  sql(`INSERT INTO feature_usages (user_id, feature, period, used_count) `
+    + `VALUES (${candidateAuth[EXHAUSTED_AI_ADVICE].userId}, 'AI_ADVICE_PER_MONTH', '${period}', 3);`);
+  console.log(`✓ Gói: ${PURCHASES.map((p) => `${p.who} ${p.tier}`).join(', ')}; DataViet FREE; ${EXHAUSTED_AI_ADVICE} hết lượt AI tháng ${period}`);
+
+  // 5d. Rải ngày tạo trong 30 ngày gần đây để biểu đồ 7 ngày và báo cáo của admin có số liệu
+  // n ngày trước, lùi thêm h giờ (luôn ở quá khứ)
+  const daysAgo = (n, h = 0) => `DATE_SUB(UTC_TIMESTAMP(6), INTERVAL ${n * 24 + h} HOUR)`;
+  const ids = (rows) => rows.trim().split('\n').filter(Boolean).map(Number);
+  const demoUserIds = ids(sql(`SELECT id FROM users WHERE email LIKE '%@${DOMAIN}' ORDER BY id;`));
+  demoUserIds.forEach((id, i) => sql(`UPDATE users SET created_at = ${daysAgo(30 - Math.min(i * 2, 28), i % 9)} WHERE id = ${id};`));
+  const demoJobIds = ids(sql(`SELECT id FROM job_postings WHERE company_id IN (${companyIds.join(',')}) ORDER BY id;`));
+  demoJobIds.forEach((id, i) => {
+    const pending = Object.values(jobIds).includes(id) ? 0 : 1; // tin kiểm duyệt (tạo sau) đăng gần đây
+    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(20 - i * 2, i)} WHERE id = ${id};`);
+  });
+  const demoAppIds = Object.values(applicationIds).sort((a, b) => a - b);
+  demoAppIds.forEach((id, i) => sql(`UPDATE applications SET applied_at = ${daysAgo(6 - (i % 7), 1 + (i % 10))} WHERE id = ${id};`));
+  // Đơn chờ xử lý trực tiếp là đơn mới nhất của tin Backend
+  sql(`UPDATE applications SET applied_at = ${daysAgo(0)} WHERE id = ${applicationIds['minh:backend']};`);
+  console.log('✓ Ngày tạo tài khoản, tin, đơn rải trong 30 ngày gần đây');
+
+  // 5e. Làm nóng AI: tải mô hình chấm điểm và LLM vào bộ nhớ để lần bấm đầu khi demo không phải chờ lâu
+  try {
+    await call('GET', `/matching/jobs/${jobIds.senior}/me`, undefined, candidateAuth.minh.token);
+    console.log('✓ Đã làm nóng mô hình chấm điểm');
+  } catch (err) {
+    console.log(`! Chưa gọi được chấm điểm AI (backend-ml đang tắt?): ${err.message}`);
+  }
+  try {
+    await fetch(`${OLLAMA_URL}/api/generate`, { method: 'POST', body: JSON.stringify({ model: OLLAMA_MODEL, keep_alive: '60m' }) });
+    console.log(`✓ Đã nạp ${OLLAMA_MODEL} vào Ollama (giữ 60 phút)`);
+  } catch {
+    console.log(`! Không gọi được Ollama ở ${OLLAMA_URL}, lần gợi ý AI đầu tiên sẽ chậm hơn`);
+  }
+
   console.log(`\nXong: ${COMPANIES.length + MODERATION_COMPANIES.length} công ty, ${Object.keys(jobIds).length + MODERATION_JOBS.length} tin, `
     + `${CANDIDATES.length + 1} ứng viên, ${applications} đơn ứng tuyển, ${SUGGESTIONS.length} đề xuất danh mục.`);
+  console.log(`Demo trực tiếp: tin "Senior Java Developer" = /jobs/${jobIds.senior}; đơn chờ xử lý Minh → Backend (tin ${jobIds.backend}).`);
 }
 
 main().catch((err) => {

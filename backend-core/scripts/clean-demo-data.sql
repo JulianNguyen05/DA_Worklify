@@ -13,7 +13,7 @@ CREATE TEMPORARY TABLE demo_jobs AS SELECT id FROM job_postings WHERE company_id
 
 -- applications.candidate_id là ID người dùng; các bảng candidate_* và cv_documents dùng ID hồ sơ ứng viên
 DELETE FROM applications WHERE candidate_id IN (SELECT id FROM demo_users) OR job_id IN (SELECT id FROM demo_jobs);
-DELETE FROM saved_jobs WHERE job_id IN (SELECT id FROM demo_jobs);
+DELETE FROM saved_jobs WHERE job_id IN (SELECT id FROM demo_jobs) OR candidate_id IN (SELECT id FROM demo_users);
 DELETE FROM company_likes WHERE user_id IN (SELECT id FROM demo_users) OR company_id IN (SELECT id FROM demo_companies);
 
 DELETE FROM candidate_activities WHERE candidate_id IN (SELECT id FROM demo_profiles);
@@ -36,6 +36,9 @@ DELETE FROM reference_value_suggestion_requesters WHERE user_id IN (SELECT id FR
 DELETE FROM reference_value_suggestion_requesters WHERE suggestion_id IN (SELECT id FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users));
 DELETE FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users);
 DELETE FROM one_time_codes WHERE user_id IN (SELECT id FROM demo_users);
+DELETE FROM subscriptions WHERE user_id IN (SELECT id FROM demo_users);
+DELETE FROM payment_transactions WHERE user_id IN (SELECT id FROM demo_users);
+DELETE FROM feature_usages WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM users WHERE id IN (SELECT id FROM demo_users);
 
 SELECT CONCAT('Đã xoá dữ liệu demo, còn lại ', COUNT(*), ' tài khoản @demo.worklify.test') AS ket_qua
