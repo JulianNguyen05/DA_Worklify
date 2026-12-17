@@ -4,8 +4,9 @@ import Toast from '../../../components/common/Toast';
 import candidateService from '../../../features/candidate/candidateService';
 import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
-import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
-import { LayoutGrid, Pencil, Check, Lightbulb } from 'lucide-react';
+import ProfileView from '../../../components/candidate-profile/view/ProfileView';
+import ProfileEditor from '../../../components/candidate-profile/view/ProfileEditor';
+import { UserRound, Pencil, Check, Lightbulb } from 'lucide-react';
 import MySuggestionsModal from '../../../components/candidate-profile/shared/MySuggestionsModal';
 import { tx } from "@/i18n";
 
@@ -17,7 +18,7 @@ const ProfilePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false); // false = chỉ xem portfolio, true = kéo-thả/resize + nhập trực tiếp
+  const [isEditMode, setIsEditMode] = useState(false); // false = xem (ProfileView), true = sửa trực tiếp + kéo thả mục trong cột (ProfileEditor)
 
   const showToast = useCallback(({ type, message }) => setToast({ show: true, type, message }), []);
 
@@ -72,11 +73,11 @@ const ProfilePage = () => {
       <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-graphite/10 bg-surface sticky top-0 z-40">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="shrink-0 p-2 bg-ink-light text-ink rounded-lg">
-            <LayoutGrid size={18} strokeWidth={2} />
+            <UserRound size={18} strokeWidth={2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-widest text-graphite/40 leading-none font-tag">
-              {tx("Portfolio ứng viên")}
+            <p className="text-xs font-medium text-graphite/50 leading-none font-body">
+              {isEditMode ? tx("Đang chỉnh sửa hồ sơ") : tx("Hồ sơ của tôi")}
             </p>
             <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-graphite truncate font-display">
               {profileData?.profile?.fullName || tx("Portfolio của bạn")}
@@ -119,21 +120,27 @@ const ProfilePage = () => {
         </div>
       )}
 
-      {layout.length > 0 ? (
-        <ProfileLayoutSandbox
-          layout={layout}
+      {!profileData ? (
+        <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
+          {tx("Không tải được dữ liệu hồ sơ, vui lòng thử lại.")}
+        </div>
+      ) : isEditMode ? (
+        <ProfileEditor
           profileData={profileData}
+          layout={layout}
+          userId={userId}
           onReorder={handleReorder}
           onToggleVisibility={handleToggleVisibility}
-          isEditMode={isEditMode}
-          userId={userId}
           onSaved={fetchFullProfile}
           onToast={showToast}
         />
       ) : (
-        <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
-          {tx("Chưa có dữ liệu bố cục.")}
-        </div>
+        <ProfileView
+          profileData={profileData}
+          layout={layout}
+          isOwner
+          onStartEdit={() => setIsEditMode(true)}
+        />
       )}
     </div>
   );

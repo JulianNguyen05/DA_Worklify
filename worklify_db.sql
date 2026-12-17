@@ -774,7 +774,11 @@ CREATE TABLE `company_profiles` (
   `website` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,
   `verification_status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'PENDING' COMMENT 'PENDING, APPROVED, REJECTED',
-  `rejection_reason` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Lý do admin từ chối lần gần nhất'
+  `rejection_reason` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Lý do admin từ chối lần gần nhất',
+  `industry` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Lĩnh vực hoạt động',
+  `company_size` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '1-9, 10-49, 50-99, 100-499, 500-999, 1000+',
+  `founded_year` int DEFAULT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Địa chỉ trụ sở'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
