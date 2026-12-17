@@ -27,7 +27,7 @@ function CompanyLogo({ company, className = "" }) {
   const [broken, setBroken] = useState(false);
   const initial = company.companyName?.trim().charAt(0).toUpperCase() || "?";
   return (
-    <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-surface shadow-raised ${className}`}>
+    <div className={`relative z-10 flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-surface shadow-raised ring-1 ring-slate-200 ${className}`}>
       {company.logoUrl && !broken ? (
         <img
           src={getFileUrl(company.logoUrl)}
@@ -196,9 +196,9 @@ export default function CompanyDetailPage() {
           <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
           <div className="absolute right-40 top-10 h-32 w-32 rounded-full bg-white/10" />
         </div>
-        <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:gap-6 sm:px-8">
+        <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-start sm:gap-6 sm:px-8">
           <CompanyLogo company={company} className="-mt-12 h-24 w-24 sm:-mt-14 sm:h-28 sm:w-28" />
-          <div className="min-w-0 flex-1 sm:pb-1">
+          <div className="min-w-0 flex-1 sm:pt-5">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-slate-900 sm:text-3xl">
               <span className="min-w-0 break-words">{company.companyName}</span>
               {verified && (
@@ -228,7 +228,7 @@ export default function CompanyDetailPage() {
               )}
             </div>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 gap-2 sm:pt-5">
             <button
               type="button"
               onClick={handleLike}
