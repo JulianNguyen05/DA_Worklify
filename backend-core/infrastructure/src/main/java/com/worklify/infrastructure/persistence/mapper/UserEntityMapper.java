@@ -14,11 +14,15 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserEntityMapper {
 
+    // Chiều ghi: getter Lombok của domain là isMfaEnabled() → property "mfaEnabled", khớp entity
     @Mapping(source = "passwordHash", target = "password")
-        // MapStruct tự hiểu boolean mfaEnabled (Domain) <-> boolean mfaEnabled (Entity)
     UserJpaEntity toEntity(User user);
 
+    // Chiều đọc: builder của domain tên là isMfaEnabled(...), không khớp "mfaEnabled" của entity.
+    // Thiếu dòng này cờ MFA luôn bị đọc thành false (bật xong đăng nhập vẫn không hỏi mã),
+    // và unmappedTargetPolicy = IGNORE nên MapStruct không báo lỗi lúc build.
     @Mapping(source = "password", target = "passwordHash")
+    @Mapping(source = "mfaEnabled", target = "isMfaEnabled")
     User toDomain(UserJpaEntity entity);
 
     default String mapEmail(EmailAddress emailAddress) {
