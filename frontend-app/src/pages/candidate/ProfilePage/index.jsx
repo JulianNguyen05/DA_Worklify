@@ -5,7 +5,8 @@ import candidateService from '../../../features/candidate/candidateService';
 import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
 import ProfileLayoutSandbox from '../../../components/candidate-profile/sandbox/ProfileLayoutSandbox';
-import { LayoutGrid, Pencil, Check, Lightbulb } from 'lucide-react';
+import ProfileView from '../../../components/candidate-profile/view/ProfileView';
+import { UserRound, Pencil, Check, Lightbulb } from 'lucide-react';
 import MySuggestionsModal from '../../../components/candidate-profile/shared/MySuggestionsModal';
 import { tx } from "@/i18n";
 
@@ -72,11 +73,11 @@ const ProfilePage = () => {
       <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-graphite/10 bg-surface sticky top-0 z-40">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="shrink-0 p-2 bg-ink-light text-ink rounded-lg">
-            <LayoutGrid size={18} strokeWidth={2} />
+            <UserRound size={18} strokeWidth={2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-widest text-graphite/40 leading-none font-tag">
-              {tx("Portfolio ứng viên")}
+            <p className="text-xs font-medium text-graphite/50 leading-none font-body">
+              {isEditMode ? tx("Đang chỉnh sửa hồ sơ") : tx("Hồ sơ của tôi")}
             </p>
             <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-graphite truncate font-display">
               {profileData?.profile?.fullName || tx("Portfolio của bạn")}
@@ -119,7 +120,14 @@ const ProfilePage = () => {
         </div>
       )}
 
-      {layout.length > 0 ? (
+      {!isEditMode && profileData ? (
+        <ProfileView
+          profileData={profileData}
+          layout={layout}
+          isOwner
+          onStartEdit={() => setIsEditMode(true)}
+        />
+      ) : layout.length > 0 ? (
         <ProfileLayoutSandbox
           layout={layout}
           profileData={profileData}

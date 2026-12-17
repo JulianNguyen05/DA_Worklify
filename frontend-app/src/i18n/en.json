@@ -1188,5 +1188,21 @@
   "Sáng": "Light",
   "Tối": "Dark",
   "Theo hệ thống": "System",
-  "Áp dụng cho trình duyệt này. CV và file PDF xuất ra luôn giữ nền trắng.": "Applies to this browser. Your CVs and exported PDFs always keep a white background."
+  "Áp dụng cho trình duyệt này. CV và file PDF xuất ra luôn giữ nền trắng.": "Applies to this browser. Your CVs and exported PDFs always keep a white background.",
+  "{{n}} năm": "{{n}} years",
+  "Giới thiệu": "About",
+  "hết hạn {{date}}": "expires {{date}}",
+  "Chức danh": "Headline",
+  "Phần giới thiệu bản thân": "About me section",
+  "Số điện thoại và địa chỉ": "Phone number and address",
+  "Ít nhất 3 kỹ năng": "At least 3 skills",
+  "Ngoại ngữ": "Foreign languages",
+  "LinkedIn, GitHub hoặc website": "LinkedIn, GitHub or website",
+  "Mức độ hoàn thiện hồ sơ": "Profile completeness",
+  "Hồ sơ đã đầy đủ. Nhà tuyển dụng sẽ thấy đủ thông tin về bạn.": "Your profile is complete. Employers will see everything about you.",
+  "Hồ sơ càng đầy đủ, AI chấm điểm phù hợp càng chính xác.": "The more complete your profile, the more accurate the AI match score.",
+  "Bổ sung hồ sơ": "Complete your profile",
+  "Đang làm tại {{company}}": "Currently at {{company}}",
+  "Hồ sơ của bạn chưa có nội dung. Bấm \"Bổ sung hồ sơ\" để bắt đầu.": "Your profile is empty. Click \"Complete your profile\" to get started.",
+  "Đang chỉnh sửa hồ sơ": "Editing profile"
 }
