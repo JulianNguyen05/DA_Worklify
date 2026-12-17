@@ -160,36 +160,26 @@ export default function ProfileEditor({
       {/* ── Đầu trang: cố định, không kéo thả ───────────────── */}
       <section className="card overflow-hidden">
         <div className="theme-light h-16 bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500" />
-        <div className="grid gap-6 px-5 pb-6 pt-5 sm:px-8 md:grid-cols-[140px_minmax(0,1fr)]">
-          <div>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">{tx('Ảnh đại diện')}</span>
-            </div>
-            <div className="h-[140px] w-[140px]">
-              <InlineAvatarCard userId={userId} avatarUrl={profile.avatarUrl} onSaved={onSaved} onToast={onToast} />
-            </div>
-            <div className="mt-1">
-              <VisibilityToggle blockType="AVATAR" visible={isVisible('AVATAR')} onToggle={onToggleVisibility} />
-            </div>
+        <div className="grid gap-6 px-5 pb-6 pt-5 sm:px-8 md:grid-cols-[150px_minmax(0,1fr)]">
+          <div className="flex flex-col items-center gap-1">
+            <span className="mb-1 text-sm font-semibold text-slate-800">{tx('Ảnh đại diện')}</span>
+            <InlineAvatarCard userId={userId} avatarUrl={profile.avatarUrl} onSaved={onSaved} onToast={onToast} />
+            <VisibilityToggle blockType="AVATAR" visible={isVisible('AVATAR')} onToggle={onToggleVisibility} />
           </div>
-          <div className="min-w-0 space-y-5">
+          <div className="min-w-0 space-y-6">
             <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">{tx('Thông tin cá nhân và giới thiệu')}</span>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-slate-800">{tx('Thông tin cá nhân và giới thiệu')}</span>
                 <VisibilityToggle blockType="PERSONAL_INFO" visible={isVisible('PERSONAL_INFO')} onToggle={onToggleVisibility} />
               </div>
-              <div className="rounded-xl border border-dashed border-slate-300 p-4">
-                <InlinePersonalInfoCard userId={userId} profile={profileData?.profile} onSaved={onSaved} onToast={onToast} />
-              </div>
+              <InlinePersonalInfoCard userId={userId} profile={profileData?.profile} onSaved={onSaved} onToast={onToast} />
             </div>
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">{tx('Liên kết mạng xã hội')}</span>
+            <div className="border-t border-slate-200 pt-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-slate-800">{tx('Liên kết mạng xã hội')}</span>
                 <VisibilityToggle blockType="SOCIAL_LINKS" visible={isVisible('SOCIAL_LINKS')} onToggle={onToggleVisibility} />
               </div>
-              <div className="rounded-xl border border-dashed border-slate-300 p-4">
-                <InlineSocialLinksCard userId={userId} profile={profileData?.profile} onSaved={onSaved} onToast={onToast} />
-              </div>
+              <InlineSocialLinksCard userId={userId} profile={profileData?.profile} onSaved={onSaved} onToast={onToast} />
             </div>
           </div>
         </div>
