@@ -308,7 +308,7 @@ const TabPanel = ({
                     <div className="font-bold mb-1 text-sm flex items-center gap-2">
                       {tpl.name}
                       {tpl.premium && (
-                        <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="theme-light rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
                           {locked ? "🔒 PRO" : "PRO"}
                         </span>
                       )}

@@ -168,7 +168,7 @@ const DroppableColumn = ({ rowId, column, items, primaryColor, label, width }) =
     <div
       ref={setNodeRef}
       className={`min-w-0 min-h-[120px] p-2 border-2 rounded-xl transition-all duration-300 ${isOver ? 'border-dashed' : 'border-slate-200'} bg-surface`}
-      style={{ width: width, borderColor: isOver ? primaryColor : '#e5e7eb', backgroundColor: isOver ? `${primaryColor}08` : '#ffffff' }}
+      style={{ width: width, borderColor: isOver ? primaryColor : 'var(--color-slate-200)', backgroundColor: isOver ? `${primaryColor}08` : 'var(--color-surface)' }}
     >
       <div className="text-[10px] font-semibold text-slate-400 mb-2 uppercase text-center truncate">{label}</div>
       <SortableContext items={sortableItems} strategy={verticalListSortingStrategy}>
@@ -194,7 +194,7 @@ const UnusedItemsPool = ({ items, primaryColor }) => {
       <div
         ref={setNodeRef}
         className={`p-3 min-h-[100px] border-2 rounded-xl transition-all ${isOver ? 'border-dashed' : 'border-slate-200'} bg-surface`}
-        style={{ borderColor: isOver ? primaryColor : '#e5e7eb', backgroundColor: isOver ? `${primaryColor}08` : '#ffffff' }}
+        style={{ borderColor: isOver ? primaryColor : 'var(--color-slate-200)', backgroundColor: isOver ? `${primaryColor}08` : 'var(--color-surface)' }}
       >
         <SortableContext items={sortableItems} strategy={rectSortingStrategy}>
           <div className="flex flex-wrap gap-2">

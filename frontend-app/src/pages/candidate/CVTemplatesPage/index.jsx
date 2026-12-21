@@ -243,7 +243,7 @@ const CVTemplatesPage = () => {
               <div className="relative w-full aspect-[21/29.7] bg-surface shadow-sm overflow-hidden border border-slate-200">
                 <TemplatePreview component={template.component} config={template.config} />
                 {template.premium && (
-                  <span className="absolute right-2 top-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white shadow">
+                  <span className="absolute right-2 top-2 z-10 theme-light rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow">
                     {canUsePremium ? "PRO" : "🔒 PRO"}
                   </span>
                 )}

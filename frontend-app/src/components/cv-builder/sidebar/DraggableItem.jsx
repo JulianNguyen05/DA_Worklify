@@ -92,7 +92,7 @@ const DraggableItem = ({
           ? primaryColor
           : variant === "unused"
             ? "var(--color-slate-50)"
-            : "#ffffff",
+            : "var(--color-surface)",
         borderColor: isOverlay ? primaryColor : "var(--color-slate-200)",
       }}
     >

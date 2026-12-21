@@ -58,6 +58,18 @@
      Thành phần mới nên dùng bg-surface thay cho bg-white. */
   --color-surface: #ffffff;
 
+  /* Giao diện sáng dịu mắt hơn bảng slate gốc của Tailwind:
+     - nền trang (slate-50) và nền phụ (100/200) đậm hơn một chút để thẻ trắng tách khỏi nền,
+       trang bớt một khối trắng chói;
+     - chữ phụ slate-400/500 đậm hơn để đạt WCAG AA (≥ 4.5:1 trên nền trắng).
+     Chỉ đổi slate (gray giữ nguyên vì template CV dùng gray). scripts/gen-dark-theme.mjs đọc lại
+     các giá trị này cho khối .theme-light. */
+  --color-slate-50: #f2f4f8;
+  --color-slate-100: #e9edf3;
+  --color-slate-200: #dfe5ee;
+  --color-slate-400: #67788f;
+  --color-slate-500: #56677f;
+
   /* Blueprint Dossier — dùng trong template CV, không đổi */
   --color-ink: #2563EB;
   --color-ink-dark: #1E40AF;
@@ -119,12 +131,12 @@
   html.dark {
     color-scheme: dark;
     background-color: var(--color-slate-50);
-    --color-surface: #121a2a;
+    --color-surface: #1b2537; /* khớp SURFACE trong scripts/gen-dark-theme.mjs */
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-raised: 0 6px 16px -4px rgb(0 0 0 / 0.5);
     --shadow-pop: 0 18px 44px -12px rgb(0 0 0 / 0.7);
-    --tw-ring-offset-color: #121a2a !important;
+    --tw-ring-offset-color: #1b2537 !important;
   }
 
   /* Vùng giữ nguyên bảng màu sáng (bảng màu gốc trả lại ở styles/theme-dark.css):
@@ -218,4 +230,23 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-brand-600);
+  /* Giao diện tối: brand-600 chỉ đạt ~3:1 trên nền tối, dùng tông 400 (trừ vùng .theme-light). */
+  &:where(.dark *):not(:where(.theme-light *)) {
+    color: var(--color-brand-400);
+  }
+}
+
+/* Giao diện sáng: chữ text-*-600 của các màu sáng (xanh lá, vàng, cam, ngọc...) chỉ đạt ~3.2–4:1
+   trên nền trắng. Đổi riêng màu CHỮ sang tông 700 (biến 600 giữ nguyên cho nút/nền). Độ ưu tiên bằng
+   lớp gốc nên hover:/dark: vẫn thắng; giấy CV và khối .theme-light không đổi. Chế độ tối do theme-dark.css lo. */
+@layer utilities {
+  :where(html:not(.dark)) .text-amber-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-amber-700); }
+  :where(html:not(.dark)) .text-orange-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-orange-700); }
+  :where(html:not(.dark)) .text-yellow-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-yellow-700); }
+  :where(html:not(.dark)) .text-lime-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-lime-700); }
+  :where(html:not(.dark)) .text-green-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-green-700); }
+  :where(html:not(.dark)) .text-emerald-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-emerald-700); }
+  :where(html:not(.dark)) .text-teal-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-teal-700); }
+  :where(html:not(.dark)) .text-cyan-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-cyan-700); }
+  :where(html:not(.dark)) .text-sky-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-sky-700); }
 }

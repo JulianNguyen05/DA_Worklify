@@ -181,7 +181,7 @@ export default function PricingPage() {
           })}
       </div>
 
-      <p className="mt-8 text-center text-xs text-slate-400">
+      <p className="mt-8 text-center text-xs text-slate-500">
         {tx('Đây là thanh toán giả lập cho mục đích demo: không thu tiền thật.')}
       </p>
     </div>
