@@ -69,6 +69,10 @@ CREATE TABLE company_profiles (
     description           TEXT,
     verification_status   VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, APPROVED, REJECTED',
     rejection_reason      VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
+    industry              VARCHAR(100) NULL COMMENT 'Lĩnh vực hoạt động',
+    company_size          VARCHAR(20) NULL COMMENT '1-9, 10-49, 50-99, 100-499, 500-999, 1000+',
+    founded_year          INT NULL,
+    address               VARCHAR(255) NULL COMMENT 'Địa chỉ trụ sở',
     CONSTRAINT fk_company_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

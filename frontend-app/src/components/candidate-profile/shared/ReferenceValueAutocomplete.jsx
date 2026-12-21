@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, Loader2, Send, Plus } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
+import { inputClass } from './formControls';
+import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
 
 /**
@@ -14,10 +16,9 @@ import { tx } from "@/i18n";
  * @param {object}   value     - { id, name } đang được chọn, hoặc null
  * @param {Function} onSelect  - ({ id, name }) => void
  * @param {Function} onToast   - ({ type, message }) => void — bắn toast lên component cha
- * @param {boolean}  [compact] - true = thu gọn padding/font để nhúng trực tiếp trong card sandbox
  * @param {boolean}  [allowCreate] - true = cho thêm giá trị chưa có trong danh mục
  */
-const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, compact = false, allowCreate = false }) => {
+const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, placeholder, allowCreate = false }) => {
   const [keyword, setKeyword] = useState(value?.name || '');
   const [results, setResults] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -91,15 +92,13 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
   return (
     <div ref={wrapperRef} className="relative font-body">
       <div className="relative">
-        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-graphite/55" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           value={keyword}
           onChange={handleChange}
           onFocus={() => { setIsOpen(true); if (results.length === 0) search(keyword); }}
           placeholder={placeholder || tx("Gõ để tìm kiếm...")}
-          className={`w-full rounded-md text-graphite outline-none transition-colors
-            bg-ink-light/60 focus:bg-surface border border-transparent focus:border-ink/30
-            ${compact ? 'pl-7 pr-7 py-1.5 text-[15px]' : 'pl-9 pr-8 py-2.5 text-[17px]'}`}
+          className={cn(inputClass, "pl-8 pr-7")}
         />
         {isSearching && (
           <Loader2 size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-graphite/55 animate-spin" />
@@ -112,7 +111,7 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
             <button
               type="button"
               onClick={handleCreate}
-              className="w-full flex items-center gap-1.5 text-left px-3 py-2 text-[15px] font-semibold text-ink hover:bg-ink-light border-b border-graphite/10"
+              className="w-full flex items-center gap-1.5 text-left px-3 py-2 text-sm font-semibold text-ink hover:bg-ink-light border-b border-graphite/10"
             >
               <Plus size={12} />
               {tx("Thêm \"{{v0}}\"", { v0: typed })}
@@ -124,19 +123,19 @@ const ReferenceValueAutocomplete = ({ type, userId, value, onSelect, onToast, pl
                 key={item.id}
                 type="button"
                 onClick={() => handlePick(item)}
-                className="w-full text-left px-3 py-2 text-[15px] font-medium text-graphite hover:bg-ink-light hover:text-ink"
+                className="w-full text-left px-3 py-2 text-sm font-medium text-graphite hover:bg-ink-light hover:text-ink"
               >
                 {item.name}
               </button>
             ))
           ) : !isSearching && !allowCreate ? (
             <div className="px-3 py-2.5">
-              <p className="text-[14px] text-graphite/60 mb-1.5">{tx("Không tìm thấy \"")}{keyword.trim()}".</p>
+              <p className="text-sm text-graphite/60 mb-1.5">{tx("Không tìm thấy \"")}{keyword.trim()}".</p>
               <button
                 type="button"
                 onClick={handleSuggest}
                 disabled={isSuggesting}
-                className="flex items-center gap-1.5 text-[14px] font-semibold text-ink hover:text-ink-dark disabled:opacity-50"
+                className="flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-ink-dark disabled:opacity-50"
               >
                 <Send size={11} />
                 {isSuggesting ? tx("Đang gửi...") : tx("Gửi đề xuất thêm \"{{v0}}\"", { v0: keyword.trim() })}

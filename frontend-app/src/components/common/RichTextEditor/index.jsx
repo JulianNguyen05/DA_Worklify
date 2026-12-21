@@ -7,7 +7,7 @@ import { Bold, Italic, List, ListOrdered, Undo, Redo } from 'lucide-react';
 import { tx } from "@/i18n";
 
 /**
- * Rich text editor dùng theme indigo hiện có của các trang Job
+ * Rich text editor theo token màu chung (sáng/tối)
  * (khớp inputClassName trong JobCreatePage/JobEditPage).
  * onChange bắn ra { target: { name, value } } để tương thích 1:1
  * với handleChange(e) đang dùng trong 2 trang này — không cần sửa logic form.
@@ -28,7 +28,7 @@ const ToolbarButton = ({ onClick, isActive, disabled, children, title }) => (
     title={title}
     className={[
       'p-2 rounded-lg transition-colors',
-      isActive ? 'bg-indigo-100 text-indigo-600' : 'text-gray-500 hover:bg-gray-100',
+      isActive ? 'bg-brand-100 text-brand-700' : 'text-slate-500 hover:bg-slate-200/70',
       disabled ? 'opacity-30 cursor-not-allowed' : '',
     ].join(' ')}
   >
@@ -51,7 +51,7 @@ const RichTextEditor = ({
     },
     editorProps: {
       attributes: {
-        class: 'prose prose-sm max-w-none min-h-[140px] px-4 py-3 focus:outline-none text-gray-700',
+        class: 'prose prose-sm max-w-none min-h-[140px] px-4 py-3 focus:outline-none text-slate-800',
       },
     },
   });
@@ -67,20 +67,20 @@ const RichTextEditor = ({
   if (!editor) return null;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label className="text-sm font-semibold text-gray-700">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label className="text-xs font-medium text-slate-500">
+          {label} {required && <span className="text-rose-500">*</span>}
         </label>
       )}
       <div
         className={[
-          'border rounded-xl bg-gray-50/50 overflow-hidden transition-all duration-200',
-          'focus-within:bg-surface focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10',
-          error ? 'border-red-400' : 'border-gray-200',
+          'border rounded-lg bg-surface overflow-hidden transition-colors',
+          'focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20',
+          error ? 'border-rose-400' : 'border-slate-200 hover:border-slate-300',
         ].join(' ')}
       >
-        <div className="flex items-center gap-1 px-2 py-1.5 border-b border-gray-200 bg-gray-50/80">
+        <div className="flex items-center gap-1 px-2 py-1.5 border-b border-slate-200 bg-slate-50">
           <ToolbarButton
             title={tx("In đậm")}
             isActive={editor.isActive('bold')}
@@ -95,7 +95,7 @@ const RichTextEditor = ({
           >
             <Italic size={15} />
           </ToolbarButton>
-          <div className="w-px h-5 bg-gray-200 mx-1" />
+          <div className="w-px h-5 bg-slate-200 mx-1" />
           <ToolbarButton
             title={tx("Danh sách gạch đầu dòng")}
             isActive={editor.isActive('bulletList')}
@@ -110,7 +110,7 @@ const RichTextEditor = ({
           >
             <ListOrdered size={15} />
           </ToolbarButton>
-          <div className="w-px h-5 bg-gray-200 mx-1" />
+          <div className="w-px h-5 bg-slate-200 mx-1" />
           <ToolbarButton
             title={tx("Hoàn tác")}
             disabled={!editor.can().undo()}
