@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
 import ReferenceValueAutocomplete from './ReferenceValueAutocomplete';
+import { inputClass } from './formControls';
+import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
 
 let tempIdCounter = 0;
@@ -40,9 +42,8 @@ const CONFIG = {
  * @param {Array}    items
  * @param {Function} onSaved
  * @param {Function} onToast
- * @param {boolean}  [readOnly]
  */
-const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, readOnly = false }) => {
+const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast }) => {
   const config = CONFIG[blockType];
   const [localItems, setLocalItems] = useState(() => (items || []).map((it) => ({ ...it })));
 
@@ -123,24 +124,11 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
     }
   };
 
-  if (readOnly) {
-    if (localItems.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa có dữ liệu")}</p>;
-    return (
-      <div className="flex flex-wrap gap-1.5">
-        {localItems.map((item) => (
-          <span key={item.id} className="inline-flex items-center gap-1 text-[15px] font-medium text-graphite bg-ink-light rounded-md px-2 py-1 font-body">
-            {item[config.nameField]}
-            <span className="text-graphite/60">· {tx(item[config.extraField.name] || "")}</span>
-          </span>
-        ))}
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-2">
+      {localItems.length === 0 && <p className="text-sm text-slate-400">{tx("Chưa có mục nào.")}</p>}
       {localItems.map((item, index) => (
-        <div key={item.id} className="group/entry flex items-center gap-2">
+        <div key={item.id} className="flex items-center gap-1.5">
           <div className="flex-1 min-w-0">
             <ReferenceValueAutocomplete
               type={config.refType}
@@ -149,24 +137,24 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
               onSelect={(refValue) => handleSelect(index, refValue)}
               onToast={onToast}
               placeholder={tx("Chọn {{v0}}...", { v0: config.label })}
-              compact
               allowCreate={!!config.allowCreate}
             />
           </div>
           <select
             value={item[config.extraField.name] || config.extraField.default}
             onChange={(e) => handleExtraChange(index, e.target.value)}
-            className="shrink-0 bg-ink-light text-ink text-[15px] font-medium font-body rounded-md px-2 py-2 border-none outline-none"
+            aria-label={config.extraField.label}
+            className={cn(inputClass, "w-[116px] shrink-0 pl-2 pr-1")}
           >
             {config.extraField.options.map((opt) => <option key={opt} value={opt}>{tx(opt)}</option>)}
           </select>
           <button
             type="button"
             onClick={() => handleDelete(index)}
-            className="shrink-0 p-1.5 text-graphite/45 opacity-0 group-hover/entry:opacity-100 hover:text-red-500 transition-all"
+            className="shrink-0 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
             title={tx("Xóa")}
           >
-            <Trash2 size={14} />
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       ))}
@@ -174,9 +162,9 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast, 
       <button
         type="button"
         onClick={handleAdd}
-        className="flex items-center gap-1.5 text-[15px] font-medium text-ink hover:text-ink-dark font-body"
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-50"
       >
-        <Plus size={13} /> {tx("Thêm")} {config.label}
+        <Plus className="h-4 w-4" /> {tx("Thêm")} {config.label}
       </button>
     </div>
   );

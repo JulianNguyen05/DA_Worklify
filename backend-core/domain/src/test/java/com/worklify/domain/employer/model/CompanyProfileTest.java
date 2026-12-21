@@ -43,4 +43,31 @@ class CompanyProfileTest {
         assertThatThrownBy(company::approve).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> company.reject("Spam")).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void doiThongTinChungThiPhaiDuyetLai_giuNguyenThiKhong() {
+        CompanyProfile company = pending();
+        CompanyDetails details = new CompanyDetails(" Fintech ", "100-499", 2015, "12 Nguyễn Huệ, Quận 1");
+        company.reviseProfile("Công ty A", "https://a.vn", "Mô tả", details);
+        company.approve();
+        assertThat(company.getIndustry()).isEqualTo("Fintech");
+
+        // Gửi lại đúng dữ liệu cũ (chuỗi rỗng = chưa nhập) -> vẫn giữ trạng thái đã duyệt
+        company.reviseProfile("Công ty A", "https://a.vn", "Mô tả",
+                new CompanyDetails("Fintech", "100-499", 2015, "12 Nguyễn Huệ, Quận 1"));
+        assertThat(company.isApproved()).isTrue();
+
+        company.reviseProfile("Công ty A", "https://a.vn", "Mô tả",
+                new CompanyDetails("Fintech", "500-999", 2015, "12 Nguyễn Huệ, Quận 1"));
+        assertThat(company.getVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
+    }
+
+    @Test
+    void thongTinChungSaiGiaTriBiChan() {
+        assertThatThrownBy(() -> new CompanyDetails(null, "khoảng 50", null, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new CompanyDetails(null, null, 1700, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(new CompanyDetails("  ", "", null, " ")).isEqualTo(CompanyDetails.EMPTY);
+    }
 }

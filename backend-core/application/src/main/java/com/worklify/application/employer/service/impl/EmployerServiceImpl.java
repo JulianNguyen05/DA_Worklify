@@ -14,6 +14,7 @@ import com.worklify.application.employer.service.EmployerService;
 import com.worklify.domain.auth.repository.UserRepository;
 import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.DomainPageable;
+import com.worklify.domain.employer.model.CompanyDetails;
 import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.model.VerificationStatus;
 import com.worklify.domain.employer.repository.CompanyLikeRepository;
@@ -53,6 +54,7 @@ public class EmployerServiceImpl implements EmployerService {
         CompanyProfile profile = CompanyProfile.createInitial(
                 userId, request.getCompanyName(), request.getWebsite(), request.getDescription()
         );
+        profile.reviseProfile(request.getCompanyName(), request.getWebsite(), request.getDescription(), detailsOf(request));
         return mapToResponse(companyProfileRepository.save(profile), null);
     }
 
@@ -61,8 +63,12 @@ public class EmployerServiceImpl implements EmployerService {
         CompanyProfile profile = companyProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin doanh nghiệp."));
 
-        profile.reviseProfile(request.getCompanyName(), request.getWebsite(), request.getDescription());
+        profile.reviseProfile(request.getCompanyName(), request.getWebsite(), request.getDescription(), detailsOf(request));
         return mapToResponse(companyProfileRepository.save(profile), null);
+    }
+
+    private static CompanyDetails detailsOf(CompanyProfileRequest request) {
+        return new CompanyDetails(request.getIndustry(), request.getCompanySize(), request.getFoundedYear(), request.getAddress());
     }
 
     @Override
@@ -136,6 +142,10 @@ public class EmployerServiceImpl implements EmployerService {
                 .description(profile.getDescription())
                 .verificationStatus(profile.getVerificationStatus())
                 .rejectionReason(profile.getRejectionReason())
+                .industry(profile.getIndustry())
+                .companySize(profile.getCompanySize())
+                .foundedYear(profile.getFoundedYear())
+                .address(profile.getAddress())
                 .likeCount(likeCount)
                 .isLiked(isLiked)
                 .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(profile.getId(), java.time.LocalDateTime.now()))

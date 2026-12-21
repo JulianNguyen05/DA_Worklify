@@ -535,6 +535,10 @@ public class AdminServiceImpl implements AdminService {
                         .logoUrl(profile.getLogoUrl())
                         .verificationStatus(profile.getVerificationStatus())
                         .rejectionReason(profile.getRejectionReason())
+                        .industry(profile.getIndustry())
+                        .companySize(profile.getCompanySize())
+                        .foundedYear(profile.getFoundedYear())
+                        .address(profile.getAddress())
                         .likeCount(companyLikeRepository.countLikesByCompany(profile.getId()))
                         .isLiked(false)
                         .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(

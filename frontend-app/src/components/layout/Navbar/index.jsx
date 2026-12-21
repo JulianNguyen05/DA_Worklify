@@ -27,6 +27,9 @@ export default function Navbar() {
     links = [{ name: tx("Bảng điều khiển"), path: ROLE_HOME[role], icon: LayoutDashboard }, ...PUBLIC_LINKS];
   }
   const activePath = findActivePath(location.pathname, links.map((l) => l.path));
+  // Ứng viên có 6 mục: dưới 1280px không đủ chỗ cạnh nút giao diện/ngôn ngữ/tài khoản (chữ bị xuống 2 dòng),
+  // nên chuyển sang menu thu gọn sớm hơn. Class viết đủ để Tailwind quét được.
+  const wide = links.length > 4;
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
@@ -34,13 +37,13 @@ export default function Navbar() {
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
-        <nav className="hidden flex-1 items-center gap-1 lg:flex">
+        <nav className={cn('hidden flex-1 items-center gap-1', wide ? 'xl:flex' : 'lg:flex')}>
           {links.map((l) => (
             <Link
               key={l.path}
               to={l.path}
               className={cn(
-                'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                 activePath === l.path ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
               )}
             >
@@ -66,7 +69,7 @@ export default function Navbar() {
           )}
           <button
             type="button"
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+            className={cn('ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100', wide ? 'xl:hidden' : 'lg:hidden')}
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? tx("Đóng menu") : tx("Mở menu")}
             aria-expanded={mobileOpen}
@@ -77,7 +80,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-surface lg:hidden animate-fade-in">
+        <div className={cn('border-t border-slate-200 bg-surface animate-fade-in', wide ? 'xl:hidden' : 'lg:hidden')}>
           <nav className="page-container grid gap-1 py-3">
             {links.map(({ name, path, icon: Icon }) => (
               <Link

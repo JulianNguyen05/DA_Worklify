@@ -6,9 +6,9 @@ spring:
 
   datasource:
     # Chạy trên IDE gọi vào MySQL Docker qua cổng 3307
-    url: jdbc:mysql://localhost:3307/worklify_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
-    username: worklify
-    password: worklify_password
+    url: ${DB_URL:jdbc:mysql://localhost:3307/worklify_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:worklify}
+    password: ${DB_PASSWORD:worklify_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -25,7 +25,8 @@ spring:
 
   security:
     jwt:
-      secret: c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=
+      # Chỉ dùng cho local; profile prod không khởi động nếu JWT_SECRET còn là giá trị này (ProductionSecretsCheck)
+      secret: ${JWT_SECRET:c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=}
       expiration: 86400000
 
   servlet:

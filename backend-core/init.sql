@@ -69,6 +69,10 @@ CREATE TABLE company_profiles (
     description           TEXT,
     verification_status   VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, APPROVED, REJECTED',
     rejection_reason      VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
+    industry              VARCHAR(100) NULL COMMENT 'Lĩnh vực hoạt động',
+    company_size          VARCHAR(20) NULL COMMENT '1-9, 10-49, 50-99, 100-499, 500-999, 1000+',
+    founded_year          INT NULL,
+    address               VARCHAR(255) NULL COMMENT 'Địa chỉ trụ sở',
     CONSTRAINT fk_company_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -299,6 +303,8 @@ CREATE TABLE job_postings (
     rejection_reason VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at     TIMESTAMP NULL,
+    INDEX idx_job_company_status (company_id, status),
+    INDEX idx_job_status_expires (status, expires_at),
     CONSTRAINT fk_job_company FOREIGN KEY (company_id) REFERENCES company_profiles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -326,6 +332,7 @@ CREATE TABLE applications (
     status_note    TEXT COMMENT 'Lời nhắn của NTD kèm lần đổi trạng thái gần nhất',
     status_updated_at TIMESTAMP NULL,
     UNIQUE KEY uk_job_candidate (job_id, candidate_id),
+    INDEX idx_app_candidate (candidate_id, applied_at),
     CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES candidate_profiles(id) ON DELETE CASCADE,
     CONSTRAINT fk_app_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE,
     CONSTRAINT fk_app_cv FOREIGN KEY (cv_id) REFERENCES cv_documents(id) ON DELETE SET NULL
