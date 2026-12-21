@@ -38,4 +38,16 @@ public class CompanyProfileJpaEntity {
 
     @Column(name = "rejection_reason", length = 1000)
     private String rejectionReason;
+
+    @Column(length = 100)
+    private String industry;
+
+    @Column(name = "company_size", length = 20)
+    private String companySize;
+
+    @Column(name = "founded_year")
+    private Integer foundedYear;
+
+    @Column(length = 255)
+    private String address;
 }

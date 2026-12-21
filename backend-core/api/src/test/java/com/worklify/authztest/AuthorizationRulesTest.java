@@ -3,6 +3,7 @@ package com.worklify.authztest;
 import com.worklify.api.common.exception.GlobalExceptionHandler;
 import com.worklify.api.controller.HealthController;
 import com.worklify.api.controller.admin.AdminController;
+import com.worklify.api.controller.chat.ChatController;
 import com.worklify.api.controller.candidate.CandidateController;
 import com.worklify.api.controller.file.FileController;
 import com.worklify.api.controller.subscription.SubscriptionController;
@@ -10,6 +11,7 @@ import com.worklify.application.admin.service.AdminReportService;
 import com.worklify.application.admin.service.AdminService;
 import com.worklify.application.common.port.FileStoragePort;
 import com.worklify.application.candidate.service.CandidateService;
+import com.worklify.application.chat.service.ChatService;
 import com.worklify.application.common.security.AccessControlService;
 import com.worklify.application.subscription.PlanGuard;
 import com.worklify.application.subscription.service.SubscriptionService;
@@ -39,7 +41,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import javax.sql.DataSource;
 import java.sql.Connection;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -53,7 +57,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(properties = "worklify.cors.allowed-origins=http://localhost:5173")
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class,
         AdminController.class, SubscriptionController.class, CandidateController.class,
-        FileController.class, HealthController.class})
+        FileController.class, HealthController.class, ChatController.class})
 class AuthorizationRulesTest {
 
     @Autowired MockMvc mvc;
@@ -71,6 +75,7 @@ class AuthorizationRulesTest {
     @MockBean CvDocumentRepository cvDocumentRepository;
     @MockBean FileStoragePort fileStorage;
     @MockBean DataSource dataSource;
+    @MockBean ChatService chatService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -153,5 +158,33 @@ class AuthorizationRulesTest {
 
         when(jwtService.extractIssuedAt(anyString())).thenReturn(new Date());
         mvc.perform(as("cand@x.test", get("/api/v1/subscriptions/me"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void chatbotOnlyForLoggedInCandidatesAndEmployers() throws Exception {
+        String body = "{\"message\":\"Tìm việc Java\"}";
+        mvc.perform(post("/api/v1/chat/messages").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/chat/conversations")).andExpect(status().isUnauthorized());
+        mvc.perform(as("admin@x.test", post("/api/v1/chat/messages"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(as("admin@x.test", get("/api/v1/chat/conversations"))).andExpect(status().isForbidden());
+        verifyNoInteractions(chatService);
+
+        mvc.perform(as("cand@x.test", post("/api/v1/chat/messages"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        verify(chatService).chat(eq("cand@x.test"), any(), any());
+        mvc.perform(as("emp@x.test", get("/api/v1/chat/conversations"))).andExpect(status().isOk());
+        verify(chatService).listConversations("emp@x.test", 0, 20);
+    }
+
+    @Test
+    void chatbotRejectsBlankMessageBeforeCallingService() throws Exception {
+        mvc.perform(as("cand@x.test", post("/api/v1/chat/messages"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"  \"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(chatService);
     }
 }

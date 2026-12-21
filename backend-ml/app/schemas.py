@@ -228,3 +228,63 @@ class ParsedCvResponse(BaseModel):
     summary_text: str = ""
     extraction_method: ExtractionMethod = "RULE_BASED"
     warnings: list[str]
+
+
+# ---------------------------------------------------------------------------
+# Chatbot (/agent/chat/*)
+# ---------------------------------------------------------------------------
+
+ChatAudience = Literal["CANDIDATE", "EMPLOYER"]
+ChatIntent = Literal["GUIDE", "JOB_SEARCH", "PROFILE_MATCH"]
+
+
+class ChatAnalyzeRequest(CamelModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    role: ChatAudience
+
+
+class ChatAnalyzeResponse(CamelModel):
+    """Ý định của câu hỏi và bộ lọc tìm việc trích từ câu (backend-core tự tra tin thật theo bộ lọc này)."""
+    intent: ChatIntent
+    keywords: list[str] = Field(default_factory=list, description="Chức danh / kỹ năng, mỗi từ khoá tra một lần")
+    location: str | None = None
+    work_type: str | None = Field(None, description="FULL_TIME | PART_TIME | INTERNSHIP | REMOTE")
+    salary_min: int | None = Field(None, description="Triệu VNĐ/tháng")
+    salary_max: int | None = None
+
+
+class ChatTurn(CamelModel):
+    role: Literal["USER", "ASSISTANT"]
+    content: str = Field(..., max_length=4000)
+
+
+class ChatJob(CamelModel):
+    id: int
+    title: str
+    company_name: str | None = None
+    location: str | None = None
+    salary_range: str | None = None
+    work_type: str | None = None
+
+
+class ChatProfile(CamelModel):
+    headline: str | None = None
+    skills: list[str] = Field(default_factory=list)
+    years_of_experience: float | None = None
+
+    _skills_none = field_validator("skills", mode="before")(_none_to_empty_list)
+
+
+class ChatReplyRequest(CamelModel):
+    role: ChatAudience
+    user_name: str | None = None
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, description="Các lượt trước, cũ trước mới sau")
+    intent: ChatIntent = "GUIDE"
+    job_search_performed: bool = Field(False, description="backend-core đã tra tin (jobs rỗng = không có tin khớp)")
+    search_summary: str | None = Field(None, description="Mô tả bộ lọc đã dùng, vd 'Java, Hà Nội, từ 20 triệu'")
+    jobs: list[ChatJob] = Field(default_factory=list)
+    profile: ChatProfile | None = None
+
+    _history_none = field_validator("history", mode="before")(_none_to_empty_list)
+    _jobs_none = field_validator("jobs", mode="before")(_none_to_empty_list)

@@ -13,11 +13,13 @@ export const FEATURE_LABEL = {
   OPEN_JOB_LIMIT: tx('Số tin tuyển dụng đang mở'),
   AI_RANKING: tx('AI xếp hạng hồ sơ ứng tuyển'),
   CANDIDATE_SEARCH: tx('Tìm kiếm ứng viên'),
+  CHATBOT_PER_MONTH: tx('Câu hỏi chatbot mỗi tháng'),
+  EMPLOYER_CHATBOT_PER_MONTH: tx('Câu hỏi chatbot mỗi tháng'),
 };
 
 export const FEATURES_BY_AUDIENCE = {
-  CANDIDATE: ['CV_LIMIT', 'AI_ADVICE_PER_MONTH', 'PREMIUM_TEMPLATES'],
-  EMPLOYER: ['OPEN_JOB_LIMIT', 'AI_RANKING', 'CANDIDATE_SEARCH'],
+  CANDIDATE: ['CV_LIMIT', 'AI_ADVICE_PER_MONTH', 'PREMIUM_TEMPLATES', 'CHATBOT_PER_MONTH'],
+  EMPLOYER: ['OPEN_JOB_LIMIT', 'AI_RANKING', 'CANDIDATE_SEARCH', 'EMPLOYER_CHATBOT_PER_MONTH'],
 };
 
 // Tính năng bật/tắt (0/1), còn lại là số lượng

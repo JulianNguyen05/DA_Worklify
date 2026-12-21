@@ -17,6 +17,7 @@ import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
 import { tx } from "@/i18n";
 import { getFileUrl } from "@/utils/fileUrl";
+import { companySizeLabel } from "@/components/company/companyMeta";
 
 const STATUS_TABS = [
   { value: "PENDING", label: tx("Chờ duyệt") },
@@ -293,6 +294,21 @@ export default function CompanyModerationPage() {
                 </div>
               </div>
             </div>
+
+            {/* Thông tin chung do doanh nghiệp khai (không bắt buộc) */}
+            <dl className="grid grid-cols-1 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm sm:grid-cols-2">
+              {[
+                [tx("Lĩnh vực"), selectedCompany.industry],
+                [tx("Quy mô"), companySizeLabel(selectedCompany.companySize)],
+                [tx("Năm thành lập"), selectedCompany.foundedYear],
+                [tx("Trụ sở"), selectedCompany.address],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs text-slate-500">{label}</dt>
+                  <dd className={value ? "font-medium text-slate-800" : "italic text-slate-400"}>{value || tx("Chưa khai")}</dd>
+                </div>
+              ))}
+            </dl>
 
             {/* Phân thân Modal - Giới thiệu */}
             <div>

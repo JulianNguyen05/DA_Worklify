@@ -1,16 +1,19 @@
 // src/components/candidate-profile/shared/InlineSocialLinksCard.jsx
+// Form liên kết (website, LinkedIn, GitHub) trong ProfileEditor, tự lưu khi rời ô.
 import React, { useState, useEffect } from 'react';
 import { Globe, Link2, Code2 } from 'lucide-react';
 import candidateService from '../../../features/candidate/candidateService';
+import { Field, FieldGrid, inputClass } from './formControls';
+import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
 
-/** Thêm https:// nếu người dùng nhập thiếu protocol, để href mở đúng thay vì bị hiểu là link nội bộ (VD "trongnguyen.dev" -> "/social/trongnguyen.dev") */
-const ensureProtocol = (url) => {
-  if (!url) return url;
-  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
-};
+const FIELDS = [
+  { name: 'linkedinUrl', icon: Link2, label: 'LinkedIn', placeholder: 'linkedin.com/in/...' },
+  { name: 'githubUrl', icon: Code2, label: 'GitHub', placeholder: 'github.com/...' },
+  { name: 'websiteUrl', icon: Globe, label: 'Website / Portfolio', placeholder: 'ten-ban.dev' },
+];
 
-const InlineSocialLinksCard = ({ userId, profile, onSaved, onToast, readOnly = false }) => {
+const InlineSocialLinksCard = ({ userId, profile, onSaved, onToast }) => {
   const [form, setForm] = useState(() => ({ ...profile }));
 
   useEffect(() => setForm({ ...profile }), [profile]);
@@ -30,51 +33,23 @@ const InlineSocialLinksCard = ({ userId, profile, onSaved, onToast, readOnly = f
     }
   };
 
-  const fields = [
-    { name: 'websiteUrl', icon: Globe, label: 'Website', placeholder: 'Website / Portfolio' },
-    { name: 'linkedinUrl', icon: Link2, label: 'LinkedIn', placeholder: 'LinkedIn' },
-    { name: 'githubUrl', icon: Code2, label: 'GitHub', placeholder: 'GitHub' },
-  ];
-
-  if (readOnly) {
-    const chips = fields.filter((f) => profile?.[f.name]);
-    if (chips.length === 0) return <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa thêm liên kết nào")}</p>;
-    return (
-      <div className="flex flex-wrap gap-1.5 font-body">
-        {chips.map((f) => (
-          <a
-            key={f.name}
-            href={ensureProtocol(profile[f.name])}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={profile[f.name]}
-            className="inline-flex items-center gap-1.5 text-[14px] font-medium text-graphite bg-ink-light rounded-md px-2.5 py-1.5
-              hover:bg-ink hover:text-white transition-colors"
-          >
-            <f.icon size={14} className="shrink-0" />
-            {f.label}
-          </a>
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-2 font-body">
-      {fields.map((f) => (
-        <div key={f.name} className="flex items-center gap-2">
-          <f.icon size={13} className="text-graphite/55 shrink-0" />
-          <input
-            value={form[f.name] || ''}
-            onChange={(e) => handleChange(f.name, e.target.value)}
-            onBlur={handleBlur}
-            placeholder={f.placeholder}
-            className="w-full min-w-0 bg-transparent border-none outline-none text-[15px] text-graphite/90
-              placeholder:text-graphite/25 focus:bg-ink-light rounded px-1 -mx-1"
-          />
-        </div>
+    <FieldGrid>
+      {FIELDS.map(({ name, icon: Icon, label, placeholder }) => (
+        <Field key={name} label={label} span={name === 'websiteUrl'}>
+          <span className="relative block">
+            <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              value={form[name] || ''}
+              onChange={(e) => handleChange(name, e.target.value)}
+              onBlur={handleBlur}
+              placeholder={placeholder}
+              className={cn(inputClass, "pl-9")}
+            />
+          </span>
+        </Field>
       ))}
-    </div>
+    </FieldGrid>
   );
 };
 

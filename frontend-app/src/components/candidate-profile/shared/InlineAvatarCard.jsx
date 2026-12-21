@@ -5,7 +5,7 @@ import candidateService from '../../../features/candidate/candidateService';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
 
-const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = false }) => {
+const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast }) => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
@@ -28,35 +28,31 @@ const InlineAvatarCard = ({ userId, avatarUrl, onSaved, onToast, readOnly = fals
     }
   };
 
-  if (readOnly) {
-    return displaySrc
-      ? <div className="w-full h-full min-h-[80px]"><img src={displaySrc} alt="avatar" className="w-full h-full object-cover rounded-lg" /></div>
-      : <p className="text-[17px] text-graphite/55 italic font-body">{tx("Chưa có ảnh đại diện")}</p>;
-  }
-
   return (
-    <div
-      className="relative w-full h-full min-h-[100px] rounded-lg overflow-hidden cursor-pointer group/avatar bg-ink-light"
-      onClick={() => fileInputRef.current?.click()}
-    >
-      {displaySrc ? (
-        <img src={displaySrc} alt="avatar" className="w-full h-full object-cover" />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center text-graphite/45">
-          <Upload size={22} />
-        </div>
-      )}
-
-      <div className="absolute inset-0 bg-graphite/0 group-hover/avatar:bg-graphite/50 transition-colors flex items-center justify-center">
-        {isUploading ? (
-          <Loader2 size={18} className="text-white animate-spin" />
+    <div className="flex flex-col items-center gap-2">
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        className="group/avatar relative h-28 w-28 overflow-hidden rounded-full border-2 border-dashed border-slate-300 bg-slate-50 transition-colors hover:border-brand-400"
+        title={tx("Đổi ảnh")}
+      >
+        {displaySrc ? (
+          <img src={displaySrc} alt="avatar" className="h-full w-full object-cover" />
         ) : (
-          <span className="text-white text-[15px] font-medium opacity-0 group-hover/avatar:opacity-100 transition-opacity font-body">
-            {tx("Đổi ảnh")}
+          <span className="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400">
+            <Upload className="h-5 w-5" />
+            <span className="text-xs">{tx("Tải ảnh lên")}</span>
           </span>
         )}
-      </div>
-
+        <span className="theme-light absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover/avatar:bg-slate-900/50">
+          {isUploading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-white" />
+          ) : (
+            <span className="text-sm font-medium text-white opacity-0 transition-opacity group-hover/avatar:opacity-100">{tx("Đổi ảnh")}</span>
+          )}
+        </span>
+      </button>
+      <span className="text-center text-xs text-slate-400">{tx("PNG, JPG, GIF hoặc WebP")}</span>
       <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={handleFileChange} className="hidden" />
     </div>
   );

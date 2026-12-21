@@ -6,9 +6,9 @@ spring:
 
   datasource:
     # Chạy trên IDE gọi vào MySQL Docker qua cổng 3307
-    url: jdbc:mysql://localhost:3307/worklify_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
-    username: worklify
-    password: worklify_password
+    url: ${DB_URL:jdbc:mysql://localhost:3307/worklify_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:worklify}
+    password: ${DB_PASSWORD:worklify_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -25,7 +25,8 @@ spring:
 
   security:
     jwt:
-      secret: c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=
+      # Chỉ dùng cho local; profile prod không khởi động nếu JWT_SECRET còn là giá trị này (ProductionSecretsCheck)
+      secret: ${JWT_SECRET:c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=}
       expiration: 86400000
 
   servlet:
@@ -91,6 +92,12 @@ worklify:
   # Giá trị mặc định chỉ dùng cho local dev, phải override bằng biến môi trường khi deploy.
   internal:
     api-key: ${INTERNAL_API_KEY:local-dev-only-change-me}
+
+  # Chatbot (/api/v1/chat): số lượt chạy LLM cùng lúc (Ollama chạy CPU, dùng chung với gợi ý sửa CV),
+  # và thời gian chờ backend-ml mở stream câu trả lời
+  chat:
+    max-concurrent: ${CHAT_MAX_CONCURRENT:2}
+    reply-open-timeout-seconds: 180
 
   cv-export:
     print-base-url: ${CV_PRINT_BASE_URL:http://localhost:5173/cv-print}

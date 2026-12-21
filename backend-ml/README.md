@@ -15,6 +15,8 @@ Frontend ──► backend-core (Spring, :8080) ──HTTP──► backend-ml (
 | POST | `/scoring/cv-jd` | Chấm điểm mức độ phù hợp CV–JD (cần API key) |
 | POST | `/scoring/cv-jd/batch` | Chấm nhiều CV với cùng một JD, JD chỉ embed một lần (cần API key) |
 | POST | `/agent/cv-advice` | Agent gợi ý viết lại CV cho sát JD, dùng LLM qua Ollama (cần API key) |
+| POST | `/agent/chat/analyze` | Chatbot bước 1: đọc ý định và bộ lọc tìm việc từ câu hỏi, theo luật, không gọi LLM (cần API key) |
+| POST | `/agent/chat/reply` | Chatbot bước 2: LLM viết câu trả lời, trả về dần dạng NDJSON (cần API key) |
 | POST | `/parser/extract` | Đọc CV từ file PDF hoặc ảnh, trả dữ liệu có cấu trúc để điền vào CV Builder (cần API key) |
 
 Tài liệu tương tác: http://localhost:8000/docs
@@ -55,6 +57,21 @@ Hạn chế: bộ lọc dựa trên từ ngữ, nên không bắt được chi t
 "hệ thống CRM"), và không hiểu đồng nghĩa. Giao diện vẫn yêu cầu ứng viên đọc kỹ trước khi áp dụng. Model 3B hay bị
 bộ lọc cắt/viết lại (thể hiện ở `discardedSuggestions` và log `tự thêm thông tin`); `qwen2.5:7b` (khoảng 4,7GB) ít bị
 hơn nhưng chậm gấp đôi trên CPU — đổi bằng `OLLAMA_MODEL` trong `.env`.
+
+## Chatbot (`/agent/chat/*`)
+
+Code: `app/services/chat_agent.py`. backend-core gọi hai bước cho mỗi câu hỏi:
+
+1. **`/agent/chat/analyze`** (nhanh, không dùng LLM): đọc ý định `GUIDE` (hỏi cách dùng web), `JOB_SEARCH` (tìm việc)
+   hoặc `PROFILE_MATCH` (ứng viên xin việc hợp hồ sơ) và bộ lọc: từ khoá (chức danh trong `JOB_TITLES` + kỹ năng theo
+   danh mục), địa điểm, hình thức, lương (triệu). So khớp trên chữ đã bỏ dấu nên gõ không dấu vẫn nhận ra.
+   backend-core tự tra tin thật theo bộ lọc này, nên LLM không tự nghĩ ra tin tuyển dụng.
+2. **`/agent/chat/reply`**: prompt gồm tối đa 3 mục kiến thức khớp câu hỏi nhất trong `app/knowledge/worklify_guide.md`
+   (theo vai trò), danh sách tin backend-core đã tra, tóm tắt hồ sơ (nếu có) và 6 lượt hội thoại gần nhất.
+   Ollama chạy `stream: true`; mỗi dòng trả về là `{"delta": "..."}`, kết thúc bằng `{"done": true}`, lỗi giữa chừng
+   là `{"error": "..."}`. Ollama chưa chạy / thiếu model thì trả 503 ngay (trước khi stream).
+
+Sửa tính năng trên web thì cập nhật mục tương ứng trong `worklify_guide.md` (mỗi mục `## [all|candidate|employer] Tiêu đề`).
 
 ## Đọc CV từ file (`/parser/extract`)
 
@@ -156,9 +173,11 @@ app/
 ├── config.py          # biến môi trường
 ├── security.py        # kiểm tra X-Internal-Api-Key
 ├── schemas.py         # request/response (JSON camelCase)
+├── knowledge/         # worklify_guide.md: kiến thức hướng dẫn dùng web cho chatbot
 ├── routers/           # scoring.py, agent.py, parser.py
 └── services/
     ├── cv_advisor.py  # agent gợi ý sửa CV
+    ├── chat_agent.py  # chatbot: đọc ý định câu hỏi, dựng prompt, stream câu trả lời
     ├── cv_parser.py   # đọc CV từ file PDF / ảnh (OCR) bằng bộ luật
     ├── cv_llm_extractor.py  # nhờ LLM đọc thêm CV, chỉ nhận giá trị có trong file
     ├── llm.py         # client Ollama

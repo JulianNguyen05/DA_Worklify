@@ -33,7 +33,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
   const { title, location, salaryRange, workType, expiresAt, description, requirements } = formData;
 
   return (
-    <div className="sticky top-8">
+    <div>
       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
         {tx("Xem trước")}
       </p>

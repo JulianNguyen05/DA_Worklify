@@ -27,18 +27,24 @@ public final class PlanCatalog {
 
     static {
         register(Role.CANDIDATE, PlanTier.FREE, "Miễn phí", 0,
-                Map.of(PlanFeature.CV_LIMIT, 3, PlanFeature.AI_ADVICE_PER_MONTH, 3, PlanFeature.PREMIUM_TEMPLATES, 0));
+                Map.of(PlanFeature.CV_LIMIT, 3, PlanFeature.AI_ADVICE_PER_MONTH, 3, PlanFeature.PREMIUM_TEMPLATES, 0,
+                        PlanFeature.CHATBOT_PER_MONTH, 30));
         register(Role.CANDIDATE, PlanTier.PRO, "Pro", 49_000,
-                Map.of(PlanFeature.CV_LIMIT, 10, PlanFeature.AI_ADVICE_PER_MONTH, 30, PlanFeature.PREMIUM_TEMPLATES, 1));
+                Map.of(PlanFeature.CV_LIMIT, 10, PlanFeature.AI_ADVICE_PER_MONTH, 30, PlanFeature.PREMIUM_TEMPLATES, 1,
+                        PlanFeature.CHATBOT_PER_MONTH, 300));
         register(Role.CANDIDATE, PlanTier.PREMIUM, "Premium", 99_000,
-                Map.of(PlanFeature.CV_LIMIT, UNLIMITED, PlanFeature.AI_ADVICE_PER_MONTH, UNLIMITED, PlanFeature.PREMIUM_TEMPLATES, 1));
+                Map.of(PlanFeature.CV_LIMIT, UNLIMITED, PlanFeature.AI_ADVICE_PER_MONTH, UNLIMITED, PlanFeature.PREMIUM_TEMPLATES, 1,
+                        PlanFeature.CHATBOT_PER_MONTH, UNLIMITED));
 
         register(Role.EMPLOYER, PlanTier.FREE, "Miễn phí", 0,
-                Map.of(PlanFeature.OPEN_JOB_LIMIT, 2, PlanFeature.AI_RANKING, 0, PlanFeature.CANDIDATE_SEARCH, 0));
+                Map.of(PlanFeature.OPEN_JOB_LIMIT, 2, PlanFeature.AI_RANKING, 0, PlanFeature.CANDIDATE_SEARCH, 0,
+                        PlanFeature.EMPLOYER_CHATBOT_PER_MONTH, 30));
         register(Role.EMPLOYER, PlanTier.PRO, "Pro", 499_000,
-                Map.of(PlanFeature.OPEN_JOB_LIMIT, 10, PlanFeature.AI_RANKING, 1, PlanFeature.CANDIDATE_SEARCH, 0));
+                Map.of(PlanFeature.OPEN_JOB_LIMIT, 10, PlanFeature.AI_RANKING, 1, PlanFeature.CANDIDATE_SEARCH, 0,
+                        PlanFeature.EMPLOYER_CHATBOT_PER_MONTH, 300));
         register(Role.EMPLOYER, PlanTier.PREMIUM, "Premium", 1_490_000,
-                Map.of(PlanFeature.OPEN_JOB_LIMIT, UNLIMITED, PlanFeature.AI_RANKING, 1, PlanFeature.CANDIDATE_SEARCH, 1));
+                Map.of(PlanFeature.OPEN_JOB_LIMIT, UNLIMITED, PlanFeature.AI_RANKING, 1, PlanFeature.CANDIDATE_SEARCH, 1,
+                        PlanFeature.EMPLOYER_CHATBOT_PER_MONTH, UNLIMITED));
     }
 
     private PlanCatalog() {
