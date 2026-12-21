@@ -1,12 +1,37 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-// Đường dẫn nội bộ chatbot được phép biến thành link: /jobs, /candidate/cv-manager, /jobs/12...
+// Chuỗi có dạng đường dẫn nội bộ: /jobs, /candidate/cv-manager, /jobs/12...
 const PATH_RE = /(\/(?:jobs|companies|pricing|candidate|employer|auth)(?:\/[\w-]+)*)/;
+// Link markdown [chữ](/đường-dẫn) mà LLM đôi khi viết ra
+const MD_LINK_RE = /\[([^\]\n]+)\]\((\/[^)\s]*)\)/g;
+
+// Các route có thật trong router/index.jsx mà chatbot được phép dẫn tới (khớp nguyên chuỗi).
+// LLM có thể bịa đường dẫn (/employer/ai-ranking, /jobs/ten-tin...): không khớp thì chỉ hiện chữ.
+const KNOWN_ROUTES = [
+  /^\/jobs$/, /^\/jobs\/\d+$/, /^\/companies$/, /^\/companies\/\d+$/, /^\/pricing$/,
+  /^\/auth\/(?:login|register|forgot-password)$/,
+  /^\/candidate\/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|saved-jobs|profile|settings|plan)$/,
+  /^\/employer\/(?:dashboard|profile|jobs|jobs\/create|applications|candidates\/search|settings|plan)$/,
+];
+
+export function isKnownRoute(path) {
+  return KNOWN_ROUTES.some((re) => re.test(path));
+}
+
+function pushPaths(tokens, text) {
+  text.split(PATH_RE).forEach((piece, j) => {
+    if (!piece) return;
+    const isLink = j % 2 === 1 && isKnownRoute(piece);
+    const prev = tokens[tokens.length - 1];
+    if (!isLink && prev?.type === 'text') prev.value += piece;
+    else tokens.push({ type: isLink ? 'link' : 'text', value: piece });
+  });
+}
 
 /**
- * Tách một dòng thành các đoạn: chữ thường, **đậm**, và đường dẫn nội bộ.
- * Trả về [{ type: 'text' | 'bold' | 'link', value }]. Hàm thuần để test.
+ * Tách một dòng thành các đoạn: chữ thường, **đậm**, và đường dẫn nội bộ có thật.
+ * Trả về [{ type: 'text' | 'bold' | 'link', value, label? }]. Hàm thuần để test.
  */
 export function tokenizeInline(line) {
   const tokens = [];
@@ -14,13 +39,17 @@ export function tokenizeInline(line) {
   boldParts.forEach((part, i) => {
     if (!part) return;
     if (i % 2 === 1) {
-      tokens.push({ type: 'bold', value: part });
+      tokens.push({ type: 'bold', value: part.replace(MD_LINK_RE, '$1') });
       return;
     }
-    part.split(PATH_RE).forEach((piece, j) => {
-      if (!piece) return;
-      tokens.push({ type: j % 2 === 1 ? 'link' : 'text', value: piece });
-    });
+    let last = 0;
+    for (const m of part.matchAll(MD_LINK_RE)) {
+      pushPaths(tokens, part.slice(last, m.index));
+      if (isKnownRoute(m[2])) tokens.push({ type: 'link', value: m[2], label: m[1] });
+      else pushPaths(tokens, m[1]);
+      last = m.index + m[0].length;
+    }
+    pushPaths(tokens, part.slice(last));
   });
   return tokens;
 }
@@ -53,7 +82,7 @@ function Inline({ text, onNavigate }) {
     if (t.type === 'link') {
       return (
         <Link key={i} to={t.value} onClick={onNavigate} className="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700">
-          {t.value}
+          {t.label || t.value}
         </Link>
       );
     }

@@ -75,10 +75,10 @@ Quản lý tin ở /employer/jobs: sửa tin (sửa nội dung thì tin quay v�
 Tin bị từ chối hiện lý do ở trang quản lý tin.
 
 ## [employer] Xử lý hồ sơ ứng tuyển
-Từ khoá: applications applicants candidates review status interview accept reject note ranking search dashboard ứng viên
+Từ khoá: applications applicants candidates review status interview accept reject note ranking rank best match search dashboard ứng viên xếp hạng phù hợp nhất
 Xem đơn ở /employer/applications, mở từng đơn để xem CV và thư giới thiệu.
 Đổi trạng thái theo thứ tự Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối, kèm ghi chú tối đa 1000 ký tự; ứng viên nhận email báo.
-AI xếp hạng hồ sơ theo mức phù hợp với tin (gói Pro trở lên). Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
+AI xếp hạng hồ sơ (gói Pro trở lên): vào /employer/applications, chọn tin tuyển dụng rồi bấm nút "Xếp hạng bằng AI"; mỗi hồ sơ có cột "Phù hợp AI" để biết ứng viên nào hợp tin nhất. Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
 Trang /employer/dashboard tổng hợp số tin, số đơn theo trạng thái và đơn mới nhất.
 
 ## [employer] Gói dịch vụ nhà tuyển dụng

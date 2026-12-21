@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import chatService, { ChatRequestError, parseSseBuffer } from '@/features/chat/chatService';
-import { toBlocks, tokenizeInline } from '@/components/shared/ChatWidget/ChatMarkdown';
+import { isKnownRoute, toBlocks, tokenizeInline } from '@/components/shared/ChatWidget/ChatMarkdown';
 import { dropFailedTurns } from '@/components/shared/ChatWidget';
 
 describe('parseSseBuffer', () => {
@@ -36,6 +36,24 @@ describe('ChatMarkdown', () => {
   it('không biến đường dẫn lạ hay "triệu/tháng" thành link', () => {
     expect(tokenizeInline('lương 20 triệu/tháng, xem /etc/passwd')
       .filter((t) => t.type === 'link')).toEqual([]);
+  });
+
+  it('chỉ tạo link cho route có thật, đường dẫn bịa hiện như chữ', () => {
+    expect(tokenizeInline('Vào /employer/ai-ranking để xem')).toEqual([
+      { type: 'text', value: 'Vào /employer/ai-ranking để xem' },
+    ]);
+    expect(['/jobs/28', '/employer/applications', '/candidate/cv-manager'].every(isKnownRoute)).toBe(true);
+    expect(['/jobs/front-end-developer', '/employer/ai-ranking', '/candidate', '/admin/users'].some(isKnownRoute))
+      .toBe(false);
+  });
+
+  it('xử lý link markdown: route thật thành link có nhãn, route bịa chỉ giữ chữ', () => {
+    expect(tokenizeInline('Xem [Frontend Developer](/jobs/front-end-developer-reactjs) hoặc [tin 28](/jobs/28)'))
+      .toEqual([
+        { type: 'text', value: 'Xem Frontend Developer hoặc ' },
+        { type: 'link', value: '/jobs/28', label: 'tin 28' },
+      ]);
+    expect(tokenizeInline('**[Data Analyst](/jobs/data-analyst)**')).toEqual([{ type: 'bold', value: 'Data Analyst' }]);
   });
 
   it('gom gạch đầu dòng và danh sách số', () => {

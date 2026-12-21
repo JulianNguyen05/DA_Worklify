@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from app.schemas import ChatAnalyzeRequest, ChatJob, ChatProfile, ChatReplyRequest, ChatTurn
 from app.services import llm
-from app.services.chat_agent import OUT_OF_SCOPE_REPLY, ChatAgent, is_probably_english, load_knowledge, strip_accents
+from app.services.chat_agent import OUT_OF_SCOPE_REPLY, ChatAgent, is_known_route, strip_unknown_links, is_probably_english, load_knowledge, strip_accents
 from app.services.llm import LlmUnavailableError, OllamaClient
 from app.services.skills import SkillDictionary
 
@@ -256,6 +256,45 @@ def test_reply_endpoint_reports_error_mid_stream(client):
     assert lines[0] == {"delta": "Một "}
     assert "error" in lines[-1]
     assert {"done": True} not in lines
+
+
+def test_job_results_reply_is_built_from_real_cards_without_llm():
+    llm = FakeStreamLlm(chunks=["không được gọi"])
+    req = ChatReplyRequest(role="CANDIDATE", message="data analyst Hà Nội", intent="JOB_SEARCH",
+                           job_search_performed=True,
+                           jobs=[{"id": 31, "title": "Data Analyst", "companyName": "Công ty TNHH Giải pháp Dữ liệu DataViet",
+                                  "location": "Hà Nội", "salaryRange": "20 - 30 triệu"}])
+    text = "".join(make_agent(llm).open_reply(req))
+    assert "- **Data Analyst** — Công ty TNHH Giải pháp Dữ liệu DataViet, Hà Nội, 20 - 30 triệu" in text
+    assert text.startswith("Mình tìm thấy 1 tin") and "không được gọi" not in text
+
+
+def test_profile_match_reply_mentions_profile():
+    req = ChatReplyRequest(role="CANDIDATE", message="Việc nào hợp với hồ sơ của tôi?", intent="PROFILE_MATCH",
+                           job_search_performed=True, jobs=[{"id": 28, "title": "Frontend Developer (ReactJS)"}])
+    text = "".join(make_agent().open_reply(req))
+    assert text.startswith("Dựa trên hồ sơ") and "/jobs/" not in text
+
+
+def test_known_routes():
+    assert all(map(is_known_route, ["/jobs", "/jobs/28", "/employer/applications", "/candidate/cv-manager"]))
+    assert not any(map(is_known_route, ["/jobs/front-end-developer-reactjs", "/employer/ai-ranking", "/admin/users"]))
+
+
+def test_strip_unknown_links_across_chunks():
+    chunks = ["Xem [Frontend Dev", "eloper](/jobs/front-end", "-dev) hoặc [tin](/jo", "bs/28) nhé, [mở ngoặc"]
+    assert "".join(strip_unknown_links(chunks)) == "Xem Frontend Developer hoặc tin (/jobs/28) nhé, [mở ngoặc"
+
+
+def test_llm_reply_strips_invented_markdown_links():
+    llm = FakeStreamLlm(chunks=["Vào [Xếp hạng](/employer/ai-ranking", ") để xem."])
+    req = ChatReplyRequest(role="EMPLOYER", message="Làm sao xem ứng viên nào hợp với tin của tôi nhất?")
+    assert "".join(make_agent(llm).open_reply(req)) == "Vào Xếp hạng để xem."
+
+
+def test_ai_ranking_question_gets_ranking_instructions():
+    sections, relevant = make_agent()._select("Làm sao xem ứng viên nào hợp với tin của tôi nhất?", "EMPLOYER")
+    assert relevant and any("Xếp hạng bằng AI" in s.body for s in sections)
 
 
 def test_reply_rejects_admin_role(client):
