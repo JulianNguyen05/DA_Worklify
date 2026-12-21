@@ -2,6 +2,7 @@ package com.worklify.application.candidate.service;
 
 import com.worklify.application.candidate.dto.*;
 import com.worklify.application.common.dto.PageResponse;
+import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.referencedata.dto.ReferenceValueResponse;
 import com.worklify.application.referencedata.dto.SuggestionRequest;
 import com.worklify.application.referencedata.dto.SuggestionResponse;
@@ -101,7 +102,7 @@ public interface CandidateService {
 
     CandidateProfileFullResponse getFullProfile(Long userId);
 
-    ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file);
+    ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file, CvParsingMode mode);
 
     CvDigitalImportResponse importCvFromDigitalPdf(Long userId, MultipartFile file);
 

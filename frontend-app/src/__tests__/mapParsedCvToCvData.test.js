@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import mapParsedCvToCvData from '@/components/cv-builder/shared/mapParsedCvToCvData';
+import mapParsedCvToCvData, { buildParsedCvNotice } from '@/components/cv-builder/shared/mapParsedCvToCvData';
 
 // Dữ liệu đúng dạng backend-ml /parser/extract trả về (snake_case)
 const parsedCv = {
@@ -46,5 +46,63 @@ describe('mapParsedCvToCvData', () => {
     const empty = mapParsedCvToCvData({});
     expect(empty.experience).toEqual([]);
     expect(empty.personalInfo.fullName).toBe('');
+  });
+
+  it('điền các mục mới: chức danh, ngày sinh, giới tính, GPA, mô tả theo dòng', () => {
+    const data = mapParsedCvToCvData({
+      ...parsedCv,
+      job_title: { value: 'Lập trình viên Backend' },
+      date_of_birth: { value: '15/08/1999' },
+      gender: { value: 'Nam' },
+      experiences: [{
+        company: { value: 'Công ty ABC' }, description: 'Xây dựng REST API\nTối ưu <b>MySQL</b>',
+        raw_text: 'Công ty ABC 03/2022 - Hiện tại\nXây dựng REST API',
+      }],
+      educations: [{ school: { value: 'Đại học Bách khoa' }, gpa: { value: '3.2/4' }, description: '' }],
+    });
+    expect(data.personalInfo.jobTitle).toBe('Lập trình viên Backend');
+    expect(data.contactInfo.find((c) => c.label === 'Ngày sinh').value).toBe('15/08/1999');
+    expect(data.contactInfo.find((c) => c.label === 'Giới tính').value).toBe('Nam');
+    // Chỉ các dòng mô tả, không lặp tên công ty/thời gian; thẻ HTML trong file bị bỏ
+    expect(data.experience[0].description).toBe('- Xây dựng REST API\n- Tối ưu MySQL');
+    expect(data.education[0]).toMatchObject({ gpa: '3.2/4', description: '' });
+  });
+
+  it('đọc ngoại ngữ, chứng chỉ, dự án, hoạt động, giải thưởng, sở thích', () => {
+    const data = mapParsedCvToCvData({
+      ...parsedCv,
+      languages: [{ name: { value: 'Tiếng Anh' }, level: { value: 'TOEIC 850' } }, { name: { value: 'Tiếng Nhật' } }],
+      certifications: [{ name: { value: 'AWS Cloud Practitioner' }, issuer: { value: 'Amazon' }, date: { value: '2023' } }],
+      projects: [{
+        name: { value: 'Quản lý kho' }, role: { value: 'Backend' }, start_date: { value: '01/2023' },
+        end_date: { value: '06/2023' }, description: 'Thiết kế API',
+      }],
+      activities: [{ organization: { value: 'CLB Tin học' }, role: { value: 'Trưởng ban' }, description: '' }],
+      awards: [{ title: { value: 'Giải Nhì Olympic' }, date: { value: '2020' } }],
+      hobbies: ['Đọc sách', '<img src=x onerror=alert(1)>'],
+    });
+    // Mẫu không có mục ngoại ngữ -> nằm cuối mục Kỹ năng
+    expect(data.skills.slice(2)).toEqual([
+      { name: 'Tiếng Anh', description: 'Ngoại ngữ — TOEIC 850' },
+      { name: 'Tiếng Nhật', description: 'Ngoại ngữ' },
+    ]);
+    expect(data.certifications).toEqual([{ date: '2023', name: 'AWS Cloud Practitioner', issuer: 'Amazon' }]);
+    expect(data.projects).toEqual([
+      { duration: '01/2023 - 06/2023', name: 'Quản lý kho', role: 'Backend', description: '- Thiết kế API' }]);
+    expect(data.activities).toEqual([{ duration: '', organization: 'CLB Tin học', role: 'Trưởng ban', description: '' }]);
+    expect(data.awards).toEqual([{ date: '2020', title: 'Giải Nhì Olympic', issuer: '' }]);
+    expect(data.hobbies).toEqual([{ name: 'Đọc sách' }]);   // thẻ HTML bị bỏ, còn rỗng thì bỏ luôn
+  });
+
+  it('thông báo liệt kê cảnh báo và các mục không đọc được', () => {
+    const notice = buildParsedCvNotice({
+      ...parsedCv,
+      warnings: ['CV được đọc bằng nhận dạng chữ (OCR)'],
+      languages: [{ name: { value: 'Tiếng Anh' } }],
+      projects: [{ name: { value: 'Quản lý kho' } }],
+    });
+    expect(notice.items[0]).toBe('CV được đọc bằng nhận dạng chữ (OCR)');
+    expect(notice.items).toContain('Ngoại ngữ được đưa vào mục Kỹ năng vì mẫu Worklify không có mục riêng.');
+    expect(notice.items.at(-1)).toBe('Không tìm thấy chứng chỉ, hoạt động, giải thưởng trong file, bạn cần tự thêm nếu có.');
   });
 });

@@ -21,8 +21,8 @@ class LlmUnavailableError(RuntimeError):
 class LlmClient(Protocol):
     model: str
 
-    def chat_json(self, system: str, user: str) -> dict:
-        """Gửi một lượt hội thoại, yêu cầu LLM trả về đúng một object JSON."""
+    def chat_json(self, system: str, user: str, options: dict | None = None) -> dict:
+        """Gửi một lượt hội thoại, yêu cầu LLM trả về đúng một object JSON. options ghi đè tham số sinh."""
         ...
 
     def open_chat_stream(self, messages: list[dict]) -> Iterator[str]:
@@ -51,18 +51,18 @@ def _parse_json_object(content: str) -> dict:
 
 
 class OllamaClient:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, timeout_seconds: float | None = None):
         self._base_url = settings.ollama_base_url.rstrip("/")
-        self._timeout = settings.ollama_timeout_seconds
+        self._timeout = timeout_seconds or settings.ollama_timeout_seconds
         self.model = settings.ollama_model
 
-    def chat_json(self, system: str, user: str) -> dict:
+    def chat_json(self, system: str, user: str, options: dict | None = None) -> dict:
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "format": "json",  # Ollama ép đầu ra là JSON hợp lệ
             "stream": False,
-            "options": {"temperature": 0.3, "num_ctx": 4096, "num_predict": 1200},
+            "options": {"temperature": 0.3, "num_ctx": 4096, "num_predict": 1200, **(options or {})},
         }
         try:
             resp = httpx.post(f"{self._base_url}/api/chat", json=payload, timeout=self._timeout)

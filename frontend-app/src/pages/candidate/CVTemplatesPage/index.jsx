@@ -22,9 +22,7 @@ import { mapProfileToCvData } from "../../../components/cv-builder/shared/mapPro
 import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import TemplatePreview from "../../../components/cv-builder/shared/TemplatePreview";
-import mapImportedCvJson, {
-  UnrecognizedCvJsonError,
-} from "../../../components/cv-builder/shared/mapExternalCvJson";
+import { importCvFile, isAcceptedCvFile, CV_FILE_ACCEPT } from "@/features/candidate/importCvFile";
 import { tx } from "@/i18n";
 
 // Tra config (defaultData/defaultSettings/defaultLayout) theo id mẫu — dùng để build
@@ -139,11 +137,9 @@ const CVTemplatesPage = () => {
     });
   };
 
-  // 3b. Nguồn: NHẬP TỪ FILE PDF WORKLIFY — mở file picker ẩn.
-  // [MỚI] Thay cho cơ chế upload ảnh/CV cũ (OCR + AI qua extractCv/mapParsedCvToCvData).
-  // Chỉ chấp nhận PDF tải xuống trực tiếp từ Worklify (cùng cơ chế importDigitalPdf
-  // với ImportPdfModal ở CVManagerPage) — rawText đã là JSON đúng schema CV, không
-  // cần OCR/NER nên độ chính xác tuyệt đối so với cơ chế cũ.
+  // 3b. Nguồn: NHẬP TỪ FILE CV — mở file picker ẩn. PDF có dữ liệu CV ẩn (Worklify / trình tạo CV khác)
+  // được khôi phục chính xác; PDF thường hoặc ảnh thì hệ thống đọc nội dung (features/candidate/importCvFile,
+  // cùng cơ chế với ImportPdfModal ở CVManagerPage).
   const handleChooseUpload = () => {
     cvUploadInputRef.current?.click();
   };
@@ -152,8 +148,8 @@ const CVTemplatesPage = () => {
     const file = e.target.files?.[0];
     if (!file || !selectedTemplate) return;
 
-    if (file.type !== "application/pdf") {
-      setError(tx("Vui lòng chọn file PDF."));
+    if (!isAcceptedCvFile(file)) {
+      setError(tx("Vui lòng chọn file PDF hoặc ảnh (PNG, JPG, WEBP)."));
       if (cvUploadInputRef.current) cvUploadInputRef.current.value = "";
       return;
     }
@@ -168,9 +164,7 @@ const CVTemplatesPage = () => {
     setError(null);
 
     try {
-      const apiResponse = await candidateService.importDigitalPdf(userId, file);
-      // JSON của Worklify dùng nguyên; JSON của trình tạo CV khác được chuyển sang dữ liệu Worklify
-      const { data, notice } = mapImportedCvJson(apiResponse.data);
+      const { data, notice } = await importCvFile(userId, file);
 
       setIsSourceModalOpen(false);
       navigate("/candidate/cv-builder", {
@@ -181,11 +175,9 @@ const CVTemplatesPage = () => {
         },
       });
     } catch (err) {
-      console.error("Lỗi khi import PDF:", err);
+      console.error("Lỗi khi nhập CV:", err);
       const message =
-        err?.response?.data?.message ||
-        (err instanceof UnrecognizedCvJsonError && err.message) ||
-        tx("Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).");
+        err?.response?.data?.message || tx("Không thể đọc file CV này, vui lòng thử file khác.");
 
       // Đóng modal chọn nguồn trước — không để nó đứng yên như "không phản hồi".
       setIsSourceModalOpen(false);
@@ -305,7 +297,7 @@ const CVTemplatesPage = () => {
           <input
             ref={cvUploadInputRef}
             type="file"
-            accept="application/pdf"
+            accept={CV_FILE_ACCEPT}
             className="hidden"
             onChange={handleUploadFileChange}
           />
@@ -320,10 +312,10 @@ const CVTemplatesPage = () => {
             </span>
             <span>
               <span className="block font-semibold text-slate-800">
-                {isImporting ? tx("Đang xử lý...") : tx("Nhập từ PDF có dữ liệu CV")}
+                {isImporting ? tx("Đang đọc CV...") : tx("Nhập từ file CV có sẵn")}
               </span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                {tx("PDF tải từ Worklify, hoặc từ trình tạo CV khác có kèm dữ liệu JSON")}
+                {tx("PDF hoặc ảnh CV bất kỳ, hệ thống tự đọc và điền sẵn để bạn kiểm tra lại")}
               </span>
             </span>
           </button>

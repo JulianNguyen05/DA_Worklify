@@ -345,11 +345,13 @@ const candidateService = {
     return response.data;
   },
 
-  extractCv: async (userId, file) => {
+  // llm: "auto" (AI đọc thêm khi bộ luật đọc được ít), "on" (luôn nhờ AI, chậm 1-2 phút), "off"
+  extractCv: async (userId, file, llm = 'auto') => {
     const formData = new FormData();
     formData.append('file', file);
     const response = await axiosClient.post(`/candidates/${userId}/cvs/extract`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      params: { llm },
     });
     return response.data;
   },

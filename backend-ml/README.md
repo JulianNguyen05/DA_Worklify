@@ -75,17 +75,29 @@ Sửa tính năng trên web thì cập nhật mục tương ứng trong `worklif
 
 ## Đọc CV từ file (`/parser/extract`)
 
-Code: `app/services/cv_parser.py`. Nhận multipart `file` (PDF hoặc PNG/JPG/WEBP, tối đa 10MB):
+Code: `app/services/cv_parser.py` (bộ luật) và `app/services/cv_llm_extractor.py` (LLM). Nhận multipart `file`
+(PDF hoặc PNG/JPG/WEBP, tối đa 10MB) và tham số `llm` = `auto` (mặc định) | `on` | `off`:
 
 1. **Lấy chữ**: PDF có lớp chữ đọc thẳng bằng pypdfium2; PDF scan và ảnh dùng OCR Tesseract (`vie+eng`,
    Dockerfile đã cài sẵn). Chạy ngoài Docker thì phải tự cài Tesseract + gói tiếng Việt, nếu không ảnh trả 503.
-2. **Tách cấu trúc bằng luật**: email, số điện thoại, LinkedIn/GitHub/website (regex); họ tên (dòng đầu trông như
-   tên người); các mục theo tiêu đề (so không dấu vì OCR hay sai dấu); mỗi kinh nghiệm / học vấn bắt đầu ở dòng có
-   khoảng thời gian ("01/2022 - Hiện tại"); kỹ năng theo danh mục kỹ năng của scorer.
+2. **Tách cấu trúc bằng luật** (nhanh, không cần AI): email, số điện thoại, LinkedIn/GitHub/website, ngày sinh,
+   giới tính (regex); họ tên (dòng trông như tên người, ưu tiên họ phổ biến vì CV hai cột đưa tên xuống giữa văn
+   bản) và chức danh ngay dưới tên; địa chỉ (có nhãn, hoặc cụm có tên tỉnh/thành, quận/huyện ở phần đầu / mục liên
+   hệ, bỏ qua tên trường và công ty); các mục theo tiêu đề (so không dấu vì OCR hay sai dấu): giới thiệu, kinh
+   nghiệm, học vấn (kèm GPA), kỹ năng, ngoại ngữ, chứng chỉ, dự án, hoạt động, giải thưởng, sở thích. Mỗi kinh
+   nghiệm / học vấn / dự án / hoạt động bắt đầu ở dòng có khoảng thời gian ("01/2022 - Hiện tại"), tiêu đề nằm ở
+   dòng riêng phía trên cũng được nhận; `description` chỉ giữ các dòng mô tả sau phần tiêu đề. Kỹ năng theo danh
+   mục kỹ năng của scorer.
+3. **LLM (tuỳ chọn)**: `llm=auto` nhờ Ollama đọc thêm khi bộ luật đọc được ít (thiếu họ tên, không có kinh nghiệm
+   lẫn học vấn, hoặc kinh nghiệm thiếu cả công ty và chức danh); `llm=on` luôn nhờ (chậm, 30–120 giây trên CPU).
+   Mọi giá trị LLM trả về phải có nguyên văn trong chữ của CV, giá trị bịa bị bỏ (có cảnh báo kèm số lượng); giá trị
+   bộ luật đã đọc được giữ nguyên, LLM chỉ điền chỗ trống. Ollama lỗi / quá `CV_PARSER_LLM_TIMEOUT_SECONDS` thì
+   trả kết quả của bộ luật kèm cảnh báo. `extraction_method` là `RULE_BASED` hoặc `RULE_BASED+LLM`.
 
 JSON trả về dạng **snake_case** (`full_name`, `job_title`...) vì `ParsedCvResponse` bên Java và
 `mapParsedCvToCvData.js` đọc theo tên đó. Mỗi trường có `confidence`; `warnings` nhắc người dùng kiểm tra lại.
-Trên giao diện: nút **"Nhập từ CV có sẵn"** trong trình tạo CV.
+Trên giao diện: nút **"📥 Nhập CV từ file"** ở trang CV của tôi (chọn mẫu, có ô "Đọc kỹ bằng AI"), lựa chọn
+**"Nhập từ file CV có sẵn"** khi chọn mẫu ở trang Mẫu CV, và nút **"Nhập từ CV có sẵn"** trong trình tạo CV.
 
 Lỗi: 415 sai định dạng, 413 quá 10MB, 400 không đọc được chữ, 503 thiếu Tesseract.
 
@@ -145,6 +157,8 @@ Chạy test: `pytest`
 | `OLLAMA_BASE_URL` | `http://localhost:11434` (compose: `http://ollama:11434`) | Địa chỉ Ollama |
 | `OLLAMA_MODEL` | `qwen2.5:3b` | Model LLM cho agent gợi ý sửa CV |
 | `OLLAMA_TIMEOUT_SECONDS` | `240` | Thời gian chờ tối đa một lượt sinh |
+| `CV_PARSER_LLM` | `true` | `false` thì `/parser/extract` không bao giờ gọi LLM |
+| `CV_PARSER_LLM_TIMEOUT_SECONDS` | `150` | Thời gian chờ LLM khi đọc CV (phải ngắn hơn read timeout 180 giây của backend-core) |
 
 ## Huấn luyện model trên Colab
 
@@ -164,7 +178,8 @@ app/
 └── services/
     ├── cv_advisor.py  # agent gợi ý sửa CV
     ├── chat_agent.py  # chatbot: đọc ý định câu hỏi, dựng prompt, stream câu trả lời
-    ├── cv_parser.py   # đọc CV từ file PDF / ảnh (OCR)
+    ├── cv_parser.py   # đọc CV từ file PDF / ảnh (OCR) bằng bộ luật
+    ├── cv_llm_extractor.py  # nhờ LLM đọc thêm CV, chỉ nhận giá trị có trong file
     ├── llm.py         # client Ollama
     ├── embedder.py    # model embedding (sentence-transformers / bag-of-words)
     ├── skills.py      # danh mục và trích xuất kỹ năng
