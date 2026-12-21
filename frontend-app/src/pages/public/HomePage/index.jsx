@@ -250,7 +250,7 @@ export default function HomePage() {
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, desc }, i) => (
             <li key={title} className="card relative p-6">
-              <span className="absolute right-5 top-5 font-display text-4xl font-bold text-slate-100">0{i + 1}</span>
+              <span className="absolute right-5 top-5 font-display text-4xl font-bold text-slate-200" aria-hidden="true">0{i + 1}</span>
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
                 <Icon className="h-5 w-5" />
               </span>

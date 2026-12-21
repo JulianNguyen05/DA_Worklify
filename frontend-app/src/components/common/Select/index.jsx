@@ -15,7 +15,7 @@ const Select = React.forwardRef(function Select(
       {label && (
         <label htmlFor={name} className="mb-1.5 flex items-baseline justify-between gap-2">
           <span className="text-sm font-medium text-slate-700">
-            {label} {required && <span className="text-rose-500">*</span>}
+            {label} {required && <span className="text-rose-600">*</span>}
           </span>
           {hint && <span className="text-xs text-slate-400">{hint}</span>}
         </label>

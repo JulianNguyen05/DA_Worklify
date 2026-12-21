@@ -128,7 +128,7 @@ export default function ApplicationDetailPage() {
   // Nếu API lỗi hoặc không tìm thấy
   if (!application) {
     return (
-      <div className="p-10 text-center text-red-500 font-bold">
+      <div className="p-10 text-center text-red-600 font-bold">
         {tx("Không tìm thấy dữ liệu hồ sơ này!")}
       </div>
     );

@@ -70,145 +70,145 @@
   --color-brand-200: color-mix(in oklab, #3b82f6 32%, #1b2537);
   --color-brand-300: color-mix(in oklab, #60a5fa 55%, #1b2537);
   --color-brand-700: #3b82f6;
-  --color-brand-800: #60a5fa;
-  --color-brand-900: #93c5fd;
-  --color-brand-950: #bfdbfe;
+  --color-brand-800: #93c5fd;
+  --color-brand-900: #bfdbfe;
+  --color-brand-950: #dbeafe;
   --color-red-50: color-mix(in oklab, oklch(63.7% 0.237 25.331) 12%, #1b2537);
   --color-red-100: color-mix(in oklab, oklch(63.7% 0.237 25.331) 20%, #1b2537);
   --color-red-200: color-mix(in oklab, oklch(63.7% 0.237 25.331) 32%, #1b2537);
   --color-red-300: color-mix(in oklab, oklch(70.4% 0.191 22.216) 55%, #1b2537);
   --color-red-700: oklch(63.7% 0.237 25.331);
-  --color-red-800: oklch(70.4% 0.191 22.216);
-  --color-red-900: oklch(80.8% 0.114 19.571);
-  --color-red-950: oklch(88.5% 0.062 18.334);
+  --color-red-800: oklch(80.8% 0.114 19.571);
+  --color-red-900: oklch(88.5% 0.062 18.334);
+  --color-red-950: oklch(93.6% 0.032 17.717);
   --color-orange-50: color-mix(in oklab, oklch(70.5% 0.213 47.604) 12%, #1b2537);
   --color-orange-100: color-mix(in oklab, oklch(70.5% 0.213 47.604) 20%, #1b2537);
   --color-orange-200: color-mix(in oklab, oklch(70.5% 0.213 47.604) 32%, #1b2537);
   --color-orange-300: color-mix(in oklab, oklch(75% 0.183 55.934) 55%, #1b2537);
   --color-orange-700: oklch(70.5% 0.213 47.604);
-  --color-orange-800: oklch(75% 0.183 55.934);
-  --color-orange-900: oklch(83.7% 0.128 66.29);
-  --color-orange-950: oklch(90.1% 0.076 70.697);
+  --color-orange-800: oklch(83.7% 0.128 66.29);
+  --color-orange-900: oklch(90.1% 0.076 70.697);
+  --color-orange-950: oklch(95.4% 0.038 75.164);
   --color-amber-50: color-mix(in oklab, oklch(76.9% 0.188 70.08) 12%, #1b2537);
   --color-amber-100: color-mix(in oklab, oklch(76.9% 0.188 70.08) 20%, #1b2537);
   --color-amber-200: color-mix(in oklab, oklch(76.9% 0.188 70.08) 32%, #1b2537);
   --color-amber-300: color-mix(in oklab, oklch(82.8% 0.189 84.429) 55%, #1b2537);
   --color-amber-700: oklch(76.9% 0.188 70.08);
-  --color-amber-800: oklch(82.8% 0.189 84.429);
-  --color-amber-900: oklch(87.9% 0.169 91.605);
-  --color-amber-950: oklch(92.4% 0.12 95.746);
+  --color-amber-800: oklch(87.9% 0.169 91.605);
+  --color-amber-900: oklch(92.4% 0.12 95.746);
+  --color-amber-950: oklch(96.2% 0.059 95.617);
   --color-yellow-50: color-mix(in oklab, oklch(79.5% 0.184 86.047) 12%, #1b2537);
   --color-yellow-100: color-mix(in oklab, oklch(79.5% 0.184 86.047) 20%, #1b2537);
   --color-yellow-200: color-mix(in oklab, oklch(79.5% 0.184 86.047) 32%, #1b2537);
   --color-yellow-300: color-mix(in oklab, oklch(85.2% 0.199 91.936) 55%, #1b2537);
   --color-yellow-700: oklch(79.5% 0.184 86.047);
-  --color-yellow-800: oklch(85.2% 0.199 91.936);
-  --color-yellow-900: oklch(90.5% 0.182 98.111);
-  --color-yellow-950: oklch(94.5% 0.129 101.54);
+  --color-yellow-800: oklch(90.5% 0.182 98.111);
+  --color-yellow-900: oklch(94.5% 0.129 101.54);
+  --color-yellow-950: oklch(97.3% 0.071 103.193);
   --color-lime-50: color-mix(in oklab, oklch(76.8% 0.233 130.85) 12%, #1b2537);
   --color-lime-100: color-mix(in oklab, oklch(76.8% 0.233 130.85) 20%, #1b2537);
   --color-lime-200: color-mix(in oklab, oklch(76.8% 0.233 130.85) 32%, #1b2537);
   --color-lime-300: color-mix(in oklab, oklch(84.1% 0.238 128.85) 55%, #1b2537);
   --color-lime-700: oklch(76.8% 0.233 130.85);
-  --color-lime-800: oklch(84.1% 0.238 128.85);
-  --color-lime-900: oklch(89.7% 0.196 126.665);
-  --color-lime-950: oklch(93.8% 0.127 124.321);
+  --color-lime-800: oklch(89.7% 0.196 126.665);
+  --color-lime-900: oklch(93.8% 0.127 124.321);
+  --color-lime-950: oklch(96.7% 0.067 122.328);
   --color-green-50: color-mix(in oklab, oklch(72.3% 0.219 149.579) 12%, #1b2537);
   --color-green-100: color-mix(in oklab, oklch(72.3% 0.219 149.579) 20%, #1b2537);
   --color-green-200: color-mix(in oklab, oklch(72.3% 0.219 149.579) 32%, #1b2537);
   --color-green-300: color-mix(in oklab, oklch(79.2% 0.209 151.711) 55%, #1b2537);
   --color-green-700: oklch(72.3% 0.219 149.579);
-  --color-green-800: oklch(79.2% 0.209 151.711);
-  --color-green-900: oklch(87.1% 0.15 154.449);
-  --color-green-950: oklch(92.5% 0.084 155.995);
+  --color-green-800: oklch(87.1% 0.15 154.449);
+  --color-green-900: oklch(92.5% 0.084 155.995);
+  --color-green-950: oklch(96.2% 0.044 156.743);
   --color-emerald-50: color-mix(in oklab, oklch(69.6% 0.17 162.48) 12%, #1b2537);
   --color-emerald-100: color-mix(in oklab, oklch(69.6% 0.17 162.48) 20%, #1b2537);
   --color-emerald-200: color-mix(in oklab, oklch(69.6% 0.17 162.48) 32%, #1b2537);
   --color-emerald-300: color-mix(in oklab, oklch(76.5% 0.177 163.223) 55%, #1b2537);
   --color-emerald-700: oklch(69.6% 0.17 162.48);
-  --color-emerald-800: oklch(76.5% 0.177 163.223);
-  --color-emerald-900: oklch(84.5% 0.143 164.978);
-  --color-emerald-950: oklch(90.5% 0.093 164.15);
+  --color-emerald-800: oklch(84.5% 0.143 164.978);
+  --color-emerald-900: oklch(90.5% 0.093 164.15);
+  --color-emerald-950: oklch(95% 0.052 163.051);
   --color-teal-50: color-mix(in oklab, oklch(70.4% 0.14 182.503) 12%, #1b2537);
   --color-teal-100: color-mix(in oklab, oklch(70.4% 0.14 182.503) 20%, #1b2537);
   --color-teal-200: color-mix(in oklab, oklch(70.4% 0.14 182.503) 32%, #1b2537);
   --color-teal-300: color-mix(in oklab, oklch(77.7% 0.152 181.912) 55%, #1b2537);
   --color-teal-700: oklch(70.4% 0.14 182.503);
-  --color-teal-800: oklch(77.7% 0.152 181.912);
-  --color-teal-900: oklch(85.5% 0.138 181.071);
-  --color-teal-950: oklch(91% 0.096 180.426);
+  --color-teal-800: oklch(85.5% 0.138 181.071);
+  --color-teal-900: oklch(91% 0.096 180.426);
+  --color-teal-950: oklch(95.3% 0.051 180.801);
   --color-cyan-50: color-mix(in oklab, oklch(71.5% 0.143 215.221) 12%, #1b2537);
   --color-cyan-100: color-mix(in oklab, oklch(71.5% 0.143 215.221) 20%, #1b2537);
   --color-cyan-200: color-mix(in oklab, oklch(71.5% 0.143 215.221) 32%, #1b2537);
   --color-cyan-300: color-mix(in oklab, oklch(78.9% 0.154 211.53) 55%, #1b2537);
   --color-cyan-700: oklch(71.5% 0.143 215.221);
-  --color-cyan-800: oklch(78.9% 0.154 211.53);
-  --color-cyan-900: oklch(86.5% 0.127 207.078);
-  --color-cyan-950: oklch(91.7% 0.08 205.041);
+  --color-cyan-800: oklch(86.5% 0.127 207.078);
+  --color-cyan-900: oklch(91.7% 0.08 205.041);
+  --color-cyan-950: oklch(95.6% 0.045 203.388);
   --color-sky-50: color-mix(in oklab, oklch(68.5% 0.169 237.323) 12%, #1b2537);
   --color-sky-100: color-mix(in oklab, oklch(68.5% 0.169 237.323) 20%, #1b2537);
   --color-sky-200: color-mix(in oklab, oklch(68.5% 0.169 237.323) 32%, #1b2537);
   --color-sky-300: color-mix(in oklab, oklch(74.6% 0.16 232.661) 55%, #1b2537);
   --color-sky-700: oklch(68.5% 0.169 237.323);
-  --color-sky-800: oklch(74.6% 0.16 232.661);
-  --color-sky-900: oklch(82.8% 0.111 230.318);
-  --color-sky-950: oklch(90.1% 0.058 230.902);
+  --color-sky-800: oklch(82.8% 0.111 230.318);
+  --color-sky-900: oklch(90.1% 0.058 230.902);
+  --color-sky-950: oklch(95.1% 0.026 236.824);
   --color-blue-50: color-mix(in oklab, oklch(62.3% 0.214 259.815) 12%, #1b2537);
   --color-blue-100: color-mix(in oklab, oklch(62.3% 0.214 259.815) 20%, #1b2537);
   --color-blue-200: color-mix(in oklab, oklch(62.3% 0.214 259.815) 32%, #1b2537);
   --color-blue-300: color-mix(in oklab, oklch(70.7% 0.165 254.624) 55%, #1b2537);
   --color-blue-700: oklch(62.3% 0.214 259.815);
-  --color-blue-800: oklch(70.7% 0.165 254.624);
-  --color-blue-900: oklch(80.9% 0.105 251.813);
-  --color-blue-950: oklch(88.2% 0.059 254.128);
+  --color-blue-800: oklch(80.9% 0.105 251.813);
+  --color-blue-900: oklch(88.2% 0.059 254.128);
+  --color-blue-950: oklch(93.2% 0.032 255.585);
   --color-indigo-50: color-mix(in oklab, oklch(58.5% 0.233 277.117) 12%, #1b2537);
   --color-indigo-100: color-mix(in oklab, oklch(58.5% 0.233 277.117) 20%, #1b2537);
   --color-indigo-200: color-mix(in oklab, oklch(58.5% 0.233 277.117) 32%, #1b2537);
   --color-indigo-300: color-mix(in oklab, oklch(67.3% 0.182 276.935) 55%, #1b2537);
   --color-indigo-700: oklch(58.5% 0.233 277.117);
-  --color-indigo-800: oklch(67.3% 0.182 276.935);
-  --color-indigo-900: oklch(78.5% 0.115 274.713);
-  --color-indigo-950: oklch(87% 0.065 274.039);
+  --color-indigo-800: oklch(78.5% 0.115 274.713);
+  --color-indigo-900: oklch(87% 0.065 274.039);
+  --color-indigo-950: oklch(93% 0.034 272.788);
   --color-violet-50: color-mix(in oklab, oklch(60.6% 0.25 292.717) 12%, #1b2537);
   --color-violet-100: color-mix(in oklab, oklch(60.6% 0.25 292.717) 20%, #1b2537);
   --color-violet-200: color-mix(in oklab, oklch(60.6% 0.25 292.717) 32%, #1b2537);
   --color-violet-300: color-mix(in oklab, oklch(70.2% 0.183 293.541) 55%, #1b2537);
   --color-violet-700: oklch(60.6% 0.25 292.717);
-  --color-violet-800: oklch(70.2% 0.183 293.541);
-  --color-violet-900: oklch(81.1% 0.111 293.571);
-  --color-violet-950: oklch(89.4% 0.057 293.283);
+  --color-violet-800: oklch(81.1% 0.111 293.571);
+  --color-violet-900: oklch(89.4% 0.057 293.283);
+  --color-violet-950: oklch(94.3% 0.029 294.588);
   --color-purple-50: color-mix(in oklab, oklch(62.7% 0.265 303.9) 12%, #1b2537);
   --color-purple-100: color-mix(in oklab, oklch(62.7% 0.265 303.9) 20%, #1b2537);
   --color-purple-200: color-mix(in oklab, oklch(62.7% 0.265 303.9) 32%, #1b2537);
   --color-purple-300: color-mix(in oklab, oklch(71.4% 0.203 305.504) 55%, #1b2537);
   --color-purple-700: oklch(62.7% 0.265 303.9);
-  --color-purple-800: oklch(71.4% 0.203 305.504);
-  --color-purple-900: oklch(82.7% 0.119 306.383);
-  --color-purple-950: oklch(90.2% 0.063 306.703);
+  --color-purple-800: oklch(82.7% 0.119 306.383);
+  --color-purple-900: oklch(90.2% 0.063 306.703);
+  --color-purple-950: oklch(94.6% 0.033 307.174);
   --color-fuchsia-50: color-mix(in oklab, oklch(66.7% 0.295 322.15) 12%, #1b2537);
   --color-fuchsia-100: color-mix(in oklab, oklch(66.7% 0.295 322.15) 20%, #1b2537);
   --color-fuchsia-200: color-mix(in oklab, oklch(66.7% 0.295 322.15) 32%, #1b2537);
   --color-fuchsia-300: color-mix(in oklab, oklch(74% 0.238 322.16) 55%, #1b2537);
   --color-fuchsia-700: oklch(66.7% 0.295 322.15);
-  --color-fuchsia-800: oklch(74% 0.238 322.16);
-  --color-fuchsia-900: oklch(83.3% 0.145 321.434);
-  --color-fuchsia-950: oklch(90.3% 0.076 319.62);
+  --color-fuchsia-800: oklch(83.3% 0.145 321.434);
+  --color-fuchsia-900: oklch(90.3% 0.076 319.62);
+  --color-fuchsia-950: oklch(95.2% 0.037 318.852);
   --color-pink-50: color-mix(in oklab, oklch(65.6% 0.241 354.308) 12%, #1b2537);
   --color-pink-100: color-mix(in oklab, oklch(65.6% 0.241 354.308) 20%, #1b2537);
   --color-pink-200: color-mix(in oklab, oklch(65.6% 0.241 354.308) 32%, #1b2537);
   --color-pink-300: color-mix(in oklab, oklch(71.8% 0.202 349.761) 55%, #1b2537);
   --color-pink-700: oklch(65.6% 0.241 354.308);
-  --color-pink-800: oklch(71.8% 0.202 349.761);
-  --color-pink-900: oklch(82.3% 0.12 346.018);
-  --color-pink-950: oklch(89.9% 0.061 343.231);
+  --color-pink-800: oklch(82.3% 0.12 346.018);
+  --color-pink-900: oklch(89.9% 0.061 343.231);
+  --color-pink-950: oklch(94.8% 0.028 342.258);
   --color-rose-50: color-mix(in oklab, oklch(64.5% 0.246 16.439) 12%, #1b2537);
   --color-rose-100: color-mix(in oklab, oklch(64.5% 0.246 16.439) 20%, #1b2537);
   --color-rose-200: color-mix(in oklab, oklch(64.5% 0.246 16.439) 32%, #1b2537);
   --color-rose-300: color-mix(in oklab, oklch(71.2% 0.194 13.428) 55%, #1b2537);
   --color-rose-700: oklch(64.5% 0.246 16.439);
-  --color-rose-800: oklch(71.2% 0.194 13.428);
-  --color-rose-900: oklch(81% 0.117 11.638);
-  --color-rose-950: oklch(89.2% 0.058 10.001);
+  --color-rose-800: oklch(81% 0.117 11.638);
+  --color-rose-900: oklch(89.2% 0.058 10.001);
+  --color-rose-950: oklch(94.1% 0.03 12.58);
   --color-ink-dark: #93c5fd;
   --color-ink-light: color-mix(in oklab, #2563eb 18%, #1b2537);
   --color-paper: #111827;
@@ -477,4 +477,113 @@
   :where(.dark) .text-rose-500:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-rose-400); }
   :where(.dark) .text-rose-600:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-rose-400); }
   :where(.dark) .text-rose-700:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-rose-400); }
+  :where(.dark) .text-ink:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-brand-400); }
+  :where(.dark) .hover\:text-brand-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .group-hover\:text-brand-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .hover\:text-brand-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .group-hover\:text-brand-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .hover\:text-brand-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .group-hover\:text-brand-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .hover\:text-red-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .group-hover\:text-red-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .hover\:text-red-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .group-hover\:text-red-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .hover\:text-red-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .group-hover\:text-red-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
+  :where(.dark) .hover\:text-orange-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .group-hover\:text-orange-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .hover\:text-orange-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .group-hover\:text-orange-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .hover\:text-orange-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .group-hover\:text-orange-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.7% 0.128 66.29); }
+  :where(.dark) .hover\:text-amber-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .group-hover\:text-amber-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .hover\:text-amber-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .group-hover\:text-amber-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .hover\:text-amber-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .group-hover\:text-amber-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.9% 0.169 91.605); }
+  :where(.dark) .hover\:text-yellow-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .group-hover\:text-yellow-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .hover\:text-yellow-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .group-hover\:text-yellow-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .hover\:text-yellow-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .group-hover\:text-yellow-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(90.5% 0.182 98.111); }
+  :where(.dark) .hover\:text-lime-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .group-hover\:text-lime-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .hover\:text-lime-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .group-hover\:text-lime-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .hover\:text-lime-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .group-hover\:text-lime-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(89.7% 0.196 126.665); }
+  :where(.dark) .hover\:text-green-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .group-hover\:text-green-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .hover\:text-green-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .group-hover\:text-green-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .hover\:text-green-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .group-hover\:text-green-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(87.1% 0.15 154.449); }
+  :where(.dark) .hover\:text-emerald-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .group-hover\:text-emerald-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .hover\:text-emerald-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .group-hover\:text-emerald-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .hover\:text-emerald-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .group-hover\:text-emerald-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(84.5% 0.143 164.978); }
+  :where(.dark) .hover\:text-teal-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .group-hover\:text-teal-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .hover\:text-teal-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .group-hover\:text-teal-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .hover\:text-teal-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .group-hover\:text-teal-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(85.5% 0.138 181.071); }
+  :where(.dark) .hover\:text-cyan-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .group-hover\:text-cyan-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .hover\:text-cyan-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .group-hover\:text-cyan-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .hover\:text-cyan-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .group-hover\:text-cyan-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(86.5% 0.127 207.078); }
+  :where(.dark) .hover\:text-sky-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .group-hover\:text-sky-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .hover\:text-sky-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .group-hover\:text-sky-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .hover\:text-sky-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .group-hover\:text-sky-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.8% 0.111 230.318); }
+  :where(.dark) .hover\:text-blue-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .group-hover\:text-blue-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .hover\:text-blue-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .group-hover\:text-blue-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .hover\:text-blue-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .group-hover\:text-blue-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.9% 0.105 251.813); }
+  :where(.dark) .hover\:text-indigo-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .group-hover\:text-indigo-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .hover\:text-indigo-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .group-hover\:text-indigo-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .hover\:text-indigo-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .group-hover\:text-indigo-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(78.5% 0.115 274.713); }
+  :where(.dark) .hover\:text-violet-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .group-hover\:text-violet-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .hover\:text-violet-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .group-hover\:text-violet-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .hover\:text-violet-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .group-hover\:text-violet-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81.1% 0.111 293.571); }
+  :where(.dark) .hover\:text-purple-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .group-hover\:text-purple-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .hover\:text-purple-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .group-hover\:text-purple-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .hover\:text-purple-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .group-hover\:text-purple-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.7% 0.119 306.383); }
+  :where(.dark) .hover\:text-fuchsia-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .group-hover\:text-fuchsia-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .hover\:text-fuchsia-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .group-hover\:text-fuchsia-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .hover\:text-fuchsia-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .group-hover\:text-fuchsia-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(83.3% 0.145 321.434); }
+  :where(.dark) .hover\:text-pink-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .group-hover\:text-pink-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .hover\:text-pink-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .group-hover\:text-pink-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .hover\:text-pink-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .group-hover\:text-pink-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(82.3% 0.12 346.018); }
+  :where(.dark) .hover\:text-rose-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
+  :where(.dark) .group-hover\:text-rose-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
+  :where(.dark) .hover\:text-rose-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
+  :where(.dark) .group-hover\:text-rose-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
+  :where(.dark) .hover\:text-rose-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
+  :where(.dark) .group-hover\:text-rose-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(81% 0.117 11.638); }
 }

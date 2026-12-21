@@ -21,7 +21,7 @@ const NEUTRAL_DARK = {
   50: '#111827', 100: '#252f43', 200: '#344158', 300: '#4b5973', 400: '#8e9bb1', 500: '#a4afc1',
   600: '#bcc5d4', 700: '#d3dae5', 800: '#e3e8f0', 900: '#f1f5f9', 950: '#f8fafc',
 };
-const dark = [], light = [], textFix = [];
+const dark = [], light = [], textFix = [], hoverFix = [];
 for (const f of NEUTRAL) for (const s of SH) {
   if (!pal[f]?.[s]) continue;
   dark.push(`  --color-${f}-${s}: ${NEUTRAL_DARK[s]};`);
@@ -33,11 +33,15 @@ for (const f of COLORED) {
   const mix = (c, p) => `color-mix(in oklab, ${c} ${p}%, ${SURFACE})`;
   const map = {
     50: mix(o[500], 12), 100: mix(o[500], 20), 200: mix(o[500], 32), 300: mix(o[400], 55),
-    700: o[500], 800: o[400], 900: o[300], 950: o[200],
+    // 800–950 (chữ đậm trên nền nhạt: badge, đếm số) sáng hơn một bậc để ≥ 4.5:1 trên nền pha sắc 100/200.
+    700: o[500], 800: o[300], 900: o[200], 950: o[100],
   };
   // Chữ text-*-500/600/700 vốn để đọc trên nền trắng, trên nền tối chỉ đạt ~3–4:1. Biến 500/600
   // phải giữ nguyên (nút bg-*-600 chữ trắng), nên chỉ đổi màu CHỮ của các lớp này sang tông 400.
   for (const s of ['500', '600', '700']) textFix.push([`text-${f}-${s}`, f]);
+  // hover:/group-hover: text-*-500..700 (link, tiêu đề thẻ khi rê chuột): trên nền tối sẽ tối đi thay vì
+  // sáng lên, nên đổi sang tông 300 gốc (giá trị thật, vì biến 300 ở chế độ tối là nền pha sắc).
+  for (const s of ['500', '600', '700']) hoverFix.push([s, f, o[300]]);
   for (const s of SH) {
     if (!map[s]) continue;
     dark.push(`  --color-${f}-${s}: ${map[s]};`);
@@ -63,6 +67,17 @@ for (const [k, v] of Object.entries(SINGLE_DARK)) {
 const TEXT_SKIP = ':where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])';
 const textRules = textFix
   .map(([cls, f]) => `  :where(.dark) .${cls}:not(${TEXT_SKIP}) { color: var(--color-${f}-400); }`)
+  .concat(
+    // text-ink (#2563eb, chữ nhấn ở trang hồ sơ) cũng chỉ ~3:1 trên nền tối; biến ink giữ nguyên vì bg-ink có chữ trắng.
+    `  :where(.dark) .text-ink:not(${TEXT_SKIP}) { color: var(--color-brand-400); }`,
+  )
+  .join('\n');
+// Cùng độ ưu tiên với lớp hover:/group-hover: của Tailwind (0,2,0) và nằm sau nên thắng.
+const hoverRules = hoverFix
+  .flatMap(([s, f, c]) => [
+    `  :where(.dark) .hover\\:text-${f}-${s}:hover:not(${TEXT_SKIP}) { color: ${c}; }`,
+    `  :where(.dark) .group-hover\\:text-${f}-${s}:is(:where(.group):hover *):not(${TEXT_SKIP}) { color: ${c}; }`,
+  ])
   .join('\n');
 const out = `/* =========================================================
    GIAO DIỆN TỐI — FILE SINH TỰ ĐỘNG từ bảng màu Tailwind 4 (+ brand trong index.css).
@@ -86,6 +101,7 @@ ${light.join('\n')}
 
 @layer utilities {
 ${textRules}
+${hoverRules}
 }
 `;
 fs.writeFileSync(outFile, out);

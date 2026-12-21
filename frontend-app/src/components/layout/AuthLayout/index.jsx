@@ -54,7 +54,7 @@ export default function AuthLayout() {
           </ul>
         </div>
 
-        <div className="relative flex items-center justify-between text-xs text-slate-400">
+        <div className="relative flex items-center justify-between text-xs text-slate-300">
           <span>&copy; {new Date().getFullYear()} Worklify</span>
           <span>{tx("Đồ án môn học")}</span>
         </div>

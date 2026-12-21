@@ -235,3 +235,18 @@
     color: var(--color-brand-400);
   }
 }
+
+/* Giao diện sáng: chữ text-*-600 của các màu sáng (xanh lá, vàng, cam, ngọc...) chỉ đạt ~3.2–4:1
+   trên nền trắng. Đổi riêng màu CHỮ sang tông 700 (biến 600 giữ nguyên cho nút/nền). Độ ưu tiên bằng
+   lớp gốc nên hover:/dark: vẫn thắng; giấy CV và khối .theme-light không đổi. Chế độ tối do theme-dark.css lo. */
+@layer utilities {
+  :where(html:not(.dark)) .text-amber-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-amber-700); }
+  :where(html:not(.dark)) .text-orange-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-orange-700); }
+  :where(html:not(.dark)) .text-yellow-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-yellow-700); }
+  :where(html:not(.dark)) .text-lime-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-lime-700); }
+  :where(html:not(.dark)) .text-green-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-green-700); }
+  :where(html:not(.dark)) .text-emerald-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-emerald-700); }
+  :where(html:not(.dark)) .text-teal-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-teal-700); }
+  :where(html:not(.dark)) .text-cyan-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-cyan-700); }
+  :where(html:not(.dark)) .text-sky-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-sky-700); }
+}

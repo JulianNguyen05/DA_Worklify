@@ -35,8 +35,9 @@ import { useTheme } from "@/theme";
 
 // Màu lưới/trục của recharts theo giao diện sáng/tối (giá trị đặt thẳng vào thuộc tính SVG)
 const CHART_THEME = {
-  light: { grid: "#f1f5f9", tick: "#94a3b8" },
-  dark: { grid: "#273246", tick: "#8592a8" },
+// (khớp slate-100/500/600 của src/index.css và scripts/gen-dark-theme.mjs; chữ trục/chú thích ≥ 4.5:1)
+  light: { grid: "#e9edf3", tick: "#56677f", legend: "#45556c" },
+  dark: { grid: "#344158", tick: "#a4afc1", legend: "#bcc5d4" },
 };
 // Tooltip là HTML nên dùng được biến CSS (tự đổi theo giao diện)
 const TOOLTIP_STYLE = {
@@ -299,7 +300,9 @@ export default function AdminDashboardPage() {
                     verticalAlign="bottom"
                     height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: "13px", paddingTop: "20px", color: "var(--color-slate-600)" }}
+                    wrapperStyle={{ fontSize: "13px", paddingTop: "20px" }}
+                    // Mặc định recharts tô chữ chú thích bằng màu của lát, nhạt trên nền trắng.
+                    formatter={(value) => <span style={{ color: chart.legend }}>{value}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>

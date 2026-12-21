@@ -224,7 +224,7 @@ export const ProfileField = ({ label, value, highlight }) => (
         highlight ? 'font-semibold text-slate-900' : 'text-slate-700'
       }`}
     >
-      {value || <span className="text-slate-300 italic">—</span>}
+      {value || <span className="text-slate-400 italic">—</span>}
     </span>
   </div>
 );

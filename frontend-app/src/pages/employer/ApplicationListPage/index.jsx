@@ -269,7 +269,7 @@ export default function ApplicationListPage() {
                               ) : aiResult?.note ? (
                                 <span className="text-xs italic text-slate-400" title={aiResult.note}>{tx("Chưa chấm được")}</span>
                               ) : (
-                                <span className="text-slate-300">—</span>
+                                <span className="text-slate-400">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3.5 text-center">{getStatusBadge(app.status)}</td>

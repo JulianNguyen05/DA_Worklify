@@ -78,7 +78,7 @@ export default function SettingsPage() {
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {fields.map((f) => (
                             <div key={f.label}>
-                                <label className="field-label">{f.label} <span className="text-red-500">*</span></label>
+                                <label className="field-label">{f.label} <span className="text-red-600">*</span></label>
                                 <input
                                     type="password"
                                     value={f.value}
