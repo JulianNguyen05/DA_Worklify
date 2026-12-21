@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
 /**
- * Giới hạn số request theo IP cho các endpoint dễ bị lạm dụng (đăng nhập, quên mật khẩu, đăng ký, tạo đơn thanh toán).
+ * Giới hạn số request theo IP cho các endpoint dễ bị lạm dụng (đăng nhập, quên mật khẩu, đăng ký, tạo đơn thanh toán, chatbot).
  * Cửa sổ trượt trong bộ nhớ, đủ cho một bản backend. Vượt giới hạn → 429 + Retry-After.
  * IP lấy từ getRemoteAddr(): sau reverse proxy cần bật server.forward-headers-strategy để có IP thật.
  * Giới hạn đủ rộng để script seed-demo-data (11 tài khoản: đăng ký + đăng nhập) chạy được.
@@ -31,7 +31,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("POST", "/api/v1/auth/forgot-password", 5, Duration.ofMinutes(15)),
             new Rule("POST", "/api/v1/auth/reset-password", 10, Duration.ofMinutes(15)),
             new Rule("POST", "/api/v1/auth/register", 30, Duration.ofHours(1)),
-            new Rule("POST", "/api/v1/subscriptions/checkout", 20, Duration.ofMinutes(10)));
+            new Rule("POST", "/api/v1/subscriptions/checkout", 20, Duration.ofMinutes(10)),
+            // Mỗi câu hỏi chatbot chạy LLM bằng CPU 25-60 giây; hạn mức theo tháng tính riêng ở PlanGuard
+            new Rule("POST", "/api/v1/chat/messages", 20, Duration.ofMinutes(5)));
 
     private static final int MAX_TRACKED = 20_000;
 

@@ -93,6 +93,12 @@ worklify:
   internal:
     api-key: ${INTERNAL_API_KEY:local-dev-only-change-me}
 
+  # Chatbot (/api/v1/chat): số lượt chạy LLM cùng lúc (Ollama chạy CPU, dùng chung với gợi ý sửa CV),
+  # và thời gian chờ backend-ml mở stream câu trả lời
+  chat:
+    max-concurrent: ${CHAT_MAX_CONCURRENT:2}
+    reply-open-timeout-seconds: 180
+
   cv-export:
     print-base-url: ${CV_PRINT_BASE_URL:http://localhost:5173/cv-print}
     render-timeout-ms: 30000
