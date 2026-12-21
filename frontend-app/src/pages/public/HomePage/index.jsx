@@ -271,7 +271,7 @@ export default function HomePage() {
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {tx("Biết trước hồ sơ khớp bao nhiêu — và cách cải thiện")}
             </h2>
-            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-400">
+            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-300">
               {tx("Mô hình AI đọc hồ sơ online của bạn và mô tả công việc, chấm điểm từng thành phần rồi gợi ý chỉnh sửa dựa trên chính thông tin bạn đã khai báo.")}
             </p>
             <Link to="/auth/register" className={buttonClasses({ size: 'lg', className: 'mt-8 bg-surface text-slate-900 hover:bg-slate-100' })}>
@@ -286,7 +286,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <h3 className="text-[15px] font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{desc}</p>
+                  <p className="mt-1 text-sm text-slate-300">{desc}</p>
                 </div>
               </div>
             ))}

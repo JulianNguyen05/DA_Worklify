@@ -60,7 +60,7 @@ export default function CandidateProfileViewPage() {
       </button>
 
       {/* HEADER — đồng bộ gradient Worklify (Navbar/AuthLayout) */}
-      <div className="theme-light bg-gradient-to-r from-brand-600 to-accent-500 rounded-3xl p-8 sm:p-10 text-white shadow-raised relative overflow-hidden">
+      <div className="theme-light bg-gradient-to-r from-brand-600 to-accent-500 dark:from-brand-800 dark:to-accent-600 rounded-3xl p-8 sm:p-10 text-white shadow-raised relative overflow-hidden">
         <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10">
           <p className="text-white/70 text-sm font-semibold uppercase tracking-wide mb-1">
