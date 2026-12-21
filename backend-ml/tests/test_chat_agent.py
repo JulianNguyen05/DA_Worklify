@@ -1,0 +1,322 @@
+import json
+from dataclasses import replace
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import settings
+from app.schemas import ChatAnalyzeRequest, ChatJob, ChatProfile, ChatReplyRequest, ChatTurn
+from app.services import llm
+from app.services.chat_agent import OUT_OF_SCOPE_REPLY, ChatAgent, is_probably_english, load_knowledge, strip_accents
+from app.services.llm import LlmUnavailableError, OllamaClient
+from app.services.skills import SkillDictionary
+
+TEST_SETTINGS = replace(settings, embedding_backend="bow", core_base_url="", require_api_key=False)
+
+
+class FakeStreamLlm:
+    """LLM giả cho chatbot: trả các đoạn chữ cho trước, hoặc lỗi khi mở / giữa chừng."""
+
+    model = "fake-llm"
+
+    def __init__(self, chunks=("Xin ", "chào"), open_error=None, mid_error=None):
+        self.chunks, self.open_error, self.mid_error = list(chunks), open_error, mid_error
+        self.messages = None
+
+    def chat_json(self, system, user):  # không dùng cho chatbot
+        raise AssertionError("chatbot không gọi chat_json")
+
+    def open_chat_stream(self, messages):
+        self.messages = messages
+        if self.open_error:
+            raise self.open_error
+
+        def gen():
+            yield from self.chunks
+            if self.mid_error:
+                raise self.mid_error
+
+        return gen()
+
+
+def make_agent(llm_client=None):
+    return ChatAgent(llm_client or FakeStreamLlm(), SkillDictionary(TEST_SETTINGS))
+
+
+def analyze(message, role="CANDIDATE"):
+    return make_agent().analyze(ChatAnalyzeRequest(message=message, role=role))
+
+
+# ---------------------------------------------------------------- analyze
+
+def test_strip_accents_handles_vietnamese():
+    assert strip_accents("Hồ Chí Minh  Đà Nẵng") == "ho chi minh da nang"
+
+
+def test_job_search_with_skill_location_and_salary():
+    r = analyze("Tìm việc Java ở Hà Nội lương trên 20 triệu")
+    assert r.intent == "JOB_SEARCH"
+    assert "Java" in r.keywords
+    assert r.location == "Hà Nội"
+    assert r.salary_min == 20 and r.salary_max is None
+
+
+def test_unaccented_query_and_salary_range_and_work_type():
+    r = analyze("co viec frontend remote 15-25tr o sai gon khong")
+    assert r.intent == "JOB_SEARCH"
+    assert r.keywords[0] == "Frontend"
+    assert r.location == "Hồ Chí Minh"
+    assert r.work_type == "REMOTE"
+    assert (r.salary_min, r.salary_max) == (15, 25)
+
+
+def test_salary_max_only():
+    r = analyze("Việc kế toán dưới 12 triệu")
+    assert r.intent == "JOB_SEARCH"
+    assert r.keywords == ["Kế toán"]
+    assert (r.salary_min, r.salary_max) == (None, 12)
+
+
+def test_how_to_question_is_guide_even_with_job_words():
+    r = analyze("Làm sao để đăng tin tuyển dụng?", role="EMPLOYER")
+    assert r.intent == "GUIDE"
+    assert r.keywords == [] and r.location is None
+
+
+@pytest.mark.parametrize("message,intent", [
+    ("What should I do if my job post is rejected?", "GUIDE"),
+    ("How do I post a job?", "GUIDE"),
+    ("Find Java jobs in Hanoi paying over 20 million", "JOB_SEARCH"),
+    ("any jobs for a tester in Da Nang?", "JOB_SEARCH"),
+])
+def test_english_intents(message, intent):
+    assert analyze(message, role="EMPLOYER").intent == intent
+
+
+def test_english_salary_and_location():
+    r = analyze("Find Java jobs in Hanoi paying over 20 million")
+    assert (r.location, r.salary_min, "Java" in r.keywords) == ("Hà Nội", 20, True)
+
+
+def test_plain_greeting_is_guide():
+    assert analyze("Xin chào").intent == "GUIDE"
+
+
+def test_profile_match_for_candidate_only():
+    assert analyze("Có việc nào phù hợp với tôi ở Hà Nội không?").intent == "PROFILE_MATCH"
+    assert analyze("Gợi ý việc phù hợp với tôi", role="EMPLOYER").intent == "JOB_SEARCH"
+
+
+def test_short_aliases_need_word_boundaries():
+    # "hn" không được khớp bên trong từ khác, "dev" không khớp "devops" -> DevOps
+    r = analyze("tìm việc devops")
+    assert r.keywords == ["DevOps"]
+    assert r.location is None
+
+
+def test_generic_developer_dropped_when_specific_keyword_exists():
+    r = analyze("Tìm việc lập trình viên Python")
+    assert "Developer" not in r.keywords
+    assert "Python" in r.keywords
+
+
+# ---------------------------------------------------------------- knowledge & prompt
+
+def test_knowledge_file_parses_all_audiences():
+    sections = load_knowledge()
+    audiences = {s.audience for s in sections}
+    assert audiences == {"all", "candidate", "employer"}
+    assert all(s.body for s in sections)
+
+
+def test_select_knowledge_respects_role():
+    agent = make_agent()
+    employer = agent.select_knowledge("đăng tin tuyển dụng thế nào", "EMPLOYER")
+    assert any("Đăng và quản lý tin" in s.title for s in employer)
+    candidate = agent.select_knowledge("đăng tin tuyển dụng thế nào", "CANDIDATE")
+    assert all(s.audience in ("all", "candidate") for s in candidate)
+
+
+def test_english_question_matches_knowledge_via_keywords():
+    agent = make_agent()
+    sections, relevant = agent._select("What should I do if my job post is rejected?", "EMPLOYER")
+    assert relevant
+    assert any("Đăng và quản lý tin" in s.title for s in sections)
+    # dòng Từ khoá không lọt vào nội dung gửi cho LLM
+    assert all("Từ khoá" not in s.body for s in sections)
+
+
+def test_greeting_falls_back_to_intro_sections():
+    titles = [s.title for s in make_agent().select_knowledge("hello", "CANDIDATE")]
+    assert "Giới thiệu Worklify" in titles
+
+
+def test_build_messages_includes_jobs_profile_and_trimmed_history():
+    agent = make_agent()
+    history = [ChatTurn(role="USER" if i % 2 == 0 else "ASSISTANT", content=f"lượt {i} " + "x" * 700)
+               for i in range(10)]
+    req = ChatReplyRequest(
+        role="CANDIDATE", user_name="An", message="Việc Java ở Hà Nội?", history=history,
+        intent="JOB_SEARCH", job_search_performed=True, search_summary="Java, Hà Nội",
+        jobs=[ChatJob(id=1, title="Backend Java", company_name="ACME", location="Hà Nội", salary_range="20 - 30 triệu")],
+        profile=ChatProfile(headline="Backend Developer", skills=["Java", "MySQL"], years_of_experience=2),
+    )
+    messages = agent.build_messages(req)
+    assert messages[0]["role"] == "system"
+    assert len(messages) == 1 + 6 + 1  # system + 6 lượt gần nhất + câu hỏi
+    assert messages[1]["content"].startswith("lượt 4")
+    assert all(len(m["content"]) <= 601 for m in messages[1:-1])
+    last = messages[-1]["content"]
+    assert "1. Backend Java — ACME, Hà Nội, 20 - 30 triệu" in last
+    assert "tiêu chí: Java, Hà Nội" in last
+    assert "kỹ năng: Java, MySQL" in last
+    assert "CÂU HỎI: Việc Java ở Hà Nội?" in last
+    assert "đã tìm thấy 1 tin" in last.split("YÊU CẦU:")[1]
+
+
+def test_build_messages_says_when_no_job_matched():
+    req = ChatReplyRequest(role="CANDIDATE", message="việc Rust", intent="JOB_SEARCH", job_search_performed=True)
+    last = make_agent().build_messages(req)[-1]["content"]
+    assert "không có tin đang mở nào khớp" in last
+    assert "/jobs" in last.split("YÊU CẦU:")[1]
+
+
+def test_off_topic_question_gets_fixed_refusal():
+    req = ChatReplyRequest(role="CANDIDATE", message="Thủ đô của nước Pháp là gì?")
+    task = make_agent().build_messages(req)[-1]["content"].split("YÊU CẦU:")[1]
+    assert "không liên quan" in task and OUT_OF_SCOPE_REPLY in task
+
+
+def test_english_question_asks_for_english_reply():
+    assert is_probably_english("How do I upload my existing PDF CV?")
+    assert not is_probably_english("lam sao tao cv")
+    assert not is_probably_english("Làm sao tạo CV?")
+    req = ChatReplyRequest(role="CANDIDATE", message="How do I upload my existing PDF CV?")
+    assert "tiếng Anh" in make_agent().build_messages(req)[-1]["content"].split("YÊU CẦU:")[1]
+
+
+def test_greeting_is_not_refused():
+    req = ChatReplyRequest(role="EMPLOYER", message="Xin chào")
+    task = make_agent().build_messages(req)[-1]["content"].split("YÊU CẦU:")[1]
+    assert "Chào lại" in task and "đăng tin" in task and OUT_OF_SCOPE_REPLY not in task
+
+
+def test_guide_question_gets_guide_task():
+    req = ChatReplyRequest(role="EMPLOYER", message="Làm sao đăng tin?")
+    task = make_agent().build_messages(req)[-1]["content"].split("YÊU CẦU:")[1]
+    assert "dựa trên KIẾN THỨC" in task and "có vẻ không liên quan" not in task
+
+
+# ---------------------------------------------------------------- API
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr("app.main.settings", TEST_SETTINGS)
+    monkeypatch.setattr("app.security.settings", TEST_SETTINGS)
+    from app.main import app
+
+    with TestClient(app) as c:
+        yield c, app
+
+
+def test_analyze_endpoint(client):
+    c, app = client
+    app.state.chat_agent = make_agent()
+    resp = c.post("/agent/chat/analyze", json={"message": "tìm việc Java ở Đà Nẵng", "role": "CANDIDATE"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["intent"] == "JOB_SEARCH"
+    assert body["location"] == "Đà Nẵng"
+    assert "workType" in body and "salaryMin" in body
+
+
+def test_reply_endpoint_streams_ndjson(client):
+    c, app = client
+    app.state.chat_agent = make_agent(FakeStreamLlm(chunks=["Chào ", "bạn"]))
+    resp = c.post("/agent/chat/reply", json={"role": "CANDIDATE", "message": "hi", "history": None, "jobs": None})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/x-ndjson")
+    lines = [json.loads(x) for x in resp.text.strip().splitlines()]
+    assert lines == [{"delta": "Chào "}, {"delta": "bạn"}, {"done": True}]
+
+
+def test_reply_endpoint_503_when_llm_down(client):
+    c, app = client
+    app.state.chat_agent = make_agent(FakeStreamLlm(open_error=LlmUnavailableError("Ollama chưa chạy")))
+    resp = c.post("/agent/chat/reply", json={"role": "EMPLOYER", "message": "hi"})
+    assert resp.status_code == 503
+
+
+def test_reply_endpoint_reports_error_mid_stream(client):
+    c, app = client
+    app.state.chat_agent = make_agent(FakeStreamLlm(chunks=["Một "], mid_error=LlmUnavailableError("đứt")))
+    lines = [json.loads(x) for x in c.post("/agent/chat/reply", json={"role": "CANDIDATE", "message": "hi"})
+             .text.strip().splitlines()]
+    assert lines[0] == {"delta": "Một "}
+    assert "error" in lines[-1]
+    assert {"done": True} not in lines
+
+
+def test_reply_rejects_admin_role(client):
+    c, app = client
+    app.state.chat_agent = make_agent()
+    assert c.post("/agent/chat/reply", json={"role": "ADMIN", "message": "hi"}).status_code == 422
+
+
+def test_chat_requires_api_key(monkeypatch):
+    strict = replace(TEST_SETTINGS, require_api_key=True, internal_api_key="k" * 30)
+    monkeypatch.setattr("app.main.settings", TEST_SETTINGS)
+    monkeypatch.setattr("app.security.settings", strict)
+    from app.main import app
+
+    with TestClient(app) as c:
+        app.state.chat_agent = make_agent()
+        assert c.post("/agent/chat/analyze", json={"message": "x", "role": "CANDIDATE"}).status_code == 403
+        ok = c.post("/agent/chat/analyze", json={"message": "x", "role": "CANDIDATE"},
+                    headers={"X-Internal-Api-Key": "k" * 30})
+        assert ok.status_code == 200
+
+
+# ---------------------------------------------------------------- Ollama stream
+
+OLLAMA_SETTINGS = replace(settings, ollama_base_url="http://ollama.test:11434", ollama_model="qwen-test")
+
+
+def _patch_transport(monkeypatch, handler):
+    real_client = httpx.Client
+
+    def factory(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return real_client(*args, **kwargs)
+
+    monkeypatch.setattr(llm.httpx, "Client", factory)
+
+
+def test_ollama_stream_yields_content_until_done(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        lines = [{"message": {"content": "Xin "}}, {"message": {"content": "chào"}}, {"done": True},
+                 {"message": {"content": "không đọc tới"}}]
+        return httpx.Response(200, content="\n".join(json.dumps(x) for x in lines).encode())
+
+    _patch_transport(monkeypatch, handler)
+    out = list(OllamaClient(OLLAMA_SETTINGS).open_chat_stream([{"role": "user", "content": "hi"}]))
+    assert out == ["Xin ", "chào"]
+    assert seen["body"]["stream"] is True
+    assert seen["body"]["model"] == "qwen-test"
+    assert "format" not in seen["body"]
+
+
+def test_ollama_stream_missing_model_raises_on_open(monkeypatch):
+    _patch_transport(monkeypatch, lambda request: httpx.Response(404, json={"error": "model not found"}))
+    with pytest.raises(LlmUnavailableError, match="ollama pull qwen-test"):
+        OllamaClient(OLLAMA_SETTINGS).open_chat_stream([])
+
+
+def test_ollama_stream_error_line_raises(monkeypatch):
+    _patch_transport(monkeypatch, lambda request: httpx.Response(200, content=b'{"error": "boom"}\n'))
+    with pytest.raises(LlmUnavailableError, match="boom"):
+        list(OllamaClient(OLLAMA_SETTINGS).open_chat_stream([]))

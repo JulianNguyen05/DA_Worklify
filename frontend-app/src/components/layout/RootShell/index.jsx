@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, useNavigation } from 'react-router-dom';
 import { tx } from "@/i18n";
+import ChatWidget from '@/components/shared/ChatWidget';
 
 /**
  * Khung gốc của mọi trang. Các trang được tải theo kiểu lazy (router/index.jsx): khi người dùng bấm
@@ -22,6 +23,8 @@ export default function RootShell() {
         <div className="h-full w-1/3 bg-brand-600 animate-route-progress" />
       </div>
       <Outlet />
+      {/* Trợ lý Worklify nổi ở góc phải dưới; tự ẩn ở trang đăng nhập, in CV, trang admin */}
+      <ChatWidget />
     </>
   );
 }

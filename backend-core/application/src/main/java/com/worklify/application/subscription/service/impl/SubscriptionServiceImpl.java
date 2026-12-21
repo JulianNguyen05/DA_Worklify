@@ -159,6 +159,8 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         } else {
             usage.put(PlanFeature.OPEN_JOB_LIMIT.name(), countLiveJobs(user.getId(), now));
         }
+        PlanFeature chat = PlanFeature.chatbotFor(role);
+        usage.put(chat.name(), (long) planGuard.usedThisMonth(user.getId(), chat));
 
         boolean active = tier != PlanTier.FREE;
         return MySubscriptionResponse.builder()

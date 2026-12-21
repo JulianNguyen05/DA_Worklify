@@ -1,0 +1,90 @@
+# Kiến thức hướng dẫn dùng Worklify cho chatbot.
+# Mỗi mục bắt đầu bằng "## [đối tượng] Tiêu đề", đối tượng là all, candidate hoặc employer.
+# Chatbot chỉ đưa vào prompt vài mục khớp câu hỏi nhất (giữ prompt ngắn cho model nhỏ).
+# Dòng "Từ khoá:" chỉ dùng để so khớp câu hỏi (kể cả câu tiếng Anh), không đưa vào prompt.
+# Sửa tính năng trên web thì nhớ cập nhật mục tương ứng ở đây.
+
+## [all] Giới thiệu Worklify
+Từ khoá: about worklify what is platform introduction giới thiệu là gì
+Worklify là nền tảng tuyển dụng việc làm có 3 vai trò: ứng viên, nhà tuyển dụng và quản trị viên.
+Ứng viên tìm việc, tạo CV, ứng tuyển. Nhà tuyển dụng đăng tin và quản lý hồ sơ ứng tuyển. Quản trị viên kiểm duyệt công ty và tin tuyển dụng.
+
+## [all] Tìm việc làm
+Từ khoá: search find jobs job list filter location salary company companies tìm kiếm lọc
+Trang /jobs liệt kê các tin đang mở. Lọc theo từ khoá, địa điểm, hình thức làm việc (toàn thời gian, bán thời gian, thực tập, từ xa) và mức lương (triệu VNĐ).
+Bấm vào một tin để xem chi tiết công việc, yêu cầu, mức lương, hạn nộp và thông tin công ty.
+Trang /companies liệt kê các công ty đã được duyệt, có ô tìm theo tên công ty.
+
+## [all] Tài khoản, đăng nhập, mật khẩu
+Từ khoá: account login sign in register sign up password forgot reset change mfa two factor 2fa otp code settings language theme dark mode tài khoản đăng ký
+Đăng ký ở /auth/register, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu 8–100 ký tự, có cả chữ và số.
+Quên mật khẩu: bấm "Quên mật khẩu" ở trang đăng nhập, nhập email để nhận link đặt lại (hiệu lực 30 phút, dùng một lần).
+Trang Cài đặt: ứng viên ở /candidate/settings, nhà tuyển dụng ở /employer/settings (cũng mở được từ menu tên tài khoản góc trên bên phải).
+Trong trang Cài đặt: đổi mật khẩu, bật/tắt xác thực hai lớp, đổi ngôn ngữ Việt/Anh, đổi giao diện sáng/tối.
+Xác thực hai lớp (MFA): bật ở mục "Xác thực 2 lớp (MFA)" trong trang Cài đặt. Khi đăng nhập, Worklify gửi mã 6 số qua email (không dùng số điện thoại), nhập mã để vào. Tắt MFA phải nhập lại mật khẩu.
+Đăng nhập sai mật khẩu 5 lần trong 15 phút thì tài khoản bị tạm chặn đăng nhập, chờ rồi thử lại.
+
+## [all] Chatbot Worklify
+Từ khoá: chatbot assistant bot history chat trợ lý lịch sử
+Trợ lý Worklify trả lời câu hỏi về cách dùng web, tìm việc theo câu hỏi tự nhiên và gợi ý việc hợp hồ sơ.
+Lịch sử trò chuyện được lưu, xem lại hoặc xoá trong khung chat. Số câu hỏi mỗi tháng tuỳ gói dịch vụ.
+
+## [candidate] Hồ sơ ứng viên
+Từ khoá: profile skills experience education certificate language update edit hồ sơ kỹ năng
+Trang /candidate/profile: điền họ tên, chức danh, giới thiệu bản thân, kinh nghiệm, học vấn, dự án, kỹ năng, ngôn ngữ, chứng chỉ.
+Kỹ năng chưa có trong danh mục vẫn thêm được ngay, quản trị viên sẽ xem lại sau. Ngôn ngữ chưa có thì gửi đề xuất chờ duyệt.
+Hồ sơ đầy đủ giúp AI chấm điểm phù hợp chính xác hơn.
+
+## [candidate] Tạo và quản lý CV
+Từ khoá: cv resume create build template upload pdf import download delete mẫu tải lên
+Trang /candidate/cv-manager: xem, sửa, tải PDF, xoá CV. Nút "Tải CV có sẵn (PDF)" để tải lên file PDF của bạn.
+Tạo CV mới ở /candidate/cv-templates: chọn mẫu (Đơn giản, Chuyên nghiệp, Harvard miễn phí; Hiện đại, Tối giản, Thanh lịch cần gói Pro trở lên) rồi soạn trong trình tạo CV, kéo thả sắp xếp mục.
+Trong trình tạo CV có nút "Nhập từ CV có sẵn" để AI đọc CV PDF/ảnh và điền sẵn nội dung.
+Không xoá được CV đang nằm trong đơn ứng tuyển chưa có kết quả.
+
+## [candidate] Ứng tuyển và theo dõi đơn
+Từ khoá: apply application applications status withdraw cancel interview saved save bookmark ứng tuyển đơn rút
+Mở chi tiết tin ở /jobs, bấm "Ứng tuyển ngay", chọn CV và viết thư giới thiệu. Tin chỉ nhận hồ sơ khi đang mở và chưa hết hạn.
+Theo dõi đơn ở /candidate/applications. Trạng thái: Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối; nhà tuyển dụng có thể kèm ghi chú và bạn nhận email khi trạng thái đổi.
+Chỉ rút đơn được khi đơn còn ở trạng thái Chờ duyệt.
+Lưu tin để xem sau bằng nút Lưu tin; danh sách ở /candidate/saved-jobs.
+
+## [candidate] AI chấm điểm và gợi ý sửa hồ sơ
+Từ khoá: ai score match matching advice improve suggestion rewrite điểm gợi ý
+Ở trang chi tiết tin, ứng viên đã đăng nhập thấy điểm phù hợp giữa hồ sơ và tin (kỹ năng khớp, kỹ năng còn thiếu).
+Nút "Nhờ AI gợi ý sửa hồ sơ" mở trợ lý AI gợi ý viết lại phần giới thiệu, kinh nghiệm, dự án cho sát tin đó (mất khoảng 25–60 giây), có thể áp dụng từng gợi ý vào hồ sơ.
+Số lượt gợi ý mỗi tháng tuỳ gói: Miễn phí 3, Pro 30, Premium không giới hạn.
+
+## [candidate] Gói dịch vụ ứng viên
+Từ khoá: plan plans pricing price pro premium free upgrade subscription quota limit billing gói giá nâng cấp
+Xem bảng giá ở /pricing, gói hiện tại ở /candidate/plan.
+Miễn phí: 3 CV, 3 lượt AI gợi ý sửa hồ sơ/tháng, 30 câu hỏi chatbot/tháng.
+Pro 49.000đ/tháng: 10 CV, 30 lượt AI gợi ý, mẫu CV cao cấp, 300 câu hỏi chatbot/tháng.
+Premium 99.000đ/tháng: không giới hạn CV, lượt AI gợi ý và câu hỏi chatbot, mẫu CV cao cấp.
+Mua 3 tháng giảm 10%, 12 tháng giảm 20%. Hết hạn thì tự về gói Miễn phí.
+
+## [employer] Hồ sơ công ty và kiểm duyệt
+Từ khoá: company profile logo approval approve rejected reject review moderation pending công ty duyệt từ chối
+Trang /employer/profile: điền tên, logo, mô tả, địa chỉ công ty. Hồ sơ mới hoặc vừa sửa phải chờ quản trị viên duyệt.
+Chỉ công ty đã được duyệt mới đăng tin và hiện ở danh sách công khai. Nếu bị từ chối, lý do hiện ở trang hồ sơ và được gửi qua email; sửa rồi gửi duyệt lại.
+
+## [employer] Đăng và quản lý tin tuyển dụng
+Từ khoá: post job posting create edit close extend deadline expire rejected reject approval pending đăng tin từ chối gia hạn đóng
+Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, hình thức, hạn nộp. Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
+Quản lý tin ở /employer/jobs: sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, gia hạn tin đã duyệt (kể cả đã hết hạn, tối đa 365 ngày, không phải duyệt lại).
+Tin bị từ chối hiện lý do ở trang quản lý tin.
+
+## [employer] Xử lý hồ sơ ứng tuyển
+Từ khoá: applications applicants candidates review status interview accept reject note ranking search dashboard ứng viên
+Xem đơn ở /employer/applications, mở từng đơn để xem CV và thư giới thiệu.
+Đổi trạng thái theo thứ tự Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối, kèm ghi chú tối đa 1000 ký tự; ứng viên nhận email báo.
+AI xếp hạng hồ sơ theo mức phù hợp với tin (gói Pro trở lên). Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
+Trang /employer/dashboard tổng hợp số tin, số đơn theo trạng thái và đơn mới nhất.
+
+## [employer] Gói dịch vụ nhà tuyển dụng
+Từ khoá: plan plans pricing price pro premium free upgrade subscription quota limit billing gói giá nâng cấp
+Xem bảng giá ở /pricing, gói hiện tại ở /employer/plan.
+Miễn phí: 2 tin đang mở, 30 câu hỏi chatbot/tháng.
+Pro 499.000đ/tháng: 10 tin đang mở, AI xếp hạng hồ sơ, 300 câu hỏi chatbot/tháng.
+Premium 1.490.000đ/tháng: không giới hạn tin và câu hỏi chatbot, AI xếp hạng, tìm kiếm ứng viên.
+Mua 3 tháng giảm 10%, 12 tháng giảm 20%. Hết hạn thì tự về gói Miễn phí.

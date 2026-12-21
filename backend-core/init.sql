@@ -399,3 +399,25 @@ CREATE TABLE IF NOT EXISTS feature_usages (
     UNIQUE KEY uk_feature_usage (user_id, feature, period),
     CONSTRAINT fk_usage_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Chatbot: lịch sử trò chuyện (mỗi cuộc trò chuyện thuộc một người dùng; tin nhắn lưu id tin tuyển dụng đã gợi ý)
+CREATE TABLE IF NOT EXISTS chat_conversations (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    title      VARCHAR(100) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    KEY idx_chat_conv_user (user_id, updated_at),
+    CONSTRAINT fk_chat_conv_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    conversation_id BIGINT NOT NULL,
+    sender          VARCHAR(20) NOT NULL COMMENT 'USER | ASSISTANT',
+    content         TEXT NOT NULL,
+    job_ids         VARCHAR(255) NULL COMMENT 'id tin tuyển dụng đã gợi ý, phân tách bằng dấu phẩy',
+    created_at      DATETIME(6) NOT NULL,
+    KEY idx_chat_msg_conv (conversation_id, created_at),
+    CONSTRAINT fk_chat_msg_conv FOREIGN KEY (conversation_id) REFERENCES chat_conversations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
