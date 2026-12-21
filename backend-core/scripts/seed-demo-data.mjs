@@ -469,7 +469,7 @@ async function main() {
     }
     await call('POST', `/candidates/${userId}/educations`, { ...c.education, displayOrder: 0 }, token);
     for (const skill of c.skills) {
-      await call('POST', `/candidates/${userId}/skills`, { skillName: skill, level: 'INTERMEDIATE' }, token);
+      await call('POST', `/candidates/${userId}/skills`, { skillName: skill, level: 'Trung bình' }, token);
     }
     const cv = await call('POST', `/candidates/${userId}/cvs/generated`, { rawText: buildCvJson(c) }, token);
     for (const jobKey of c.applyTo) {

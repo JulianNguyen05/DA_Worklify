@@ -152,6 +152,8 @@ class ParsedEducationItem(BaseModel):
     degree: ExtractedField | None = None
     start_date: ExtractedField | None = None
     end_date: ExtractedField | None = None
+    gpa: ExtractedField | None = None
+    description: str = Field("", description="Các dòng mô tả (đã bỏ tên trường, bằng cấp, thời gian, GPA)")
     raw_text: str = ""
 
 
@@ -160,6 +162,7 @@ class ParsedExperienceItem(BaseModel):
     company: ExtractedField | None = None
     start_date: ExtractedField | None = None
     end_date: ExtractedField | None = None
+    description: str = Field("", description="Các dòng mô tả (đã bỏ tên công ty, chức danh, thời gian)")
     raw_text: str = ""
 
 
@@ -169,13 +172,119 @@ class ParsedSkillItem(BaseModel):
     confidence: float = Field(..., ge=0, le=1)
 
 
+class ParsedLanguageItem(BaseModel):
+    name: ExtractedField
+    level: ExtractedField | None = None
+
+
+class ParsedCertificationItem(BaseModel):
+    name: ExtractedField
+    issuer: ExtractedField | None = None
+    date: ExtractedField | None = None
+
+
+class ParsedAwardItem(BaseModel):
+    title: ExtractedField
+    issuer: ExtractedField | None = None
+    date: ExtractedField | None = None
+
+
+class ParsedProjectItem(BaseModel):
+    name: ExtractedField | None = None
+    role: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    description: str = ""
+
+
+class ParsedActivityItem(BaseModel):
+    organization: ExtractedField | None = None
+    role: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    description: str = ""
+
+
+ExtractionMethod = Literal["RULE_BASED", "RULE_BASED+LLM"]
+
+
 class ParsedCvResponse(BaseModel):
     raw_text: str
     contact: ContactInfo
     full_name: ExtractedField | None = None
+    job_title: ExtractedField | None = Field(None, description="Chức danh ở đầu CV, thường ngay dưới họ tên")
     location: ExtractedField | None = None
+    date_of_birth: ExtractedField | None = None
+    gender: ExtractedField | None = Field(None, description="'Nam' hoặc 'Nữ'")
     educations: list[ParsedEducationItem]
     experiences: list[ParsedExperienceItem]
     skills: list[ParsedSkillItem]
+    languages: list[ParsedLanguageItem] = Field(default_factory=list)
+    certifications: list[ParsedCertificationItem] = Field(default_factory=list)
+    projects: list[ParsedProjectItem] = Field(default_factory=list)
+    activities: list[ParsedActivityItem] = Field(default_factory=list)
+    awards: list[ParsedAwardItem] = Field(default_factory=list)
+    hobbies: list[str] = Field(default_factory=list)
     summary_text: str = ""
+    extraction_method: ExtractionMethod = "RULE_BASED"
     warnings: list[str]
+
+
+# ---------------------------------------------------------------------------
+# Chatbot (/agent/chat/*)
+# ---------------------------------------------------------------------------
+
+ChatAudience = Literal["CANDIDATE", "EMPLOYER"]
+ChatIntent = Literal["GUIDE", "JOB_SEARCH", "PROFILE_MATCH"]
+
+
+class ChatAnalyzeRequest(CamelModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    role: ChatAudience
+
+
+class ChatAnalyzeResponse(CamelModel):
+    """Ý định của câu hỏi và bộ lọc tìm việc trích từ câu (backend-core tự tra tin thật theo bộ lọc này)."""
+    intent: ChatIntent
+    keywords: list[str] = Field(default_factory=list, description="Chức danh / kỹ năng, mỗi từ khoá tra một lần")
+    location: str | None = None
+    work_type: str | None = Field(None, description="FULL_TIME | PART_TIME | INTERNSHIP | REMOTE")
+    salary_min: int | None = Field(None, description="Triệu VNĐ/tháng")
+    salary_max: int | None = None
+
+
+class ChatTurn(CamelModel):
+    role: Literal["USER", "ASSISTANT"]
+    content: str = Field(..., max_length=4000)
+
+
+class ChatJob(CamelModel):
+    id: int
+    title: str
+    company_name: str | None = None
+    location: str | None = None
+    salary_range: str | None = None
+    work_type: str | None = None
+
+
+class ChatProfile(CamelModel):
+    headline: str | None = None
+    skills: list[str] = Field(default_factory=list)
+    years_of_experience: float | None = None
+
+    _skills_none = field_validator("skills", mode="before")(_none_to_empty_list)
+
+
+class ChatReplyRequest(CamelModel):
+    role: ChatAudience
+    user_name: str | None = None
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, description="Các lượt trước, cũ trước mới sau")
+    intent: ChatIntent = "GUIDE"
+    job_search_performed: bool = Field(False, description="backend-core đã tra tin (jobs rỗng = không có tin khớp)")
+    search_summary: str | None = Field(None, description="Mô tả bộ lọc đã dùng, vd 'Java, Hà Nội, từ 20 triệu'")
+    jobs: list[ChatJob] = Field(default_factory=list)
+    profile: ChatProfile | None = None
+
+    _history_none = field_validator("history", mode="before")(_none_to_empty_list)
+    _jobs_none = field_validator("jobs", mode="before")(_none_to_empty_list)

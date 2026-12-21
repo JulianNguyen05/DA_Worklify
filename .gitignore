@@ -11,6 +11,8 @@ frontend-app/.eslintcache
 backend-core/target/
 backend-core/.mvn/
 backend-core/uploads/
+# File người dùng tải lên/sinh ra (CV, avatar, logo): có thông tin cá nhân, không đưa vào git
+backend-core/api/uploads/
 *.class
 
 # 3. Backend ML (Học máy - Cực kỳ nặng)

@@ -4,6 +4,7 @@ import com.worklify.api.common.response.ApiResponse;
 import com.worklify.application.candidate.dto.*;
 import com.worklify.application.candidate.service.CandidateService;
 import com.worklify.application.common.dto.PageResponse;
+import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.referencedata.dto.ReferenceValueResponse;
 import com.worklify.application.referencedata.dto.SuggestionRequest;
 import com.worklify.application.referencedata.dto.SuggestionResponse;
@@ -554,11 +555,14 @@ public class CandidateController {
     }
 
     @PostMapping(value = "/{userId}/cvs/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Trích xuất dữ liệu từ ảnh/PDF/docx CV (OCR + NER) để prefill CV Builder — KHÔNG lưu vào DB")
+    @Operation(summary = "Đọc CV từ file PDF/ảnh (bộ luật, OCR nếu cần, LLM khi llm=auto|on) để prefill CV Builder — KHÔNG lưu vào DB")
     public ApiResponse<ParsedCvResponse> extractCv(
             @PathVariable("userId") Long userId,
-            @RequestParam("file") MultipartFile file) {
-        return ApiResponse.success(candidateService.extractCvFromFile(userId, file), "Trích xuất CV thành công");
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "llm", required = false, defaultValue = "auto") String llm) {
+        return ApiResponse.success(
+                candidateService.extractCvFromFile(userId, file, CvParsingMode.parse(llm)),
+                "Trích xuất CV thành công");
     }
 
     @PostMapping(value = "/{userId}/cvs/import-digital-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

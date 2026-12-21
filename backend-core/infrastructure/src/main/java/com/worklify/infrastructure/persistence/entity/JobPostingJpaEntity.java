@@ -10,7 +10,12 @@ import java.time.LocalDateTime;
  * và field workType trong domain model JobPosting.
  */
 @Entity
-@Table(name = "job_postings")
+@Table(name = "job_postings", indexes = {
+        // Tin của một công ty (trang quản lý tin, đếm tin đang mở theo gói)
+        @Index(name = "idx_job_company_status", columnList = "company_id, status"),
+        // Tìm kiếm công khai: ACTIVE và chưa hết hạn, mới nhất trước
+        @Index(name = "idx_job_status_expires", columnList = "status, expires_at")
+})
 @Getter
 @Setter
 @NoArgsConstructor

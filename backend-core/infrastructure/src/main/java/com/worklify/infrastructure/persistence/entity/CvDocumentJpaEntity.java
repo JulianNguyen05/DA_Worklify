@@ -10,7 +10,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "cv_documents")
+@Table(name = "cv_documents", indexes = @Index(name = "idx_cv_candidate", columnList = "candidate_id"))
 @Getter
 @Setter
 @NoArgsConstructor

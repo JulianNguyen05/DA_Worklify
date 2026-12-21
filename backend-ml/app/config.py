@@ -51,5 +51,11 @@ class Settings:
     # Chạy bằng CPU nên một lượt sinh có thể mất 1-2 phút.
     ollama_timeout_seconds: float = _env_float("OLLAMA_TIMEOUT_SECONDS", 240)
 
+    # Đọc CV từ file (/parser/extract): nhờ LLM đọc thêm khi bộ luật đọc được ít ("auto"), hoặc khi client
+    # yêu cầu. CV_PARSER_LLM=false thì không bao giờ gọi LLM. Thời gian chờ ngắn hơn read timeout của
+    # backend-core (MlCvParsingClient, 180 giây) để quá hạn thì vẫn trả được kết quả của bộ luật.
+    cv_parser_llm_enabled: bool = _env_bool("CV_PARSER_LLM", True)
+    cv_parser_llm_timeout_seconds: float = _env_float("CV_PARSER_LLM_TIMEOUT_SECONDS", 150)
+
 
 settings = Settings()

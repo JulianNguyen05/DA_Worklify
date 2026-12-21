@@ -5,7 +5,9 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.routers import agent, parser, scoring
+from app.services.chat_agent import ChatAgent
 from app.services.cv_advisor import CvAdvisor
+from app.services.cv_llm_extractor import CvLlmExtractor
 from app.services.embedder import create_embedder
 from app.services.llm import OllamaClient
 from app.services.scorer import CvJdScorer
@@ -23,16 +25,23 @@ async def lifespan(app: FastAPI):
         )
     # Nạp model một lần khi khởi động; lần đầu có thể mất vài phút nếu phải tải model từ Hugging Face.
     embedder = create_embedder(settings)
-    scorer = CvJdScorer(embedder, SkillDictionary(settings), settings)
+    skills = SkillDictionary(settings)
+    scorer = CvJdScorer(embedder, skills, settings)
     app.state.scorer = scorer
     # Ollama không được gọi lúc khởi động: service vẫn chấm điểm được khi Ollama chưa chạy.
-    app.state.cv_advisor = CvAdvisor(scorer, OllamaClient(settings))
+    llm = OllamaClient(settings)
+    app.state.cv_advisor = CvAdvisor(scorer, llm)
+    app.state.chat_agent = ChatAgent(llm, skills)
+    app.state.cv_llm_extractor = CvLlmExtractor(
+        OllamaClient(settings, timeout_seconds=settings.cv_parser_llm_timeout_seconds),
+        enabled=settings.cv_parser_llm_enabled,
+    )
     yield
 
 
 app = FastAPI(
     title="Worklify ML Service",
-    description="Dịch vụ AI của Worklify: chấm điểm CV theo JD, agent gợi ý sửa CV, phân tích CV.",
+    description="Dịch vụ AI của Worklify: chấm điểm CV theo JD, agent gợi ý sửa CV, chatbot, phân tích CV.",
     version="0.2.0",
     lifespan=lifespan,
 )

@@ -1,9 +1,10 @@
 import logging
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 
 from app.schemas import ParsedCvResponse
 from app.security import verify_internal_api_key
+from app.services.cv_llm_extractor import LlmMode
 from app.services.cv_parser import (
     MAX_FILE_BYTES,
     OcrUnavailableError,
@@ -20,7 +21,12 @@ router = APIRouter(prefix="/parser", tags=["Parser"], dependencies=[Depends(veri
 
 @router.post("/extract", response_model=ParsedCvResponse,
              summary="Đọc CV từ file PDF hoặc ảnh, trả về dữ liệu có cấu trúc để điền sẵn vào CV Builder")
-def extract_cv(request: Request, file: UploadFile = File(...)) -> ParsedCvResponse:
+def extract_cv(
+    request: Request,
+    file: UploadFile = File(...),
+    llm: LlmMode = Query("auto", description="auto: nhờ LLM đọc thêm khi bộ luật đọc được ít; on: luôn nhờ "
+                                              "LLM (chậm, 30-120 giây); off: chỉ dùng bộ luật"),
+) -> ParsedCvResponse:
     # backend-core (MlCvParsingClient) chuyển nguyên "detail" của lỗi 4xx/5xx cho frontend.
     data = file.file.read(MAX_FILE_BYTES + 1)
     if len(data) > MAX_FILE_BYTES:
@@ -39,6 +45,9 @@ def extract_cv(request: Request, file: UploadFile = File(...)) -> ParsedCvRespon
 
     dictionary = request.app.state.scorer.skill_map()
     result = parse_cv(text, dictionary, used_ocr)
-    logger.info("Đọc CV %s: %d kinh nghiệm, %d học vấn, %d kỹ năng, OCR=%s", file.filename,
-                len(result.experiences), len(result.educations), len(result.skills), used_ocr)
+    # Lỗi LLM không làm hỏng request: refine trả nguyên kết quả bộ luật kèm cảnh báo
+    result = request.app.state.cv_llm_extractor.refine(result, text, llm)
+    logger.info("Đọc CV: %d kinh nghiệm, %d học vấn, %d kỹ năng, %d dự án, OCR=%s, cách đọc=%s",
+                len(result.experiences), len(result.educations), len(result.skills), len(result.projects),
+                used_ocr, result.extraction_method)
     return result

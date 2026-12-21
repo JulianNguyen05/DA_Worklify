@@ -8,7 +8,9 @@ import java.time.LocalDateTime;
 /** UniqueConstraint chống nộp đơn trùng. */
 @Entity
 @Table(name = "applications",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"job_id", "candidate_id"}))
+        uniqueConstraints = @UniqueConstraint(columnNames = {"job_id", "candidate_id"}),
+        // Lọc theo job_id dùng được khoá unique ở trên; thêm index cho trang "Việc đã ứng tuyển" của ứng viên
+        indexes = @Index(name = "idx_app_candidate", columnList = "candidate_id, applied_at"))
 @Getter
 @Setter
 @NoArgsConstructor
