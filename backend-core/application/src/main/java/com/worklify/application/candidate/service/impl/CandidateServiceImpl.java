@@ -8,6 +8,7 @@ import com.worklify.application.candidate.service.CandidateService;
 import com.worklify.application.candidate.service.CvDigitalPdfExportRunner;
 import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.common.exception.CvPdfImportException;
+import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.common.port.CvParsingPort;
 import com.worklify.application.common.port.FileStoragePort;
 import com.worklify.application.common.upload.UploadedFiles;
@@ -1279,11 +1280,11 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     @Transactional(readOnly = true)
-    public ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file) {
-        log.info("userId={} yêu cầu trích xuất dữ liệu từ file CV: {}", userId, file.getOriginalFilename());
+    public ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file, CvParsingMode mode) {
+        log.info("userId={} yêu cầu trích xuất dữ liệu từ file CV (llm={})", userId, mode.apiValue());
         // Không check profile tồn tại — bước này chỉ để prefill, chưa ghi DB,
         // nên cho phép dùng cả khi user chưa tạo hồ sơ (vd lần đầu vào CV Builder).
-        return cvParsingPort.extractCv(file);
+        return cvParsingPort.extractCv(file, mode);
     }
 
     @Override

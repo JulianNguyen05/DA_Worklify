@@ -9,9 +9,7 @@ import Toast from "../../../components/common/Toast";
 import candidateService from "../../../features/candidate/candidateService";
 import authService from "../../../features/auth/authService";
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
-import mapImportedCvJson, {
-  UnrecognizedCvJsonError,
-} from "../../../components/cv-builder/shared/mapExternalCvJson";
+import { importCvFile, isAcceptedCvFile, CV_FILE_ACCEPT } from "@/features/candidate/importCvFile";
 import { tx, locale } from "@/i18n";
 import cvFileService, { useCvThumbnail } from "@/features/files/cvFileService";
 
@@ -527,9 +525,9 @@ const CvCard = ({ cv, onEdit, onDelete, onError }) => {
   );
 };
 
-// [MỚI] Modal "Nhập CV từ file PDF" — chỉ áp dụng cho PDF tải xuống trực tiếp
-// từ Worklify. Cùng cơ chế prefillData/prefillTemplate với ProfileToCvPicker:
-// CVBuilderPage tự merge vào defaultData/defaultLayout của template đã chọn.
+// Modal "Nhập CV từ file": PDF có dữ liệu CV ẩn (Worklify / trình tạo CV khác) được khôi phục chính xác,
+// PDF thường hoặc ảnh thì hệ thống đọc nội dung (features/candidate/importCvFile). Cùng cơ chế
+// prefillData/prefillTemplate với ProfileToCvPicker: CVBuilderPage tự merge vào defaultData của mẫu đã chọn.
 const TEMPLATE_ICONS = {
   simple: "📄", harvard: "🎓", professional: "💼", modern: "✨", minimal: "▫️", elegant: "🖋️",
 };
@@ -543,6 +541,7 @@ const IMPORT_TEMPLATES = TEMPLATE_LIST.map((t) => ({
 const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
   const [selectedTemplate, setSelectedTemplate] = useState("simple");
   const [file, setFile] = useState(null);
+  const [useAi, setUseAi] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef(null);
@@ -550,6 +549,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
   const resetState = () => {
     setSelectedTemplate("simple");
     setFile(null);
+    setUseAi(false);
     setError("");
     setIsImporting(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -564,8 +564,8 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0];
     setError("");
-    if (selected && selected.type !== "application/pdf") {
-      setError(tx("Vui lòng chọn file PDF."));
+    if (selected && !isAcceptedCvFile(selected)) {
+      setError(tx("Vui lòng chọn file PDF hoặc ảnh (PNG, JPG, WEBP)."));
       setFile(null);
       return;
     }
@@ -574,15 +574,13 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
 
   const handleSubmit = async () => {
     if (!file) {
-      setError(tx("Vui lòng chọn file PDF có dữ liệu CV."));
+      setError(tx("Vui lòng chọn file CV."));
       return;
     }
     setIsImporting(true);
     setError("");
     try {
-      const apiResponse = await candidateService.importDigitalPdf(userId, file);
-      // JSON của Worklify dùng nguyên; JSON của trình tạo CV khác được chuyển sang dữ liệu Worklify
-      const { data, notice } = mapImportedCvJson(apiResponse.data);
+      const { data, notice } = await importCvFile(userId, file, { useAi });
 
       resetState();
       onClose();
@@ -595,22 +593,18 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
         },
       });
     } catch (err) {
-      console.error("Lỗi khi import PDF:", err);
-      const message =
-        err?.response?.data?.message ||
-        (err instanceof UnrecognizedCvJsonError && err.message) ||
-        tx("Không thể đọc file này. Chỉ hỗ trợ file PDF có dữ liệu CV ẩn (từ Worklify hoặc trình tạo CV khác).");
-      setError(message);
+      console.error("Lỗi khi nhập CV:", err);
+      setError(err?.response?.data?.message || tx("Không thể đọc file CV này, vui lòng thử file khác."));
     } finally {
       setIsImporting(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={tx("Nhập CV từ file PDF")}>
+    <Modal isOpen={isOpen} onClose={handleClose} title={tx("Nhập CV từ file")}>
       <div className="wl-import-body">
         <p className="wl-import-hint">
-          {tx("Dùng cho file PDF")} <strong>{tx("tải xuống từ Worklify")}</strong>{tx(", hoặc PDF của trình tạo CV khác có kèm dữ liệu JSON (vd JSON Resume, Reactive Resume). Chọn mẫu bạn muốn dùng, nội dung CV sẽ được điền lại — bạn có thể chỉnh sửa trước khi lưu. CV thông thường (không có dữ liệu ẩn) hãy dùng nút \"Nhập từ CV có sẵn\" trong trình tạo CV.")}
+          {tx("Chọn file CV (PDF hoặc ảnh) và mẫu bạn muốn dùng. PDF tải từ Worklify hoặc trình tạo CV có kèm dữ liệu được khôi phục chính xác; CV khác được hệ thống tự đọc nội dung để điền sẵn — bạn kiểm tra và sửa lại trước khi lưu.")}
         </p>
 
         <div className="wl-tpl-grid">
@@ -632,17 +626,33 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
         >
           <div className="wl-dropzone-icon">{file ? "✅" : "📎"}</div>
           <div className="wl-dropzone-text">
-            {file ? tx("Đã chọn file:") : tx("Nhấn để chọn file PDF")}
+            {file ? tx("Đã chọn file:") : tx("Nhấn để chọn file PDF hoặc ảnh CV")}
           </div>
           {file && <div className="wl-dropzone-filename">{file.name}</div>}
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/pdf"
+            accept={CV_FILE_ACCEPT}
             onChange={handleFileChange}
             style={{ display: "none" }}
           />
         </div>
+
+        <label className="flex items-start gap-2 mt-3 text-sm text-slate-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={useAi}
+            disabled={isImporting}
+            onChange={(e) => setUseAi(e.target.checked)}
+          />
+          <span>
+            {tx("Đọc kỹ bằng AI")}
+            <span className="block text-xs text-slate-400">
+              {tx("Dùng khi CV có bố cục lạ. Chậm hơn (có thể mất 1–2 phút); AI chỉ được lấy nội dung có trong file.")}
+            </span>
+          </span>
+        </label>
 
         {error && <div className="wl-import-error">{error}</div>}
 
@@ -651,7 +661,7 @@ const ImportPdfModal = ({ isOpen, onClose, userId, navigate }) => {
             {tx("Hủy")}
           </button>
           <button className="wl-import-submit-btn" onClick={handleSubmit} disabled={isImporting}>
-            {isImporting ? tx("Đang xử lý...") : tx("Nhập CV")}
+            {isImporting ? (useAi ? tx("AI đang đọc CV...") : tx("Đang đọc CV...")) : tx("Nhập CV")}
           </button>
         </div>
       </div>
@@ -800,7 +810,7 @@ const CVManagerPage = () => {
                 className="wl-btn-ghost"
                 onClick={() => setIsImportModalOpen(true)}
               >
-                {tx("📥 Nhập từ PDF")}
+                {tx("📥 Nhập CV từ file")}
               </button>
               <button
                 className="wl-btn-ghost"

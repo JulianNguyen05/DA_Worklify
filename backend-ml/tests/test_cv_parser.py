@@ -8,7 +8,8 @@ from app.services import cv_parser
 from app.services.cv_parser import UnsupportedFileError, extract_text, parse_cv
 from app.services.skills import SkillDictionary
 
-TEST_SETTINGS = replace(settings, embedding_backend="bow", core_base_url="", require_api_key=False)
+TEST_SETTINGS = replace(settings, embedding_backend="bow", core_base_url="", require_api_key=False,
+                        cv_parser_llm_enabled=False)
 DICTIONARY = SkillDictionary(TEST_SETTINGS).build()
 
 CV_TEXT = """NGUYỄN VĂN AN
@@ -163,3 +164,207 @@ def test_section_headers_tolerate_ocr_accent_errors():
     cv = parse_cv(text, DICTIONARY)
     assert [e.company.value for e in cv.experiences] == ["Công ty ABC"]
     assert [e.school.value for e in cv.educations] == ["Đại học Bách khoa"]
+
+
+# ---------------------------------------------------------------------------
+# Các mục mới: chức danh, ngoại ngữ, chứng chỉ, dự án, hoạt động, giải thưởng, sở thích, mô tả, GPA.
+# Chữ giống pypdfium2 đọc từ CV in bằng trình duyệt: gạch đầu dòng <ul> không còn ký tự "•".
+# ---------------------------------------------------------------------------
+
+ONE_COLUMN = """NGUYỄN VĂN AN
+Lập trình viên Backend
+Email: an.nguyen@example.com | SĐT: 0912 345 678 | Cầu Giấy, Hà Nội
+Ngày sinh: 15/08/1999 | Giới tính: Nam
+MỤC TIÊU NGHỀ NGHIỆP
+Trở thành kỹ sư backend vững vàng về hệ thống phân tán.
+KINH NGHIỆM LÀM VIỆC
+Công ty TNHH Phần mềm ABC 03/2022 - Hiện tại
+Backend Developer
+Xây dựng REST API bằng Java, Spring Boot
+Tối ưu truy vấn MySQL, giảm 40% thời gian
+phản hồi của hệ thống
+Công ty Cổ phần XYZ 06/2021 - 12/2021
+Thực tập sinh Java
+Viết unit test với JUnit
+HỌC VẤN
+Đại học Bách khoa Hà Nội 2017 - 2021
+Cử nhân Công nghệ thông tin
+GPA: 3.2/4
+Khoá luận: Hệ thống gợi ý việc làm
+KỸ NĂNG
+Ngôn ngữ: Java, Python
+Ngoại ngữ: Tiếng Hàn sơ cấp
+NGOẠI NGỮ
+Tiếng Anh: TOEIC 850
+Tiếng Nhật - N3
+CHỨNG CHỈ
+2023 - AWS Certified Cloud Practitioner - Amazon Web Services
+2022 - Oracle Certified Java Programmer
+DỰ ÁN
+Hệ thống quản lý kho 01/2023 - 06/2023
+Vai trò: Backend Developer
+Công nghệ: Spring Boot, MySQL, Redis
+Thiết kế API nhập xuất kho
+HOẠT ĐỘNG
+CLB Tin học Bách khoa 2018 - 2020
+Trưởng ban kỹ thuật
+Tổ chức workshop lập trình cho 100 sinh viên
+GIẢI THƯỞNG
+2020 - Giải Nhì Olympic Tin học sinh viên - Hội Tin học Việt Nam
+SỞ THÍCH
+Đọc sách, chạy bộ, cờ vua
+"""
+
+
+def _values(items, *names):
+    return [tuple(getattr(i, n).value if getattr(i, n) else None for n in names) for i in items]
+
+
+def test_one_column_reads_job_title_birth_and_gender():
+    cv = parse_cv(ONE_COLUMN, DICTIONARY)
+    assert cv.full_name.value == "Nguyễn Văn An"
+    assert cv.job_title.value == "Lập trình viên Backend"
+    assert cv.location.value == "Cầu Giấy, Hà Nội"   # không có nhãn "Địa chỉ:"
+    assert cv.date_of_birth.value == "15/08/1999"
+    assert cv.gender.value == "Nam"
+
+
+def test_one_column_descriptions_skip_header_lines_and_join_wrapped_lines():
+    cv = parse_cv(ONE_COLUMN, DICTIONARY)
+    first, second = cv.experiences
+    assert (first.company.value, first.job_title.value) == ("Công ty TNHH Phần mềm ABC", "Backend Developer")
+    assert first.description == ("Xây dựng REST API bằng Java, Spring Boot\n"
+                                 "Tối ưu truy vấn MySQL, giảm 40% thời gian phản hồi của hệ thống")
+    assert second.description == "Viết unit test với JUnit"
+    [edu] = cv.educations
+    assert edu.gpa.value == "3.2/4"
+    assert edu.description == "Khoá luận: Hệ thống gợi ý việc làm"   # GPA, tên trường, bằng cấp không lặp lại
+
+
+def test_one_column_reads_extra_sections():
+    cv = parse_cv(ONE_COLUMN, DICTIONARY)
+    # Dòng "Ngoại ngữ:" trong mục kỹ năng được chuyển sang ngoại ngữ
+    assert _values(cv.languages, "name", "level") == [
+        ("Tiếng Anh", "TOEIC 850"), ("Tiếng Nhật", "N3"), ("Tiếng Hàn", "sơ cấp")]
+    assert "Tiếng Hàn sơ cấp" not in [s.name for s in cv.skills]
+    assert _values(cv.certifications, "name", "issuer", "date") == [
+        ("AWS Certified Cloud Practitioner", "Amazon Web Services", "2023"),
+        ("Oracle Certified Java Programmer", None, "2022")]
+    [project] = cv.projects
+    assert _values([project], "name", "role", "start_date", "end_date") == [
+        ("Hệ thống quản lý kho", "Backend Developer", "01/2023", "06/2023")]
+    assert project.description == "Công nghệ: Spring Boot, MySQL, Redis\nThiết kế API nhập xuất kho"
+    [activity] = cv.activities
+    assert _values([activity], "organization", "role", "start_date") == [
+        ("CLB Tin học Bách khoa", "Trưởng ban kỹ thuật", "2018")]
+    assert _values(cv.awards, "title", "issuer", "date") == [
+        ("Giải Nhì Olympic Tin học sinh viên", "Hội Tin học Việt Nam", "2020")]
+    assert cv.hobbies == ["Đọc sách", "chạy bộ", "cờ vua"]
+    assert cv.warnings == []
+
+
+# Thứ tự chữ pypdfium2 đọc từ CV hai cột kiểu TopCV: cột trái (liên hệ, kỹ năng...) trước, rồi cột phải
+# (họ tên, chức danh, kinh nghiệm...). Họ tên vì vậy nằm ngay sau mục "Sở thích".
+TWO_COLUMN = """THÔNG TIN LIÊN HỆ
+0987.654.321
+thi.lan.tran@example.com
+Quận 3, TP. Hồ Chí Minh
+linkedin.com/in/lantran
+KỸ NĂNG
+ReactJS
+JavaScript
+Làm việc nhóm
+NGOẠI NGỮ
+Tiếng Anh (IELTS 7.0)
+CHỨNG CHỈ
+Meta Front-End Developer
+(2023)
+SỞ THÍCH
+Du lịch, nhiếp ảnh
+Trần Thị Lan
+Frontend Developer
+GIỚI THIỆU BẢN THÂN
+Hơn 3 năm kinh nghiệm phát triển giao diện web với ReactJS.
+KINH NGHIỆM LÀM VIỆC
+Frontend Developer tại Công ty Cổ phần Công nghệ Sao Mai
+08/2021 - Hiện tại
+Phát triển trang quản trị bằng ReactJS và Redux
+Viết test với Jest
+Thực tập sinh Frontend tại Công ty TNHH Giải pháp Số Bình Minh
+01/2021 - 07/2021
+Cắt giao diện từ Figma
+HỌC VẤN
+Đại học Khoa học Tự nhiên TP.HCM
+Kỹ sư Khoa học máy tính | 2017 - 2021
+Điểm trung bình: 8.1/10
+DỰ ÁN
+Website bán sách trực tuyến
+Vai trò: Trưởng nhóm frontend
+Xây dựng giỏ hàng và thanh toán bằng ReactJS
+GIẢI THƯỞNG
+Sinh viên 5 tốt cấp trường (2020)
+"""
+
+
+def test_two_column_finds_name_and_title_in_the_middle():
+    cv = parse_cv(TWO_COLUMN, DICTIONARY)
+    assert cv.full_name.value == "Trần Thị Lan"
+    assert cv.job_title.value == "Frontend Developer"
+    assert cv.hobbies == ["Du lịch", "nhiếp ảnh"]          # tên và chức danh không bị tính vào sở thích
+    assert cv.location.value == "Quận 3, TP. Hồ Chí Minh"  # địa chỉ không nhãn trong mục liên hệ
+    assert cv.contact.phone.value == "0987654321"
+    assert cv.warnings == []
+
+
+def test_two_column_items_with_date_on_its_own_line():
+    cv = parse_cv(TWO_COLUMN, DICTIONARY)
+    assert _values(cv.experiences, "company", "job_title", "start_date", "end_date") == [
+        ("Công ty Cổ phần Công nghệ Sao Mai", "Frontend Developer", "08/2021", "Hiện tại"),
+        ("Công ty TNHH Giải pháp Số Bình Minh", "Thực tập sinh Frontend", "01/2021", "07/2021")]
+    assert cv.experiences[0].description == "Phát triển trang quản trị bằng ReactJS và Redux\nViết test với Jest"
+    [edu] = cv.educations
+    assert _values([edu], "school", "degree", "gpa") == [
+        ("Đại học Khoa học Tự nhiên TP.HCM", "Kỹ sư Khoa học máy tính", "8.1/10")]
+    assert edu.description == ""
+    assert _values(cv.certifications, "name", "date") == [("Meta Front-End Developer", "2023")]
+    assert _values(cv.projects, "name", "role") == [("Website bán sách trực tuyến", "Trưởng nhóm frontend")]
+    assert cv.projects[0].description == "Xây dựng giỏ hàng và thanh toán bằng ReactJS"
+    assert _values(cv.awards, "title", "date") == [("Sinh viên 5 tốt cấp trường", "2020")]
+    assert _values(cv.languages, "name", "level") == [("Tiếng Anh", "IELTS 7.0")]
+
+
+# Không có nhãn "Địa chỉ:", tiêu đề mục dùng từ khác ("Công việc đã làm", "Đào tạo", "Thế mạnh")
+NO_LABELS = """Phạm Minh Đức
+Chuyên viên phân tích dữ liệu
+duc.pham@example.com · 0905 111 222 · Hải Châu, Đà Nẵng
+Công việc đã làm
+Ngân hàng TMCP Đông Á — Chuyên viên phân tích dữ liệu (2020 - nay)
+- Xây dựng báo cáo Power BI cho khối bán lẻ
+Đào tạo
+Đại học Kinh tế Đà Nẵng — Cử nhân Hệ thống thông tin quản lý (2016 - 2020)
+Thế mạnh
+SQL, Python, Power BI
+"""
+
+
+def test_missing_labels_and_other_section_names():
+    cv = parse_cv(NO_LABELS, DICTIONARY)
+    assert cv.location.value == "Hải Châu, Đà Nẵng"
+    assert cv.job_title.value == "Chuyên viên phân tích dữ liệu"
+    assert _values(cv.experiences, "company", "job_title", "end_date") == [
+        ("Ngân hàng TMCP Đông Á", "Chuyên viên phân tích dữ liệu", "Hiện tại")]
+    assert cv.experiences[0].description == "Xây dựng báo cáo Power BI cho khối bán lẻ"
+    assert _values(cv.educations, "school", "degree") == [
+        ("Đại học Kinh tế Đà Nẵng", "Cử nhân Hệ thống thông tin quản lý")]
+    assert {"SQL", "Python", "Power BI"} <= {s.name for s in cv.skills}
+
+
+def test_school_or_company_city_is_not_taken_as_address():
+    text = "Lê Văn Hùng\nhung@example.com\nHỌC VẤN\nĐại học Bách khoa Hà Nội 2017 - 2021"
+    assert parse_cv(text, DICTIONARY).location is None
+
+
+def test_title_line_is_not_taken_from_contact_or_section_lines():
+    cv = parse_cv("Lê Văn Hùng\nhung@example.com | 0912345678\nKỸ NĂNG\nJava", DICTIONARY)
+    assert cv.full_name.value == "Lê Văn Hùng"
+    assert cv.job_title is None

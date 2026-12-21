@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from app.config import settings
 from app.routers import agent, parser, scoring
 from app.services.cv_advisor import CvAdvisor
+from app.services.cv_llm_extractor import CvLlmExtractor
 from app.services.embedder import create_embedder
 from app.services.llm import OllamaClient
 from app.services.scorer import CvJdScorer
@@ -27,6 +28,10 @@ async def lifespan(app: FastAPI):
     app.state.scorer = scorer
     # Ollama không được gọi lúc khởi động: service vẫn chấm điểm được khi Ollama chưa chạy.
     app.state.cv_advisor = CvAdvisor(scorer, OllamaClient(settings))
+    app.state.cv_llm_extractor = CvLlmExtractor(
+        OllamaClient(settings, timeout_seconds=settings.cv_parser_llm_timeout_seconds),
+        enabled=settings.cv_parser_llm_enabled,
+    )
     yield
 
 

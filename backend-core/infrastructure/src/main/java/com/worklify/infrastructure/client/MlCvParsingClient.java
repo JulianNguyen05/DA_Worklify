@@ -3,6 +3,7 @@ package com.worklify.infrastructure.client;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.worklify.application.candidate.dto.ParsedCvResponse;
+import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.common.port.CvParsingPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,17 +40,18 @@ public class MlCvParsingClient implements CvParsingPort {
     private String internalApiKey;
 
     public MlCvParsingClient(RestTemplateBuilder builder, ObjectMapper objectMapper) {
-        // Timeout dài hơn các call nội bộ khác vì OCR ảnh/PDF scan + inference
-        // NER có thể mất vài giây, nhất là lần đầu load model (lazy-load).
+        // Timeout dài hơn các call nội bộ khác: OCR ảnh/PDF scan mất vài giây, nhờ LLM (Ollama chạy CPU) đọc
+        // thêm có thể tới 1-2 phút. backend-ml tự dừng chờ LLM sau CV_PARSER_LLM_TIMEOUT_SECONDS (150 giây) và
+        // trả kết quả của bộ luật, nên read timeout ở đây phải dài hơn mốc đó.
         this.restTemplate = builder
                 .setConnectTimeout(Duration.ofSeconds(5))
-                .setReadTimeout(Duration.ofSeconds(120))
+                .setReadTimeout(Duration.ofSeconds(180))
                 .build();
         this.objectMapper = objectMapper;
     }
 
     @Override
-    public ParsedCvResponse extractCv(MultipartFile file) {
+    public ParsedCvResponse extractCv(MultipartFile file, CvParsingMode mode) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         headers.set("X-Internal-Api-Key", internalApiKey);
@@ -61,7 +63,7 @@ public class MlCvParsingClient implements CvParsingPort {
 
         try {
             ParsedCvResponse response = restTemplate.postForObject(
-                    mlBaseUrl + "/parser/extract", requestEntity, ParsedCvResponse.class);
+                    mlBaseUrl + "/parser/extract?llm=" + mode.apiValue(), requestEntity, ParsedCvResponse.class);
 
             if (response == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,

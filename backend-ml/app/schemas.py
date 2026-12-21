@@ -152,6 +152,8 @@ class ParsedEducationItem(BaseModel):
     degree: ExtractedField | None = None
     start_date: ExtractedField | None = None
     end_date: ExtractedField | None = None
+    gpa: ExtractedField | None = None
+    description: str = Field("", description="Các dòng mô tả (đã bỏ tên trường, bằng cấp, thời gian, GPA)")
     raw_text: str = ""
 
 
@@ -160,6 +162,7 @@ class ParsedExperienceItem(BaseModel):
     company: ExtractedField | None = None
     start_date: ExtractedField | None = None
     end_date: ExtractedField | None = None
+    description: str = Field("", description="Các dòng mô tả (đã bỏ tên công ty, chức danh, thời gian)")
     raw_text: str = ""
 
 
@@ -169,13 +172,59 @@ class ParsedSkillItem(BaseModel):
     confidence: float = Field(..., ge=0, le=1)
 
 
+class ParsedLanguageItem(BaseModel):
+    name: ExtractedField
+    level: ExtractedField | None = None
+
+
+class ParsedCertificationItem(BaseModel):
+    name: ExtractedField
+    issuer: ExtractedField | None = None
+    date: ExtractedField | None = None
+
+
+class ParsedAwardItem(BaseModel):
+    title: ExtractedField
+    issuer: ExtractedField | None = None
+    date: ExtractedField | None = None
+
+
+class ParsedProjectItem(BaseModel):
+    name: ExtractedField | None = None
+    role: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    description: str = ""
+
+
+class ParsedActivityItem(BaseModel):
+    organization: ExtractedField | None = None
+    role: ExtractedField | None = None
+    start_date: ExtractedField | None = None
+    end_date: ExtractedField | None = None
+    description: str = ""
+
+
+ExtractionMethod = Literal["RULE_BASED", "RULE_BASED+LLM"]
+
+
 class ParsedCvResponse(BaseModel):
     raw_text: str
     contact: ContactInfo
     full_name: ExtractedField | None = None
+    job_title: ExtractedField | None = Field(None, description="Chức danh ở đầu CV, thường ngay dưới họ tên")
     location: ExtractedField | None = None
+    date_of_birth: ExtractedField | None = None
+    gender: ExtractedField | None = Field(None, description="'Nam' hoặc 'Nữ'")
     educations: list[ParsedEducationItem]
     experiences: list[ParsedExperienceItem]
     skills: list[ParsedSkillItem]
+    languages: list[ParsedLanguageItem] = Field(default_factory=list)
+    certifications: list[ParsedCertificationItem] = Field(default_factory=list)
+    projects: list[ParsedProjectItem] = Field(default_factory=list)
+    activities: list[ParsedActivityItem] = Field(default_factory=list)
+    awards: list[ParsedAwardItem] = Field(default_factory=list)
+    hobbies: list[str] = Field(default_factory=list)
     summary_text: str = ""
+    extraction_method: ExtractionMethod = "RULE_BASED"
     warnings: list[str]
