@@ -100,6 +100,8 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             return toTxResponse(tx, user.getRole()); // bấm lại / tải lại trang: không kích hoạt 2 lần
         }
         LocalDateTime now = LocalDateTime.now();
+        // Đơn quá hạn: không thu tiền theo giá đã chốt từ lâu, người dùng tạo đơn mới
+        tx.ensurePayable(now);
         Subscription subscription = subscriptionRepository.findByUserId(user.getId())
                 .orElseGet(() -> Subscription.free(user.getId()));
         // Kiểm tra trước khi thu tiền (ví dụ đã mua gói cao hơn ở tab khác)
@@ -230,7 +232,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             if (role == Role.ADMIN) throw new IllegalArgumentException();
             return role;
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("audience phải là CANDIDATE hoặc EMPLOYER.");
+            throw new IllegalArgumentException("Đối tượng bảng giá phải là CANDIDATE (ứng viên) hoặc EMPLOYER (nhà tuyển dụng).");
         }
     }
 

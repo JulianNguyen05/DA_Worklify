@@ -45,7 +45,7 @@ public class EmployerServiceImpl implements EmployerService {
     @Override
     public CompanyProfileResponse createProfile(Long userId, CompanyProfileRequest request) {
         if (userRepository.findById(userId).isEmpty()) {
-            throw new IllegalArgumentException("Tài khoản nhà tuyển dụng không tồn tại.");
+            throw new ResourceNotFoundException("Tài khoản nhà tuyển dụng không tồn tại.");
         }
         if (companyProfileRepository.findByUserId(userId).isPresent()) {
             throw new IllegalArgumentException("Nhà tuyển dụng này đã có hồ sơ công ty.");
@@ -61,7 +61,7 @@ public class EmployerServiceImpl implements EmployerService {
     @Override
     public CompanyProfileResponse updateProfile(Long userId, CompanyProfileRequest request) {
         CompanyProfile profile = companyProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin doanh nghiệp."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp."));
 
         profile.reviseProfile(request.getCompanyName(), request.getWebsite(), request.getDescription(), detailsOf(request));
         return mapToResponse(companyProfileRepository.save(profile), null);
@@ -76,7 +76,7 @@ public class EmployerServiceImpl implements EmployerService {
     public CompanyProfileResponse getProfileByUserId(Long userId) {
         return mapToResponse(
                 companyProfileRepository.findByUserId(userId)
-                        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin doanh nghiệp.")),
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp.")),
                 null
         );
     }
@@ -126,10 +126,17 @@ public class EmployerServiceImpl implements EmployerService {
     @Override
     public void toggleLikeCompany(Long userId, Long companyId) {
         if (companyLikeRepository.isLikedByUser(userId, companyId)) {
+            // Bỏ thích luôn được, kể cả khi công ty đã bị ẩn
             companyLikeRepository.removeLike(userId, companyId);
-        } else {
-            companyLikeRepository.addLike(userId, companyId);
+            return;
         }
+        // Chỉ thích được công ty đang hiện công khai; id không tồn tại / chưa duyệt / bị ẩn → 404 như trang công ty
+        CompanyProfile company = companyProfileRepository.findById(companyId).orElse(null);
+        if (company == null || company.getVerificationStatus() != VerificationStatus.APPROVED
+                || companyProfileRepository.isHiddenFromPublic(companyId)) {
+            throw new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp.");
+        }
+        companyLikeRepository.addLike(userId, companyId); // INSERT IGNORE: bấm hai lần cùng lúc không lỗi
     }
 
     // ====================================================

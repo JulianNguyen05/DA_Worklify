@@ -18,5 +18,5 @@ public interface ReferenceValueSuggestionJpaRepository extends JpaRepository<Ref
 
     List<ReferenceValueSuggestionJpaEntity> findByType(String type);
 
-    List<ReferenceValueSuggestionJpaEntity> findByRequestedByUserIdOrderByCreatedAtDesc(Long requestedByUserId);
+    List<ReferenceValueSuggestionJpaEntity> findByRequestedByUserIdOrderByCreatedAtDescIdDesc(Long requestedByUserId);
 }

@@ -46,10 +46,10 @@ public class CandidateProfileLayout {
     public static CandidateProfileLayout create(Long candidateId, BlockType blockType,
                                                 int position, boolean visible) {
         if (candidateId == null) {
-            throw new IllegalArgumentException("candidateId không được null");
+            throw new IllegalArgumentException("Không xác định được hồ sơ ứng viên.");
         }
         if (blockType == null) {
-            throw new IllegalArgumentException("blockType không được null");
+            throw new IllegalArgumentException("Loại mục hồ sơ không hợp lệ.");
         }
         return CandidateProfileLayout.builder()
                 .candidateId(candidateId)
@@ -65,7 +65,7 @@ public class CandidateProfileLayout {
      */
     public static List<CandidateProfileLayout> defaultFor(Long candidateId) {
         if (candidateId == null) {
-            throw new IllegalArgumentException("candidateId không được null");
+            throw new IllegalArgumentException("Không xác định được hồ sơ ứng viên.");
         }
         List<CandidateProfileLayout> layouts = new ArrayList<>();
         int position = 0;
@@ -78,7 +78,7 @@ public class CandidateProfileLayout {
     // Business Behavior: kéo-thả đổi vị trí block trên trang
     public void reorder(int newPosition) {
         if (newPosition < 0) {
-            throw new IllegalArgumentException("position không được âm");
+            throw new IllegalArgumentException("Vị trí sắp xếp không hợp lệ.");
         }
         this.position = newPosition;
     }

@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 /** Một lần mua gói. Tạo ở PENDING khi bắt đầu thanh toán, chuyển PAID/CANCELLED đúng một lần. */
@@ -37,10 +38,27 @@ public class PaymentTransaction {
         return new PaymentTransaction(id, userId, tier, months, amount, status, provider, providerRef, createdAt, paidAt);
     }
 
-    public void markPaid(String providerRef, LocalDateTime now) {
+    /** Đơn chờ thanh toán chỉ dùng được trong khoảng này; quá hạn thì tạo đơn mới (giá tính lại theo bảng giá hiện tại). */
+    public static final Duration CHECKOUT_TTL = Duration.ofMinutes(30);
+
+    /** Đơn còn chờ thanh toán nhưng đã quá {@link #CHECKOUT_TTL} kể từ lúc tạo. */
+    public boolean isExpired(LocalDateTime now) {
+        return status == PaymentStatus.PENDING && createdAt != null && createdAt.plus(CHECKOUT_TTL).isBefore(now);
+    }
+
+    /** Kiểm tra trước khi gọi cổng thanh toán: còn chờ thanh toán và chưa quá hạn. */
+    public void ensurePayable(LocalDateTime now) {
         if (status != PaymentStatus.PENDING) {
             throw new IllegalStateException("Giao dịch không còn ở trạng thái chờ thanh toán.");
         }
+        if (isExpired(now)) {
+            throw new IllegalStateException("Đơn thanh toán đã quá " + CHECKOUT_TTL.toMinutes()
+                    + " phút. Vui lòng chọn gói và tạo đơn mới.");
+        }
+    }
+
+    public void markPaid(String providerRef, LocalDateTime now) {
+        ensurePayable(now);
         this.status = PaymentStatus.PAID;
         this.providerRef = providerRef;
         this.paidAt = now;

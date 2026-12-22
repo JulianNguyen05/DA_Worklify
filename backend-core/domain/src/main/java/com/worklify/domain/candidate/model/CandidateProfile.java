@@ -35,7 +35,7 @@ public class CandidateProfile {
                 .build();
     }
 
-    // [ĐÃ SỬA] Thêm đủ field mới vào chữ ký — cần cập nhật lại các nơi đang gọi hàm này
+    // Thêm đủ field mới vào chữ ký — cần cập nhật lại các nơi đang gọi hàm này
     public void updateProfileDetails(String fullName, String headline, String phone,
                                      String emailContact, String gender, LocalDate dob,
                                      String address, String summary) {

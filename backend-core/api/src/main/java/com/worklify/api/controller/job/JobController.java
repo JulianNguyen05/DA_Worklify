@@ -21,7 +21,7 @@ import java.security.Principal;
 @RestController
 @RequestMapping("/api/v1/jobs")
 @RequiredArgsConstructor
-@Tag(name = "4. Job Postings", description = "Quản lý và Tìm kiếm Tin tuyển dụng")
+@Tag(name = "04. Tin tuyển dụng", description = "Quản lý và Tìm kiếm Tin tuyển dụng")
 public class JobController {
 
     private static final String OWNS_COMPANY =

@@ -6,8 +6,7 @@ import {
   List,
   Clock,
   LayoutGrid,
-  AlignLeft,
-} from "lucide-react";
+  AlignLeft, Lock } from "lucide-react";
 import LayoutSidebar from "./LayoutSidebar";
 import TextFormatToolbar from "./TextFormatToolbar";
 import { CV_FONT_SIZES } from "../templates/cvTemplateCore";
@@ -308,8 +307,8 @@ const TabPanel = ({
                     <div className="font-bold mb-1 text-sm flex items-center gap-2">
                       {tpl.name}
                       {tpl.premium && (
-                        <span className="theme-light rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
-                          {locked ? "🔒 PRO" : "PRO"}
+                        <span className="theme-light inline-flex items-center gap-0.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                          {locked && <Lock className="h-2.5 w-2.5" aria-hidden />}PRO
                         </span>
                       )}
                     </div>

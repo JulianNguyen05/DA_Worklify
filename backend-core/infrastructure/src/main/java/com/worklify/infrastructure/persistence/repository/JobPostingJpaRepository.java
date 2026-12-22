@@ -24,7 +24,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
             "OR EXISTS (SELECT 1 FROM UserJpaEntity hu WHERE hu.id = hc.userId " +
             "AND hu.status = com.worklify.domain.auth.model.UserStatus.BANNED))";
 
-    Page<JobPostingJpaEntity> findByCompanyIdOrderByCreatedAtDesc(Long companyId, Pageable pageable);
+    Page<JobPostingJpaEntity> findByCompanyIdOrderByCreatedAtDescIdDesc(Long companyId, Pageable pageable);
 
     List<JobPostingJpaEntity> findByStatus(JobStatus status);
 
@@ -63,7 +63,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
     @Query("SELECT j FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND j.status = :status " +
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now) " +
             "AND NOT EXISTS (" + HIDDEN_COMPANY + ") " +
-            "ORDER BY j.createdAt DESC")
+            "ORDER BY j.createdAt DESC, j.id DESC")
     Page<JobPostingJpaEntity> findOpenByCompany(@Param("companyId") Long companyId,
                                                 @Param("status") JobStatus status,
                                                 @Param("now") LocalDateTime now,
@@ -81,8 +81,10 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
                             @Param("status") JobStatus status,
                             @Param("now") LocalDateTime now);
 
-    @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND (j.status = :pending " +
-            "OR (j.status = :active AND (j.expiresAt IS NULL OR j.expiresAt > :now)))")
+    // Hạn mức tin của gói: tin chờ duyệt hoặc đang hiển thị, còn hạn nộp. Tin chờ duyệt đã quá hạn không bao giờ
+    // hiện được (duyệt xong cũng hết hạn) nên không chiếm chỗ.
+    @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.companyId = :companyId " +
+            "AND j.status IN (:pending, :active) AND (j.expiresAt IS NULL OR j.expiresAt > :now)")
     long countLiveByCompany(@Param("companyId") Long companyId,
                             @Param("pending") JobStatus pending,
                             @Param("active") JobStatus active,

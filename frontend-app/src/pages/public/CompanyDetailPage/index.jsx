@@ -10,15 +10,10 @@ import jobService from "../../../features/job/jobService";
 import employerService from "../../../features/employer/employerService";
 import JobCard from "../../../components/shared/JobCard";
 import { tx } from "@/i18n";
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { CompanyLogo, companySizeLabel, hostOf, withProtocol } from "@/components/company/companyMeta";
 
 const PAGE_SIZE = 10;
-const WORK_TYPE_LABEL = {
-  FULL_TIME: tx("Toàn thời gian"),
-  PART_TIME: tx("Bán thời gian"),
-  INTERNSHIP: tx("Thực tập"),
-  REMOTE: tx("Từ xa"),
-};
 
 function Skeleton() {
   return (

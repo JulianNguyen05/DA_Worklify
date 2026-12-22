@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * [ĐÃ SỬA] languageName (String) -> languageId (Long). Candidate chọn ngôn ngữ
+ * languageName (String) -> languageId (Long). Candidate chọn ngôn ngữ
  * từ dropdown (GET /api/v1/reference-values?type=LANGUAGE&keyword=...) thay vì
  * gõ tự do, đảm bảo languageId luôn trỏ tới một ReferenceValue đã tồn tại.
  */

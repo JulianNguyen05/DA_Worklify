@@ -19,7 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/saved-jobs")
 @RequiredArgsConstructor
-@Tag(name = "4b. Saved Jobs", description = "Ứng viên lưu / bỏ lưu tin tuyển dụng")
+@Tag(name = "05. Tin đã lưu", description = "Ứng viên lưu / bỏ lưu tin tuyển dụng")
 @PreAuthorize("hasRole('CANDIDATE')")
 public class SavedJobController {
 

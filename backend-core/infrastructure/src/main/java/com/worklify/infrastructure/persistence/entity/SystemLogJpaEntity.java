@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * [ĐÃ SỬA] length của cột action tăng từ 100 lên 255 để khớp với định nghĩa trong init.sql.
+ * length của cột action tăng từ 100 lên 255 để khớp với định nghĩa trong init.sql.
  */
 @Entity
 @Table(name = "system_logs")

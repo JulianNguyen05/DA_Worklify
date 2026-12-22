@@ -168,10 +168,15 @@ public class JobServiceImpl implements JobService {
         if (savedJobRepository.findByCandidateIdAndJobId(candidateId, jobId).isPresent()) {
             return;
         }
-        if (job.getStatus() != JobStatus.ACTIVE) {
-            throw new IllegalArgumentException("Không thể lưu tin tuyển dụng không còn hoạt động.");
+        // Tin của công ty bị từ chối / NTD bị khoá thì người ngoài không thấy: trả 404 như trang chi tiết tin
+        if (companyProfileRepository.isHiddenFromPublic(job.getCompanyId())) {
+            throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
         }
-        savedJobRepository.save(SavedJob.markAsSaved(candidateId, jobId));
+        if (!job.isOpenForApplications(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Tin tuyển dụng đã hết hạn hoặc không còn nhận hồ sơ nên không lưu được.");
+        }
+        // INSERT IGNORE: hai lần bấm gửi cùng lúc không thành lỗi trùng khoá (409)
+        savedJobRepository.saveIfAbsent(candidateId, jobId);
     }
 
     @Override

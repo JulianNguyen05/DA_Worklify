@@ -32,18 +32,18 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
 
     @Override
     public DomainPage<Application> findByJobId(Long jobId, DomainPageable pageable) {
-        Page<ApplicationJpaEntity> page = jpaRepository.findByJobIdOrderByAppliedAtDesc(jobId, PaginationMapper.toSpringPageable(pageable));
+        Page<ApplicationJpaEntity> page = jpaRepository.findByJobIdOrderByAppliedAtDescIdDesc(jobId, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 
     @Override
     public DomainPage<Application> findByCandidateId(Long candidateId, DomainPageable pageable) {
-        Page<ApplicationJpaEntity> page = jpaRepository.findByCandidateIdOrderByAppliedAtDesc(candidateId, PaginationMapper.toSpringPageable(pageable));
+        Page<ApplicationJpaEntity> page = jpaRepository.findByCandidateIdOrderByAppliedAtDescIdDesc(candidateId, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 
     /**
-     * [ĐÃ SỬA] Trước đây hardcode trả về false. Nay delegate sang JPA repository thực sự.
+     * Trước đây hardcode trả về false. Nay delegate sang JPA repository thực sự.
      */
     @Override
     public boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId) {

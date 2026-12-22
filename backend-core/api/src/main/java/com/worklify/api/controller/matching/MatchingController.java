@@ -28,7 +28,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/matching")
 @RequiredArgsConstructor
-@Tag(name = "7. AI Matching", description = "Chấm điểm mức độ phù hợp CV–JD bằng AI (backend-ml)")
+@Tag(name = "08. AI chấm điểm", description = "Chấm điểm mức độ phù hợp CV–JD bằng AI (backend-ml)")
 public class MatchingController {
 
     private final MatchingService matchingService;

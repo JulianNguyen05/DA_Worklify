@@ -418,7 +418,7 @@ const styles = `
   @media (max-width: 420px) {
     .wl-grid { grid-template-columns: 1fr; }
   }
-  /* [MỚI] Modal "Nhập từ PDF" */
+  /* Modal "Nhập từ PDF" */
   .wl-import-body { padding: 24px 28px 28px; }
   .wl-import-hint { font-size: 13px; color: var(--color-slate-500); margin: 0 0 20px; line-height: 1.6; }
 

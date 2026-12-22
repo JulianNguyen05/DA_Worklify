@@ -15,7 +15,7 @@ import java.util.Map; // THÊM IMPORT NÀY
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Tag(name = "1. Authentication", description = "Các API Đăng nhập, Đăng ký và Quản lý bảo mật")
+@Tag(name = "01. Xác thực", description = "Các API Đăng nhập, Đăng ký và Quản lý bảo mật")
 public class AuthController {
 
     private final AuthService authService;

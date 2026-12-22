@@ -56,7 +56,8 @@ export default function CandidateProfileViewPage() {
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-600 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> {tx("Quay lại tìm kiếm")}
+        {/* Trang mở được từ Tìm ứng viên lẫn chi tiết đơn: ghi chung "Quay lại" */}
+        <ArrowLeft className="w-4 h-4" /> {tx("Quay lại")}
       </button>
 
       {isLoading ? (

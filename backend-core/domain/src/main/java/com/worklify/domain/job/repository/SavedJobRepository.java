@@ -8,6 +8,9 @@ import java.util.Optional;
 
 public interface SavedJobRepository {
     SavedJob save(SavedJob savedJob);
+
+    /** Lưu tin nếu chưa lưu; đã lưu (kể cả do request khác vừa ghi) thì không làm gì. */
+    void saveIfAbsent(Long candidateId, Long jobId);
     Optional<SavedJob> findByCandidateIdAndJobId(Long candidateId, Long jobId);
     DomainPage<SavedJob> findByCandidateId(Long candidateId, DomainPageable pageable);
     void delete(SavedJob savedJob);

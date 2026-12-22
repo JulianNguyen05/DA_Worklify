@@ -30,7 +30,7 @@ public interface CandidateService {
 
     void removeSkillFromCandidate(Long userId, Long skillId);
 
-    // [MỚI] Dropdown search + đề xuất bổ sung, dùng chung cho SKILL/LANGUAGE/...
+    // Dropdown search + đề xuất bổ sung, dùng chung cho SKILL/LANGUAGE/...
     List<ReferenceValueResponse> searchReferenceValues(String type, String keyword);
     SuggestionResponse suggestReferenceValue(Long userId, SuggestionRequest request);
     List<SuggestionResponse> getMySuggestions(Long userId);

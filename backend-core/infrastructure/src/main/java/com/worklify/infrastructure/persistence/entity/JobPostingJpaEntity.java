@@ -6,7 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * [ĐÃ SỬA] Bổ sung field workType bị thiếu, khớp với cột work_type trong bảng job_postings (init.sql)
+ * Bổ sung field workType bị thiếu, khớp với cột work_type trong bảng job_postings (init.sql)
  * và field workType trong domain model JobPosting.
  */
 @Entity

@@ -22,7 +22,7 @@ import java.security.Principal;
 @RestController
 @RequestMapping("/api/v1/applications")
 @RequiredArgsConstructor
-@Tag(name = "5. Applications", description = "Quản lý nộp hồ sơ")
+@Tag(name = "06. Đơn ứng tuyển", description = "Quản lý nộp hồ sơ")
 public class JobApplicationController {
 
     private final JobApplicationService applicationService;

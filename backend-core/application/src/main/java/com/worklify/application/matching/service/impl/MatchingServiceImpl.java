@@ -204,7 +204,7 @@ public class MatchingServiceImpl implements MatchingService {
         // Hạn mức lượt AI mỗi tháng theo gói: giữ lượt trước khi gọi agent (25-60 giây), lỗi thì trả lại
         // để chỉ tính lượt khi có kết quả. Giữ trước nên gửi nhiều request cùng lúc cũng không vượt hạn mức.
         var feature = com.worklify.application.subscription.PlanFeature.AI_ADVICE_PER_MONTH;
-        planGuard.reserveMonthlyUse(candidate.getId(), feature);
+        String quotaPeriod = planGuard.reserveMonthlyUse(candidate.getId(), feature);
         CvAdviceResponse advice;
         try {
             advice = cvAdvicePort.advise(CvAdviceRequest.builder()
@@ -215,7 +215,7 @@ public class MatchingServiceImpl implements MatchingService {
                     .jd(toJdInput(job))
                     .build());
         } catch (RuntimeException e) {
-            planGuard.releaseMonthlyUse(candidate.getId(), feature);
+            planGuard.releaseMonthlyUse(candidate.getId(), feature, quotaPeriod);
             throw e;
         }
         return advice;

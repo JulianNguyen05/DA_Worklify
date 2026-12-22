@@ -24,6 +24,8 @@ import { MatchScoreCard } from '../../../components/shared/MatchScore';
 import CvAdvicePanel from '../../../components/shared/CvAdvicePanel';
 import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
 import { tx, locale } from "@/i18n";
+import { workTypeLabel } from "@/components/shared/jobLabels";
+import { fetchAllPages } from "@/utils/fetchAllPages";
 import { getFileUrl } from "@/utils/fileUrl";
 
 export default function JobDetailPage() {
@@ -96,11 +98,9 @@ export default function JobDetailPage() {
       jobService.getSavedJobIds()
         .then((res) => setIsSaved((res.data || []).includes(Number(id))))
         .catch(() => {});
-      candidateService.getMyApplications(currentUser.userId, 0, 100)
-        .then((res) => {
-          const apps = res.data?.content || [];
-          setAlreadyApplied(apps.some((a) => a.jobId === Number(id)));
-        })
+      // Duyệt hết các trang đơn (trước đây chỉ xem 100 đơn đầu nên ứng viên nộp nhiều thấy sai nút "Ứng tuyển")
+      fetchAllPages((page, size) => candidateService.getMyApplications(currentUser.userId, page, size).then((res) => res.data))
+        .then((apps) => setAlreadyApplied(apps.some((a) => a.jobId === Number(id))))
         .catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,7 +215,7 @@ export default function JobDetailPage() {
     job.company?.name ||
     job.companyName ||
     job.company_name ||
-    tx("Công ty ID: {{v0}}", { v0: job.companyId || job.company_id });
+    tx("Nhà tuyển dụng");
 
   const actualLogoUrl =
     job.company?.logoUrl ||
@@ -234,13 +234,7 @@ export default function JobDetailPage() {
     displayLogo = getFileUrl(actualLogoUrl);
   }
 
-  const WORK_TYPE_LABEL = {
-    FULL_TIME: tx("Toàn thời gian"),
-    PART_TIME: tx("Bán thời gian"),
-    INTERNSHIP: tx("Thực tập"),
-    REMOTE: tx("Làm từ xa"),
-  };
-  const workTypeLabel = WORK_TYPE_LABEL[job.workType] || job.workType;
+  const workTypeText = workTypeLabel(job.workType);
   // Backend tính sẵn: tin ACTIVE và chưa quá hạn nộp
   const isOpen = job.openForApplications !== false;
   const isEmployerOrAdmin = currentUser && currentUser.role !== 'CANDIDATE';
@@ -248,7 +242,7 @@ export default function JobDetailPage() {
   const overview = [
     { icon: Wallet, label: tx("Mức lương"), value: actualSalaryRange || tx("Thỏa thuận") },
     { icon: MapPin, label: tx("Địa điểm"), value: job.location || tx("Chưa cập nhật") },
-    { icon: Briefcase, label: tx("Hình thức làm việc"), value: workTypeLabel || '—' },
+    { icon: Briefcase, label: tx("Hình thức làm việc"), value: workTypeText || '—' },
     { icon: Calendar, label: tx("Hạn nộp hồ sơ"), value: job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Đang mở") },
     { icon: Clock, label: tx("Ngày đăng tin"), value: actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString(locale) : tx("Mới đây") },
   ];
@@ -283,9 +277,9 @@ export default function JobDetailPage() {
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
                     <MapPin className="h-4 w-4" /> {job.location || tx("Chưa cập nhật")}
                   </span>
-                  {workTypeLabel && (
+                  {workTypeText && (
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-                      <Briefcase className="h-4 w-4" /> {workTypeLabel}
+                      <Briefcase className="h-4 w-4" /> {workTypeText}
                     </span>
                   )}
                 </div>

@@ -16,7 +16,10 @@ import {
   User,
   Briefcase,
   Eye,
+  Loader2,
+  SearchX,
 } from "lucide-react";
+import EmptyState from "../../../components/common/EmptyState";
 import { AppStatusBadge } from "../../../components/shared/StatusBadges";
 import {
   APPLICATION_STATUS_LABEL,
@@ -79,7 +82,10 @@ export default function ApplicationDetailPage() {
     if (newStatus === "REJECTED" && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
     setUpdatingStatus(newStatus);
     try {
-      if (!companyId) throw new Error(tx("Không xác định được công ty sở hữu."));
+      if (!companyId) {
+        setStatusMsg({ type: "error", message: tx("Không xác định được công ty sở hữu.") });
+        return;
+      }
 
       const res = await employerService.updateApplicationStatus(companyId, id, newStatus, statusNote);
       setStatusMsg({
@@ -93,14 +99,14 @@ export default function ApplicationDetailPage() {
     } catch (error) {
       setStatusMsg({
         type: "error",
-        message: error.response?.data?.message || error.message || tx("Cập nhật trạng thái thất bại."),
+        message: error.response?.data?.message || tx("Cập nhật trạng thái thất bại."),
       });
     } finally {
       setUpdatingStatus(null);
     }
   };
 
-  // [MỚI] Điều hướng sang trang xem hồ sơ đầy đủ của ứng viên
+  // Mở trang hồ sơ đầy đủ của ứng viên
   const handleViewProfile = () => {
     if (!application?.candidateId) {
       setStatusMsg({
@@ -119,9 +125,9 @@ export default function ApplicationDetailPage() {
   // Nếu đang gọi API
   if (isLoading) {
     return (
-      <div className="p-20 text-center text-slate-500 flex flex-col items-center">
-        <Clock className="w-10 h-10 animate-spin mb-4 text-brand-500" />
-        <p className="font-medium text-lg">{tx("Đang tải thông tin hồ sơ...")}</p>
+      <div className="flex flex-col items-center justify-center gap-4 py-20 text-brand-600">
+        <Loader2 className="h-10 w-10 animate-spin" />
+        <p className="font-medium text-slate-500">{tx("Đang tải thông tin hồ sơ...")}</p>
       </div>
     );
   }
@@ -129,8 +135,13 @@ export default function ApplicationDetailPage() {
   // Nếu API lỗi hoặc không tìm thấy
   if (!application) {
     return (
-      <div className="p-10 text-center text-red-600 font-bold">
-        {tx("Không tìm thấy dữ liệu hồ sơ này!")}
+      <div className="card mx-auto max-w-xl">
+        <EmptyState
+          icon={SearchX}
+          title={tx("Không tìm thấy hồ sơ ứng tuyển")}
+          description={tx("Hồ sơ có thể đã bị ứng viên rút hoặc không thuộc công ty của bạn.")}
+          action={<Button variant="outline" onClick={() => navigate("/employer/applications")}><ArrowLeft className="h-4 w-4" />{tx("Về danh sách hồ sơ")}</Button>}
+        />
       </div>
     );
   }
@@ -183,7 +194,7 @@ export default function ApplicationDetailPage() {
             </span>
           </p>
 
-          {/* [MỚI] Nút xem hồ sơ đầy đủ của ứng viên */}
+          {/* Nút xem hồ sơ đầy đủ của ứng viên */}
           <button
             onClick={handleViewProfile}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-surface text-brand-600 border-2 border-brand-100 hover:bg-brand-50 hover:border-brand-300 rounded-xl text-sm font-bold transition-colors"

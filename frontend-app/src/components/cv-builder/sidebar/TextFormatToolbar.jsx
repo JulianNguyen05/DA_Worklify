@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"; // ✅ Đã thêm useEffect
+import React, { useState, useEffect } from "react";
 import {
   Bold,
   Italic,

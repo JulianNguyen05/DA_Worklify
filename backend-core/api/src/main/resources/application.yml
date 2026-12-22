@@ -55,7 +55,9 @@ spring:
 server:
   port: 8080
   error:
-    include-message: always
+    # Lỗi rơi xuống trang /error mặc định của Spring không trả nội dung exception ra client;
+    # lỗi nghiệp vụ đã có message tiếng Việt qua GlobalExceptionHandler.
+    include-message: never
   tomcat:
     # Giới hạn ở tầng connector Tomcat, kiểm tra TRƯỚC spring.servlet.multipart.
     # Mặc định chỉ 2MB — nếu không tăng, file lớn hơn sẽ bị Tomcat reset kết nối
@@ -75,7 +77,7 @@ springdoc:
   swagger-ui:
     persist-authorization: true
     path: /swagger-ui.html       # Đường dẫn truy cập UI
-    tags-sorter: alpha           # BẮT BUỘC: Sắp xếp các Tag (1, 2, 3...) theo thứ tự A-Z
+    tags-sorter: alpha           # tag đánh số 2 chữ số (01., 02. ... 13.) nên sắp theo chữ cái là đúng thứ tự
     operations-sorter: method    # Sắp xếp các API trong 1 Tag theo thứ tự: DELETE, GET, POST, PUT
     doc-expansion: none          # Thu gọn tất cả các API khi mới tải trang (giúp trang không bị rối mắt)
     filter: true                 # Bật thanh Search để tìm kiếm API nhanh chóng

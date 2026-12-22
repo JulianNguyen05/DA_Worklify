@@ -30,7 +30,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/internal")
 @RequiredArgsConstructor
-@Tag(name = "Internal", description = "API nội bộ cho service khác (backend-ml) — không dùng cho frontend")
+@Tag(name = "13. Nội bộ (backend-ml)", description = "API nội bộ cho service khác (backend-ml) — không dùng cho frontend")
 public class InternalReferenceValueController {
 
     private final CandidateService candidateService;

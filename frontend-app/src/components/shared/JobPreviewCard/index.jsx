@@ -2,14 +2,10 @@ import React from 'react';
 import { Building2, MapPin, DollarSign, Briefcase, Calendar } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { tx, locale } from "@/i18n";
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 
 // Nhãn hiển thị cho workType, khớp với các option trong JobCreatePage/JobEditPage
-const WORK_TYPE_LABELS = {
-  FULL_TIME: tx("Toàn thời gian"),
-  PART_TIME: tx("Bán thời gian"),
-  INTERNSHIP: tx("Thực tập sinh"),
-  REMOTE: tx("Làm việc từ xa"),
-};
+const WORK_TYPE_LABELS = WORK_TYPE_LABEL;
 
 // Dùng chung logic strip/sanitize với JobCreatePage và JobDetailPage
 // (JobDetailPage sanitize với cùng ALLOWED_TAGS vì RichTextEditor dùng TipTap StarterKit)

@@ -1,5 +1,7 @@
 package com.worklify.application.auth.service.impl;
 
+import com.worklify.application.common.exception.AuthenticationFailedException;
+import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.worklify.application.auth.dto.*;
 import com.worklify.application.auth.service.AuthService;
 import com.worklify.application.common.exception.EmailDeliveryException;
@@ -108,9 +110,6 @@ public class AuthServiceImpl implements AuthService {
         if (request.getRole() != Role.CANDIDATE && request.getRole() != Role.EMPLOYER) {
             throw new IllegalArgumentException("Vai trò đăng ký không hợp lệ (chỉ Ứng viên hoặc Nhà tuyển dụng).");
         }
-        if (request.getPassword() == null || request.getPassword().length() < 6) {
-            throw new IllegalArgumentException("Mật khẩu phải chứa ít nhất 6 ký tự");
-        }
         if (request.getRole() == Role.CANDIDATE) {
             if (request.getFullName() == null || request.getFullName().trim().isEmpty()) {
                 throw new IllegalArgumentException("Họ và tên không được để trống đối với vai trò Ứng viên.");
@@ -136,7 +135,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(emailAddress.value()).orElse(null);
         if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             loginAttemptGuard.recordFailure(emailAddress.value());
-            throw new IllegalArgumentException(INVALID_LOGIN);
+            throw new AuthenticationFailedException(INVALID_LOGIN);
         }
         loginAttemptGuard.reset(emailAddress.value());
         ensureNotBanned(user);
@@ -243,7 +242,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public void enableMfa(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
         user.enableMfa();
         userRepository.save(user);
     }
@@ -252,7 +251,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public void disableMfa(Long userId, DisableMfaRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
         // Tắt lớp bảo vệ phải xác nhận lại mật khẩu, tránh trường hợp ai đó dùng máy đang đăng nhập sẵn
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
@@ -307,7 +306,7 @@ public class AuthServiceImpl implements AuthService {
                         "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới."));
 
         User user = userRepository.findById(reset.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
         PasswordPolicy.check(request.getNewPassword(), user.getEmail().value());
 
         user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
@@ -323,7 +322,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse changePassword(Long userId, ChangePasswordRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Người dùng không tồn tại trên hệ thống."));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
 
         PasswordPolicy.check(request.getNewPassword(), user.getEmail().value());
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {

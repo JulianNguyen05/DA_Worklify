@@ -1,5 +1,5 @@
-import React from 'react';
-import { Outlet, useNavigation } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Outlet, useMatches, useNavigation } from 'react-router-dom';
 import { tx } from "@/i18n";
 import ChatWidget from '@/components/shared/ChatWidget';
 
@@ -8,9 +8,18 @@ import ChatWidget from '@/components/shared/ChatWidget';
  * sang trang chưa tải, React Router giữ trang hiện tại cho tới khi mã trang mới về. Thanh mảnh ở mép
  * trên báo cho người dùng biết đang tải, nhất là trên mạng chậm.
  */
+const DEFAULT_TITLE = tx("Worklify - Hệ thống tuyển dụng");
+
 export default function RootShell() {
   const navigation = useNavigation();
   const loading = navigation.state === 'loading';
+  const matches = useMatches();
+
+  // Tiêu đề tab trình duyệt theo trang (handle.title khai báo ở router), để nhiều tab mở cùng lúc vẫn phân biệt được
+  const title = [...matches].reverse().find((m) => m.handle?.title)?.handle.title;
+  useEffect(() => {
+    document.title = title ? `${title} | Worklify` : DEFAULT_TITLE;
+  }, [title]);
 
   return (
     <>

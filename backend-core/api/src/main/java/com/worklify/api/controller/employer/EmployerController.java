@@ -23,7 +23,7 @@ import java.security.Principal;
 @RestController
 @RequestMapping("/api/v1/employers")
 @RequiredArgsConstructor
-@Tag(name = "3. Employer", description = "Quản lý hồ sơ Doanh nghiệp")
+@Tag(name = "03. Nhà tuyển dụng", description = "Quản lý hồ sơ Doanh nghiệp")
 public class EmployerController {
 
     private final EmployerService employerService;

@@ -81,6 +81,20 @@ class PlanGuardTest {
     }
 
     @Test
+    void traLuotDungKyDaGiuDuThaoTacKeoDaiSangThangSau() {
+        // Giữ lượt lúc 23:59 ngày 31/12, thao tác lỗi sau 0:00 ngày 01/01: phải trả về kỳ 12, không phải kỳ 01
+        guard.releaseMonthlyUse(5L, PlanFeature.AI_ADVICE_PER_MONTH, "2026-12");
+        verify(usages).release(5L, "AI_ADVICE_PER_MONTH", "2026-12");
+    }
+
+    @Test
+    void giuLuotTraVeKyDaGiu() {
+        when(subs.findByUserId(5L)).thenReturn(Optional.empty());
+        when(usages.tryConsume(eq(5L), any(), any(), anyInt())).thenReturn(true);
+        assertThat(guard.reserveMonthlyUse(5L, PlanFeature.AI_ADVICE_PER_MONTH)).isEqualTo(PlanGuard.currentPeriod());
+    }
+
+    @Test
     void pricesApplyMultiMonthDiscount() {
         assertThat(PlanCatalog.priceFor(Role.CANDIDATE, PlanTier.PRO, 1)).isEqualTo(49_000);
         assertThat(PlanCatalog.priceFor(Role.CANDIDATE, PlanTier.PRO, 3)).isEqualTo(132_000);  // 147.300 → -10%

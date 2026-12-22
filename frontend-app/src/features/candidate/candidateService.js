@@ -92,14 +92,14 @@ const candidateService = {
     return response.data;
   },
 
-  // [MỚI] Lấy toàn bộ ProfilePage (layout + 9 block danh sách) trong 1 lần gọi — Tiến độ 7
+  // Lấy toàn bộ ProfilePage (layout + 9 block danh sách) trong 1 lần gọi — Tiến độ 7
   getFullProfile: async (userId) => {
     const response = await axiosClient.get(`/candidates/${userId}/profile/full`);
     return response.data;
   },
 
   // ==========================================
-  // 3. PROFILE LAYOUT (SANDBOX KÉO-THẢ) — [MỚI] Tiến độ 4
+  // 3. PROFILE LAYOUT (SANDBOX KÉO-THẢ)
   // ==========================================
 
   getProfileLayout: async (userId) => {
@@ -146,7 +146,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 5. DROPDOWN SKILL/LANGUAGE + ĐỀ XUẤT ADMIN — [MỚI] Tiến độ 5
+  // 5. DROPDOWN SKILL/LANGUAGE + ĐỀ XUẤT ADMIN
   // ==========================================
 
   searchReferenceValues: async (type, keyword = '') => {
@@ -169,7 +169,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 6. HỌC VẤN (EDUCATIONS) — [MỚI]
+  // 6. HỌC VẤN (EDUCATIONS)
   // ==========================================
 
   getEducations: async (userId) => {
@@ -190,7 +190,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 7. KINH NGHIỆM LÀM VIỆC (EXPERIENCES) — [MỚI]
+  // 7. KINH NGHIỆM LÀM VIỆC (EXPERIENCES)
   // ==========================================
 
   getExperiences: async (userId) => {
@@ -211,7 +211,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 8. DỰ ÁN (PROJECTS) — [MỚI]
+  // 8. DỰ ÁN (PROJECTS)
   // ==========================================
 
   getProjects: async (userId) => {
@@ -232,7 +232,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 9. CHỨNG CHỈ (CERTIFICATIONS) — [MỚI]
+  // 9. CHỨNG CHỈ (CERTIFICATIONS)
   // ==========================================
 
   getCertifications: async (userId) => {
@@ -253,7 +253,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 10. HOẠT ĐỘNG (ACTIVITIES) — [MỚI]
+  // 10. HOẠT ĐỘNG (ACTIVITIES)
   // ==========================================
 
   getActivities: async (userId) => {
@@ -274,7 +274,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 11. GIẢI THƯỞNG (AWARDS) — [MỚI]
+  // 11. GIẢI THƯỞNG (AWARDS)
   // ==========================================
 
   getAwards: async (userId) => {
@@ -295,7 +295,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 12. SỞ THÍCH (HOBBIES) — [MỚI]
+  // 12. SỞ THÍCH (HOBBIES)
   // ==========================================
 
   getHobbies: async (userId) => {
@@ -316,7 +316,7 @@ const candidateService = {
   },
 
   // ==========================================
-  // 13. NGÔN NGỮ (LANGUAGES) — [MỚI]
+  // 13. NGÔN NGỮ (LANGUAGES)
   // ==========================================
 
   getLanguages: async (userId) => {

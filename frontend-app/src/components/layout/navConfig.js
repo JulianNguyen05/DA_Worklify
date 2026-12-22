@@ -53,7 +53,7 @@ export const ADMIN_NAV = [
     items: [
       { name: tx("Doanh nghiệp"), path: '/admin/company-moderation', icon: ShieldCheck },
       { name: tx("Tin tuyển dụng"), path: '/admin/jobs-moderation', icon: FileCheck2 },
-      { name: 'Skill / Language', path: '/admin/suggestions', icon: BadgeCheck },
+      { name: tx("Kỹ năng & ngôn ngữ"), path: '/admin/suggestions', icon: BadgeCheck },
     ],
   },
   {

@@ -57,7 +57,7 @@ public class CvDocument {
                 .build();
     }
 
-    // [ĐÃ SỬA] Logic đổi tên
+    // Logic đổi tên
     public void rename(String newName) {
         if (newName == null || newName.trim().isEmpty()) {
             throw new IllegalArgumentException("Tên CV không được để trống.");

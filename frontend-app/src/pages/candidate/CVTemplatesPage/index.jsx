@@ -16,8 +16,7 @@ import {
   FilePlus2,
   Sparkles,
   Minus,
-  Feather,
-} from "lucide-react";
+  Feather, Lock } from "lucide-react";
 import { mapProfileToCvData } from "../../../components/cv-builder/shared/mapProfileToCvData";
 import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates/SimpleTemplate";
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
@@ -243,8 +242,8 @@ const CVTemplatesPage = () => {
               <div className="relative w-full aspect-[21/29.7] bg-surface shadow-sm overflow-hidden border border-slate-200">
                 <TemplatePreview component={template.component} config={template.config} />
                 {template.premium && (
-                  <span className="absolute right-2 top-2 z-10 theme-light rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow">
-                    {canUsePremium ? "PRO" : "🔒 PRO"}
+                  <span className="absolute right-2 top-2 z-10 theme-light inline-flex items-center gap-0.5 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow">
+                    {!canUsePremium && <Lock className="h-3 w-3" aria-hidden />}PRO
                   </span>
                 )}
 

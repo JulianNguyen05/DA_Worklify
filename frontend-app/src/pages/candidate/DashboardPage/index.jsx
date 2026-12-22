@@ -61,9 +61,8 @@ const DashboardPage = () => {
             ? companiesRes.value?.data
             : { content: [], totalElements: 0 };
 
-        const sortedCompanies = (companies?.content || []).sort(
-          (a, b) => (b.likeCount || 0) - (a.likeCount || 0),
-        );
+        // API trả công ty đã duyệt, mới tham gia trước (5 công ty đầu tiên)
+        const newestCompanies = companies?.content || [];
 
         setData({
           user: currentUser,
@@ -74,7 +73,7 @@ const DashboardPage = () => {
             companyCount: companies?.totalElements || 0,
           },
           latestJobs: jobs?.content || [],
-          topCompanies: sortedCompanies, // Sử dụng mảng đã được sắp xếp
+          topCompanies: newestCompanies,
         });
       } catch (err) {
         setUiState((prev) => ({
@@ -146,11 +145,11 @@ const DashboardPage = () => {
                     <Avatar src={job.logoUrl ? getFileUrl(job.logoUrl) : null} name={job.companyName || job.title} square />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-700">{job.title}</p>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">{job.companyName || tx("Công ty bảo mật thông tin")}</p>
+                      {job.companyName && <p className="mt-0.5 truncate text-xs text-slate-500">{job.companyName}</p>}
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold text-emerald-700">{job.salaryRange || tx("Thỏa thuận")}</p>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" />{job.location || tx("Toàn quốc")}</p>
+                      {job.location && <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" />{job.location}</p>}
                     </div>
                   </Link>
                 </li>
@@ -163,7 +162,7 @@ const DashboardPage = () => {
 
         <Card className="overflow-hidden">
           <CardHeader
-            title={tx("Công ty hàng đầu")}
+            title={tx("Doanh nghiệp mới tham gia")}
             icon={Building2}
             action={<Link to="/companies" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">{tx("Khám phá")} <ArrowRight className="h-4 w-4" /></Link>}
           />

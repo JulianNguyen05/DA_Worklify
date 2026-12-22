@@ -306,7 +306,7 @@ export function createStyledTemplate(config, style) {
           contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] text-gray-700 leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${commonEditableClass}`}
-          data-placeholder="Nội dung thông tin thêm..."
+          data-placeholder={tx("Nội dung thông tin thêm...")}
           dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }}
         />
       </div>

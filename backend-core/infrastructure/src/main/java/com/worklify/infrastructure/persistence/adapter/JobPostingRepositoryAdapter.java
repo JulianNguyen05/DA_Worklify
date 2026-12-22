@@ -48,7 +48,7 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
 
     @Override
     public DomainPage<JobPosting> findByCompanyId(Long companyId, DomainPageable pageable) {
-        Page<JobPostingJpaEntity> page = jpaRepository.findByCompanyIdOrderByCreatedAtDesc(companyId, PaginationMapper.toSpringPageable(pageable));
+        Page<JobPostingJpaEntity> page = jpaRepository.findByCompanyIdOrderByCreatedAtDescIdDesc(companyId, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 

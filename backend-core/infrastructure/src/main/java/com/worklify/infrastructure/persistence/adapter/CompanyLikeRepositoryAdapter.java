@@ -1,7 +1,6 @@
 package com.worklify.infrastructure.persistence.adapter;
 
 import com.worklify.domain.employer.repository.CompanyLikeRepository;
-import com.worklify.infrastructure.persistence.entity.CompanyLikeJpaEntity;
 import com.worklify.infrastructure.persistence.repository.CompanyLikeJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,13 +20,7 @@ public class CompanyLikeRepositoryAdapter implements CompanyLikeRepository {
     @Override
     @Transactional
     public void addLike(Long userId, Long companyId) {
-        if (!isLikedByUser(userId, companyId)) {
-            CompanyLikeJpaEntity entity = CompanyLikeJpaEntity.builder()
-                    .userId(userId)
-                    .companyId(companyId)
-                    .build();
-            companyLikeJpaRepository.save(entity);
-        }
+        companyLikeJpaRepository.insertIgnore(userId, companyId, java.time.LocalDateTime.now());
     }
 
     @Override

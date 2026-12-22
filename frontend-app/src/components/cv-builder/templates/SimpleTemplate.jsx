@@ -481,12 +481,12 @@ const SECTION_RENDERER = {
           onBlur={(e) => handleHTMLBlur(e, 'title', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`font-bold text-[1.1em] uppercase mb-2 pb-1.5 inline-block min-w-[150px] w-full ${commonEditableClass}`}
           style={{ color: primaryColor, borderBottom: `2px solid ${primaryColor}` }}
-          data-placeholder="Tên mục"
+          data-placeholder={tx("Tên mục")}
           dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.title || config.placeholders.sections.customSection) }} />
         <div contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] text-gray-700 leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${commonEditableClass}`}
-          data-placeholder="Nội dung thông tin thêm..."
+          data-placeholder={tx("Nội dung thông tin thêm...")}
           dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }} />
       </div>
     );

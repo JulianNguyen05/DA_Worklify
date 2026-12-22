@@ -537,13 +537,13 @@ const SECTION_RENDERER = {
           onBlur={(e) => handleHTMLBlur(e, 'title', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`font-bold text-[1.05em] uppercase tracking-wide mb-2 pb-1.5 w-full ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? '' : 'text-gray-800 border-b border-gray-200'}`}
           style={isDark ? { color: textColor, borderBottom: `1px solid ${mutedColor}` } : {}}
-          data-placeholder="Tên mục"
+          data-placeholder={tx("Tên mục")}
           dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.title || config.placeholders.sections.customSection) }} />
         <div contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? '' : 'text-gray-700'}`}
           style={isDark ? { color: mutedColor } : {}}
-          data-placeholder="Nội dung thông tin thêm..."
+          data-placeholder={tx("Nội dung thông tin thêm...")}
           dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }} />
       </div>
     );

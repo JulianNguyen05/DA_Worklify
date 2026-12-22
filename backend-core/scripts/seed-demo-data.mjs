@@ -50,7 +50,9 @@ const SKILLS = [
 const COMPANIES = [
   {
     key: 'finnova', email: `hr.finnova@${DOMAIN}`, name: 'Công ty CP Công nghệ FinNova',
-    website: 'https://finnova.example', description: 'Công ty fintech phát triển ví điện tử và nền tảng thanh toán cho doanh nghiệp vừa và nhỏ.',
+    website: 'https://finnova.example',
+    description: 'Công ty fintech phát triển ví điện tử và nền tảng thanh toán cho doanh nghiệp vừa và nhỏ. Sản phẩm của FinNova xử lý hơn 2 triệu giao dịch mỗi tháng cho hơn 5.000 cửa hàng bán lẻ, chuỗi F&B và doanh nghiệp dịch vụ trên toàn quốc. Đội ngũ kỹ thuật làm việc theo Scrum, review code chéo và được cấp ngân sách học tập hằng năm.',
+    industry: 'Fintech', companySize: '100-499', foundedYear: 2016, address: 'Tầng 8, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
     jobs: [
       {
         key: 'backend', title: 'Backend Developer (Java Spring Boot)', salaryRange: '20 - 30 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
@@ -73,7 +75,9 @@ const COMPANIES = [
   },
   {
     key: 'dataviet', email: `talent.dataviet@${DOMAIN}`, name: 'Công ty TNHH Giải pháp Dữ liệu DataViet',
-    website: 'https://dataviet.example', description: 'Cung cấp giải pháp phân tích dữ liệu và hạ tầng đám mây cho ngành bán lẻ.',
+    website: 'https://dataviet.example',
+    description: 'Cung cấp giải pháp phân tích dữ liệu và hạ tầng đám mây cho ngành bán lẻ. DataViet xây dựng kho dữ liệu, dashboard doanh thu và mô hình dự báo nhu cầu cho các chuỗi siêu thị, nhà thuốc và thương hiệu thời trang. Nhân viên được làm việc hybrid 2 ngày/tuần và tham gia dự án với khách hàng quốc tế.',
+    industry: 'Công nghệ thông tin', companySize: '50-99', foundedYear: 2019, address: '25 Duy Tân, Quận Cầu Giấy, Hà Nội',
     jobs: [
       {
         key: 'data', title: 'Data Analyst', salaryRange: '15 - 22 triệu', location: 'Hà Nội', workType: 'FULL_TIME',
@@ -89,7 +93,9 @@ const COMPANIES = [
   },
   {
     key: 'saomai', email: `tuyendung.saomai@${DOMAIN}`, name: 'Công ty TNHH Thương mại Sao Mai',
-    website: 'https://saomai.example', description: 'Doanh nghiệp phân phối thiết bị văn phòng tại khu vực phía Nam.',
+    website: 'https://saomai.example',
+    description: 'Doanh nghiệp phân phối thiết bị văn phòng tại khu vực phía Nam. Sao Mai là đại lý chính thức của nhiều hãng máy in, máy photocopy và nội thất văn phòng, phục vụ hơn 1.200 khách hàng doanh nghiệp. Công ty có chế độ hoa hồng theo doanh số, du lịch hằng năm và lộ trình thăng tiến rõ ràng.',
+    industry: 'Bán lẻ', companySize: '50-99', foundedYear: 2008, address: '88 Cộng Hoà, Quận Tân Bình, TP. Hồ Chí Minh',
     jobs: [
       {
         key: 'accountant', title: 'Kế toán tổng hợp', salaryRange: '12 - 16 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
@@ -223,10 +229,12 @@ const MODERATION_COMPANIES = [
   {
     email: `hr.xanhviet@${DOMAIN}`, name: 'Công ty TNHH Nông sản Xanh Việt', website: 'https://xanhviet.example',
     description: 'Thu mua và xuất khẩu nông sản sạch (cà phê, hồ tiêu, điều) sang thị trường châu Âu và Nhật Bản.',
+    industry: 'Sản xuất', companySize: '10-49', foundedYear: 2020, address: '45 Lê Duẩn, TP. Buôn Ma Thuột, Đắk Lắk',
   },
   {
     email: `tuyendung.edustar@${DOMAIN}`, name: 'Công ty CP Giáo dục EduStar', website: 'https://edustar.example',
     description: 'Hệ thống trung tâm tiếng Anh và kỹ năng cho học sinh tại Hà Nội, Đà Nẵng và TP.HCM.',
+    industry: 'Giáo dục - Đào tạo', companySize: '100-499', foundedYear: 2014, address: '120 Nguyễn Văn Linh, Quận Hải Châu, Đà Nẵng',
   },
   {
     email: `lienhe.nhanh24h@${DOMAIN}`, name: 'Dịch vụ Nhanh 24h', website: '',
@@ -253,6 +261,7 @@ const MODERATION_JOBS = [
     requirements: '<ul><li>Sinh viên năm 3, 4 ngành Marketing, Truyền thông</li><li>Làm việc tối thiểu 4 buổi/tuần</li></ul>',
   },
   {
+    // Lương theo giờ: không quy ra triệu/tháng nên không có salaryMin/salaryMax (không lọt vào bộ lọc lương)
     company: 'saomai', title: 'Nhân viên giao hàng bán thời gian', salaryRange: '25.000đ/giờ', location: 'Hồ Chí Minh', workType: 'PART_TIME',
     description: '<p>Giao thiết bị văn phòng cho khách hàng trong nội thành, ca sáng hoặc ca chiều.</p>',
     requirements: '<ul><li>Có xe máy, bằng lái A1</li><li>Thông thạo đường TP.HCM</li></ul>',
@@ -343,11 +352,24 @@ async function call(method, path, body, token) {
 }
 
 function sql(statement) {
-  return execFileSync('docker', ['exec', '-i', MYSQL.container, 'mysql', '-uroot', `-p${MYSQL.password}`,
-    '--default-character-set=utf8mb4', '-N', MYSQL.db], { input: statement, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] });
+  try {
+    return execFileSync('docker', ['exec', '-i', MYSQL.container, 'mysql', '-uroot', `-p${MYSQL.password}`,
+      '--default-character-set=utf8mb4', '-N', MYSQL.db], { input: statement, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  } catch (err) {
+    // Bỏ dòng cảnh báo mật khẩu của mysql CLI, giữ lại lỗi thật (bảng không tồn tại, sai cú pháp...)
+    const detail = String(err.stderr || err.message).split('\n')
+      .filter((line) => line && !line.includes('Using a password on the command line')).join('\n');
+    throw new Error(`MySQL (${MYSQL.container}/${MYSQL.db}): ${detail}`);
+  }
 }
 
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "''");
+
+/** Hồ sơ công ty gửi lên API (lĩnh vực, quy mô, năm thành lập, địa chỉ hiện ở trang công ty và thẻ danh sách). */
+const companyPayload = (co) => ({
+  companyName: co.name, website: co.website, description: co.description,
+  industry: co.industry, companySize: co.companySize, foundedYear: co.foundedYear, address: co.address,
+});
 
 async function registerAndLogin(email, role, fullName, companyName) {
   await call('POST', '/auth/register', { email, password: DEMO_PASSWORD, role, fullName, companyName });
@@ -428,7 +450,7 @@ async function main() {
   for (const co of COMPANIES) {
     const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
-    await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
+    await call('PUT', `/employers/${userId}/profile`, companyPayload(co), token);
     companyIds.push(profile.id);
     companyAuth[co.key] = { token, userId, companyId: profile.id };
     // Chỉ công ty đã duyệt mới đăng tin được: duyệt thẳng trong DB (thay cho bước admin duyệt trên giao diện)
@@ -495,7 +517,7 @@ async function main() {
   for (const co of MODERATION_COMPANIES) {
     const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
-    await call('PUT', `/employers/${userId}/profile`, { companyName: co.name, website: co.website, description: co.description }, token);
+    await call('PUT', `/employers/${userId}/profile`, companyPayload(co), token);
     if (co.rejectionReason) {
       sql(`UPDATE company_profiles SET verification_status='REJECTED', rejection_reason='${esc(co.rejectionReason)}' WHERE id = ${profile.id};`);
     }
@@ -517,6 +539,12 @@ async function main() {
   }
   console.log(`✓ Kiểm duyệt tin: ${MODERATION_JOBS.filter((j) => !j.status).length} chờ duyệt, 1 bị từ chối, 1 đã đóng`);
 
+  // Danh mục được giữ khi xoá dữ liệu demo. Kỹ năng hậu kiểm còn trong danh mục từ lần chạy trước thì ứng viên chọn được
+  // luôn, không sinh mục chờ duyệt: gỡ các kỹ năng đó nếu chưa hồ sơ hay đề xuất nào khác dùng.
+  const suggestedSkills = SUGGESTIONS.filter((s) => s.type === 'SKILL').map((s) => `'${esc(s.name)}'`).join(',');
+  sql(`DELETE rv FROM reference_values rv WHERE rv.type = 'SKILL' AND rv.name IN (${suggestedSkills})`
+    + ` AND NOT EXISTS (SELECT 1 FROM candidate_skills cs WHERE cs.skill_id = rv.id)`
+    + ` AND NOT EXISTS (SELECT 1 FROM reference_value_suggestions s WHERE s.target_reference_value_id = rv.id);`);
   for (const s of SUGGESTIONS) {
     const { token, userId } = candidateAuth[s.by];
     let suggestionId;
@@ -524,6 +552,10 @@ async function main() {
       // Kỹ năng chưa có: thêm thẳng vào hồ sơ, backend tự thêm vào danh mục và ghi một mục chờ hậu kiểm
       await call('POST', `/candidates/${userId}/skills`, { skillName: s.name, level: 'Trung bình', description: '' }, token);
       suggestionId = sql(`SELECT MAX(id) FROM reference_value_suggestions WHERE requested_by_user_id = ${userId} AND name = '${esc(s.name)}';`).trim();
+      if (!suggestionId || suggestionId === 'NULL') {
+        console.log(`! Kỹ năng "${s.name}" đã có trong danh mục (đang được dùng) nên không có mục chờ hậu kiểm`);
+        continue;
+      }
     } else {
       suggestionId = (await call('POST', `/candidates/${userId}/reference-values/suggestions`, { type: s.type, name: s.name }, token)).id;
     }

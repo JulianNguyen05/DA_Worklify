@@ -210,7 +210,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     // ==========================================
-    // [ĐÃ SỬA] Flow duyệt suggestion tổng quát — thay createSkillMasterData/deleteSkillMasterData
+    // Flow duyệt suggestion tổng quát — thay createSkillMasterData/deleteSkillMasterData
     // ==========================================
 
     @Override

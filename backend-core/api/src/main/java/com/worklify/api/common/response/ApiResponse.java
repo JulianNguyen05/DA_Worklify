@@ -43,7 +43,7 @@ public class ApiResponse<T> {
                 .build();
     }
 
-    // [ĐÃ SỬA] Định nghĩa chi tiết cho hàm xử lý lỗi Validation đầu vào (DTO)
+    // Định nghĩa chi tiết cho hàm xử lý lỗi Validation đầu vào (DTO)
     public static ApiResponse<Map<String, String>> error(Map<String, String> errors, String topLevelMessage) {
         return ApiResponse.<Map<String, String>>builder()
                 .code(400) // HTTP Status 400 Bad Request

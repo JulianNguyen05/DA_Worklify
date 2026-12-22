@@ -15,16 +15,9 @@ import { PageLoader } from '../../../components/common/Spinner';
 import Button, { buttonClasses } from '../../../components/common/Button';
 import { JobStatusBadge, AppStatusBadge } from '../../../components/shared/StatusBadges';
 import { tx, locale } from "@/i18n";
+import { workTypeLabel } from "@/components/shared/jobLabels";
 
-const formatWorkType = (type) => {
-  switch (type) {
-    case 'FULL_TIME': return tx("Toàn thời gian");
-    case 'PART_TIME': return tx("Bán thời gian");
-    case 'INTERNSHIP': return tx("Thực tập sinh");
-    case 'REMOTE': return tx("Làm việc từ xa");
-    default: return type;
-  }
-};
+const formatWorkType = workTypeLabel;
 
 export default function EmployerDashboardPage() {
   const [loading, setLoading] = useState(true);

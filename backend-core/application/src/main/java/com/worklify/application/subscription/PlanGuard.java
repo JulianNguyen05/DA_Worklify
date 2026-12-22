@@ -62,17 +62,23 @@ public class PlanGuard {
      * Thao tác sau đó thất bại thì gọi {@link #releaseMonthlyUse} để không mất lượt của người dùng.
      * Giữ trước (thay vì kiểm tra rồi mới ghi sau khi xong) để nhiều request gửi cùng lúc không vượt hạn mức.
      * Mỗi câu lệnh ở repository tự commit ngay (transaction riêng), kể cả khi nơi gọi đang trong một transaction dài.
+     *
+     * @return kỳ (yyyy-MM) đã giữ lượt; truyền lại cho {@link #releaseMonthlyUse} để trả đúng kỳ đó,
+     *         kể cả khi thao tác kéo dài qua 0:00 ngày đầu tháng mới
      */
-    public void reserveMonthlyUse(Long userId, PlanFeature feature) {
+    public String reserveMonthlyUse(Long userId, PlanFeature feature) {
         int limit = limitOf(userId, feature);
-        if (!featureUsageRepository.tryConsume(userId, feature.name(), currentPeriod(), limit)) {
+        String period = currentPeriod();
+        if (!featureUsageRepository.tryConsume(userId, feature.name(), period, limit)) {
             throw upgrade(userId, feature, limit + 1L,
                     "Bạn đã dùng hết " + limit + " lượt " + feature.label().toLowerCase() + " của gói hiện tại.");
         }
+        return period;
     }
 
-    public void releaseMonthlyUse(Long userId, PlanFeature feature) {
-        featureUsageRepository.release(userId, feature.name(), currentPeriod());
+    /** Trả lại lượt đã giữ ở kỳ {@code period} (giá trị {@link #reserveMonthlyUse} trả về). */
+    public void releaseMonthlyUse(Long userId, PlanFeature feature, String period) {
+        featureUsageRepository.release(userId, feature.name(), period == null ? currentPeriod() : period);
     }
 
     static String currentPeriod() {

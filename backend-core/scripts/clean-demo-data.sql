@@ -1,5 +1,5 @@
 -- Xoá toàn bộ dữ liệu demo do scripts/seed-demo-data.mjs tạo (tài khoản email đuôi @demo.worklify.test)
--- cùng hồ sơ, CV, công ty, tin tuyển dụng và đơn ứng tuyển của họ. Không đụng tới dữ liệu khác.
+-- cùng hồ sơ, CV, công ty, tin tuyển dụng, đơn ứng tuyển và cuộc trò chuyện chatbot của họ. Không đụng tới dữ liệu khác.
 -- Danh mục kỹ năng/ngôn ngữ (reference_values) được giữ lại vì là dữ liệu dùng chung; đề xuất danh mục của
 -- tài khoản demo thì bị xoá.
 --
@@ -32,8 +32,9 @@ DELETE FROM candidate_profiles WHERE id IN (SELECT id FROM demo_profiles);
 DELETE FROM job_postings WHERE id IN (SELECT id FROM demo_jobs);
 DELETE FROM company_profiles WHERE id IN (SELECT id FROM demo_companies);
 DELETE FROM system_logs WHERE user_id IN (SELECT id FROM demo_users);
-DELETE FROM reference_value_suggestion_requesters WHERE user_id IN (SELECT id FROM demo_users);
-DELETE FROM reference_value_suggestion_requesters WHERE suggestion_id IN (SELECT id FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users));
+-- Chỉ dùng các bảng có trong init.sql để chạy được cả trên DB dựng từ init.sql lẫn DB do ddl-auto tạo
+DELETE FROM chat_messages WHERE conversation_id IN (SELECT id FROM chat_conversations WHERE user_id IN (SELECT id FROM demo_users));
+DELETE FROM chat_conversations WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users);
 DELETE FROM one_time_codes WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM subscriptions WHERE user_id IN (SELECT id FROM demo_users);

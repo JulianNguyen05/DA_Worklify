@@ -1,5 +1,7 @@
 package com.worklify.application.candidate.service.impl;
 
+import com.worklify.application.common.exception.ForbiddenOperationException;
+import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.worklify.application.candidate.dto.*;
@@ -92,7 +94,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CandidateProfileResponse updateProfile(Long userId, CandidateProfileRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         // [SỬA] Khớp chữ ký mới của updateProfileDetails và thêm updateSocialLinks
         profile.updateProfileDetails(
@@ -116,7 +118,7 @@ public class CandidateServiceImpl implements CandidateService {
     public CandidateProfileResponse getProfileByUserId(Long userId) {
         return mapToProfileResponse(
                 candidateProfileRepository.findByUserId(userId)
-                        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."))
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."))
         );
     }
 
@@ -124,7 +126,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CandidateProfileResponse uploadAvatar(Long userId, MultipartFile file) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         String extension = UploadedFiles.requireImage(file);
         String oldAvatar = profile.getAvatarUrl();
@@ -228,7 +230,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<CvDocumentResponse> getCvsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         return cvDocumentRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToCvResponse)
@@ -238,13 +240,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteCv(Long userId, Long cvId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa CV này.");
         }
 
         // Xoá CV đang nằm trong đơn chưa xử lý xong thì NTD mất CV
@@ -267,7 +269,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<CandidateSkillResponse> getSkillsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên với User ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         List<CandidateSkill> skills = candidateSkillRepository.findByCandidateId(profile.getId());
         // Tên kỹ năng tra một lần cho cả danh sách (trước đây mỗi kỹ năng một truy vấn)
@@ -288,7 +290,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CandidateSkillResponse createSkill(Long userId, CandidateSkillRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         ReferenceValue skill = resolveOrAddSkill(userId, request.getSkillName());
         if (candidateSkillRepository.findByCandidateIdAndSkillId(profile.getId(), skill.getId()).isPresent()) {
@@ -312,7 +314,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CandidateSkillResponse updateSkill(Long userId, Long skillId, CandidateSkillRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CandidateSkill oldCs = candidateSkillRepository.findByCandidateIdAndSkillId(profile.getId(), skillId)
                 .orElseThrow(() -> new IllegalArgumentException("Kỹ năng này chưa được thêm vào hồ sơ."));
@@ -390,20 +392,20 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void removeSkillFromCandidate(Long userId, Long skillId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         candidateSkillRepository.deleteByCandidateIdAndSkillId(profile.getId(), skillId);
     }
 
     @Override
     public CvDocumentResponse renameCv(Long userId, Long cvId, String newName) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa CV này.");
         }
 
         cv.rename(newName);
@@ -529,13 +531,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public CvDocumentResponse getCvDetail(Long userId, Long cvId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV với ID: " + cvId));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền truy cập CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền truy cập CV này.");
         }
 
         CvDocumentResponse response = mapToCvResponse(cv);
@@ -554,10 +556,10 @@ public class CandidateServiceImpl implements CandidateService {
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa CV này.");
         }
         // Đơn ứng tuyển chỉ trỏ tới cv_id: sửa CV đã nộp thì NTD thấy nội dung khác lúc ứng tuyển
         if (isUsedInApplications(cvId)) {
@@ -577,13 +579,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CvDocumentResponse uploadCvThumbnail(Long userId, Long cvId, MultipartFile file) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa CV này.");
         }
 
         String customFileName = cvId + "." + UploadedFiles.requireImage(file);
@@ -603,7 +605,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<EducationResponse> getEducationsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return educationRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToEducationResponse)
                 .collect(Collectors.toList());
@@ -612,7 +614,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public EducationResponse createEducation(Long userId, EducationRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         Education education = Education.create(profile.getId(), request.getSchoolName());
         education.updateDetails(request.getSchoolName(), request.getMajor(), request.getDegree(),
@@ -625,13 +627,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public EducationResponse updateEducation(Long userId, Long educationId, EducationRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         Education education = educationRepository.findById(educationId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy học vấn."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy học vấn."));
 
         if (!education.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa mục học vấn này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa mục học vấn này.");
         }
 
         education.updateDetails(request.getSchoolName(), request.getMajor(), request.getDegree(),
@@ -644,13 +646,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteEducation(Long userId, Long educationId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         Education education = educationRepository.findById(educationId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy học vấn."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy học vấn."));
 
         if (!education.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa mục học vấn này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa mục học vấn này.");
         }
         educationRepository.deleteById(educationId);
     }
@@ -677,7 +679,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<ExperienceResponse> getExperiencesByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return experienceRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToExperienceResponse)
                 .collect(Collectors.toList());
@@ -686,7 +688,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ExperienceResponse createExperience(Long userId, ExperienceRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Experience experience = Experience.create(profile.getId(), request.getCompanyName());
         experience.updateDetails(request.getCompanyName(), request.getPosition(), request.getEmploymentType(),
                 request.getLocation(), request.getStartDate(), request.getEndDate(), request.isCurrent(),
@@ -697,11 +699,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ExperienceResponse updateExperience(Long userId, Long experienceId, ExperienceRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Experience experience = experienceRepository.findById(experienceId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kinh nghiệm làm việc."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy kinh nghiệm làm việc."));
         if (!experience.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa mục kinh nghiệm này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa mục kinh nghiệm này.");
         }
         experience.updateDetails(request.getCompanyName(), request.getPosition(), request.getEmploymentType(),
                 request.getLocation(), request.getStartDate(), request.getEndDate(), request.isCurrent(),
@@ -712,11 +714,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteExperience(Long userId, Long experienceId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Experience experience = experienceRepository.findById(experienceId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kinh nghiệm làm việc."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy kinh nghiệm làm việc."));
         if (!experience.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa mục kinh nghiệm này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa mục kinh nghiệm này.");
         }
         experienceRepository.deleteById(experienceId);
     }
@@ -743,7 +745,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<ProjectResponse> getProjectsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return projectRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToProjectResponse)
                 .collect(Collectors.toList());
@@ -752,7 +754,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ProjectResponse createProject(Long userId, ProjectRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Project project = Project.create(profile.getId(), request.getProjectName());
         project.updateDetails(request.getProjectName(), request.getRole(), request.getTechStack(),
                 request.getProjectUrl(), request.getStartDate(), request.getEndDate(), request.isCurrent(),
@@ -763,11 +765,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ProjectResponse updateProject(Long userId, Long projectId, ProjectRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy dự án."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án."));
         if (!project.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa mục dự án này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa mục dự án này.");
         }
         project.updateDetails(request.getProjectName(), request.getRole(), request.getTechStack(),
                 request.getProjectUrl(), request.getStartDate(), request.getEndDate(), request.isCurrent(),
@@ -778,11 +780,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteProject(Long userId, Long projectId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy dự án."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án."));
         if (!project.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa mục dự án này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa mục dự án này.");
         }
         projectRepository.deleteById(projectId);
     }
@@ -809,7 +811,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<CertificationResponse> getCertificationsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return certificationRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToCertificationResponse)
                 .collect(Collectors.toList());
@@ -818,7 +820,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CertificationResponse createCertification(Long userId, CertificationRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Certification cert = Certification.create(profile.getId(), request.getName());
         cert.updateDetails(request.getName(), request.getIssuingOrg(), request.getIssueDate(),
                 request.getExpiryDate(), request.getCredentialId(), request.getCredentialUrl(), request.getDisplayOrder());
@@ -828,11 +830,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CertificationResponse updateCertification(Long userId, Long certificationId, CertificationRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Certification cert = certificationRepository.findById(certificationId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chứng chỉ."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chứng chỉ."));
         if (!cert.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa chứng chỉ này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa chứng chỉ này.");
         }
         cert.updateDetails(request.getName(), request.getIssuingOrg(), request.getIssueDate(),
                 request.getExpiryDate(), request.getCredentialId(), request.getCredentialUrl(), request.getDisplayOrder());
@@ -842,11 +844,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteCertification(Long userId, Long certificationId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Certification cert = certificationRepository.findById(certificationId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chứng chỉ."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chứng chỉ."));
         if (!cert.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa chứng chỉ này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa chứng chỉ này.");
         }
         certificationRepository.deleteById(certificationId);
     }
@@ -871,7 +873,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<ActivityResponse> getActivitiesByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return activityRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToActivityResponse)
                 .collect(Collectors.toList());
@@ -880,7 +882,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ActivityResponse createActivity(Long userId, ActivityRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Activity activity = Activity.create(profile.getId(), request.getOrganization());
         activity.updateDetails(request.getOrganization(), request.getRole(), request.getStartDate(),
                 request.getEndDate(), request.isCurrent(), request.getDescription(), request.getDisplayOrder());
@@ -890,11 +892,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ActivityResponse updateActivity(Long userId, Long activityId, ActivityRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hoạt động."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hoạt động."));
         if (!activity.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa hoạt động này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa hoạt động này.");
         }
         activity.updateDetails(request.getOrganization(), request.getRole(), request.getStartDate(),
                 request.getEndDate(), request.isCurrent(), request.getDescription(), request.getDisplayOrder());
@@ -904,11 +906,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteActivity(Long userId, Long activityId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hoạt động."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hoạt động."));
         if (!activity.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa hoạt động này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa hoạt động này.");
         }
         activityRepository.deleteById(activityId);
     }
@@ -933,7 +935,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<AwardResponse> getAwardsByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return awardRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToAwardResponse)
                 .collect(Collectors.toList());
@@ -942,7 +944,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public AwardResponse createAward(Long userId, AwardRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Award award = Award.create(profile.getId(), request.getTitle());
         award.updateDetails(request.getTitle(), request.getIssuer(), request.getAwardedDate(),
                 request.getDescription(), request.getDisplayOrder());
@@ -952,11 +954,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public AwardResponse updateAward(Long userId, Long awardId, AwardRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Award award = awardRepository.findById(awardId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giải thưởng."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giải thưởng."));
         if (!award.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa giải thưởng này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa giải thưởng này.");
         }
         award.updateDetails(request.getTitle(), request.getIssuer(), request.getAwardedDate(),
                 request.getDescription(), request.getDisplayOrder());
@@ -966,11 +968,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteAward(Long userId, Long awardId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Award award = awardRepository.findById(awardId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giải thưởng."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giải thưởng."));
         if (!award.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa giải thưởng này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa giải thưởng này.");
         }
         awardRepository.deleteById(awardId);
     }
@@ -993,7 +995,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<HobbyResponse> getHobbiesByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         return hobbyRepository.findByCandidateId(profile.getId()).stream()
                 .map(this::mapToHobbyResponse)
                 .collect(Collectors.toList());
@@ -1002,7 +1004,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public HobbyResponse createHobby(Long userId, HobbyRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Hobby hobby = Hobby.create(profile.getId(), request.getName());
         hobby.updateDetails(request.getName(), request.getDisplayOrder());
         return mapToHobbyResponse(hobbyRepository.save(hobby));
@@ -1011,11 +1013,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public HobbyResponse updateHobby(Long userId, Long hobbyId, HobbyRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Hobby hobby = hobbyRepository.findById(hobbyId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sở thích."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sở thích."));
         if (!hobby.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa sở thích này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa sở thích này.");
         }
         hobby.updateDetails(request.getName(), request.getDisplayOrder());
         return mapToHobbyResponse(hobbyRepository.save(hobby));
@@ -1024,11 +1026,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteHobby(Long userId, Long hobbyId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Hobby hobby = hobbyRepository.findById(hobbyId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sở thích."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sở thích."));
         if (!hobby.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa sở thích này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa sở thích này.");
         }
         hobbyRepository.deleteById(hobbyId);
     }
@@ -1048,7 +1050,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional(readOnly = true)
     public List<LanguageResponse> getLanguagesByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         List<Language> languages = languageRepository.findByCandidateId(profile.getId());
         java.util.Map<Long, ReferenceValue> catalog = referenceValueRepository.findAllByIds(
                 languages.stream().map(Language::getLanguageId).collect(Collectors.toSet()));
@@ -1060,7 +1062,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public LanguageResponse createLanguage(Long userId, LanguageRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         ReferenceValue languageRef = referenceValueRepository.findById(request.getLanguageId())
                 .orElseThrow(() -> new IllegalArgumentException("Ngôn ngữ không hợp lệ."));
@@ -1077,11 +1079,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public LanguageResponse updateLanguage(Long userId, Long languageId, LanguageRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Language language = languageRepository.findById(languageId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy ngoại ngữ."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ngoại ngữ."));
         if (!language.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa ngoại ngữ này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa ngoại ngữ này.");
         }
 
         ReferenceValue languageRef = referenceValueRepository.findById(request.getLanguageId())
@@ -1100,11 +1102,11 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void deleteLanguage(Long userId, Long languageId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
         Language language = languageRepository.findById(languageId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy ngoại ngữ."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ngoại ngữ."));
         if (!language.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền xóa ngoại ngữ này.");
+            throw new ForbiddenOperationException("Bạn không có quyền xóa ngoại ngữ này.");
         }
         languageRepository.deleteById(languageId);
     }
@@ -1184,7 +1186,7 @@ public class CandidateServiceImpl implements CandidateService {
         try {
             return SuggestionType.valueOf(raw.trim().toUpperCase());
         } catch (Exception e) {
-            throw new IllegalArgumentException("requestType không hợp lệ: " + raw);
+            throw new IllegalArgumentException("Loại đề xuất không hợp lệ.");
         }
     }
 
@@ -1208,7 +1210,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Transactional
     public List<ProfileLayoutItemResponse> getProfileLayout(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         return getOrInitLayout(profile.getId()).stream()
                 .sorted(Comparator.comparingInt(CandidateProfileLayout::getPosition))
@@ -1219,7 +1221,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public List<ProfileLayoutItemResponse> reorderProfileLayout(Long userId, ProfileLayoutReorderRequest request) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         List<CandidateProfileLayout> layouts = getOrInitLayout(profile.getId());
         Map<BlockType, CandidateProfileLayout> byType = layouts.stream()
@@ -1244,7 +1246,7 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public ProfileLayoutItemResponse toggleBlockVisibility(Long userId, String blockType, boolean visible) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         BlockType type = parseBlockType(blockType);
         List<CandidateProfileLayout> layouts = getOrInitLayout(profile.getId());
@@ -1270,7 +1272,7 @@ public class CandidateServiceImpl implements CandidateService {
         try {
             return BlockType.valueOf(raw.trim().toUpperCase());
         } catch (Exception e) {
-            throw new IllegalArgumentException("blockType không hợp lệ: " + raw);
+            throw new IllegalArgumentException("Loại mục hồ sơ không hợp lệ.");
         }
     }
 
@@ -1364,13 +1366,13 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public CvDocumentResponse uploadCvDigitalPdf(Long userId, Long cvId, MultipartFile file) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy CV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
 
         if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
+            throw new ForbiddenOperationException("Bạn không có quyền sửa CV này.");
         }
 
         String customFileName = cvId + ".pdf";

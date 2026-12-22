@@ -61,7 +61,7 @@ export default function SavedJobsPage() {
           eyebrow={tx("Ứng tuyển")}
           title={tx("Việc làm đã lưu")}
           description={tx("Những tin bạn đã lưu để xem lại và ứng tuyển sau.")}
-          actions={!isLoading && <span className="text-sm text-slate-500">{totalElements} tin</span>}
+          actions={!isLoading && <span className="text-sm text-slate-500">{tx("{{n}} tin", { n: totalElements })}</span>}
         />
 
         {isLoading ? (

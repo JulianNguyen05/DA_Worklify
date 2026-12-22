@@ -4,7 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * [ĐÃ SỬA] Thêm languageId + languageName. languageName được service resolve
+ * Thêm languageId + languageName. languageName được service resolve
  * ngược từ ReferenceValue(languageId) để FE hiển thị mà không cần gọi thêm API.
  */
 @Data

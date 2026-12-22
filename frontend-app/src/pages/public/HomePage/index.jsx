@@ -161,13 +161,15 @@ export default function HomePage() {
           </div>
 
           <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-surface/70 py-4 backdrop-blur-sm">
-            <div>
-              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.jobs ?? '—'}</dd>
+            {/* dt đứng trước dd theo đúng ngữ nghĩa; flex-col-reverse giữ con số nằm trên nhãn */}
+            <div className="flex flex-col-reverse">
               <dt className="mt-0.5 text-xs text-slate-500">{tx("Việc làm đang mở")}</dt>
+              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.jobs ?? '—'}</dd>
             </div>
-            <div>
+            <div className="flex flex-col-reverse">
+              {/* Số đếm là mọi công ty đã được duyệt, không chỉ công ty đang có tin */}
+              <dt className="mt-0.5 text-xs text-slate-500">{tx("Doanh nghiệp đã xác minh")}</dt>
               <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.companies ?? '—'}</dd>
-              <dt className="mt-0.5 text-xs text-slate-500">{tx("Doanh nghiệp đang tuyển")}</dt>
             </div>
           </dl>
         </div>
@@ -206,9 +208,11 @@ export default function HomePage() {
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
                       <Wallet className="h-3.5 w-3.5" /> {job.salaryRange || tx("Thỏa thuận")}
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" /> {job.location || tx("Toàn quốc")}
-                    </span>
+                    {job.location && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-slate-400" /> {job.location}
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}
