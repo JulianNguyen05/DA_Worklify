@@ -2,9 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Wallet, Clock, ChevronRight } from 'lucide-react';
 import Avatar from '../../common/Avatar';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { getFileUrl } from "@/utils/fileUrl";
+import { formatDate } from '@/utils/formatDate';
 
 
 export default function JobCard({ job }) {
@@ -51,7 +52,7 @@ export default function JobCard({ job }) {
           )}
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-slate-400" />
-            {actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString(locale) : tx("Mới nhất")}
+            {formatDate(actualCreatedAt, tx("Mới nhất"))}
           </span>
         </div>
       </div>

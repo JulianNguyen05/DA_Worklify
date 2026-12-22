@@ -12,22 +12,22 @@ import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
+import { industryLabel } from "@/components/shared/jobLabels";
 
 const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Kế toán', 'Kinh doanh'];
 
-// Ngành nghề: bấm vào sẽ tìm việc theo từ khoá tương ứng
-// keyword là từ khoá gửi lên API (tìm trong tin tiếng Việt), không bọc tx(): ở giao diện English
-// từ khoá bị dịch thành "Accounting"... và không tìm ra tin nào.
+// Ngành nghề: bấm vào sẽ lọc việc theo lĩnh vực của tin (job_postings.industry).
+// industry là giá trị gửi API (khớp JobIndustry ở backend), giữ tiếng Việt; chỉ nhãn được dịch.
 const CATEGORIES = [
-  { icon: Code2, label: tx("Công nghệ thông tin"), keyword: 'Developer' },
-  { icon: Megaphone, label: tx("Marketing & Truyền thông"), keyword: 'Marketing' },
-  { icon: Palette, label: tx("Thiết kế & Sáng tạo"), keyword: 'Designer' },
-  { icon: Landmark, label: tx("Tài chính & Kế toán"), keyword: 'Kế toán' },
-  { icon: ShoppingBag, label: tx("Kinh doanh & Bán hàng"), keyword: 'Kinh doanh' },
-  { icon: Wrench, label: tx("Kỹ thuật & Sản xuất"), keyword: 'Kỹ thuật' },
-  { icon: HeartPulse, label: tx("Y tế & Chăm sóc sức khỏe"), keyword: 'Y tế' },
-  { icon: GraduationCap, label: tx("Giáo dục & Đào tạo"), keyword: 'Giáo dục' },
-];
+  { icon: Code2, industry: 'Công nghệ thông tin' },
+  { icon: Megaphone, industry: 'Marketing - Truyền thông' },
+  { icon: Palette, industry: 'Thiết kế - Sáng tạo' },
+  { icon: Landmark, industry: 'Tài chính - Ngân hàng' },
+  { icon: ShoppingBag, industry: 'Kinh doanh - Bán hàng' },
+  { icon: Wrench, industry: 'Sản xuất - Kỹ thuật' },
+  { icon: HeartPulse, industry: 'Y tế - Dược phẩm' },
+  { icon: GraduationCap, industry: 'Giáo dục - Đào tạo' },
+].map((c) => ({ ...c, label: industryLabel(c.industry) }));
 
 const STEPS = [
   { icon: UserRound, title: tx("Tạo hồ sơ"), desc: tx("Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.") },
@@ -233,11 +233,11 @@ export default function HomePage() {
             description={tx("Chọn một lĩnh vực để xem các vị trí đang tuyển.")}
           />
           <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {CATEGORIES.map(({ icon: Icon, label, keyword }) => (
+            {CATEGORIES.map(({ icon: Icon, label, industry }) => (
               <button
-                key={label}
+                key={industry}
                 type="button"
-                onClick={() => goKeyword(keyword)}
+                onClick={() => navigate(`/jobs?industry=${encodeURIComponent(industry)}`)}
                 className="card card-hover group flex items-center gap-3 p-4 text-left"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors group-hover:bg-brand-50 group-hover:text-brand-600">

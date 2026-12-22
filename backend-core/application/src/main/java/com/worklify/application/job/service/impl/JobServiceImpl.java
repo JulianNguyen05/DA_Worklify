@@ -65,7 +65,16 @@ public class JobServiceImpl implements JobService {
                 request.getWorkType(),
                 request.getExpiresAt()
         );
+        applyIndustry(job, request.getIndustry(), company);
         return mapToResponse(jobPostingRepository.save(job));
+    }
+
+    /** Lĩnh vực chọn trong form; để trống thì lấy theo lĩnh vực của công ty (nếu quy đổi được). */
+    private void applyIndustry(JobPosting job, String industry, CompanyProfile company) {
+        job.changeIndustry(industry);
+        if (job.getIndustry() == null && company != null) {
+            job.backfillIndustryFromCompany(company.getIndustry());
+        }
     }
 
     @Override
@@ -88,6 +97,7 @@ public class JobServiceImpl implements JobService {
                 request.getWorkType(),
                 request.getExpiresAt()
         );
+        applyIndustry(job, request.getIndustry(), company);
         return mapToResponse(jobPostingRepository.save(job));
     }
 
@@ -127,6 +137,22 @@ public class JobServiceImpl implements JobService {
             requireOpenJobRoom(company);
         }
         job.extendDeadline(newExpiresAt, now);
+        return mapToResponse(jobPostingRepository.save(job));
+    }
+
+    @Override
+    public JobPostingResponse reopenJob(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
+        JobPosting job = findOwnedJob(companyId, jobId);
+        CompanyProfile company = companyProfileRepository.findById(companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ doanh nghiệp."));
+        // Công ty chưa được duyệt / bị từ chối / chủ bị khoá thì tin không hiện ra được, không cho mở lại
+        if (!company.isApproved() || companyProfileRepository.isHiddenFromPublic(companyId)) {
+            throw new ForbiddenOperationException(
+                    "Hồ sơ doanh nghiệp cần được duyệt trước khi mở lại tin tuyển dụng.");
+        }
+        // Tin đóng không tính vào hạn mức; mở lại (dù hiện ngay hay chờ duyệt) đều chiếm một chỗ
+        requireOpenJobRoom(company);
+        job.reopen(newExpiresAt, LocalDateTime.now());
         return mapToResponse(jobPostingRepository.save(job));
     }
 
@@ -273,6 +299,7 @@ public class JobServiceImpl implements JobService {
                 .salaryMax(job.getSalaryMax())
                 .location(job.getLocation())
                 .workType(job.getWorkType())
+                .industry(job.getIndustry())
                 .status(job.getStatus())
                 .rejectionReason(job.getRejectionReason())
                 .createdAt(job.getCreatedAt())

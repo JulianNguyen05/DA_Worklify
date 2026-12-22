@@ -25,7 +25,7 @@ class ApplicationStatusNotifierTest {
             new ApplicationStatusNotifier(users, com.worklify.application.common.mail.NotificationMailer.direct(mail));
 
     private Application interviewWithNote() {
-        Application app = Application.createNew(10L, 20L, 7L, null);
+        Application app = Application.createNew(10L, 20L, 7L, null, 1);
         app.updateStatus(ApplicationStatus.REVIEWED, null);
         app.updateStatus(ApplicationStatus.INTERVIEW_SCHEDULED, "Phỏng vấn 9h sáng thứ Hai tại văn phòng.");
         return app;

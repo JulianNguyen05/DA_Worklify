@@ -37,6 +37,7 @@ export default function JobEditPage() {
           salaryMin: d.salaryMin ?? '',
           salaryMax: d.salaryMax ?? '',
           workType: d.workType || 'FULL_TIME',
+          industry: d.industry || '',
           // LocalDateTime (yyyy-MM-ddTHH:mm:ss) → ô datetime-local (yyyy-MM-ddTHH:mm)
           expiresAt: d.expiresAt ? d.expiresAt.substring(0, 16) : '',
           description: d.description || '',

@@ -18,6 +18,9 @@ public class ApplicationResponse {
     // Lời nhắn của nhà tuyển dụng kèm lần đổi trạng thái gần nhất
     private String statusNote;
     private LocalDateTime statusUpdatedAt;
+    /** Lần nộp thứ mấy vào tin này (nộp lại sau khi rút / bị từ chối thì tăng dần). */
+    private int attemptNo;
+    private LocalDateTime withdrawnAt;
 
     private String jobTitle;
     private String companyName;

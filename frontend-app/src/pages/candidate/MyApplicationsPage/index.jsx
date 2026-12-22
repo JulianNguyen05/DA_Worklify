@@ -18,7 +18,9 @@ import {
   Briefcase, Building2, Calendar, FileText, Search, Clock, CheckCircle2,
   XCircle, Eye, Users, ArrowUpRight, Inbox, AlertCircle, Undo2, MessageSquare,
 } from 'lucide-react';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDate } from '@/utils/formatDate';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -28,6 +30,8 @@ const STATUS_CONFIG = {
   INTERVIEW_SCHEDULED: { label: tx("Phỏng vấn"), icon: Users, tone: 'text-violet-600 bg-violet-50' },
   ACCEPTED: { label: tx("Trúng tuyển"), icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-50' },
   REJECTED: { label: tx("Từ chối"), icon: XCircle, tone: 'text-rose-600 bg-rose-50' },
+  // Đơn đã rút vẫn giữ trong lịch sử; NTD không còn thấy đơn này
+  WITHDRAWN: { label: tx("Đã rút"), icon: Undo2, tone: 'text-slate-600 bg-slate-100' },
 };
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -39,7 +43,7 @@ const StatsBar = ({ applications }) => {
   }, {});
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
         const Icon = cfg.icon;
         return (
@@ -59,9 +63,7 @@ const StatsBar = ({ applications }) => {
 };
 
 const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
-  const formattedDate = app.appliedAt
-    ? new Date(app.appliedAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
-    : '—';
+  const formattedDate = formatDate(app.appliedAt, '—');
 
   return (
     <Link to={`/jobs/${app.jobId}`} className="card card-hover group flex flex-col gap-3 p-4 sm:p-5">
@@ -81,6 +83,9 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
               <Calendar className="h-3.5 w-3.5 text-slate-400" />
               {formattedDate}
             </span>
+            {app.attemptNo > 1 && (
+              <span className="text-xs font-medium text-slate-500">{tx("Lần nộp thứ {{n}}", { n: app.attemptNo })}</span>
+            )}
             {app.cvFileName && (
               <span className="inline-flex max-w-[220px] items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                 <FileText className="h-3 w-3 shrink-0" />
@@ -163,7 +168,7 @@ const MyApplicationsPage = () => {
 
   const [withdrawingId, setWithdrawingId] = useState(null);
   const handleWithdraw = async (app) => {
-    if (!window.confirm(tx("Rút hồ sơ ứng tuyển vị trí \"{{v0}}\"? Bạn có thể nộp lại sau nếu tin còn mở.", { v0: app.jobTitle || tx("này") }))) return;
+    if (!(await confirmDialog({ title: tx("Rút hồ sơ"), message: tx("Rút hồ sơ ứng tuyển vị trí \"{{v0}}\"? Bạn có thể nộp lại sau nếu tin còn mở.", { v0: app.jobTitle || tx("này") }), confirmText: tx("Rút hồ sơ"), danger: true }))) return;
     setWithdrawingId(app.id);
     try {
       await applicationService.withdrawApplication(app.id);

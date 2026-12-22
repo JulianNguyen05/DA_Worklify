@@ -1,8 +1,9 @@
 import React from 'react';
 import { Building2, MapPin, DollarSign, Briefcase, Calendar } from 'lucide-react';
 import DOMPurify from 'dompurify';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
+import { formatDate } from '@/utils/formatDate';
 
 // Nhãn hiển thị cho workType, khớp với các option trong JobCreatePage/JobEditPage
 const WORK_TYPE_LABELS = WORK_TYPE_LABEL;
@@ -81,7 +82,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
             <div>
               <p className="text-xs text-slate-400">{tx("Hạn nộp")}</p>
               <p className="text-sm font-semibold text-slate-800">
-                {expiresAt ? new Date(expiresAt).toLocaleDateString(locale) : tx("Chưa đặt")}
+                {formatDate(expiresAt, tx("Chưa đặt"))}
               </p>
             </div>
           </div>

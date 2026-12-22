@@ -33,6 +33,7 @@ import {
 // Danh sách mẫu dùng chung toàn ứng dụng (thêm mẫu mới ở registry.js)
 import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 const wlBuilderStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -339,9 +340,12 @@ const CVBuilderPage = () => {
     }
 
     if (isDirty) {
-      const confirmOverwrite = window.confirm(
-        tx("Dữ liệu đọc từ file CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?"),
-      );
+      const confirmOverwrite = await confirmDialog({
+        title: tx("Thay nội dung CV"),
+        message: tx("Dữ liệu đọc từ file CV sẽ THAY THẾ toàn bộ nội dung đang chỉnh sửa. Tiếp tục?"),
+        confirmText: tx("Tiếp tục"),
+        danger: true,
+      });
       if (!confirmOverwrite) return;
     }
 
@@ -374,11 +378,14 @@ const CVBuilderPage = () => {
     }
   };
 
-  const handleGoBack = () => {
+  const handleGoBack = async () => {
     if (isDirty) {
-      const confirmLeave = window.confirm(
-        tx("Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?"),
-      );
+      const confirmLeave = await confirmDialog({
+        title: tx("Thoát trình tạo CV"),
+        message: tx("Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?"),
+        confirmText: tx("Thoát"),
+        danger: true,
+      });
       if (!confirmLeave) return;
     }
     navigate("/candidate/cv-manager");

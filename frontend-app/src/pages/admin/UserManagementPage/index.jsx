@@ -23,6 +23,7 @@ const isPaidDowngrade = (edit) =>
   && new Date(edit.user.planExpiresAt) > new Date()
   && (TIER_RANK[edit.tier] ?? 0) < (TIER_RANK[edit.user.planTier] ?? 0);
 import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 const PAGE_SIZE = 20;
 
@@ -93,9 +94,12 @@ export default function UserManagementPage() {
 
   const handleBanUser = async (userId) => {
     if (
-      !window.confirm(
-        tx("Cảnh báo: Hành động này sẽ khóa tài khoản người dùng ngay lập tức. Bạn có chắc chắn?"),
-      )
+      !(await confirmDialog({
+        title: tx("Khóa tài khoản"),
+        message: tx("Cảnh báo: Hành động này sẽ khóa tài khoản người dùng ngay lập tức. Bạn có chắc chắn?"),
+        confirmText: tx("Khóa"),
+        danger: true,
+      }))
     )
       return;
 
@@ -112,7 +116,7 @@ export default function UserManagementPage() {
   };
 
   const handleUnbanUser = async (userId) => {
-    if (!window.confirm(tx("Mở khóa tài khoản này? Người dùng sẽ đăng nhập lại được."))) return;
+    if (!(await confirmDialog({ title: tx("Mở khóa tài khoản"), message: tx("Mở khóa tài khoản này? Người dùng sẽ đăng nhập lại được."), confirmText: tx("Mở khóa") }))) return;
     try {
       await adminService.unbanUser(userId);
       setStatusMsg({ type: "success", message: tx("Đã mở khóa tài khoản.") });

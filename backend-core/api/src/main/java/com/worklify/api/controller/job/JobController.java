@@ -44,12 +44,13 @@ public class JobController {
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "location", required = false) String location,
             @RequestParam(name = "workType", required = false) String workType,
+            @RequestParam(name = "industry", required = false) String industry,
             @RequestParam(name = "salaryMin", required = false) Integer salaryMin,
             @RequestParam(name = "salaryMax", required = false) Integer salaryMax,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size) {
 
-        JobSearchFilter filter = new JobSearchFilter(keyword, location, workType, salaryMin, salaryMax);
+        JobSearchFilter filter = new JobSearchFilter(keyword, location, workType, salaryMin, salaryMax, industry);
         return ApiResponse.success(jobService.searchJobs(filter, createPageable(page, size)));
     }
 
@@ -97,6 +98,25 @@ public class JobController {
             @Valid @RequestBody JobDeadlineExtendRequest request) {
         return ApiResponse.success(jobService.extendJobDeadline(companyId, jobId, request.getExpiresAt()),
                 "Đã gia hạn tin tuyển dụng");
+    }
+
+    @PatchMapping("/employers/{companyId}/{jobId}/reopen")
+    @PreAuthorize(OWNS_COMPANY)
+    @Operation(summary = "Nhà tuyển dụng mở lại tin đã đóng với hạn nộp mới (tin đã từng được duyệt thì không cần duyệt lại)")
+    public ApiResponse<JobPostingResponse> reopenJob(
+            @PathVariable("companyId") Long companyId,
+            @PathVariable("jobId") Long jobId,
+            @Valid @RequestBody JobDeadlineExtendRequest request) {
+        JobPostingResponse job = jobService.reopenJob(companyId, jobId, request.getExpiresAt());
+        return ApiResponse.success(job, job.getStatus() == com.worklify.domain.job.model.JobStatus.PENDING
+                ? "Đã mở lại tin, tin đang chờ quản trị viên duyệt"
+                : "Đã mở lại tin tuyển dụng");
+    }
+
+    @GetMapping("/industries")
+    @Operation(summary = "Danh sách lĩnh vực cố định của tin tuyển dụng")
+    public ApiResponse<java.util.List<String>> getIndustries() {
+        return ApiResponse.success(com.worklify.domain.job.model.JobIndustry.VALUES);
     }
 
     @GetMapping("/public/employers/{companyId}")

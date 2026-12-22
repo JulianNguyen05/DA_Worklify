@@ -10,6 +10,7 @@ import { Field, inputClass } from '../candidate-profile/shared/formControls';
 import { toSalaryNumber, validateSalaryRange } from '../shared/SalaryRangeFields';
 import { cn } from '@/utils/cn';
 import { tx } from '@/i18n';
+import { JOB_INDUSTRIES, industryLabel } from '../shared/jobLabels';
 
 export const EMPTY_JOB = {
   title: '',
@@ -18,6 +19,7 @@ export const EMPTY_JOB = {
   salaryMin: '',
   salaryMax: '',
   workType: 'FULL_TIME',
+  industry: '',
   expiresAt: '',
   description: '',
   requirements: '',
@@ -79,6 +81,7 @@ function validate(form, { requireFutureDeadline }) {
   const errors = {};
   if (!form.title.trim()) errors.title = tx('Nhập tiêu đề công việc.');
   if (!form.location.trim()) errors.location = tx('Nhập địa điểm làm việc.');
+  if (!form.industry) errors.industry = tx('Chọn lĩnh vực của tin.');
   if (!form.expiresAt) errors.expiresAt = tx('Chọn hạn nộp hồ sơ.');
   else if (requireFutureDeadline && new Date(form.expiresAt) <= new Date()) errors.expiresAt = tx('Hạn nộp phải sau thời điểm hiện tại.');
   else if (new Date(form.expiresAt) > maxDeadline()) errors.expiresAt = tx('Hạn nộp tối đa {{days}} ngày kể từ hôm nay.', { days: MAX_DEADLINE_DAYS });
@@ -138,6 +141,7 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
   const checks = useMemo(() => [
     { label: tx('Tiêu đề rõ vị trí'), ok: form.title.trim().length >= 8 },
     { label: tx('Địa điểm làm việc'), ok: !!form.location.trim() },
+    { label: tx('Lĩnh vực'), ok: !!form.industry },
     { label: tx('Có mức lương cụ thể'), ok: toSalaryNumber(form.salaryMin) != null || toSalaryNumber(form.salaryMax) != null },
     { label: tx('Hạn nộp hồ sơ'), ok: !!form.expiresAt },
     { label: tx('Mô tả công việc chi tiết'), ok: stripHtml(form.description).length >= 80 },
@@ -202,6 +206,16 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
                 <datalist id="job-form-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
               </Field>
               <FieldError>{errors.location}</FieldError>
+            </div>
+            <div data-field="industry">
+              <Field label={tx('Lĩnh vực')} required>
+                {/* Danh sách cố định (khớp JobIndustry ở backend), dùng cho bộ lọc và các ô ngành nghề ở trang chủ */}
+                <select {...bind('industry')} className={cn(inputClass, errors.industry && 'border-rose-400')}>
+                  <option value="">{tx('Chọn lĩnh vực')}</option>
+                  {JOB_INDUSTRIES.map((v) => <option key={v} value={v}>{industryLabel(v)}</option>)}
+                </select>
+              </Field>
+              <FieldError>{errors.industry}</FieldError>
             </div>
             <div>
               <span className="mb-1.5 block text-xs font-medium text-slate-500">{tx('Hình thức làm việc')}</span>

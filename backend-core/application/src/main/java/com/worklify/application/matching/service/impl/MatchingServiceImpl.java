@@ -106,7 +106,11 @@ public class MatchingServiceImpl implements MatchingService {
         assertEmployerOwnsJob(employer, job);
         planGuard.requireFeature(employer.getId(), com.worklify.application.subscription.PlanFeature.AI_RANKING);
 
-        List<Application> applications = applicationRepository.findByJobId(jobId, firstPage(MAX_APPLICATIONS)).getContent();
+        // Ứng viên nộp lại sau khi bị từ chối có nhiều đơn cho cùng tin: chỉ chấm đơn mới nhất (danh sách đã
+        // sắp mới nhất trước, đơn đã rút không có trong danh sách)
+        java.util.Set<Long> seenCandidates = new java.util.HashSet<>();
+        List<Application> applications = applicationRepository.findByJobId(jobId, firstPage(MAX_APPLICATIONS)).getContent()
+                .stream().filter(app -> seenCandidates.add(app.getCandidateId())).toList();
         // Hồ sơ của mọi ứng viên nạp theo lô: số truy vấn không tăng theo số đơn (trước đây ~11 truy vấn mỗi đơn)
         java.util.Map<Long, CandidateProfileFullResponse> profiles = candidateService.getProfilesForMatching(
                 applications.stream().map(Application::getCandidateId).collect(java.util.stream.Collectors.toSet()));

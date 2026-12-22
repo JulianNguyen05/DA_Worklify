@@ -1,7 +1,8 @@
 import { getRole } from '@/features/auth/session';
 import { useEffect, useState } from 'react';
 import subscriptionService from './subscriptionService';
-import { tx, locale } from '@/i18n';
+import { tx } from '@/i18n';
+import { formatDate as formatDateShared } from '@/utils/formatDate';
 
 export const UNLIMITED = -1;
 
@@ -36,8 +37,7 @@ export const TIER_BADGE_CLASS = {
 export const formatVnd = (amount) =>
   `${new Intl.NumberFormat('vi-VN').format(amount || 0)}đ`;
 
-export const formatDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+export const formatDate = (iso) => formatDateShared(iso, '—');
 
 /** Chuỗi mô tả hạn mức: "3", "Không giới hạn", "Có"/"Không". */
 export const formatLimit = (feature, value) => {

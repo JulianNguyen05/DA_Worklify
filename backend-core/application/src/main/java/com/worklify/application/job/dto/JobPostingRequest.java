@@ -40,6 +40,10 @@ public class JobPostingRequest {
 
     private String workType;
 
+    /** Lĩnh vực, một giá trị trong JobIndustry.VALUES; để trống thì lấy theo lĩnh vực công ty. */
+    @Size(max = 100, message = "Lĩnh vực tối đa 100 ký tự")
+    private String industry;
+
     @NotNull(message = "Hạn nộp hồ sơ không được để trống")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime expiresAt;

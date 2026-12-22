@@ -26,7 +26,9 @@ import {
   STATUS_ACTIONS,
   getNextStatuses,
 } from "../../../components/shared/applicationFlow";
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDate } from '@/utils/formatDate';
 
 const NEXT_ACTION_LONG_LABEL = {
   REVIEWED: tx("Đánh dấu đã xem"),
@@ -79,7 +81,7 @@ export default function ApplicationDetailPage() {
   const [statusNote, setStatusNote] = useState("");
   const handleAction = async (newStatus) => {
     if (updatingStatus) return; // đang gửi một thao tác: chặn bấm lặp
-    if (newStatus === "REJECTED" && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
+    if (newStatus === "REJECTED" && !(await confirmDialog({ title: tx("Loại hồ sơ"), message: tx("Loại hồ sơ này? Thao tác không thể hoàn tác."), confirmText: tx("Loại"), danger: true }))) return;
     setUpdatingStatus(newStatus);
     try {
       if (!companyId) {
@@ -208,9 +210,7 @@ export default function ApplicationDetailPage() {
           <span className="text-sm text-slate-500 font-medium flex items-center gap-1.5">
             <Clock className="w-4 h-4" />
             {tx("Ngày nộp:")}{" "}
-            {application.appliedAt
-              ? new Date(application.appliedAt).toLocaleDateString(locale)
-              : "N/A"}
+            {formatDate(application.appliedAt, "—")}
           </span>
         </div>
       </div>

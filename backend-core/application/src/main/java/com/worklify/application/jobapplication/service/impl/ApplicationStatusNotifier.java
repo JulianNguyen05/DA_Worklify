@@ -55,6 +55,7 @@ public class ApplicationStatusNotifier {
             case INTERVIEW_SCHEDULED -> "được mời phỏng vấn";
             case ACCEPTED -> "đã được chấp nhận";
             case REJECTED -> "chưa phù hợp lần này";
+            case WITHDRAWN -> "đã được bạn rút"; // không gửi email khi rút, chỉ để switch đủ trường hợp
         };
     }
 

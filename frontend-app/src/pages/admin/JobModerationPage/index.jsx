@@ -5,8 +5,9 @@ import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
 import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
+import { formatDate } from '@/utils/formatDate';
 
 const STATUS_TABS = [
   { value: "PENDING", label: tx("Chờ duyệt") },
@@ -148,7 +149,7 @@ export default function JobModerationPage() {
       header: tx("Ngày đăng"),
       accessor: "createdAt",
       render: (row) => (
-        <span>{row.createdAt ? new Date(row.createdAt).toLocaleDateString(locale) : "—"}</span>
+        <span>{formatDate(row.createdAt, "—")}</span>
       ),
     },
     {
@@ -241,9 +242,7 @@ export default function JobModerationPage() {
               </div>
               <div>
                 <span className="font-semibold text-slate-900">{tx("Hạn nộp:")}</span>{" "}
-                {selectedJob.expiresAt
-                  ? new Date(selectedJob.expiresAt).toLocaleDateString(locale)
-                  : "—"}
+                {formatDate(selectedJob.expiresAt, "—")}
               </div>
             </div>
 

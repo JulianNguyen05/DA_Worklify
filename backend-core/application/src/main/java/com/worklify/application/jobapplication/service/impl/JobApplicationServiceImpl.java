@@ -58,8 +58,15 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         if (!jobPosting.isOpenForApplications(LocalDateTime.now())) {
             throw new IllegalArgumentException("Tin tuyển dụng đã hết hạn nộp hồ sơ");
         }
-        if (applicationRepository.existsByCandidateIdAndJobId(candidateId, request.getJobId())) {
+        // Nộp lại được khi đơn gần nhất đã rút hoặc bị từ chối, tối đa MAX_ATTEMPTS_PER_JOB lần mỗi tin
+        var latest = applicationRepository.findLatestByCandidateIdAndJobId(candidateId, request.getJobId());
+        if (latest.isPresent() && !latest.get().getStatus().allowsReapply()) {
             throw new IllegalStateException("Bạn đã ứng tuyển tin này rồi, hãy theo dõi trạng thái trong mục Việc đã ứng tuyển.");
+        }
+        int previousAttempts = applicationRepository.countByCandidateIdAndJobId(candidateId, request.getJobId());
+        if (previousAttempts >= Application.MAX_ATTEMPTS_PER_JOB) {
+            throw new IllegalStateException("Bạn đã nộp hồ sơ vào tin này " + Application.MAX_ATTEMPTS_PER_JOB
+                    + " lần nên không nộp thêm được nữa.");
         }
 
         // CV phải thuộc hồ sơ của chính ứng viên (cv_documents.candidate_id = candidate_profiles.id)
@@ -80,8 +87,10 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 request.getJobId(),
                 request.getCvId(),
                 candidateId,
-                coverLetter
+                coverLetter,
+                previousAttempts + 1
         );
+        // Hai request nộp cùng lúc trùng attempt_no → khoá unique → DataIntegrityViolationException → 409
         return mapToResponse(applicationRepository.save(application));
     }
 
@@ -139,8 +148,13 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         if (!application.getCandidateId().equals(candidateId)) {
             throw new ForbiddenOperationException("Bạn không thể rút đơn của người khác.");
         }
-        application.ensureWithdrawable();
-        applicationRepository.delete(application);
+        // Không xoá: giữ làm lịch sử (WITHDRAWN), NTD không còn thấy đơn này.
+        // UPDATE có điều kiện PENDING: NTD vừa xem đơn cùng lúc thì báo 409 thay vì rút mất đơn đã được xử lý.
+        LocalDateTime now = LocalDateTime.now();
+        application.withdraw(now);
+        if (!applicationRepository.withdrawIfPending(applicationId, now)) {
+            throw new IllegalStateException("Nhà tuyển dụng vừa xem xét hồ sơ này nên không rút được nữa. Vui lòng tải lại trang.");
+        }
     }
 
     @Override
@@ -153,7 +167,9 @@ public class JobApplicationServiceImpl implements JobApplicationService {
 
         java.util.Map<ApplicationStatus, Long> byStatus = new java.util.EnumMap<>(ApplicationStatus.class);
         for (ApplicationStatus s : ApplicationStatus.values()) {
-            byStatus.put(s, 0L);
+            if (s != ApplicationStatus.WITHDRAWN) { // NTD không thấy đơn đã rút
+                byStatus.put(s, 0L);
+            }
         }
         byStatus.putAll(applicationRepository.countByCompanyIdGroupByStatus(companyId));
         long total = byStatus.values().stream().mapToLong(Long::longValue).sum();
@@ -248,6 +264,8 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 .appliedAt(app.getAppliedAt())
                 .statusNote(app.getStatusNote())
                 .statusUpdatedAt(app.getStatusUpdatedAt())
+                .attemptNo(app.getAttemptNo())
+                .withdrawnAt(app.getWithdrawnAt())
                 .jobTitle(jobTitle)
                 .companyName(companyName)
                 .companyLogo(companyLogo)

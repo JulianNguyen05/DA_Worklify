@@ -6,6 +6,8 @@ import com.worklify.api.controller.admin.AdminController;
 import com.worklify.api.controller.chat.ChatController;
 import com.worklify.api.controller.candidate.CandidateController;
 import com.worklify.api.controller.file.FileController;
+import com.worklify.api.controller.job.JobController;
+import com.worklify.application.job.service.JobService;
 import com.worklify.api.controller.subscription.SubscriptionController;
 import com.worklify.application.admin.service.AdminReportService;
 import com.worklify.application.admin.service.AdminService;
@@ -46,6 +48,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -57,7 +60,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(properties = "worklify.cors.allowed-origins=http://localhost:5173")
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class,
         AdminController.class, SubscriptionController.class, CandidateController.class,
-        FileController.class, HealthController.class, ChatController.class})
+        FileController.class, HealthController.class, ChatController.class, JobController.class})
 class AuthorizationRulesTest {
 
     @Autowired MockMvc mvc;
@@ -76,6 +79,7 @@ class AuthorizationRulesTest {
     @MockBean FileStoragePort fileStorage;
     @MockBean DataSource dataSource;
     @MockBean ChatService chatService;
+    @MockBean JobService jobService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -147,6 +151,31 @@ class AuthorizationRulesTest {
         when(accessControl.isSelf(7L, "cand@x.test")).thenReturn(false);
         mvc.perform(as("cand@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isForbidden());
         mvc.perform(as("admin@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void reopenJobOnlyForEmployerOwningTheCompany() throws Exception {
+        String body = "{\"expiresAt\":\"2027-03-01T23:59:00\"}";
+        when(accessControl.ownsCompany(10L, "emp@x.test")).thenReturn(true);
+        when(accessControl.ownsCompany(11L, "emp@x.test")).thenReturn(false);
+        when(jobService.reopenJob(eq(10L), eq(5L), any())).thenReturn(
+                com.worklify.application.job.dto.JobPostingResponse.builder().id(5L)
+                        .status(com.worklify.domain.job.model.JobStatus.ACTIVE).build());
+
+        mvc.perform(as("emp@x.test", patch("/api/v1/jobs/employers/10/5/reopen"))
+                .contentType("application/json").content(body)).andExpect(status().isOk());
+        // Công ty của người khác
+        mvc.perform(as("emp@x.test", patch("/api/v1/jobs/employers/11/5/reopen"))
+                .contentType("application/json").content(body)).andExpect(status().isForbidden());
+        // Ứng viên (dù isSelf/ownsCompany có trả gì) và khách
+        when(accessControl.ownsCompany(anyLong(), eq("cand@x.test"))).thenReturn(true);
+        mvc.perform(as("cand@x.test", patch("/api/v1/jobs/employers/10/5/reopen"))
+                .contentType("application/json").content(body)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/jobs/employers/10/5/reopen")
+                .contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+        // Thiếu hạn nộp → 400
+        mvc.perform(as("emp@x.test", patch("/api/v1/jobs/employers/10/5/reopen"))
+                .contentType("application/json").content("{}")).andExpect(status().isBadRequest());
     }
 
     @Test

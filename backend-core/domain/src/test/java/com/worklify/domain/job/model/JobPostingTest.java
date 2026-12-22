@@ -134,4 +134,92 @@ class JobPostingTest {
                 "Hà Nội", "FULL_TIME", java.time.LocalDateTime.now().plusDays(JobPosting.MAX_EXTEND_DAYS - 1));
         org.assertj.core.api.Assertions.assertThat(ok.getExpiresAt()).isNotNull();
     }
+
+    // ===== A20: mở lại tin đã đóng =====
+
+    private static JobPosting approvedThenClosed() {
+        JobPosting job = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        job.publish();
+        job.closeJob();
+        return job;
+    }
+
+    @Test
+    void moLaiTinDaDuyetThiHienNgayKhongCanDuyetLai() {
+        JobPosting job = approvedThenClosed();
+        LocalDateTime now = LocalDateTime.now();
+        assertThat(job.reopen(now.plusDays(15), now)).isFalse();
+        assertThat(job.getStatus()).isEqualTo(JobStatus.ACTIVE);
+        assertThat(job.getExpiresAt()).isEqualTo(now.plusDays(15));
+    }
+
+    @Test
+    void moLaiTinChuaTungDuyetThiVeChoDuyet() {
+        JobPosting job = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        job.closeJob();
+        LocalDateTime now = LocalDateTime.now();
+        assertThat(job.reopen(now.plusDays(15), now)).isTrue();
+        assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
+    }
+
+    @Test
+    void suaNoiDungSauKhiDuyetThiMoLaiPhaiDuyetLai() {
+        JobPosting job = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        job.publish();
+        job.updateDetails("Dev 2", "Mô tả mới", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        job.closeJob();
+        LocalDateTime now = LocalDateTime.now();
+        assertThat(job.reopen(now.plusDays(10), now)).isTrue();
+        assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
+    }
+
+    @Test
+    void moLaiChiApDungChoTinDaDongVaHanNopHopLe() {
+        LocalDateTime now = LocalDateTime.now();
+        JobPosting active = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        active.publish();
+        assertThatThrownBy(() -> active.reopen(now.plusDays(5), now)).isInstanceOf(IllegalStateException.class);
+
+        JobPosting closed = approvedThenClosed();
+        assertThatThrownBy(() -> closed.reopen(now.minusDays(1), now)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> closed.reopen(now.plusDays(JobPosting.MAX_EXTEND_DAYS + 1), now))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(closed.getStatus()).isEqualTo(JobStatus.CLOSED);
+    }
+
+    // ===== Lĩnh vực =====
+
+    @Test
+    void linhVucChiNhanGiaTriTrongDanhSach() {
+        JobPosting job = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        job.changeIndustry("  công nghệ thông tin ");
+        assertThat(job.getIndustry()).isEqualTo("Công nghệ thông tin");
+        job.changeIndustry("");
+        assertThat(job.getIndustry()).isNull();
+        assertThatThrownBy(() -> job.changeIndustry("Ngành bịa")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "Fintech, Tài chính - Ngân hàng",
+            "Công nghệ thông tin, Công nghệ thông tin",
+            "Bán lẻ, Kinh doanh - Bán hàng",
+            "Sản xuất, Sản xuất - Kỹ thuật",
+            "Giáo dục - Đào tạo, Giáo dục - Đào tạo",
+            "Thương mại điện tử, Kinh doanh - Bán hàng",
+            "Phần mềm & dịch vụ CNTT, Công nghệ thông tin",
+    })
+    void quyDoiLinhVucCongTy(String company, String expected) {
+        assertThat(JobIndustry.fromCompanyIndustry(company)).isEqualTo(expected);
+    }
+
+    @Test
+    void khongDoanDuocLinhVucCongTyThiDeTrong() {
+        assertThat(JobIndustry.fromCompanyIndustry("Đa ngành")).isNull();
+        assertThat(JobIndustry.fromCompanyIndustry(null)).isNull();
+        JobPosting job = JobPosting.createNewJob(1L, "Dev", "Mô tả", null, null, null, null, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        assertThat(job.backfillIndustryFromCompany("Fintech")).isTrue();
+        assertThat(job.backfillIndustryFromCompany("Bán lẻ")).isFalse(); // đã có thì giữ
+        assertThat(job.getIndustry()).isEqualTo("Tài chính - Ngân hàng");
+    }
 }

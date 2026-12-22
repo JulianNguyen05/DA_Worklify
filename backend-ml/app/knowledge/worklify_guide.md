@@ -10,8 +10,8 @@ Worklify là nền tảng tuyển dụng việc làm có 3 vai trò: ứng viên
 Ứng viên tìm việc, tạo CV, ứng tuyển. Nhà tuyển dụng đăng tin và quản lý hồ sơ ứng tuyển. Quản trị viên kiểm duyệt công ty và tin tuyển dụng.
 
 ## [all] Tìm việc làm
-Từ khoá: search find jobs job list filter location salary company companies tìm kiếm lọc
-Trang /jobs liệt kê các tin đang mở. Lọc theo từ khoá, địa điểm, hình thức làm việc (toàn thời gian, bán thời gian, thực tập, từ xa) và mức lương (triệu VNĐ).
+Từ khoá: search find jobs job list filter location salary industry field company companies tìm kiếm lọc lĩnh vực ngành
+Trang /jobs liệt kê các tin đang mở. Lọc theo từ khoá, địa điểm, lĩnh vực (công nghệ thông tin, tài chính - ngân hàng, marketing...; các ô ngành nghề ở trang chủ cũng lọc theo lĩnh vực), hình thức làm việc (toàn thời gian, bán thời gian, thực tập, từ xa) và mức lương (triệu VNĐ).
 Bấm vào một tin để xem chi tiết công việc, yêu cầu, mức lương, hạn nộp và thông tin công ty.
 Trang /companies liệt kê các công ty đã được duyệt, có ô tìm theo tên công ty.
 
@@ -43,10 +43,11 @@ Trong trình tạo CV có nút "Nhập từ CV có sẵn" để AI đọc CV PDF
 Không xoá được CV đang nằm trong đơn ứng tuyển chưa có kết quả.
 
 ## [candidate] Ứng tuyển và theo dõi đơn
-Từ khoá: apply application applications status withdraw cancel interview saved save bookmark ứng tuyển đơn rút
+Từ khoá: apply application applications status withdraw cancel reapply again interview saved save bookmark ứng tuyển đơn rút nộp lại
 Mở chi tiết tin ở /jobs, bấm "Ứng tuyển ngay", chọn CV và viết thư giới thiệu. Tin chỉ nhận hồ sơ khi đang mở và chưa hết hạn.
 Theo dõi đơn ở /candidate/applications. Trạng thái: Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối; nhà tuyển dụng có thể kèm ghi chú và bạn nhận email khi trạng thái đổi.
-Chỉ rút đơn được khi đơn còn ở trạng thái Chờ duyệt.
+Chỉ rút đơn được khi đơn còn ở trạng thái Chờ duyệt; đơn đã rút vẫn hiện trong danh sách với nhãn "Đã rút", nhà tuyển dụng không thấy nữa.
+Đơn đã rút hoặc bị từ chối thì nộp lại được nếu tin còn mở (nút "Ứng tuyển lại"), mỗi tin tối đa 3 lần.
 Lưu tin để xem sau bằng nút Lưu tin; danh sách ở /candidate/saved-jobs.
 
 ## [candidate] AI chấm điểm và gợi ý sửa hồ sơ
@@ -71,9 +72,10 @@ Chỉ công ty đã được duyệt mới đăng tin và hiện ở danh sách 
 Trong lúc hồ sơ bị từ chối, các tin của công ty tạm ẩn khỏi trang công khai, không nhận hồ sơ và không sửa hay gia hạn được; công ty được duyệt lại thì tin hiện lại.
 
 ## [employer] Đăng và quản lý tin tuyển dụng
-Từ khoá: post job posting create edit close extend deadline expire rejected reject approval pending đăng tin từ chối gia hạn đóng
-Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, hình thức, hạn nộp (tối đa 365 ngày kể từ hôm nay). Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
+Từ khoá: post job posting create edit close reopen extend deadline expire industry field rejected reject approval pending đăng tin từ chối gia hạn đóng mở lại lĩnh vực
+Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, lĩnh vực, hình thức, hạn nộp (tối đa 365 ngày kể từ hôm nay). Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
 Quản lý tin ở /employer/jobs: sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, gia hạn tin đã duyệt (kể cả đã hết hạn, tối đa 365 ngày, không phải duyệt lại).
+Tin đã đóng mở lại được bằng nút "Mở lại" kèm hạn nộp mới: tin từng được duyệt thì hiện lại ngay, chưa từng được duyệt thì chờ duyệt. Tin mở lại tính vào số tin đang mở của gói.
 Tin bị từ chối hiện lý do ở trang quản lý tin.
 
 ## [employer] Xử lý hồ sơ ứng tuyển

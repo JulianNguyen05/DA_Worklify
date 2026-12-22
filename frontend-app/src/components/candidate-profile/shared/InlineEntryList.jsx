@@ -5,6 +5,7 @@ import candidateService from '../../../features/candidate/candidateService';
 import { BLOCK_FORM_CONFIGS } from './blockFormConfig';
 import { Field, FieldGrid, inputClass } from './formControls';
 import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 let tempIdCounter = 0;
 const nextTempId = () => `temp-${Date.now()}-${tempIdCounter++}`;
@@ -102,7 +103,7 @@ const InlineEntryList = ({ blockType, userId, items, onSaved, onToast }) => {
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
       return;
     }
-    if (!window.confirm(tx("Xóa mục \"{{v0}}\"?", { v0: item[config.titleField] || tx("này") }))) return;
+    if (!(await confirmDialog({ title: tx("Xóa mục"), message: tx("Xóa mục \"{{v0}}\"?", { v0: item[config.titleField] || tx("này") }), confirmText: tx("Xóa"), danger: true }))) return;
     try {
       await candidateService[`delete${config.service}`](userId, item.id);
       setLocalItems((prev) => prev.filter((_, i) => i !== index));

@@ -67,4 +67,12 @@ public class JobPostingJpaEntity {
 
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
+
+    /** Lĩnh vực (JobIndustry.VALUES); tin cũ được điền theo lĩnh vực công ty bởi JobIndustryBackfillRunner. */
+    @Column(name = "industry", length = 100)
+    private String industry;
+
+    /** Lần admin duyệt gần nhất; có thì đóng rồi mở lại không phải duyệt lại. */
+    @Column(name = "approved_at")
+    private LocalDateTime approvedAt;
 }

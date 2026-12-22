@@ -6,6 +6,7 @@ import ReferenceValueAutocomplete from './ReferenceValueAutocomplete';
 import { inputClass } from './formControls';
 import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 let tempIdCounter = 0;
 const nextTempId = () => `temp-${Date.now()}-${tempIdCounter++}`;
@@ -113,7 +114,7 @@ const InlineReferenceEntryList = ({ blockType, userId, items, onSaved, onToast }
       setLocalItems((prev) => prev.filter((_, i) => i !== index));
       return;
     }
-    if (!window.confirm(tx("Xóa \"{{v0}}\"?", { v0: item[config.nameField] }))) return;
+    if (!(await confirmDialog({ title: tx("Xóa mục"), message: tx("Xóa \"{{v0}}\"?", { v0: item[config.nameField] }), confirmText: tx("Xóa"), danger: true }))) return;
     try {
       await candidateService[config.service.remove](userId, item.id);
       setLocalItems((prev) => prev.filter((_, i) => i !== index));

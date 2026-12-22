@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Application {
     public static final int MAX_STATUS_NOTE_LENGTH = 1000;
+    /** Số lần tối đa một ứng viên được nộp vào cùng một tin (tính cả đơn đã rút / bị từ chối). */
+    public static final int MAX_ATTEMPTS_PER_JOB = 3;
 
     private Long id;
     private Long candidateId;
@@ -23,10 +25,18 @@ public class Application {
     /** Lời nhắn của nhà tuyển dụng gửi kèm lần đổi trạng thái gần nhất (lịch phỏng vấn, lý do từ chối...). */
     private String statusNote;
     private LocalDateTime statusUpdatedAt;
+    /** Lần nộp thứ mấy vào tin này (1..MAX_ATTEMPTS_PER_JOB); DB có khoá unique (job, ứng viên, lần nộp). */
+    private int attemptNo;
+    private LocalDateTime withdrawnAt;
 
-    // Factory Method: Tạo đơn ứng tuyển mới
-    public static Application createNew(Long jobId, Long cvId, Long candidateId, String coverLetter) {
+    /** Tạo đơn ứng tuyển mới; {@code attemptNo} = số đơn đã có của ứng viên cho tin này + 1. */
+    public static Application createNew(Long jobId, Long cvId, Long candidateId, String coverLetter, int attemptNo) {
+        if (attemptNo < 1 || attemptNo > MAX_ATTEMPTS_PER_JOB) {
+            throw new IllegalStateException("Bạn đã nộp hồ sơ vào tin này " + MAX_ATTEMPTS_PER_JOB
+                    + " lần nên không nộp thêm được nữa.");
+        }
         return Application.builder()
+                .attemptNo(attemptNo)
                 .jobId(jobId)
                 .cvId(cvId)
                 .candidateId(candidateId)
@@ -64,5 +74,13 @@ public class Application {
         if (this.status != ApplicationStatus.PENDING) {
             throw new IllegalStateException("Chỉ có thể rút hồ sơ khi nhà tuyển dụng chưa xem xét (đang chờ).");
         }
+    }
+
+    /** Rút đơn: giữ lại làm lịch sử với trạng thái WITHDRAWN thay vì xoá. */
+    public void withdraw(LocalDateTime now) {
+        ensureWithdrawable();
+        this.status = ApplicationStatus.WITHDRAWN;
+        this.withdrawnAt = now;
+        this.statusUpdatedAt = now;
     }
 }

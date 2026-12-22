@@ -32,7 +32,8 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
 
     @Override
     public DomainPage<Application> findByJobId(Long jobId, DomainPageable pageable) {
-        Page<ApplicationJpaEntity> page = jpaRepository.findByJobIdOrderByAppliedAtDescIdDesc(jobId, PaginationMapper.toSpringPageable(pageable));
+        Page<ApplicationJpaEntity> page = jpaRepository.findByJobIdAndStatusNotOrderByAppliedAtDescIdDesc(
+                jobId, ApplicationStatus.WITHDRAWN, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 
@@ -46,8 +47,19 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
      * Trước đây hardcode trả về false. Nay delegate sang JPA repository thực sự.
      */
     @Override
-    public boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId) {
-        return jpaRepository.existsByJobIdAndCandidateId(jobId, candidateId);
+    public Optional<Application> findLatestByCandidateIdAndJobId(Long candidateId, Long jobId) {
+        return jpaRepository.findFirstByJobIdAndCandidateIdOrderByAttemptNoDescIdDesc(jobId, candidateId).map(mapper::toDomain);
+    }
+
+    @Override
+    public int countByCandidateIdAndJobId(Long candidateId, Long jobId) {
+        return jpaRepository.countByJobIdAndCandidateId(jobId, candidateId);
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public boolean withdrawIfPending(Long applicationId, java.time.LocalDateTime now) {
+        return jpaRepository.withdrawIfPending(applicationId, now) == 1;
     }
 
     @Override
@@ -65,10 +77,6 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
         return jpaRepository.countByStatus(status);
     }
 
-    @Override
-    public void delete(Application application) {
-        jpaRepository.deleteById(application.getId());
-    }
 
     @Override
     public java.util.List<Application> findByCvId(Long cvId) {

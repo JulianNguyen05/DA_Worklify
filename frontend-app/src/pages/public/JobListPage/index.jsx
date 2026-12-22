@@ -9,6 +9,13 @@ import EmptyState from '../../../components/common/EmptyState';
 import JobCard from '../../../components/shared/JobCard';
 import Pagination from '../../../components/common/Pagination';
 import { tx } from "@/i18n";
+import { JOB_INDUSTRIES, industryLabel } from "@/components/shared/jobLabels";
+
+// Giá trị gửi API giữ tiếng Việt (khớp JobIndustry ở backend), chỉ nhãn được dịch
+const INDUSTRY_OPTIONS = [
+  { value: '', label: tx("Mọi lĩnh vực") },
+  ...JOB_INDUSTRIES.map((v) => ({ value: v, label: industryLabel(v) })),
+];
 
 const WORK_TYPE_OPTIONS = [
   { value: '', label: tx("Mọi hình thức") },
@@ -34,7 +41,7 @@ const salaryToParams = (range) => {
   return { salaryMin: min || undefined, salaryMax: max || undefined };
 };
 
-const FILTER_KEYS = ['keyword', 'location', 'workType', 'salary'];
+const FILTER_KEYS = ['keyword', 'location', 'industry', 'workType', 'salary'];
 
 export default function JobListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -70,6 +77,7 @@ export default function JobListPage() {
             keyword: current.keyword,
             location: current.location,
             workType: current.workType,
+            industry: current.industry,
             ...salaryToParams(current.salary),
           },
           pageParam - 1, // backend đếm trang từ 0
@@ -160,6 +168,14 @@ export default function JobListPage() {
             )}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Select
+              aria-label={tx("Lĩnh vực")}
+              name="industry"
+              options={INDUSTRY_OPTIONS}
+              value={current.industry}
+              onChange={(e) => updateParams({ industry: e.target.value })}
+              wrapperClassName="sm:w-52"
+            />
             <Select
               aria-label={tx("Hình thức làm việc")}
               name="workType"

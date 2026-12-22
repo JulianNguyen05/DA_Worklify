@@ -5,10 +5,16 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
-/** UniqueConstraint chống nộp đơn trùng. */
+/**
+ * Một ứng viên nộp lại được vào cùng tin sau khi rút / bị từ chối, mỗi lần là một dòng mới.
+ * Khoá unique (job, ứng viên, lần nộp) chống hai request nộp cùng lúc và giữ tối đa
+ * {@code Application.MAX_ATTEMPTS_PER_JOB} lần. DB cũ có khoá (job_id, candidate_id) được
+ * {@code ApplicationSchemaUpgradeRunner} gỡ lúc khởi động.
+ */
 @Entity
 @Table(name = "applications",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"job_id", "candidate_id"}),
+        uniqueConstraints = @UniqueConstraint(name = "uk_app_job_candidate_attempt",
+                columnNames = {"job_id", "candidate_id", "attempt_no"}),
         // Lọc theo job_id dùng được khoá unique ở trên; thêm index cho trang "Việc đã ứng tuyển" của ứng viên
         indexes = @Index(name = "idx_app_candidate", columnList = "candidate_id, applied_at"))
 @Getter
@@ -46,4 +52,10 @@ public class ApplicationJpaEntity {
 
     @Column(name = "status_updated_at")
     private LocalDateTime statusUpdatedAt;
+
+    @Column(name = "attempt_no", nullable = false)
+    private int attemptNo;
+
+    @Column(name = "withdrawn_at")
+    private LocalDateTime withdrawnAt;
 }

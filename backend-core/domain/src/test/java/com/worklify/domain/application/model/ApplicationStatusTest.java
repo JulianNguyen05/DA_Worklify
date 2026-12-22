@@ -25,11 +25,46 @@ class ApplicationStatusTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = ApplicationStatus.class, names = {"ACCEPTED", "REJECTED"})
+    @EnumSource(value = ApplicationStatus.class, names = {"ACCEPTED", "REJECTED", "WITHDRAWN"})
     void trangThaiKetThucKhongDoiDuocNua(ApplicationStatus finalStatus) {
         assertThat(finalStatus.nextStatuses()).isEmpty();
         for (ApplicationStatus s : ApplicationStatus.values()) {
             assertThat(finalStatus.canMoveTo(s)).isFalse();
         }
+    }
+
+    @Test
+    void nhaTuyenDungKhongTuChuyenDonSangDaRut() {
+        for (ApplicationStatus s : ApplicationStatus.values()) {
+            assertThat(s.canMoveTo(WITHDRAWN)).isFalse();
+        }
+    }
+
+    @Test
+    void chiNopLaiDuocSauKhiRutHoacBiTuChoi() {
+        assertThat(WITHDRAWN.allowsReapply()).isTrue();
+        assertThat(REJECTED.allowsReapply()).isTrue();
+        assertThat(PENDING.allowsReapply()).isFalse();
+        assertThat(REVIEWED.allowsReapply()).isFalse();
+        assertThat(INTERVIEW_SCHEDULED.allowsReapply()).isFalse();
+        assertThat(ACCEPTED.allowsReapply()).isFalse();
+    }
+
+    @Test
+    void rutDonGiuLaiLichSu() {
+        Application app = Application.createNew(1L, 2L, 3L, null, 1);
+        java.time.LocalDateTime now = java.time.LocalDateTime.of(2026, 12, 22, 9, 0);
+        app.withdraw(now);
+        assertThat(app.getStatus()).isEqualTo(WITHDRAWN);
+        assertThat(app.getWithdrawnAt()).isEqualTo(now);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> app.withdraw(now))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void khongTaoDuocLanNopThu4() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> Application.createNew(1L, 2L, 3L, null, 4))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(Application.createNew(1L, 2L, 3L, null, 3).getAttemptNo()).isEqualTo(3);
     }
 }
