@@ -32,6 +32,13 @@ const WORK_TYPES = [
 
 const CITIES = ['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'Bình Dương', 'Đồng Nai', 'Bắc Ninh'];
 const DEADLINE_PRESETS = [15, 30, 45, 60];
+/** Khớp JobPosting.MAX_EXTEND_DAYS ở backend: hạn nộp xa nhất khi tạo, sửa, gia hạn tin. */
+const MAX_DEADLINE_DAYS = 365;
+const maxDeadline = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + MAX_DEADLINE_DAYS);
+  return d;
+};
 
 const stripHtml = (html) => html?.replace(/<[^>]*>/g, '').trim() || '';
 const pad = (n) => String(n).padStart(2, '0');
@@ -74,6 +81,7 @@ function validate(form, { requireFutureDeadline }) {
   if (!form.location.trim()) errors.location = tx('Nhập địa điểm làm việc.');
   if (!form.expiresAt) errors.expiresAt = tx('Chọn hạn nộp hồ sơ.');
   else if (requireFutureDeadline && new Date(form.expiresAt) <= new Date()) errors.expiresAt = tx('Hạn nộp phải sau thời điểm hiện tại.');
+  else if (new Date(form.expiresAt) > maxDeadline()) errors.expiresAt = tx('Hạn nộp tối đa {{days}} ngày kể từ hôm nay.', { days: MAX_DEADLINE_DAYS });
   const salaryError = validateSalaryRange(form);
   if (salaryError) errors.salary = salaryError;
   if (!stripHtml(form.description)) errors.description = tx('Mô tả công việc không được để trống.');
@@ -260,6 +268,7 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
                       {...bind('expiresAt')}
                       type="datetime-local"
                       min={toLocalInput(new Date())}
+                      max={toLocalInput(maxDeadline())}
                       className={cn(inputClass, 'pl-9', errors.expiresAt && 'border-rose-400')}
                     />
                   </span>

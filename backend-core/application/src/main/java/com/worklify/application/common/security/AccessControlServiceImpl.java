@@ -101,8 +101,13 @@ public class AccessControlServiceImpl implements AccessControlService {
         if (applicationRepository.existsByCandidateIdAndCompanyId(candidateUserId, companyId)) {
             return true;
         }
-        // Còn lại chỉ gói có "Tìm kiếm ứng viên" mới mở được hồ sơ của người chưa nộp đơn
-        return planGuard.limitOf(viewerId, PlanFeature.CANDIDATE_SEARCH) != 0;
+        // Còn lại chỉ gói có "Tìm kiếm ứng viên" mới mở được hồ sơ của người chưa nộp đơn,
+        // và chỉ với tài khoản ứng viên đang hoạt động (giống kết quả tìm kiếm)
+        return planGuard.limitOf(viewerId, PlanFeature.CANDIDATE_SEARCH) != 0
+                && userRepository.findById(candidateUserId)
+                        .filter(u -> u.getRole() == com.worklify.domain.auth.model.Role.CANDIDATE
+                                && u.getStatus() != com.worklify.domain.auth.model.UserStatus.BANNED)
+                        .isPresent();
     }
 
     @Override

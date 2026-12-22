@@ -538,7 +538,14 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("Bạn không có quyền truy cập CV này.");
         }
 
-        return mapToCvResponse(cv);
+        CvDocumentResponse response = mapToCvResponse(cv);
+        response.setUsedInApplications(isUsedInApplications(cvId));
+        return response;
+    }
+
+    /** CV đã được dùng để nộp đơn (đơn chỉ lưu cv_id, NTD mở đúng CV này). */
+    private boolean isUsedInApplications(Long cvId) {
+        return !applicationRepository.findByCvId(cvId).isEmpty();
     }
 
     @Override
@@ -551,6 +558,11 @@ public class CandidateServiceImpl implements CandidateService {
 
         if (!cv.getCandidateId().equals(profile.getId())) {
             throw new IllegalArgumentException("Bạn không có quyền sửa CV này.");
+        }
+        // Đơn ứng tuyển chỉ trỏ tới cv_id: sửa CV đã nộp thì NTD thấy nội dung khác lúc ứng tuyển
+        if (isUsedInApplications(cvId)) {
+            throw new IllegalStateException(
+                    "CV này đã được dùng để ứng tuyển nên không sửa được nữa. Hãy lưu thay đổi thành CV mới.");
         }
 
         requireTemplateAllowed(userId, rawText, cv.getRawText());

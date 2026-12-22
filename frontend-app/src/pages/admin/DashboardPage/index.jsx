@@ -484,7 +484,8 @@ const StatCard = ({
 const JOB_STATUS_LABELS = {
   ACTIVE: tx("Đang mở"),
   PENDING: tx("Chờ duyệt"),
+  EXPIRED: tx("Hết hạn nộp"),
   CLOSED: tx("Đã đóng"),
   REJECTED: tx("Đã từ chối"),
 };
-const JOB_STATUS_COLORS = { ACTIVE: "#10b981", PENDING: "#f59e0b", CLOSED: "#94a3b8", REJECTED: "#ef4444" };
+const JOB_STATUS_COLORS = { ACTIVE: "#10b981", PENDING: "#f59e0b", EXPIRED: "#6366f1", CLOSED: "#94a3b8", REJECTED: "#ef4444" };

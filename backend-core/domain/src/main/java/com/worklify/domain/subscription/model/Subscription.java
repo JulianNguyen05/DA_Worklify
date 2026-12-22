@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 /**
@@ -40,10 +41,11 @@ public class Subscription {
     /**
      * Kích hoạt gói sau khi thanh toán:
      * - cùng hạng và còn hạn → cộng dồn thêm số tháng;
-     * - đang FREE/hết hạn hoặc lên hạng cao hơn → tính lại từ now;
+     * - đang FREE/hết hạn hoặc lên hạng cao hơn → tính lại từ now, cộng thêm {@code carryOver}
+     *   (thời gian còn lại của gói cũ đã quy đổi sang gói mới, xem {@link #remaining(LocalDateTime)});
      * - xuống hạng thấp hơn khi gói cao hơn còn hạn → không cho (409).
      */
-    public void activate(PlanTier newTier, int months, LocalDateTime now) {
+    public void activate(PlanTier newTier, int months, LocalDateTime now, Duration carryOver) {
         if (newTier == null || newTier == PlanTier.FREE) {
             throw new IllegalArgumentException("Gói kích hoạt phải là PRO hoặc PREMIUM.");
         }
@@ -57,9 +59,21 @@ public class Subscription {
         } else {
             this.tier = newTier;
             this.startedAt = now;
-            this.expiresAt = now.plusMonths(months);
+            this.expiresAt = now.plusMonths(months).plus(positive(carryOver));
         }
         this.updatedAt = now;
+    }
+
+    public void activate(PlanTier newTier, int months, LocalDateTime now) {
+        activate(newTier, months, now, Duration.ZERO);
+    }
+
+    /** Thời gian còn lại của gói trả phí đang hiệu lực (FREE hoặc hết hạn → 0). */
+    public Duration remaining(LocalDateTime now) {
+        if (effectiveTier(now) == PlanTier.FREE) {
+            return Duration.ZERO;
+        }
+        return Duration.between(now, expiresAt);
     }
 
     /** Không cho mua gói thấp hơn khi gói cao hơn còn hạn. */
@@ -70,8 +84,12 @@ public class Subscription {
         }
     }
 
-    /** Admin cấp gói (ghi đè, không cộng dồn) hoặc thu hồi khi newTier = FREE. */
-    public void setByAdmin(PlanTier newTier, int months, LocalDateTime now) {
+    /**
+     * Admin cấp gói hoặc thu hồi (newTier = FREE):
+     * - cùng hạng đang còn hạn → cộng dồn, không làm mất thời gian người dùng đã trả;
+     * - hạng khác → tính lại từ now, cộng thêm {@code carryOver} (service chỉ truyền khi lên hạng).
+     */
+    public void setByAdmin(PlanTier newTier, int months, LocalDateTime now, Duration carryOver) {
         if (newTier == null || newTier == PlanTier.FREE) {
             this.tier = PlanTier.FREE;
             this.expiresAt = null;
@@ -80,10 +98,22 @@ public class Subscription {
             if (months <= 0) {
                 throw new IllegalArgumentException("Số tháng phải lớn hơn 0.");
             }
-            this.tier = newTier;
-            this.startedAt = now;
-            this.expiresAt = now.plusMonths(months);
+            if (effectiveTier(now) == newTier) {
+                this.expiresAt = this.expiresAt.plusMonths(months);
+            } else {
+                this.tier = newTier;
+                this.startedAt = now;
+                this.expiresAt = now.plusMonths(months).plus(positive(carryOver));
+            }
         }
         this.updatedAt = now;
+    }
+
+    public void setByAdmin(PlanTier newTier, int months, LocalDateTime now) {
+        setByAdmin(newTier, months, now, Duration.ZERO);
+    }
+
+    private static Duration positive(Duration d) {
+        return d == null || d.isNegative() ? Duration.ZERO : d;
     }
 }

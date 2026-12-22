@@ -24,6 +24,9 @@ import { tx, locale } from "@/i18n";
 const APP_PAGE_SIZE = 20;
 const JOB_LIST_SIZE = 100;
 
+/** Khớp MatchingServiceImpl.MAX_APPLICATIONS: AI chỉ chấm các đơn mới nhất của tin. */
+const MAX_AI_RANKED = 200;
+
 export default function ApplicationListPage() {
   const navigate = useNavigate();
   // Link "Xem hồ sơ" ở trang quản lý tin gửi kèm ?jobId=
@@ -171,10 +174,12 @@ export default function ApplicationListPage() {
       const res = await matchingService.rankApplicationsForJob(activeJobId);
       const map = {};
       (res.data || []).forEach((row) => {
-        map[row.applicationId] = { match: row.match, note: row.note };
+        map[row.applicationId] = { match: row.match, note: row.note, source: row.source };
       });
       setMatchByAppId(map);
-      setStatusMsg({ type: 'success', message: tx("Đã chấm điểm và sắp xếp hồ sơ theo mức độ phù hợp.") });
+      setStatusMsg(appTotal.elements > MAX_AI_RANKED
+        ? { type: 'warning', message: tx("AI chỉ chấm {{max}} hồ sơ mới nhất trong {{total}} hồ sơ của tin này.", { max: MAX_AI_RANKED, total: appTotal.elements }) }
+        : { type: 'success', message: tx("Đã chấm điểm và sắp xếp hồ sơ theo mức độ phù hợp.") });
     } catch (error) {
       setStatusMsg({ type: 'error', message: getMatchingErrorMessage(error) });
     } finally {
@@ -306,11 +311,18 @@ export default function ApplicationListPage() {
                             </td>
                             <td className="px-4 py-3.5 text-center">
                               {aiResult?.match ? (
-                                <MatchScoreBadge
-                                  score={aiResult.match.score}
-                                  onClick={() => setExpandedAppId(isExpanded ? null : app.id)}
-                                  title={isExpanded ? tx("Ẩn chi tiết") : tx("Xem chi tiết điểm")}
-                                />
+                                <div className="flex flex-col items-center gap-0.5">
+                                  <MatchScoreBadge
+                                    score={aiResult.match.score}
+                                    onClick={() => setExpandedAppId(isExpanded ? null : app.id)}
+                                    title={isExpanded ? tx("Ẩn chi tiết") : tx("Xem chi tiết điểm")}
+                                  />
+                                  {aiResult.source === 'ONLINE_PROFILE' && (
+                                    <span className="text-[11px] text-slate-500" title={tx("CV đã nộp là file tải lên nên AI chấm theo hồ sơ online của ứng viên.")}>
+                                      {tx("theo hồ sơ online")}
+                                    </span>
+                                  )}
+                                </div>
                               ) : aiResult?.note ? (
                                 <span className="text-xs italic text-slate-400" title={aiResult.note}>{tx("Chưa chấm được")}</span>
                               ) : (

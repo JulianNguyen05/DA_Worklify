@@ -77,6 +77,13 @@ export default function CheckoutPage() {
 
             {tx_.status === 'PENDING' && (
               <>
+                {tx_.carryOverDays > 0 && (
+                  <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                    {tx('Thời gian còn lại của gói {{plan}} được quy đổi thành {{days}} ngày gói mới và cộng vào hạn sử dụng.', {
+                      plan: tx_.carryOverFromPlan, days: tx_.carryOverDays,
+                    })}
+                  </p>
+                )}
                 <div className="mt-6 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                   <ShieldAlert className="h-4 w-4 shrink-0" />
                   <span>{tx('Cổng thanh toán giả lập: bấm "Thanh toán" là giao dịch thành công ngay, không thu tiền thật.')}</span>

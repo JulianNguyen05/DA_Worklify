@@ -11,6 +11,8 @@ import com.worklify.application.subscription.dto.PaymentTransactionResponse;
 import com.worklify.application.subscription.dto.PlanResponse;
 import com.worklify.application.subscription.port.PaymentGatewayPort;
 import com.worklify.application.subscription.service.SubscriptionService;
+import com.worklify.domain.admin.model.SystemLog;
+import com.worklify.domain.admin.repository.SystemLogRepository;
 import com.worklify.domain.auth.model.Role;
 import com.worklify.domain.auth.model.User;
 import com.worklify.domain.auth.repository.UserRepository;
@@ -50,6 +52,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private final CvDocumentRepository cvDocumentRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final JobPostingRepository jobPostingRepository;
+    private final SystemLogRepository systemLogRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -78,14 +81,15 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
         PaymentTransaction tx = PaymentTransaction.checkout(user.getId(), planTier, months, amount,
                 paymentGateway.providerName(), now);
-        return toTxResponse(transactionRepository.save(tx), user.getRole());
+        return withCarryOverPreview(toTxResponse(transactionRepository.save(tx), user.getRole()), user, tx);
     }
 
     @Override
     @Transactional(readOnly = true)
     public PaymentTransactionResponse getMyTransaction(String email, Long transactionId) {
         User user = requireBuyer(email);
-        return toTxResponse(requireOwnTransaction(user, transactionId), user.getRole());
+        PaymentTransaction tx = requireOwnTransaction(user, transactionId);
+        return withCarryOverPreview(toTxResponse(tx, user.getRole()), user, tx);
     }
 
     @Override
@@ -101,9 +105,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         // Kiểm tra trước khi thu tiền (ví dụ đã mua gói cao hơn ở tab khác)
         subscription.ensureCanBuy(tx.getTier(), now);
 
+        java.time.Duration carryOver = carryOver(user.getRole(), subscription, tx.getTier(), now);
         String ref = paymentGateway.charge(tx);
         tx.markPaid(ref, now);
-        subscription.activate(tx.getTier(), tx.getMonths(), now);
+        subscription.activate(tx.getTier(), tx.getMonths(), now, carryOver);
         subscriptionRepository.save(subscription);
         PaymentTransaction saved = transactionRepository.save(tx);
         log.info("Kích hoạt gói {} {} tháng cho userId={} (giao dịch {})", tx.getTier(), tx.getMonths(), user.getId(), tx.getId());
@@ -134,10 +139,19 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             throw new IllegalArgumentException("Tài khoản admin không dùng gói dịch vụ.");
         }
         PlanTier planTier = parseTier(tier);
+        int effectiveMonths = months == null ? 1 : months;
+        LocalDateTime now = LocalDateTime.now();
         Subscription subscription = subscriptionRepository.findByUserId(userId)
                 .orElseGet(() -> Subscription.free(userId));
-        subscription.setByAdmin(planTier, months == null ? 1 : months, LocalDateTime.now());
+        PlanTier before = subscription.effectiveTier(now);
+        LocalDateTime beforeExpiry = before == PlanTier.FREE ? null : subscription.getExpiresAt();
+        subscription.setByAdmin(planTier, effectiveMonths, now, carryOver(user.getRole(), subscription, planTier, now));
         subscriptionRepository.save(subscription);
+        // Ghi nhật ký hệ thống như các thao tác admin khác (cấp / hạ / thu hồi gói người dùng đã trả tiền)
+        systemLogRepository.save(SystemLog.record(adminId, "SET_PLAN",
+                "User ID: " + userId + ". " + before + (beforeExpiry != null ? " (hết hạn " + beforeExpiry.toLocalDate() + ")" : "")
+                        + " → " + planTier + (planTier == PlanTier.FREE ? "" : " " + effectiveMonths + " tháng, hết hạn "
+                        + subscription.getExpiresAt().toLocalDate())));
         log.info("Admin {} đặt gói {} ({} tháng) cho userId={}", adminId, planTier, months, userId);
         return buildOverview(user);
     }
@@ -172,6 +186,11 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .limits(limitsOf(plan))
                 .usage(usage)
                 .build();
+    }
+
+    /** Thời gian còn lại của gói cũ quy đổi sang gói mới khi lên hạng (xem PlanCatalog.upgradeCredit). */
+    private static java.time.Duration carryOver(Role role, Subscription subscription, PlanTier newTier, LocalDateTime now) {
+        return PlanCatalog.upgradeCredit(role, subscription.effectiveTier(now), newTier, subscription.remaining(now));
     }
 
     private long countCvs(Long userId) {
@@ -242,6 +261,25 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .limits(limitsOf(plan))
                 .prices(prices)
                 .build();
+    }
+
+    /**
+     * Giao dịch chờ thanh toán: báo trước gói cũ đang còn hạn sẽ được quy đổi ra bao nhiêu ngày gói mới,
+     * để người dùng biết nâng gói không làm mất phần đã trả.
+     */
+    private PaymentTransactionResponse withCarryOverPreview(PaymentTransactionResponse response, User user, PaymentTransaction tx) {
+        if (tx.getStatus() != PaymentStatus.PENDING) {
+            return response;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        subscriptionRepository.findByUserId(user.getId()).ifPresent(sub -> {
+            java.time.Duration credit = carryOver(user.getRole(), sub, tx.getTier(), now);
+            if (!credit.isZero()) {
+                response.setCarryOverDays(credit.toDays());
+                response.setCarryOverFromPlan(PlanCatalog.get(user.getRole(), sub.effectiveTier(now)).name());
+            }
+        });
+        return response;
     }
 
     private PaymentTransactionResponse toTxResponse(PaymentTransaction tx, Role role) {

@@ -58,6 +58,7 @@ class MatchingServiceImplTest {
     @Mock UserRepository userRepository;
     @Mock CvJdScoringPort cvJdScoringPort;
     @Mock PlanGuard planGuard;
+    @Mock com.worklify.domain.candidate.repository.CvDocumentRepository cvDocumentRepository;
     @InjectMocks MatchingServiceImpl service;
 
     @BeforeEach
@@ -90,7 +91,7 @@ class MatchingServiceImplTest {
 
         // Tin của nhà tuyển dụng bị khoá cũng ẩn như ở trang chi tiết
         givenJob(36L, JobStatus.ACTIVE);
-        when(companyProfileRepository.isOwnerBanned(10L)).thenReturn(true);
+        when(companyProfileRepository.isHiddenFromPublic(10L)).thenReturn(true);
         assertThatThrownBy(() -> service.scoreCandidateForJob("cand@x.test", 36L))
                 .isInstanceOf(ResourceNotFoundException.class);
         verifyNoInteractions(cvJdScoringPort, cvAdvicePort);
@@ -122,5 +123,33 @@ class MatchingServiceImplTest {
         assertThat(rows.get(1).getNote()).contains("chưa tạo hồ sơ");
         verify(candidateService, times(1)).getProfilesForMatching(any());
         verify(candidateService, never()).getFullProfile(anyLong());
+    }
+
+    @Test
+    void xepHangChamTheoCvDaNopThayViHoSoOnline() {
+        givenJob(41L, JobStatus.ACTIVE);
+        Application a = mock(Application.class);
+        when(a.getId()).thenReturn(200L);
+        when(a.getCandidateId()).thenReturn(3L);
+        when(a.getCvId()).thenReturn(9L);
+        when(applicationRepository.findByJobId(eq(41L), any())).thenReturn(new DomainPage<>(List.of(a), 1, 1, 0, 200));
+        // Hồ sơ online đã đổi sau khi nộp; CV đã nộp mới là thứ NTD đang xét
+        when(candidateService.getProfilesForMatching(any())).thenReturn(Map.of(3L, CandidateProfileFullResponse.builder()
+                .profile(CandidateProfileResponse.builder().fullName("Lan").summary("Kế toán tổng hợp").build()).build()));
+        when(cvDocumentRepository.findAllByIds(any())).thenReturn(Map.of(9L, com.worklify.domain.candidate.model.CvDocument.builder()
+                .id(9L).isGenerated(true)
+                .rawText("{\"data\": {\"skills\": [{\"name\": \"Java\"}], \"objective\": [{\"description\": \"Backend Spring Boot\"}]}}")
+                .build()));
+        CvJdScoreResponse score = new CvJdScoreResponse();
+        score.setScore(70.0);
+        org.mockito.ArgumentCaptor<com.worklify.application.matching.dto.CvJdBatchRequest> captor =
+                org.mockito.ArgumentCaptor.forClass(com.worklify.application.matching.dto.CvJdBatchRequest.class);
+        when(cvJdScoringPort.scoreBatch(captor.capture())).thenReturn(List.of(score));
+
+        List<ApplicationMatchResponse> rows = service.rankApplicationsForJob("emp@x.test", 41L);
+
+        assertThat(captor.getValue().getCvs().get(0).getText()).contains("Backend Spring Boot").doesNotContain("Kế toán");
+        assertThat(captor.getValue().getCvs().get(0).getSkills()).containsExactly("Java");
+        assertThat(rows.get(0).getSource()).isEqualTo(ApplicationMatchResponse.SOURCE_SUBMITTED_CV);
     }
 }

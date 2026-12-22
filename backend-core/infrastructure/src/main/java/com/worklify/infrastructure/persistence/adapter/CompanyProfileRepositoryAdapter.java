@@ -40,6 +40,11 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     }
 
     @Override
+    public boolean isHiddenFromPublic(Long companyId) {
+        return companyId != null && jpaRepository.isHiddenFromPublic(companyId);
+    }
+
+    @Override
     public java.util.Map<Long, String> findCompanyNamesByUserIds(java.util.Collection<Long> userIds) {
         if (userIds == null || userIds.isEmpty()) return java.util.Map.of();
         java.util.Map<Long, String> out = new java.util.HashMap<>();

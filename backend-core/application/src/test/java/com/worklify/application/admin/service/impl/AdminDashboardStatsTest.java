@@ -41,7 +41,10 @@ class AdminDashboardStatsTest {
         when(companyProfileRepository.countAll()).thenReturn(3L);
         when(companyProfileRepository.countByVerificationStatus(VerificationStatus.PENDING)).thenReturn(1L);
         when(jobPostingRepository.countByStatus(any())).thenReturn(0L);
-        when(jobPostingRepository.countByStatus(JobStatus.ACTIVE)).thenReturn(5L);
+        when(jobPostingRepository.countByStatus(JobStatus.ACTIVE)).thenReturn(6L);
+        // 1 tin ACTIVE đã quá hạn: không tính là đang mở (trước đây dashboard báo 8 khi trang chủ báo 7)
+        when(jobPostingRepository.countActiveExpired(any())).thenReturn(1L);
+        when(jobPostingRepository.countPublicOpen(any())).thenReturn(5L);
         when(jobPostingRepository.countByStatus(JobStatus.PENDING)).thenReturn(2L);
         when(applicationRepository.countAll()).thenReturn(17L);
         when(applicationRepository.countByStatus(ApplicationStatus.ACCEPTED)).thenReturn(4L);
@@ -69,6 +72,10 @@ class AdminDashboardStatsTest {
 
         assertThat(stats.getJobDistribution())
                 .extracting(DashboardStatsResponse.ChartData::getName)
-                .containsExactly("PENDING", "ACTIVE", "CLOSED", "REJECTED");
+                .containsExactly("PENDING", "ACTIVE", "EXPIRED", "CLOSED", "REJECTED");
+        assertThat(stats.getJobDistribution())
+                .filteredOn(d -> d.getName().equals("ACTIVE"))
+                .extracting(DashboardStatsResponse.ChartData::getValue)
+                .containsExactly(5L);
     }
 }

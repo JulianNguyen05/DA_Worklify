@@ -73,12 +73,25 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional(readOnly = true)
     public DashboardStatsResponse getDashboardStats() {
+        java.time.LocalDateTime nowTime = java.time.LocalDateTime.now();
         java.util.Map<JobStatus, Long> jobsByStatus = new java.util.EnumMap<>(JobStatus.class);
         for (JobStatus status : JobStatus.values()) {
             jobsByStatus.put(status, jobPostingRepository.countByStatus(status));
         }
-        List<DashboardStatsResponse.ChartData> jobDist = jobsByStatus.entrySet().stream()
-                .map(e -> DashboardStatsResponse.ChartData.builder().name(e.getKey().name()).value(e.getValue()).build())
+        // Tin ACTIVE đã quá hạn tách thành nhóm "EXPIRED": không còn nhận hồ sơ nên không tính là đang mở
+        long expired = jobPostingRepository.countActiveExpired(nowTime);
+        java.util.Map<String, Long> distribution = new java.util.LinkedHashMap<>();
+        for (JobStatus status : JobStatus.values()) {
+            long count = jobsByStatus.get(status);
+            if (status == JobStatus.ACTIVE) {
+                distribution.put(status.name(), Math.max(0, count - expired));
+                distribution.put("EXPIRED", expired);
+            } else {
+                distribution.put(status.name(), count);
+            }
+        }
+        List<DashboardStatsResponse.ChartData> jobDist = distribution.entrySet().stream()
+                .map(e -> DashboardStatsResponse.ChartData.builder().name(e.getKey()).value(e.getValue()).build())
                 .toList();
 
         // Hoạt động 7 ngày gần nhất: lấy thời điểm đăng tin / nộp đơn từ đầu ngày thứ 7 về trước, rồi gom theo ngày
@@ -100,7 +113,8 @@ public class AdminServiceImpl implements AdminService {
                 .totalCandidates(userRepository.countByRole(Role.CANDIDATE))
                 .totalCompanies(companyProfileRepository.countAll())
                 .pendingCompanies(companyProfileRepository.countByVerificationStatus(VerificationStatus.PENDING))
-                .activeJobs(jobsByStatus.get(JobStatus.ACTIVE))
+                // Cùng con số "việc làm đang mở" ở trang chủ / trang tìm việc
+                .activeJobs(jobPostingRepository.countPublicOpen(nowTime))
                 .pendingJobs(jobsByStatus.get(JobStatus.PENDING))
                 .totalApplications(applicationRepository.countAll())
                 .successfulApplications(applicationRepository.countByStatus(ApplicationStatus.ACCEPTED))
@@ -123,6 +137,13 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));
 
         if (approve) {
+            // Tin của công ty bị từ chối sẽ không hiện công khai, duyệt cũng vô nghĩa: phải duyệt lại công ty trước
+            companyProfileRepository.findById(job.getCompanyId())
+                    .filter(c -> c.getVerificationStatus() == VerificationStatus.REJECTED)
+                    .ifPresent(c -> {
+                        throw new IllegalStateException(
+                                "Hồ sơ doanh nghiệp của tin này đang bị từ chối, hãy duyệt lại doanh nghiệp trước khi duyệt tin.");
+                    });
             job.publish();
         } else {
             job.reject(reason);

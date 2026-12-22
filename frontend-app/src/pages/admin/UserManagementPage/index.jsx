@@ -14,6 +14,14 @@ import Toast from "../../../components/common/Toast";
 import Modal from "../../../components/common/Modal";
 import Pagination from "../../../components/common/Pagination";
 import { TIER_LABEL, TIER_BADGE_CLASS, formatDate } from "@/features/subscription/planMeta";
+
+const TIER_RANK = { FREE: 0, PRO: 1, PREMIUM: 2 };
+
+/** Admin chọn gói thấp hơn gói trả phí người dùng đang dùng (còn hạn). */
+const isPaidDowngrade = (edit) =>
+  !!edit?.user?.planExpiresAt
+  && new Date(edit.user.planExpiresAt) > new Date()
+  && (TIER_RANK[edit.tier] ?? 0) < (TIER_RANK[edit.user.planTier] ?? 0);
 import { tx } from "@/i18n";
 
 const PAGE_SIZE = 20;
@@ -393,7 +401,7 @@ export default function UserManagementPage() {
             </div>
             {planEdit.tier !== "FREE" && (
               <div>
-                <label htmlFor="plan-months" className="mb-1 block text-sm font-medium text-slate-700">{tx("Số tháng (tính từ hôm nay)")}</label>
+                <label htmlFor="plan-months" className="mb-1 block text-sm font-medium text-slate-700">{tx("Số tháng")}</label>
                 <input
                   id="plan-months"
                   type="number"
@@ -406,8 +414,15 @@ export default function UserManagementPage() {
               </div>
             )}
             <p className="text-xs text-slate-500">
-              {tx("Gói do admin cấp ghi đè thời hạn hiện tại và không tạo giao dịch thanh toán.")}
+              {tx("Cùng gói đang dùng thì cộng thêm vào hạn hiện tại; lên gói cao hơn thì phần còn lại của gói cũ được quy đổi. Không tạo giao dịch thanh toán.")}
             </p>
+            {isPaidDowngrade(planEdit) && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                {tx("Người dùng đang có gói {{plan}} còn hạn đến {{date}}. Hạ hoặc thu hồi gói sẽ làm mất phần thời gian này.", {
+                  plan: TIER_LABEL[planEdit.user.planTier], date: formatDate(planEdit.user.planExpiresAt),
+                })}
+              </p>
+            )}
           </div>
         )}
       </Modal>

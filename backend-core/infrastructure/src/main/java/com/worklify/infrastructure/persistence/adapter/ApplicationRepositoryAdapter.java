@@ -81,6 +81,12 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
     }
 
     @Override
+    public boolean updateStatusIfCurrent(Application application, ApplicationStatus expected) {
+        return jpaRepository.updateStatusIfCurrent(application.getId(), expected, application.getStatus(),
+                application.getStatusNote(), application.getStatusUpdatedAt()) == 1;
+    }
+
+    @Override
     public java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId) {
         java.util.Map<ApplicationStatus, Long> counts = new java.util.EnumMap<>(ApplicationStatus.class);
         for (Object[] row : jpaRepository.countByCompanyIdGroupByStatus(companyId)) {

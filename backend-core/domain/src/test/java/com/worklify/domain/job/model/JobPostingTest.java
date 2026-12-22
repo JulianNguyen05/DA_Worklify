@@ -120,4 +120,15 @@ class JobPostingTest {
     void boQuaLuongKhongDocDuoc(String text) {
         assertThat(JobPosting.parseSalaryRange(text)).isNull();
     }
+
+    @Test
+    void hanNopKhiTaoTinKhongQua365Ngay() {
+        // Trước đây tạo tin với hạn 2099 vẫn được, lách giới hạn 365 ngày của gia hạn
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> JobPosting.createNewJob(1L, "T", "D", "R", null, 10, 20,
+                        "Hà Nội", "FULL_TIME", java.time.LocalDateTime.now().plusDays(JobPosting.MAX_EXTEND_DAYS + 1)))
+                .isInstanceOf(IllegalArgumentException.class);
+        JobPosting ok = JobPosting.createNewJob(1L, "T", "D", "R", null, 10, 20,
+                "Hà Nội", "FULL_TIME", java.time.LocalDateTime.now().plusDays(JobPosting.MAX_EXTEND_DAYS - 1));
+        org.assertj.core.api.Assertions.assertThat(ok.getExpiresAt()).isNotNull();
+    }
 }

@@ -62,15 +62,17 @@ Miễn phí: 3 CV, 3 lượt AI gợi ý sửa hồ sơ/tháng, 30 câu hỏi ch
 Pro 49.000đ/tháng: 10 CV, 30 lượt AI gợi ý, mẫu CV cao cấp, 300 câu hỏi chatbot/tháng.
 Premium 99.000đ/tháng: không giới hạn CV, lượt AI gợi ý và câu hỏi chatbot, mẫu CV cao cấp.
 Mua 3 tháng giảm 10%, 12 tháng giảm 20%. Hết hạn thì tự về gói Miễn phí.
+Mua thêm cùng gói thì cộng dồn thời hạn. Nâng lên gói cao hơn khi gói cũ còn hạn thì thời gian còn lại của gói cũ được quy đổi theo giá thành số ngày gói mới, không bị mất.
 
 ## [employer] Hồ sơ công ty và kiểm duyệt
 Từ khoá: company profile logo approval approve rejected reject review moderation pending công ty duyệt từ chối
 Trang /employer/profile: điền tên, logo, mô tả, địa chỉ công ty. Hồ sơ mới hoặc vừa sửa phải chờ quản trị viên duyệt.
 Chỉ công ty đã được duyệt mới đăng tin và hiện ở danh sách công khai. Nếu bị từ chối, lý do hiện ở trang hồ sơ và được gửi qua email; sửa rồi gửi duyệt lại.
+Trong lúc hồ sơ bị từ chối, các tin của công ty tạm ẩn khỏi trang công khai, không nhận hồ sơ và không sửa hay gia hạn được; công ty được duyệt lại thì tin hiện lại.
 
 ## [employer] Đăng và quản lý tin tuyển dụng
 Từ khoá: post job posting create edit close extend deadline expire rejected reject approval pending đăng tin từ chối gia hạn đóng
-Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, hình thức, hạn nộp. Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
+Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, hình thức, hạn nộp (tối đa 365 ngày kể từ hôm nay). Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
 Quản lý tin ở /employer/jobs: sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, gia hạn tin đã duyệt (kể cả đã hết hạn, tối đa 365 ngày, không phải duyệt lại).
 Tin bị từ chối hiện lý do ở trang quản lý tin.
 
@@ -78,7 +80,7 @@ Tin bị từ chối hiện lý do ở trang quản lý tin.
 Từ khoá: applications applicants candidates review status interview accept reject note ranking rank best match search dashboard ứng viên xếp hạng phù hợp nhất
 Xem đơn ở /employer/applications, mở từng đơn để xem CV và thư giới thiệu.
 Đổi trạng thái theo thứ tự Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối, kèm ghi chú tối đa 1000 ký tự; ứng viên nhận email báo.
-AI xếp hạng hồ sơ (gói Pro trở lên): vào /employer/applications, chọn tin tuyển dụng rồi bấm nút "Xếp hạng bằng AI"; mỗi hồ sơ có cột "Phù hợp AI" để biết ứng viên nào hợp tin nhất. Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
+AI xếp hạng hồ sơ (gói Pro trở lên): vào /employer/applications, chọn tin tuyển dụng rồi bấm nút "Xếp hạng bằng AI"; mỗi hồ sơ có cột "Phù hợp AI" để biết ứng viên nào hợp tin nhất. AI chấm theo CV ứng viên đã nộp (CV tải lên dạng file thì chấm theo hồ sơ online), tối đa 200 hồ sơ mới nhất. Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
 Trang /employer/dashboard tổng hợp số tin, số đơn theo trạng thái và đơn mới nhất.
 
 ## [employer] Gói dịch vụ nhà tuyển dụng
@@ -88,3 +90,4 @@ Miễn phí: 2 tin đang mở, 30 câu hỏi chatbot/tháng.
 Pro 499.000đ/tháng: 10 tin đang mở, AI xếp hạng hồ sơ, 300 câu hỏi chatbot/tháng.
 Premium 1.490.000đ/tháng: không giới hạn tin và câu hỏi chatbot, AI xếp hạng, tìm kiếm ứng viên.
 Mua 3 tháng giảm 10%, 12 tháng giảm 20%. Hết hạn thì tự về gói Miễn phí.
+Mua thêm cùng gói thì cộng dồn thời hạn. Nâng lên gói cao hơn khi gói cũ còn hạn thì thời gian còn lại của gói cũ được quy đổi theo giá thành số ngày gói mới, không bị mất.

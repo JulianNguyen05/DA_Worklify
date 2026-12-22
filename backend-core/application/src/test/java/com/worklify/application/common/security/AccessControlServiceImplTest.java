@@ -123,6 +123,17 @@ class AccessControlServiceImplTest {
 
         // Gói có "Tìm kiếm ứng viên" thì xem được cả người chưa nộp đơn
         when(planGuard.limitOf(2L, PlanFeature.CANDIDATE_SEARCH)).thenReturn(1);
+        User candidate = mock(User.class);
+        when(candidate.getRole()).thenReturn(com.worklify.domain.auth.model.Role.CANDIDATE);
+        when(candidate.getStatus()).thenReturn(com.worklify.domain.auth.model.UserStatus.ACTIVE);
+        when(userRepository.findById(3L)).thenReturn(Optional.of(candidate));
         assertThat(accessControl.canViewCandidateProfile(3L, OTHER_EMPLOYER)).isTrue();
+
+        // ...trừ tài khoản ứng viên đã bị khoá (không còn xuất hiện trong kết quả tìm kiếm)
+        when(candidate.getStatus()).thenReturn(com.worklify.domain.auth.model.UserStatus.BANNED);
+        assertThat(accessControl.canViewCandidateProfile(3L, OTHER_EMPLOYER)).isFalse();
+        // ...và hồ sơ không còn tài khoản
+        when(userRepository.findById(3L)).thenReturn(Optional.empty());
+        assertThat(accessControl.canViewCandidateProfile(3L, OTHER_EMPLOYER)).isFalse();
     }
 }

@@ -13,18 +13,20 @@ import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
 
-const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', tx("Kế toán"), 'Kinh doanh'];
+const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Kế toán', 'Kinh doanh'];
 
 // Ngành nghề: bấm vào sẽ tìm việc theo từ khoá tương ứng
+// keyword là từ khoá gửi lên API (tìm trong tin tiếng Việt), không bọc tx(): ở giao diện English
+// từ khoá bị dịch thành "Accounting"... và không tìm ra tin nào.
 const CATEGORIES = [
   { icon: Code2, label: tx("Công nghệ thông tin"), keyword: 'Developer' },
   { icon: Megaphone, label: tx("Marketing & Truyền thông"), keyword: 'Marketing' },
   { icon: Palette, label: tx("Thiết kế & Sáng tạo"), keyword: 'Designer' },
-  { icon: Landmark, label: tx("Tài chính & Kế toán"), keyword: tx("Kế toán") },
+  { icon: Landmark, label: tx("Tài chính & Kế toán"), keyword: 'Kế toán' },
   { icon: ShoppingBag, label: tx("Kinh doanh & Bán hàng"), keyword: 'Kinh doanh' },
-  { icon: Wrench, label: tx("Kỹ thuật & Sản xuất"), keyword: tx("Kỹ thuật") },
-  { icon: HeartPulse, label: tx("Y tế & Chăm sóc sức khỏe"), keyword: tx("Y tế") },
-  { icon: GraduationCap, label: tx("Giáo dục & Đào tạo"), keyword: tx("Giáo dục") },
+  { icon: Wrench, label: tx("Kỹ thuật & Sản xuất"), keyword: 'Kỹ thuật' },
+  { icon: HeartPulse, label: tx("Y tế & Chăm sóc sức khỏe"), keyword: 'Y tế' },
+  { icon: GraduationCap, label: tx("Giáo dục & Đào tạo"), keyword: 'Giáo dục' },
 ];
 
 const STEPS = [

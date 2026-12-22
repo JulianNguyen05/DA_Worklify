@@ -93,7 +93,7 @@ public class AdminController {
             @PathVariable("jobId") Long jobId,
             @RequestBody JobModerationRequest request,
             Principal principal) {
-        boolean isApprove = "APPROVED".equalsIgnoreCase(request.getAction());
+        boolean isApprove = com.worklify.application.admin.dto.ModerationAction.isApprove(request.getAction());
         adminService.moderateJob(adminId(principal), jobId, isApprove, request.getReason());
         return ApiResponse.success(null, isApprove ? "Đã duyệt tin tuyển dụng" : "Đã từ chối tin tuyển dụng");
     }
@@ -116,7 +116,7 @@ public class AdminController {
             @PathVariable("companyId") Long companyId,
             @RequestBody CompanyModerationRequest request,
             Principal principal) {
-        boolean isApprove = "APPROVED".equalsIgnoreCase(request.getAction());
+        boolean isApprove = com.worklify.application.admin.dto.ModerationAction.isApprove(request.getAction());
         adminService.moderateCompany(adminId(principal), companyId, isApprove, request.getReason());
         return ApiResponse.success(null, isApprove ? "Đã duyệt hồ sơ doanh nghiệp" : "Đã từ chối hồ sơ doanh nghiệp");
     }
@@ -150,7 +150,7 @@ public class AdminController {
     }
 
     @PutMapping("/users/{userId}/plan")
-    @Operation(summary = "Cấp gói Pro/Premium cho người dùng (ghi đè thời hạn) hoặc thu hồi (tier = FREE)")
+    @Operation(summary = "Cấp gói Pro/Premium cho người dùng (cùng gói thì cộng dồn, lên gói thì quy đổi phần còn lại) hoặc thu hồi (tier = FREE)")
     public ApiResponse<com.worklify.application.subscription.dto.MySubscriptionResponse> setUserPlan(
             @PathVariable("userId") Long userId,
             @Valid @RequestBody com.worklify.application.subscription.dto.AdminSetPlanRequest request,
