@@ -249,6 +249,7 @@ class ChatAnalyzeResponse(CamelModel):
     keywords: list[str] = Field(default_factory=list, description="Chức danh / kỹ năng, mỗi từ khoá tra một lần")
     location: str | None = None
     work_type: str | None = Field(None, description="FULL_TIME | PART_TIME | INTERNSHIP | REMOTE")
+    industry: str | None = Field(None, description="Lĩnh vực trong JobIndustry.VALUES của backend-core, vd \"Tài chính - Ngân hàng\"")
     salary_min: int | None = Field(None, description="Triệu VNĐ/tháng")
     salary_max: int | None = None
 

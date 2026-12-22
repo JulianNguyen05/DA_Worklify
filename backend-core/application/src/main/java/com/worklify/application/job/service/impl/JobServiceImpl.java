@@ -40,6 +40,7 @@ public class JobServiceImpl implements JobService {
     private final UserRepository userRepository;
     private final AccessControlService accessControlService;
     private final com.worklify.application.subscription.PlanGuard planGuard;
+    private final com.worklify.domain.application.repository.ApplicationRepository applicationRepository;
 
     @Override
     public JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request) {
@@ -176,7 +177,12 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<JobPostingResponse> getJobsByCompany(Long companyId, DomainPageable pageable) {
-        return mapToPageResponse(jobPostingRepository.findByCompanyId(companyId, pageable));
+        PageResponse<JobPostingResponse> response = mapToPageResponse(jobPostingRepository.findByCompanyId(companyId, pageable));
+        // Đếm đơn của cả trang trong một truy vấn
+        java.util.Map<Long, Long> counts = applicationRepository.countByJobIds(
+                response.getContent().stream().map(JobPostingResponse::getId).toList());
+        response.getContent().forEach(job -> job.setApplicationCount(counts.getOrDefault(job.getId(), 0L)));
+        return response;
     }
 
     @Override

@@ -114,6 +114,35 @@ class ChatServiceImplTest {
     }
 
     @Test
+    void industryFromAnalysisFiltersJobs() {
+        when(agent.analyze(anyString(), anyString())).thenReturn(ChatAnalysis.builder()
+                .intent(ChatAnalysis.JOB_SEARCH).keywords(List.of()).industry("Tài chính - Ngân hàng").build());
+        when(jobService.searchJobs(any(), any())).thenReturn(page(job(1L, "Chuyên viên tín dụng")));
+
+        service.chat(EMAIL, new ChatMessageRequest(null, "có việc ngành ngân hàng không"), listener);
+
+        ArgumentCaptor<JobSearchFilter> filters = ArgumentCaptor.forClass(JobSearchFilter.class);
+        verify(jobService).searchJobs(filters.capture(), any());
+        assertThat(filters.getValue().industry()).isEqualTo("Tài chính - Ngân hàng");
+        assertThat(filters.getValue().keyword()).isNull();
+        assertThat(listener.jobs).extracting(ChatJobCard::getId).containsExactly(1L);
+    }
+
+    @Test
+    void unknownIndustryFromMlIsIgnoredInsteadOfFailingTheTurn() {
+        when(agent.analyze(anyString(), anyString())).thenReturn(ChatAnalysis.builder()
+                .intent(ChatAnalysis.JOB_SEARCH).keywords(List.of("Java")).industry("Ngành lạ").build());
+        when(jobService.searchJobs(any(), any())).thenReturn(page(job(1L, "Java Dev")));
+
+        service.chat(EMAIL, new ChatMessageRequest(null, "việc Java"), listener);
+
+        ArgumentCaptor<JobSearchFilter> filters = ArgumentCaptor.forClass(JobSearchFilter.class);
+        verify(jobService).searchJobs(filters.capture(), any());
+        assertThat(filters.getValue().industry()).isNull();
+        assertThat(listener.jobs).extracting(ChatJobCard::getId).containsExactly(1L);
+    }
+
+    @Test
     void jobSearchUsesRealJobsMergedAcrossKeywords() {
         when(agent.analyze(anyString(), anyString())).thenReturn(ChatAnalysis.builder()
                 .intent(ChatAnalysis.JOB_SEARCH).keywords(List.of("Java", "Spring Boot"))

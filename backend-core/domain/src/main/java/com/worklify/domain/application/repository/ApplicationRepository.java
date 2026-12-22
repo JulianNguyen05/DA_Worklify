@@ -21,6 +21,7 @@ public interface ApplicationRepository {
     boolean withdrawIfPending(Long applicationId, java.time.LocalDateTime now);
     /** Ứng viên (id người dùng) có đơn chưa rút vào một tin bất kỳ của công ty này không. */
     boolean existsByCandidateIdAndCompanyId(Long candidateId, Long companyId);
+    /** Tổng số đơn, không gồm đơn đã rút (khớp số nhà tuyển dụng thấy). */
     long countAll();
     long countByStatus(ApplicationStatus status);
     /** Thời điểm nộp của các đơn từ `since` trở đi (dùng cho biểu đồ hoạt động ở dashboard admin). */
@@ -37,4 +38,6 @@ public interface ApplicationRepository {
     java.util.Map<ApplicationStatus, Long> countByCompanyIdGroupByStatus(Long companyId);
     /** Đơn vào mọi tin của một công ty, mới nhất trước (không gồm đơn đã rút). */
     DomainPage<Application> findByCompanyId(Long companyId, DomainPageable pageable);
+    /** Số đơn của từng tin (không gồm đơn đã rút); tin chưa có đơn không có trong Map. */
+    java.util.Map<Long, Long> countByJobIds(java.util.Collection<Long> jobIds);
 }

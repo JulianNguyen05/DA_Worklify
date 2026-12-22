@@ -33,6 +33,7 @@ import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.SearchPageable;
 import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
+import com.worklify.domain.job.model.JobIndustry;
 import com.worklify.domain.job.model.JobPosting;
 import com.worklify.domain.job.model.JobSearchFilter;
 import com.worklify.domain.job.repository.JobPostingRepository;
@@ -246,17 +247,28 @@ public class ChatServiceImpl implements ChatService {
             min = max;
             max = t;
         }
+        String industry = industryOf(analysis);
         Map<Long, JobPostingResponse> found = new LinkedHashMap<>();
         List<String> searchKeywords = keywords.isEmpty() ? java.util.Collections.singletonList(null) : keywords;
         for (String keyword : searchKeywords) {
-            JobSearchFilter filter = new JobSearchFilter(keyword, analysis.getLocation(), analysis.getWorkType(), min, max);
+            JobSearchFilter filter = new JobSearchFilter(keyword, analysis.getLocation(), analysis.getWorkType(), min, max, industry);
             for (JobPostingResponse job : jobService.searchJobs(filter, new SearchPageable(0, CANDIDATES_PER_KEYWORD)).getContent()) {
                 found.putIfAbsent(job.getId(), job);
             }
         }
         List<ChatJobCard> cards = rank(found.values(), keywords).stream()
                 .limit(MAX_JOBS).map(ChatServiceImpl::toCard).toList();
-        return new JobLookup(true, describeSearch(keywords, analysis.getLocation(), analysis.getWorkType(), min, max), cards);
+        return new JobLookup(true, describeSearch(keywords, industry, analysis.getLocation(), analysis.getWorkType(), min, max), cards);
+    }
+
+    /** Lĩnh vực backend-ml trả về; giá trị ngoài danh sách (lệch phiên bản) thì bỏ, không làm hỏng lượt chat. */
+    static String industryOf(ChatAnalysis analysis) {
+        try {
+            return JobIndustry.normalize(analysis.getIndustry());
+        } catch (IllegalArgumentException e) {
+            log.warn("Bỏ lĩnh vực không có trong danh sách từ backend-ml: {}", analysis.getIndustry());
+            return null;
+        }
     }
 
     /**
@@ -300,9 +312,11 @@ public class ChatServiceImpl implements ChatService {
         return java.text.Normalizer.normalize(lower, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
     }
 
-    static String describeSearch(List<String> keywords, String location, String workType, Integer min, Integer max) {
+    static String describeSearch(List<String> keywords, String industry, String location, String workType,
+                                 Integer min, Integer max) {
         List<String> parts = new ArrayList<>();
         if (!keywords.isEmpty()) parts.add(String.join(" / ", keywords));
+        if (industry != null) parts.add("ngành " + industry);
         if (location != null) parts.add(location);
         if (workType != null) parts.add(WORK_TYPE_LABEL.getOrDefault(workType, workType));
         if (min != null && max != null) parts.add("lương " + min + "-" + max + " triệu");
