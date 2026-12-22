@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ApplicationTest {
 
     private Application newApp() {
-        return Application.createNew(1L, 2L, 3L, null);
+        return Application.createNew(1L, 2L, 3L, null, 1);
     }
 
     @Test

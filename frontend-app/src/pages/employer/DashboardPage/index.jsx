@@ -14,8 +14,9 @@ import Avatar from '../../../components/common/Avatar';
 import { PageLoader } from '../../../components/common/Spinner';
 import Button, { buttonClasses } from '../../../components/common/Button';
 import { JobStatusBadge, AppStatusBadge } from '../../../components/shared/StatusBadges';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import { workTypeLabel } from "@/components/shared/jobLabels";
+import { formatDate } from '@/utils/formatDate';
 
 const formatWorkType = workTypeLabel;
 
@@ -161,7 +162,7 @@ export default function EmployerDashboardPage() {
                         {job.expiresAt && (
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
-                            {tx("Hết hạn")} {new Date(job.expiresAt).toLocaleDateString(locale)}
+                            {tx("Hết hạn")} {formatDate(job.expiresAt)}
                           </span>
                         )}
                       </div>
@@ -208,7 +209,7 @@ export default function EmployerDashboardPage() {
                         </p>
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs text-slate-400">
                           <Clock className="h-3 w-3" />
-                          {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString(locale) : '—'}
+                          {formatDate(app.appliedAt, '—')}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center justify-between gap-2">

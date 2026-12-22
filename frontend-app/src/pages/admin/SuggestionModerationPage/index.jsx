@@ -8,7 +8,9 @@ import Modal from "../../../components/common/Modal";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDateTime as formatDateTimeShared } from '@/utils/formatDate';
 
 const PAGE_SIZE = 10;
 
@@ -41,17 +43,7 @@ const TYPE_LABEL = { SKILL: tx("Kỹ năng"), LANGUAGE: tx("Ngôn ngữ") };
 // Duyệt = giữ lại; từ chối = gộp vào kỹ năng có sẵn hoặc gỡ khỏi các hồ sơ.
 const isAdded = (s) => s.requestType === "CREATE" && s.targetReferenceValueId != null;
 
-const formatDateTime = (iso) => {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return d.toLocaleString(locale, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatDateTime = (iso) => formatDateTimeShared(iso, "—");
 
 const SuggestionModerationPage = () => {
   const [statusFilter, setStatusFilter] = useState("PENDING");
@@ -118,11 +110,13 @@ const SuggestionModerationPage = () => {
 
   const handleApprove = async (suggestion) => {
     if (
-      !window.confirm(
-        isAdded(suggestion)
+      !(await confirmDialog({
+        title: isAdded(suggestion) ? tx("Giữ kỹ năng") : tx("Duyệt đề xuất"),
+        message: isAdded(suggestion)
           ? tx("Giữ kỹ năng \"{{v0}}\" trong danh mục?", { v0: suggestion.name })
           : tx("Duyệt đề xuất \"{{v0}}\" ({{v1}})?", { v0: suggestion.name, v1: REQUEST_TYPE_LABEL[suggestion.requestType] }),
-      )
+        confirmText: isAdded(suggestion) ? tx("Giữ") : tx("Duyệt"),
+      }))
     )
       return;
     setProcessingId(suggestion.id);

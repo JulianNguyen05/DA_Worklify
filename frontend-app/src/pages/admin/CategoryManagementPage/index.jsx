@@ -4,6 +4,7 @@ import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
 import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 // Danh mục dùng chung mà ứng viên chọn khi khai báo hồ sơ (bảng reference_values)
 const TABS = [
@@ -82,7 +83,7 @@ export default function CategoryManagementPage() {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(tx("Xóa \"{{name}}\" khỏi danh mục?", { name: item.name }))) return;
+    if (!(await confirmDialog({ title: tx("Xóa khỏi danh mục"), message: tx("Xóa \"{{name}}\" khỏi danh mục?", { name: item.name }), confirmText: tx("Xóa"), danger: true }))) return;
     setBusyId(item.id);
     try {
       await adminService.deleteReferenceValue(item.id);

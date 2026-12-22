@@ -70,6 +70,12 @@ const employerService = {
     return response.data;
   },
 
+  // Mở lại tin đã đóng với hạn nộp mới (tin đã từng được duyệt thì hiện ngay, không thì chờ duyệt)
+  reopenJob: async (companyId, jobId, expiresAt) => {
+    const response = await axiosClient.patch(`/jobs/employers/${companyId}/${jobId}/reopen`, { expiresAt });
+    return response.data;
+  },
+
   // 2. Gửi dữ liệu cập nhật lên Backend (Khớp với PUT /api/v1/jobs/{jobId})
   updateJobPosting: async (companyId, jobId, jobData) => {
     const response = await axiosClient.put(`/jobs/employers/${companyId}/${jobId}`, jobData);

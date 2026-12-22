@@ -32,6 +32,13 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
 
     List<JobPostingJpaEntity> findBySalaryMinIsNullAndSalaryMaxIsNullAndSalaryRangeIsNotNull();
 
+    List<JobPostingJpaEntity> findByIndustryIsNull();
+
+    /** Tin đang hiển thị trước khi có cột approved_at chắc chắn đã được duyệt: lấy mốc tạo tin. */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE JobPostingJpaEntity j SET j.approvedAt = j.createdAt WHERE j.approvedAt IS NULL AND j.status = :status")
+    int backfillApprovedAt(@Param("status") JobStatus status);
+
     /**
      * Tìm tin đang mở. Lọc lương theo giao của hai khoảng: tin [min, max] khớp yêu cầu [salaryMin, salaryMax]
      * khi max_tin >= salaryMin và min_tin <= salaryMax. Đầu khoảng null của tin coi như không giới hạn:
@@ -47,6 +54,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
             "     OR LOWER(j.requirements) LIKE :keyword ESCAPE '!') " +
             "AND (:location IS NULL OR LOWER(j.location) LIKE :location ESCAPE '!') " +
             "AND (:workType IS NULL OR j.workType = :workType) " +
+            "AND (:industry IS NULL OR j.industry = :industry) " +
             "AND (:salaryMin IS NULL OR j.salaryMax >= :salaryMin OR (j.salaryMax IS NULL AND j.salaryMin IS NOT NULL)) " +
             "AND (:salaryMax IS NULL OR j.salaryMin <= :salaryMax OR (j.salaryMin IS NULL AND j.salaryMax IS NOT NULL)) " +
             // id làm khoá phụ để phân trang ổn định khi nhiều tin trùng createdAt
@@ -54,6 +62,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
     Page<JobPostingJpaEntity> searchOpenJobs(@Param("keyword") String keyword,
                                              @Param("location") String location,
                                              @Param("workType") String workType,
+                                             @Param("industry") String industry,
                                              @Param("salaryMin") Integer salaryMin,
                                              @Param("salaryMax") Integer salaryMax,
                                              @Param("status") JobStatus status,

@@ -18,7 +18,9 @@ import { MatchScoreBadge, MatchScoreCard } from '../../../components/shared/Matc
 // BỔ SUNG: Import thêm icon Eye
 import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles, Lock } from 'lucide-react';
 import { APPLICATION_STATUS_LABEL, STATUS_ACTIONS, getNextStatuses } from '../../../components/shared/applicationFlow';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDate } from '@/utils/formatDate';
 
 // Số hồ sơ mỗi trang; danh sách tin lấy tối đa 100 (size lớn nhất backend nhận)
 const APP_PAGE_SIZE = 20;
@@ -147,7 +149,7 @@ export default function ApplicationListPage() {
   const [updatingId, setUpdatingId] = useState(null);
   const handleUpdateStatus = async (appId, newStatus) => {
     if (updatingId) return; // đang đổi trạng thái một đơn: chặn bấm lặp
-    if (newStatus === 'REJECTED' && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
+    if (newStatus === 'REJECTED' && !(await confirmDialog({ title: tx("Loại hồ sơ"), message: tx("Loại hồ sơ này? Thao tác không thể hoàn tác."), confirmText: tx("Loại"), danger: true }))) return;
     setUpdatingId(`${appId}:${newStatus}`);
     try {
       const res = await employerService.updateApplicationStatus(companyId, appId, newStatus);
@@ -307,7 +309,7 @@ export default function ApplicationListPage() {
                               </div>
                             </td>
                             <td className="whitespace-nowrap px-4 py-3.5 text-slate-500">
-                              {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString(locale) : tx("Vừa mới nộp")}
+                              {formatDate(app.appliedAt, tx("Vừa mới nộp"))}
                             </td>
                             <td className="px-4 py-3.5 text-center">
                               {aiResult?.match ? (

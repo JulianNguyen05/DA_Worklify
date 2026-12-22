@@ -32,6 +32,7 @@ import adminService from "../../../features/admin/adminService";
 import Toast from "../../../components/common/Toast";
 import { tx, locale } from "@/i18n";
 import { useTheme } from "@/theme";
+import { formatDate } from '@/utils/formatDate';
 
 // Màu lưới/trục của recharts theo giao diện sáng/tối (giá trị đặt thẳng vào thuộc tính SVG)
 const CHART_THEME = {
@@ -408,7 +409,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-slate-500">
-                      {new Date(job.createdAt).toLocaleDateString(locale)}
+                      {formatDate(job.createdAt)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link

@@ -12,8 +12,10 @@ import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
 import { notifyPlanChanged } from '@/features/subscription/planMeta';
 import { Plus, AlertTriangle, Building2, RotateCw } from 'lucide-react';
 import { parseServerDate, isPast } from '@/utils/serverDate';
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import { workTypeLabel } from "@/components/shared/jobLabels";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDate } from '@/utils/formatDate';
 
 const PAGE_SIZE = 20;
 
@@ -32,7 +34,7 @@ export default function JobManagementPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [toastMessage, setToastMessage] = useState('');
-  // Gia hạn tin: { job, date: "YYYY-MM-DD" } khi đang mở hộp thoại
+  // Hộp thoại chọn hạn nộp: { job, date: "YYYY-MM-DD", mode: 'extend' | 'reopen' } khi đang mở
   const [extending, setExtending] = useState(null);
   const [isExtending, setIsExtending] = useState(false);
 
@@ -97,7 +99,7 @@ export default function JobManagementPage() {
   // Đóng tin tuyển dụng (trước đây gọi nhầm API cập nhật trạng thái ĐƠN ứng tuyển → lỗi 500)
   const handleStatusChange = async (jobId, newStatus) => {
     if (!companyId || newStatus !== 'CLOSED') return;
-    if (!window.confirm(tx("Đóng tin này? Ứng viên sẽ không thể nộp hồ sơ nữa."))) return;
+    if (!(await confirmDialog({ title: tx("Đóng tin"), message: tx("Đóng tin này? Ứng viên sẽ không thể nộp hồ sơ nữa."), confirmText: tx("Đóng tin"), danger: true }))) return;
     try {
       await employerService.closeJob(companyId, jobId);
       showToast(tx("Đã đóng tin tuyển dụng."));
@@ -115,24 +117,34 @@ export default function JobManagementPage() {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   };
 
-  const openExtend = (job) => {
-    // Gợi ý: thêm 30 ngày tính từ hạn cũ (hoặc từ hôm nay nếu đã hết hạn)
-    const base = job.expiresAt && !isPast(job.expiresAt) ? parseServerDate(job.expiresAt) : new Date();
+  const openExtend = (job, mode = 'extend') => {
+    // Gợi ý: thêm 30 ngày tính từ hạn cũ (hoặc từ hôm nay nếu đã hết hạn / mở lại tin đã đóng)
+    const base = mode === 'extend' && job.expiresAt && !isPast(job.expiresAt) ? parseServerDate(job.expiresAt) : new Date();
     base.setDate(base.getDate() + 30);
-    setExtending({ job, date: toDateInput(base) });
+    setExtending({ job, date: toDateInput(base), mode });
   };
+
+  const isReopen = extending?.mode === 'reopen';
 
   const handleExtend = async () => {
     if (!extending?.date) return;
     setIsExtending(true);
     try {
       // Hạn nộp tính tới cuối ngày đã chọn
-      await employerService.extendJobDeadline(companyId, extending.job.id, `${extending.date}T23:59:00`);
-      showToast(tx("Đã gia hạn tin tuyển dụng."));
+      const expiresAt = `${extending.date}T23:59:00`;
+      if (isReopen) {
+        const res = await employerService.reopenJob(companyId, extending.job.id, expiresAt);
+        // Backend báo tin hiện ngay hay phải chờ duyệt (tin chưa từng được duyệt)
+        showToast(res?.message || tx("Đã mở lại tin tuyển dụng."));
+      } else {
+        await employerService.extendJobDeadline(companyId, extending.job.id, expiresAt);
+        showToast(tx("Đã gia hạn tin tuyển dụng."));
+      }
       setExtending(null);
       loadJobs();
     } catch (error) {
-      showToast(error.response?.data?.message || tx("Không gia hạn được tin tuyển dụng."));
+      showToast(error.response?.data?.message
+        || (isReopen ? tx("Không mở lại được tin tuyển dụng.") : tx("Không gia hạn được tin tuyển dụng.")));
     } finally {
       setIsExtending(false);
     }
@@ -279,7 +291,7 @@ export default function JobManagementPage() {
                       )}
                     </td>
                     <td className="p-4 text-slate-500 font-medium">
-                      {job.expiresAt ? parseServerDate(job.expiresAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : tx("Không giới hạn")}
+                      {formatDate(job.expiresAt, tx("Không giới hạn"))}
                     </td>
                     <td className="p-4 text-center">
                       <Link 
@@ -311,6 +323,16 @@ export default function JobManagementPage() {
                           </button>
                         )}
                         
+                        {/* Tin đã đóng: mở lại với hạn nộp mới (tính vào số tin đang mở của gói) */}
+                        {job.status === 'CLOSED' && (
+                          <button
+                            onClick={() => openExtend(job, 'reopen')}
+                            className="font-semibold text-xs text-brand-600 transition-colors hover:text-brand-700"
+                          >
+                            {tx("Mở lại")}
+                          </button>
+                        )}
+
                         {/* Chỉ tin đang hiển thị mới đóng được */}
                         {job.status === 'ACTIVE' && (
                           <button 
@@ -335,12 +357,14 @@ export default function JobManagementPage() {
       <Modal
         isOpen={!!extending}
         onClose={() => !isExtending && setExtending(null)}
-        title={tx("Gia hạn nộp hồ sơ")}
+        title={isReopen ? tx("Mở lại tin tuyển dụng") : tx("Gia hạn nộp hồ sơ")}
         description={extending?.job?.title}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setExtending(null)} disabled={isExtending}>{tx("Huỷ")}</Button>
-            <Button onClick={handleExtend} isLoading={isExtending} disabled={!extending?.date}>{tx("Gia hạn")}</Button>
+            <Button onClick={handleExtend} isLoading={isExtending} disabled={!extending?.date}>
+              {isReopen ? tx("Mở lại") : tx("Gia hạn")}
+            </Button>
           </div>
         }
       >
@@ -355,7 +379,9 @@ export default function JobManagementPage() {
           className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         <p className="mt-2 text-xs text-slate-500">
-          {tx("Tin giữ nguyên nội dung và tiếp tục hiển thị ngay, không cần admin duyệt lại. Tối đa 365 ngày kể từ hôm nay.")}
+          {isReopen
+            ? tx("Tin đã từng được duyệt sẽ hiển thị lại ngay; tin chưa từng được duyệt sẽ chờ admin duyệt. Tin mở lại tính vào số tin đang mở của gói. Tối đa 365 ngày kể từ hôm nay.")
+            : tx("Tin giữ nguyên nội dung và tiếp tục hiển thị ngay, không cần admin duyệt lại. Tối đa 365 ngày kể từ hôm nay.")}
         </p>
         </div>
       </Modal>

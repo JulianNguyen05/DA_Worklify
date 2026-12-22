@@ -9,11 +9,12 @@ import adminService from "../../../features/admin/adminService";
 import { tx, locale } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { toCsv, downloadCsv, openPrintableReport } from "./reportExport";
+import { formatDateTime as formatDateTimeShared } from '@/utils/formatDate';
 
 const ROLE_LABEL = { CANDIDATE: tx("Ứng viên"), EMPLOYER: tx("Nhà tuyển dụng"), ADMIN: tx("Quản trị viên") };
 const USER_STATUS_LABEL = { ACTIVE: tx("Hoạt động"), BANNED: tx("Bị khoá"), INACTIVE: tx("Chưa kích hoạt") };
 
-const formatDateTime = (v) => (v ? new Date(v).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) : "");
+const formatDateTime = (v) => formatDateTimeShared(v);
 
 // Cột hiển thị/xuất của từng loại báo cáo: key khớp với cột backend trả về
 const REPORTS = {

@@ -42,6 +42,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Thao tác | Điểm cần nói |
 |---|---|
 | Trang chủ `/` | Số liệu thật lấy từ DB (số tin, công ty), tin mới nhất. |
+| Bấm ô ngành **Công nghệ thông tin** ở trang chủ | Lọc theo lĩnh vực của tin (danh sách cố định), không đoán theo từ khoá. |
 | **Việc làm** → lọc *Hồ Chí Minh*, lương từ 20 triệu | Tìm kiếm và lọc chạy ở server, có phân trang. |
 | Mở **Công ty CP Công nghệ FinNova** | Trang công ty: huy hiệu đã xác minh, 4 lượt thích, danh sách tin đang tuyển. |
 | Bấm **Thích** khi chưa đăng nhập | Chuyển sang trang đăng nhập, đăng nhập xong quay lại đúng trang. |
@@ -102,6 +103,9 @@ Mật khẩu chung: **`Demo@123456`**
 - **Xác thực 2 lớp**: `tuyendung.saomai@…` → **Cài đặt** → bật xác thực 2 lớp → đăng xuất, đăng nhập lại → lấy mã 6 số
   trong Mailpit. Nhớ tắt lại sau demo.
 - **Tìm kiếm ứng viên** (gói Premium): `tuyendung.saomai@…` → **Tìm ứng viên** (lọc theo kỹ năng, xem hồ sơ).
+- **Rút đơn và nộp lại**: ứng viên rút đơn đang *Chờ phản hồi* ở **Đơn ứng tuyển** (đơn còn hiện, nhãn *Đã rút*; NTD không thấy
+  nữa) → mở lại tin → **Ứng tuyển lại** (mỗi tin tối đa 3 lần).
+- **Mở lại tin**: NTD → **Quản lý tin** → *Đóng tin* → **Mở lại** chọn hạn nộp mới; tin từng được duyệt hiện lại ngay.
 - **Nhập CV từ file**: **CV của tôi** → tạo CV mới → **Nhập từ CV có sẵn** → chọn một file PDF/ảnh CV, OCR điền sẵn form.
 
 ## 4. Sự cố thường gặp

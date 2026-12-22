@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useMatches, useNavigation } from 'react-router-dom';
 import { tx } from "@/i18n";
 import ChatWidget from '@/components/shared/ChatWidget';
+import { ConfirmDialogHost } from '@/components/common/ConfirmDialog';
 
 /**
  * Khung gốc của mọi trang. Các trang được tải theo kiểu lazy (router/index.jsx): khi người dùng bấm
@@ -34,6 +35,8 @@ export default function RootShell() {
       <Outlet />
       {/* Trợ lý Worklify nổi ở góc phải dưới; tự ẩn ở trang đăng nhập, in CV, trang admin */}
       <ChatWidget />
+      {/* Hộp xác nhận dùng chung (confirmDialog) */}
+      <ConfirmDialogHost />
     </>
   );
 }

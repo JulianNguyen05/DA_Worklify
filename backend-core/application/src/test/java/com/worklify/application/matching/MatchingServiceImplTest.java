@@ -98,6 +98,25 @@ class MatchingServiceImplTest {
     }
 
     @Test
+    void ungVienNopLaiChiChamDonMoiNhat() {
+        givenJob(40L, JobStatus.ACTIVE);
+        Application moi = mock(Application.class);
+        when(moi.getId()).thenReturn(201L);
+        when(moi.getCandidateId()).thenReturn(3L);
+        Application cuBiTuChoi = mock(Application.class);
+        when(cuBiTuChoi.getId()).thenReturn(200L);
+        when(cuBiTuChoi.getCandidateId()).thenReturn(3L);
+        // findByJobId trả mới nhất trước
+        when(applicationRepository.findByJobId(eq(40L), any()))
+                .thenReturn(new DomainPage<>(List.of(moi, cuBiTuChoi), 2, 1, 0, 200));
+        when(candidateService.getProfilesForMatching(any())).thenReturn(Map.of());
+
+        List<ApplicationMatchResponse> rows = service.rankApplicationsForJob("emp@x.test", 40L);
+
+        assertThat(rows).extracting(ApplicationMatchResponse::getApplicationId).containsExactly(201L);
+    }
+
+    @Test
     void xepHangNapHoSoTheoLoMotLan() {
         givenJob(40L, JobStatus.ACTIVE);
         Application a1 = mock(Application.class);

@@ -56,7 +56,7 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     public DomainPage<JobPosting> searchOpenJobs(JobSearchFilter filter, LocalDateTime now, DomainPageable pageable) {
         Page<JobPostingJpaEntity> page = jpaRepository.searchOpenJobs(
                 LikePatterns.contains(filter.keyword()), LikePatterns.contains(filter.location()), filter.workType(),
-                filter.salaryMin(), filter.salaryMax(),
+                filter.industry(), filter.salaryMin(), filter.salaryMax(),
                 JobStatus.ACTIVE, now, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }

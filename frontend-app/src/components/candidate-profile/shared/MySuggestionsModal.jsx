@@ -4,7 +4,8 @@ import {
 } from 'lucide-react';
 import Modal from '../../common/Modal';
 import candidateService from '../../../features/candidate/candidateService';
-import { tx, locale } from '@/i18n';
+import { tx } from '@/i18n';
+import { formatDate } from '@/utils/formatDate';
 
 // Kỹ năng ứng viên tự thêm dùng được ngay, admin chỉ kiểm tra lại (hậu kiểm);
 // ngôn ngữ (và đề xuất kỹ năng cũ) phải chờ admin duyệt mới chọn được.
@@ -56,7 +57,7 @@ function SuggestionRow({ s, Icon }) {
         <p className="mt-0.5 text-xs text-slate-500">
           {hint}
           {s.createdAt && (
-            <span className="text-slate-400">{hint ? ' · ' : ''}{new Date(s.createdAt).toLocaleDateString(locale)}</span>
+            <span className="text-slate-400">{hint ? ' · ' : ''}{formatDate(s.createdAt)}</span>
           )}
         </p>
         {s.reviewNote && (

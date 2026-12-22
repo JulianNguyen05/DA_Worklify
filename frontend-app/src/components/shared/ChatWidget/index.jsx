@@ -11,9 +11,11 @@ import PlanQuotaHint from '@/components/shared/PlanQuotaHint';
 import Avatar from '@/components/common/Avatar';
 import { getFileUrl } from '@/utils/fileUrl';
 import { cn } from '@/utils/cn';
-import { tx, locale } from '@/i18n';
+import { tx } from '@/i18n';
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import ChatMarkdown from './ChatMarkdown';
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatTimeDayMonth } from '@/utils/formatDate';
 
 const MAX_LENGTH = 1000;
 // Trình tạo CV là trang soạn thảo toàn màn hình, nút nổi sẽ che thanh công cụ
@@ -529,7 +531,7 @@ function HistoryView({ currentId, onBack, onOpen, onDeleted, onClose }) {
   }, []);
 
   const remove = async (id) => {
-    if (!window.confirm(tx('Xoá cuộc trò chuyện này?'))) return;
+    if (!(await confirmDialog({ title: tx("Xoá cuộc trò chuyện"), message: tx('Xoá cuộc trò chuyện này?'), confirmText: tx("Xoá"), danger: true }))) return;
     try {
       await chatService.deleteConversation(id);
       setItems((list) => list.filter((c) => c.id !== id));
@@ -539,9 +541,7 @@ function HistoryView({ currentId, onBack, onOpen, onDeleted, onClose }) {
     }
   };
 
-  const formatTime = (iso) => (iso
-    ? new Date(iso).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-    : '');
+  const formatTime = (iso) => formatTimeDayMonth(iso);
 
   return (
     <>

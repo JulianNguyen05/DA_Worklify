@@ -11,8 +11,10 @@ import candidateService from "../../../features/candidate/candidateService";
 import authService from "../../../features/auth/authService";
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import { importCvFile, isAcceptedCvFile, CV_FILE_ACCEPT } from "@/features/candidate/importCvFile";
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
 import cvFileService, { useCvThumbnail } from "@/features/files/cvFileService";
+import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { formatDate, formatDayMonth } from '@/utils/formatDate';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -548,11 +550,7 @@ const CvCard = ({ cv, onEdit, onDelete, onError }) => {
         <p className="wl-card-date">
           <Clock size={13} />
           {tx("Cập nhật")}{" "}
-          {new Date(cv.createdAt).toLocaleDateString(locale, {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
+          {formatDate(cv.createdAt)}
         </p>
         <div className="wl-card-actions">
           <button type="button" className="wl-action-edit" onClick={onEdit}>
@@ -797,7 +795,7 @@ const CVManagerPage = () => {
   const uploadedCvs = cvList.filter((cv) => !cv.isGenerated);
 
   const handleDelete = async (cvId) => {
-    if (!window.confirm(tx("Xóa CV này? Thao tác không thể hoàn tác."))) return;
+    if (!(await confirmDialog({ title: tx("Xóa CV"), message: tx("Xóa CV này? Thao tác không thể hoàn tác."), confirmText: tx("Xóa"), danger: true }))) return;
     try {
       await candidateService.deleteCv(userId, cvId);
       setStatus({ type: "success", message: tx("Đã xóa CV thành công.") });
@@ -817,9 +815,8 @@ const CVManagerPage = () => {
 
   const lastUpdated =
     generatedCvs.length > 0
-      ? new Date(
-          Math.max(...generatedCvs.map((cv) => new Date(cv.createdAt))),
-        ).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })
+      // Chuỗi ISO cùng định dạng nên so theo thứ tự chữ là đúng thứ tự thời gian
+      ? formatDayMonth(generatedCvs.map((cv) => cv.createdAt).filter(Boolean).sort().at(-1), "—")
       : "—";
 
   if (!userId)

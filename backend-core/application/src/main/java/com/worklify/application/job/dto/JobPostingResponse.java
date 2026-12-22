@@ -18,6 +18,7 @@ public class JobPostingResponse {
     private Integer salaryMax;
     private String location;
     private String workType;
+    private String industry;
     private JobStatus status;
     // Lý do admin từ chối lần gần nhất (null nếu chưa từng bị từ chối hoặc đã được duyệt)
     private String rejectionReason;

@@ -32,6 +32,10 @@ public class JobPosting {
     private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
+    /** Lĩnh vực, một giá trị trong {@link JobIndustry#VALUES}; null = chưa phân loại. */
+    private String industry;
+    /** Lần admin duyệt gần nhất; tin đã từng được duyệt thì đóng rồi mở lại không phải duyệt lại. */
+    private LocalDateTime approvedAt;
 
     // Factory Method: Tạo tin tuyển dụng mới, mặc định ở trạng thái PENDING chờ Admin duyệt
     public static JobPosting createNewJob(Long companyId, String title, String description,
@@ -77,6 +81,8 @@ public class JobPosting {
         this.workType = workType;
         this.expiresAt = expiresAt;
         this.status = JobStatus.PENDING;
+        // Nội dung mới chưa được duyệt: đóng rồi mở lại cũng phải chờ duyệt
+        this.approvedAt = null;
         applySalary(salaryRange, salaryMin, salaryMax);
     }
 
@@ -87,6 +93,43 @@ public class JobPosting {
         }
         this.status = JobStatus.ACTIVE;
         this.rejectionReason = null;
+        this.approvedAt = LocalDateTime.now();
+    }
+
+    /** Đặt lĩnh vực (null = để trống); giá trị ngoài danh sách cố định → IllegalArgumentException. */
+    public void changeIndustry(String industry) {
+        this.industry = JobIndustry.normalize(industry);
+    }
+
+    /** Điền lĩnh vực mặc định theo công ty cho tin chưa có. Trả về true nếu có thay đổi. */
+    public boolean backfillIndustryFromCompany(String companyIndustry) {
+        if (this.industry != null) {
+            return false;
+        }
+        this.industry = JobIndustry.fromCompanyIndustry(companyIndustry);
+        return this.industry != null;
+    }
+
+    /**
+     * Nhà tuyển dụng mở lại tin đã đóng với hạn nộp mới (tối đa {@link #MAX_EXTEND_DAYS} ngày).
+     * Tin đã từng được duyệt thì hiện lại ngay (ACTIVE); tin chưa từng được duyệt (đóng khi đang chờ hoặc
+     * bị từ chối, hay tin cũ chưa ghi mốc duyệt) thì về PENDING chờ admin duyệt.
+     * Trả về true nếu tin cần duyệt lại.
+     */
+    public boolean reopen(LocalDateTime newExpiresAt, LocalDateTime now) {
+        if (this.status != JobStatus.CLOSED) {
+            throw new IllegalStateException("Chỉ mở lại được tin đã đóng.");
+        }
+        if (newExpiresAt == null || !newExpiresAt.isAfter(now)) {
+            throw new IllegalArgumentException("Hạn nộp mới phải sau thời điểm hiện tại.");
+        }
+        if (newExpiresAt.isAfter(now.plusDays(MAX_EXTEND_DAYS))) {
+            throw new IllegalArgumentException("Hạn nộp tối đa " + MAX_EXTEND_DAYS + " ngày kể từ hôm nay.");
+        }
+        this.expiresAt = newExpiresAt;
+        boolean needsReview = this.approvedAt == null;
+        this.status = needsReview ? JobStatus.PENDING : JobStatus.ACTIVE;
+        return needsReview;
     }
 
     // Business Behavior: Admin từ chối tin
@@ -99,6 +142,7 @@ public class JobPosting {
         }
         this.status = JobStatus.REJECTED;
         this.rejectionReason = reason.trim();
+        this.approvedAt = null;
     }
 
     // Business Behavior: Employer/Admin đóng tin

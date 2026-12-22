@@ -33,11 +33,13 @@ CREATE TABLE `applications` (
   `job_id` bigint NOT NULL,
   `cv_id` bigint DEFAULT NULL,
   `cover_letter` text COLLATE utf8mb4_unicode_ci,
-  `status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED',
+  `status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED, WITHDRAWN',
   `applied_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `blind_test_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status_note` text COLLATE utf8mb4_unicode_ci,
-  `status_updated_at` timestamp NULL DEFAULT NULL
+  `status_updated_at` timestamp NULL DEFAULT NULL,
+  `attempt_no` int NOT NULL DEFAULT 1 COMMENT 'Lần nộp thứ mấy vào tin này (nộp lại sau khi rút / bị từ chối, tối đa 3)',
+  `withdrawn_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -858,7 +860,9 @@ CREATE TABLE `job_postings` (
   `status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'PENDING' COMMENT 'PENDING, ACTIVE, CLOSED, REJECTED',
   `rejection_reason` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Lý do admin từ chối lần gần nhất',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `expires_at` timestamp NULL DEFAULT NULL
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `industry` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Lĩnh vực (danh sách cố định JobIndustry)',
+  `approved_at` timestamp NULL DEFAULT NULL COMMENT 'Lần admin duyệt gần nhất'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1100,8 +1104,7 @@ INSERT INTO `users` (`id`, `email`, `phone`, `password_hash`, `role`, `status`, 
 --
 ALTER TABLE `applications`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uk_job_candidate` (`job_id`,`candidate_id`),
-  ADD UNIQUE KEY `UKkphvsdbcird8yi4ye3ip913d7` (`job_id`,`candidate_id`),
+  ADD UNIQUE KEY `uk_app_job_candidate_attempt` (`job_id`,`candidate_id`,`attempt_no`),
   ADD KEY `fk_app_candidate` (`candidate_id`),
   ADD KEY `fk_app_cv` (`cv_id`);
 

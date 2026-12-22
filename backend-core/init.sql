@@ -22,7 +22,9 @@ USE worklify_db;
 --     linkedin_url, github_url
 --   + candidate_skills: skill_id giờ trỏ tới reference_values thay vì bảng skills cũ
 --   + cv_documents: thay raw_text bằng cv_data (JSON) + thumbnail_path
---   + applications: status_note + status_updated_at (lời nhắn NTD kèm lần đổi trạng thái gần nhất)
+--   + applications: status_note + status_updated_at (lời nhắn NTD kèm lần đổi trạng thái gần nhất),
+--     attempt_no + withdrawn_at (rút đơn giữ lịch sử, nộp lại tối đa 3 lần)
+--   + job_postings: industry (lĩnh vực của tin)
 -- =========================================
 
 -- ============================================================
@@ -304,6 +306,8 @@ CREATE TABLE job_postings (
     rejection_reason VARCHAR(1000) NULL COMMENT 'Lý do admin từ chối lần gần nhất',
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at     TIMESTAMP NULL,
+    industry       VARCHAR(100) NULL COMMENT 'Lĩnh vực (danh sách cố định JobIndustry), dùng để lọc',
+    approved_at    TIMESTAMP NULL COMMENT 'Lần admin duyệt gần nhất; có thì đóng rồi mở lại không phải duyệt lại',
     INDEX idx_job_company_status (company_id, status),
     INDEX idx_job_status_expires (status, expires_at),
     CONSTRAINT fk_job_company FOREIGN KEY (company_id) REFERENCES company_profiles(id) ON DELETE CASCADE
@@ -329,11 +333,14 @@ CREATE TABLE applications (
     job_id         BIGINT NOT NULL,
     cv_id          BIGINT,
     cover_letter   TEXT,
-    status         VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED',
+    status         VARCHAR(50) DEFAULT 'PENDING' COMMENT 'PENDING, REVIEWED, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED, WITHDRAWN',
     applied_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status_note    TEXT COMMENT 'Lời nhắn của NTD kèm lần đổi trạng thái gần nhất',
     status_updated_at TIMESTAMP NULL,
-    UNIQUE KEY uk_job_candidate (job_id, candidate_id),
+    -- Nộp lại sau khi rút / bị từ chối là một dòng mới; tối đa 3 lần mỗi tin
+    attempt_no     INT NOT NULL DEFAULT 1 COMMENT 'Lần nộp thứ mấy vào tin này',
+    withdrawn_at   TIMESTAMP NULL COMMENT 'Thời điểm ứng viên rút đơn (status = WITHDRAWN)',
+    UNIQUE KEY uk_app_job_candidate_attempt (job_id, candidate_id, attempt_no),
     INDEX idx_app_candidate (candidate_id, applied_at),
     -- candidate_id là id người dùng (users.id) của ứng viên, không phải candidate_profiles.id
     CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,

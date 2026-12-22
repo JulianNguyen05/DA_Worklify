@@ -1,7 +1,8 @@
 import React from "react";
 import { FileText, ExternalLink, Trash2, Upload } from "lucide-react";
 import cvFileService from "@/features/files/cvFileService";
-import { tx, locale } from "@/i18n";
+import { tx } from "@/i18n";
+import { formatDate } from '@/utils/formatDate';
 
 /**
  * CV ứng viên tự tải lên (file PDF có sẵn, isGenerated = false). Dùng để ứng tuyển như CV tạo trên Worklify,
@@ -54,7 +55,7 @@ export default function UploadedCvList({ cvs, onDelete, onError, onUpload, isUpl
             <p className="truncate text-sm font-semibold text-slate-800" title={cv.fileName}>{cv.fileName || "CV.pdf"}</p>
             <p className="text-xs text-slate-500">
               {tx("Tải lên ngày {{date}}", {
-                date: new Date(cv.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
+                date: formatDate(cv.createdAt),
               })}
             </p>
           </div>

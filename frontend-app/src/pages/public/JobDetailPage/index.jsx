@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight,
-  Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw
+  Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw, Layers
 } from 'lucide-react';
 import DOMPurify from 'dompurify';
 
@@ -23,10 +23,12 @@ import { PageLoader } from '../../../components/common/Spinner';
 import { MatchScoreCard } from '../../../components/shared/MatchScore';
 import CvAdvicePanel from '../../../components/shared/CvAdvicePanel';
 import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
-import { tx, locale } from "@/i18n";
-import { workTypeLabel } from "@/components/shared/jobLabels";
+import { tx } from "@/i18n";
+import { workTypeLabel, industryLabel } from "@/components/shared/jobLabels";
 import { fetchAllPages } from "@/utils/fetchAllPages";
+import { applyStateForJob, MAX_ATTEMPTS_PER_JOB } from "@/features/application/applyState";
 import { getFileUrl } from "@/utils/fileUrl";
+import { formatDate } from '@/utils/formatDate';
 
 export default function JobDetailPage() {
   const { id } = useParams();
@@ -44,7 +46,9 @@ export default function JobDetailPage() {
   const [statusMsg, setStatusMsg] = useState({ type: null, message: '' });
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [alreadyApplied, setAlreadyApplied] = useState(false);
+  // 'none' | 'applied' | 'reapply' (đơn gần nhất đã rút / bị từ chối) | 'maxed' (đã nộp đủ số lần)
+  const [applyState, setApplyState] = useState({ state: 'none', attempts: 0 });
+  const alreadyApplied = applyState.state === 'applied';
 
   // State AI matching: điểm phù hợp giữa hồ sơ ứng viên và tin này
   const currentUser = authService.getCurrentUser();
@@ -98,13 +102,18 @@ export default function JobDetailPage() {
       jobService.getSavedJobIds()
         .then((res) => setIsSaved((res.data || []).includes(Number(id))))
         .catch(() => {});
-      // Duyệt hết các trang đơn (trước đây chỉ xem 100 đơn đầu nên ứng viên nộp nhiều thấy sai nút "Ứng tuyển")
-      fetchAllPages((page, size) => candidateService.getMyApplications(currentUser.userId, page, size).then((res) => res.data))
-        .then((apps) => setAlreadyApplied(apps.some((a) => a.jobId === Number(id))))
-        .catch(() => {});
+      refreshApplyState();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Duyệt hết các trang đơn (chỉ xem 100 đơn đầu thì ứng viên nộp nhiều thấy sai nút "Ứng tuyển")
+  const refreshApplyState = () => {
+    if (currentUser?.role !== 'CANDIDATE') return;
+    fetchAllPages((page, size) => candidateService.getMyApplications(currentUser.userId, page, size).then((res) => res.data))
+      .then((apps) => setApplyState(applyStateForJob(apps, id)))
+      .catch(() => {});
+  };
 
   const fetchJobDetail = async () => {
     setIsLoading(true);
@@ -158,12 +167,12 @@ export default function JobDetailPage() {
       });
       setStatusMsg({ type: 'success', message: tx("🎉 Đã nộp hồ sơ ứng tuyển thành công!") });
       setIsApplyModalOpen(false);
-      setAlreadyApplied(true);
+      setApplyState((prev) => ({ state: 'applied', attempts: prev.attempts + 1 }));
     } catch (err) {
       // Backend trả lý do cụ thể: đã nộp rồi, tin hết hạn/đã đóng, CV không hợp lệ...
       const message = err.response?.data?.message || tx("Ứng tuyển thất bại, vui lòng thử lại.");
       setStatusMsg({ type: 'error', message });
-      if (err.response?.status === 409) setAlreadyApplied(true);
+      if (err.response?.status === 409) refreshApplyState();
     } finally {
       setIsApplying(false);
     }
@@ -243,8 +252,9 @@ export default function JobDetailPage() {
     { icon: Wallet, label: tx("Mức lương"), value: actualSalaryRange || tx("Thỏa thuận") },
     { icon: MapPin, label: tx("Địa điểm"), value: job.location || tx("Chưa cập nhật") },
     { icon: Briefcase, label: tx("Hình thức làm việc"), value: workTypeText || '—' },
-    { icon: Calendar, label: tx("Hạn nộp hồ sơ"), value: job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Đang mở") },
-    { icon: Clock, label: tx("Ngày đăng tin"), value: actualCreatedAt ? new Date(actualCreatedAt).toLocaleDateString(locale) : tx("Mới đây") },
+    ...(job.industry ? [{ icon: Layers, label: tx("Lĩnh vực"), value: industryLabel(job.industry) }] : []),
+    { icon: Calendar, label: tx("Hạn nộp hồ sơ"), value: formatDate(job.expiresAt, tx("Đang mở")) },
+    { icon: Clock, label: tx("Ngày đăng tin"), value: formatDate(actualCreatedAt, tx("Mới đây")) },
   ];
 
   return (
@@ -302,6 +312,11 @@ export default function JobDetailPage() {
                 <Button size="lg" variant="secondary" disabled className="flex-1 sm:flex-none sm:px-8">
                   <CheckCircle2 className="h-[18px] w-[18px]" /> {tx("Đã ứng tuyển")}
                 </Button>
+              ) : applyState.state === 'maxed' ? (
+                <Button size="lg" variant="secondary" disabled className="flex-1 sm:flex-none sm:px-8"
+                  title={tx("Mỗi tin chỉ nộp được tối đa {{n}} lần.", { n: MAX_ATTEMPTS_PER_JOB })}>
+                  <AlertCircle className="h-[18px] w-[18px]" /> {tx("Đã nộp đủ {{n}} lần", { n: MAX_ATTEMPTS_PER_JOB })}
+                </Button>
               ) : !isOpen ? (
                 <Button size="lg" variant="secondary" disabled className="flex-1 sm:flex-none sm:px-8">
                   <AlertCircle className="h-[18px] w-[18px]" />
@@ -314,7 +329,8 @@ export default function JobDetailPage() {
                   disabled={isEmployerOrAdmin}
                   className="flex-1 sm:flex-none sm:px-8"
                 >
-                  <Send className="h-[18px] w-[18px]" /> {tx("Ứng tuyển ngay")}
+                  <Send className="h-[18px] w-[18px]" />
+                  {applyState.state === 'reapply' ? tx("Ứng tuyển lại") : tx("Ứng tuyển ngay")}
                 </Button>
               )}
             </div>
@@ -483,7 +499,7 @@ export default function JobDetailPage() {
               <option value="" disabled>{tx("-- Vui lòng chọn CV --")}</option>
               {cvList.map(cv => (
                 <option key={cv.id} value={cv.id}>
-                  {cv.fileName || tx("CV tạo hệ thống ({{v0}})", { v0: new Date(cv.createdAt).toLocaleDateString(locale) })}
+                  {cv.fileName || tx("CV tạo hệ thống ({{v0}})", { v0: formatDate(cv.createdAt) })}
                 </option>
               ))}
             </Select>

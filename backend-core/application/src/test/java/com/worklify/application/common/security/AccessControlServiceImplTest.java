@@ -103,6 +103,14 @@ class AccessControlServiceImplTest {
     }
 
     @Test
+    void donDaRutChiUngVienConXemDuoc() {
+        var app = applicationRepository.findById(1000L).orElseThrow();
+        when(app.getStatus()).thenReturn(com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN);
+        assertThat(accessControl.canViewApplication(1000L, CANDIDATE)).isTrue();
+        assertThat(accessControl.canViewApplication(1000L, EMPLOYER)).isFalse();
+    }
+
+    @Test
     void requireUserIdBaoLoiKhiKhongXacDinhDuocNguoiDung() {
         assertThat(accessControl.requireUserId(CANDIDATE)).isEqualTo(3L);
         assertThatThrownBy(() -> accessControl.requireUserId(" "))

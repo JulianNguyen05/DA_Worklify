@@ -55,19 +55,19 @@ const COMPANIES = [
     industry: 'Fintech', companySize: '100-499', foundedYear: 2016, address: 'Tầng 8, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
     jobs: [
       {
-        key: 'backend', title: 'Backend Developer (Java Spring Boot)', salaryRange: '20 - 30 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        key: 'backend', title: 'Backend Developer (Java Spring Boot)', salaryRange: '20 - 30 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
         description: '<p>Phát triển và vận hành các dịch vụ thanh toán: xây dựng REST API, xử lý giao dịch, tối ưu hiệu năng truy vấn cơ sở dữ liệu.</p><p>Làm việc theo Scrum cùng đội sản phẩm và QA.</p>',
         requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm Java, Spring Boot</li><li>Thành thạo MySQL hoặc PostgreSQL, hiểu về transaction</li><li>Có kinh nghiệm Docker, Git</li><li>Biết Redis, Microservices là lợi thế</li></ul>',
       },
       {
-        key: 'frontend', title: 'Frontend Developer (ReactJS)', salaryRange: '15 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        key: 'frontend', title: 'Frontend Developer (ReactJS)', salaryRange: '15 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
         description: '<p>Xây dựng giao diện ví điện tử và trang quản trị cho doanh nghiệp, phối hợp với backend để tích hợp API.</p>',
         requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm ReactJS, JavaScript/TypeScript</li><li>Thành thạo HTML/CSS, TailwindCSS</li><li>Biết Redux, làm việc với RESTful API</li></ul>',
       },
       {
         // Tin dành cho phần demo trực tiếp: chưa ai ứng tuyển, Minh hợp một phần (thiếu Microservices, Kubernetes, PostgreSQL)
         key: 'senior', title: 'Senior Java Developer (Microservices)', salaryRange: '30 - 45 triệu', salaryMin: 30, salaryMax: 45,
-        location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
         description: '<p>Thiết kế và phát triển hệ thống thanh toán theo kiến trúc Microservices, xử lý hàng triệu giao dịch mỗi ngày.</p><p>Hướng dẫn kỹ thuật cho các bạn junior, review code và tham gia thiết kế hệ thống.</p>',
         requirements: '<ul><li>Tối thiểu 3 năm kinh nghiệm Java, Spring Boot</li><li>Kinh nghiệm thiết kế Microservices, RESTful API</li><li>Thành thạo PostgreSQL, Redis; hiểu về transaction và khoá</li><li>Đã triển khai ứng dụng trên Docker, Kubernetes</li><li>Biết CI/CD, AWS là lợi thế</li></ul>',
       },
@@ -80,12 +80,12 @@ const COMPANIES = [
     industry: 'Công nghệ thông tin', companySize: '50-99', foundedYear: 2019, address: '25 Duy Tân, Quận Cầu Giấy, Hà Nội',
     jobs: [
       {
-        key: 'data', title: 'Data Analyst', salaryRange: '15 - 22 triệu', location: 'Hà Nội', workType: 'FULL_TIME',
+        key: 'data', title: 'Data Analyst', salaryRange: '15 - 22 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
         description: '<p>Phân tích dữ liệu bán hàng, xây dựng dashboard báo cáo cho khách hàng bán lẻ, đề xuất cải thiện doanh thu.</p>',
         requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm SQL, Python (Pandas)</li><li>Thành thạo Power BI hoặc công cụ BI tương đương</li><li>Nắm vững thống kê cơ bản, Excel nâng cao</li></ul>',
       },
       {
-        key: 'devops', title: 'DevOps Engineer', salaryRange: '25 - 35 triệu', location: 'Hà Nội', workType: 'FULL_TIME',
+        key: 'devops', title: 'DevOps Engineer', salaryRange: '25 - 35 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
         description: '<p>Vận hành hạ tầng AWS, xây dựng pipeline CI/CD, giám sát và tối ưu chi phí hệ thống.</p>',
         requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm Docker, Kubernetes</li><li>Kinh nghiệm AWS, Linux, Nginx</li><li>Biết Terraform, Jenkins là lợi thế</li></ul>',
       },
@@ -98,12 +98,12 @@ const COMPANIES = [
     industry: 'Bán lẻ', companySize: '50-99', foundedYear: 2008, address: '88 Cộng Hoà, Quận Tân Bình, TP. Hồ Chí Minh',
     jobs: [
       {
-        key: 'accountant', title: 'Kế toán tổng hợp', salaryRange: '12 - 16 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        key: 'accountant', title: 'Kế toán tổng hợp', salaryRange: '12 - 16 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Kế toán - Kiểm toán',
         description: '<p>Hạch toán sổ sách, lập báo cáo tài chính và báo cáo thuế hằng tháng, quản lý công nợ.</p>',
         requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm kế toán tổng hợp</li><li>Thành thạo MISA, Excel</li><li>Nắm vững quy định về báo cáo thuế</li></ul>',
       },
       {
-        key: 'sales', title: 'Nhân viên kinh doanh B2B', salaryRange: '10 - 20 triệu + hoa hồng', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+        key: 'sales', title: 'Nhân viên kinh doanh B2B', salaryRange: '10 - 20 triệu + hoa hồng', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Kinh doanh - Bán hàng',
         description: '<p>Tìm kiếm khách hàng doanh nghiệp, tư vấn giải pháp thiết bị văn phòng, chăm sóc khách hàng sau bán.</p>',
         requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm tư vấn bán hàng</li><li>Kỹ năng đàm phán, sử dụng CRM</li><li>Chủ động, chịu được áp lực doanh số</li></ul>',
       },
@@ -246,35 +246,35 @@ const MODERATION_COMPANIES = [
 /** Tin của các công ty đã duyệt: mặc định chờ duyệt (PENDING). */
 const MODERATION_JOBS = [
   {
-    company: 'finnova', title: 'QA/Tester (Manual & Automation)', salaryRange: '12 - 18 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+    company: 'finnova', title: 'QA/Tester (Manual & Automation)', salaryRange: '12 - 18 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
     description: '<p>Kiểm thử ví điện tử trên web và di động, viết test case, xây dựng bộ kiểm thử tự động cho các luồng thanh toán.</p>',
     requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm</li><li>Biết Selenium hoặc Playwright là lợi thế</li></ul>',
   },
   {
-    company: 'dataviet', title: 'Data Engineer', salaryRange: '22 - 32 triệu', location: 'Hà Nội', workType: 'FULL_TIME',
+    company: 'dataviet', title: 'Data Engineer', salaryRange: '22 - 32 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
     description: '<p>Xây dựng pipeline thu thập và xử lý dữ liệu bán lẻ, quản lý kho dữ liệu cho đội phân tích.</p>',
     requirements: '<ul><li>Thành thạo SQL, Python</li><li>Kinh nghiệm Airflow, Spark là lợi thế</li></ul>',
   },
   {
-    company: 'saomai', title: 'Thực tập sinh Marketing', salaryRange: '3 - 5 triệu', location: 'Hồ Chí Minh', workType: 'INTERNSHIP',
+    company: 'saomai', title: 'Thực tập sinh Marketing', salaryRange: '3 - 5 triệu', location: 'Hồ Chí Minh', workType: 'INTERNSHIP', industry: 'Marketing - Truyền thông',
     description: '<p>Hỗ trợ lên nội dung fanpage, chạy quảng cáo và tổ chức sự kiện giới thiệu sản phẩm.</p>',
     requirements: '<ul><li>Sinh viên năm 3, 4 ngành Marketing, Truyền thông</li><li>Làm việc tối thiểu 4 buổi/tuần</li></ul>',
   },
   {
     // Lương theo giờ: không quy ra triệu/tháng nên không có salaryMin/salaryMax (không lọt vào bộ lọc lương)
-    company: 'saomai', title: 'Nhân viên giao hàng bán thời gian', salaryRange: '25.000đ/giờ', location: 'Hồ Chí Minh', workType: 'PART_TIME',
+    company: 'saomai', title: 'Nhân viên giao hàng bán thời gian', salaryRange: '25.000đ/giờ', location: 'Hồ Chí Minh', workType: 'PART_TIME', industry: 'Logistics - Vận tải',
     description: '<p>Giao thiết bị văn phòng cho khách hàng trong nội thành, ca sáng hoặc ca chiều.</p>',
     requirements: '<ul><li>Có xe máy, bằng lái A1</li><li>Thông thạo đường TP.HCM</li></ul>',
   },
   {
-    company: 'saomai', title: 'CỘNG TÁC VIÊN ONLINE - THU NHẬP 50 TRIỆU/THÁNG', salaryRange: 'Thoả thuận', location: 'Toàn quốc', workType: 'PART_TIME',
+    company: 'saomai', title: 'CỘNG TÁC VIÊN ONLINE - THU NHẬP 50 TRIỆU/THÁNG', salaryRange: 'Thoả thuận', location: 'Toàn quốc', workType: 'PART_TIME', industry: 'Kinh doanh - Bán hàng',
     description: '<p>Làm tại nhà, không cần kinh nghiệm, chỉ cần điện thoại. Đóng phí giữ chỗ 500.000đ.</p>',
     requirements: '<ul><li>Không yêu cầu</li></ul>',
     status: 'REJECTED',
     rejectionReason: 'Nội dung tin có dấu hiệu lừa đảo (thu phí giữ chỗ, thu nhập phi thực tế) và không khớp với lĩnh vực của công ty.',
   },
   {
-    company: 'finnova', title: 'Business Analyst (đã tuyển đủ)', salaryRange: '18 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME',
+    company: 'finnova', title: 'Business Analyst (đã tuyển đủ)', salaryRange: '18 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
     description: '<p>Phân tích yêu cầu nghiệp vụ thanh toán, viết tài liệu đặc tả cho đội phát triển.</p>',
     requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm BA mảng tài chính</li></ul>',
     status: 'CLOSED',
@@ -462,7 +462,7 @@ async function main() {
       const created = await call('POST', `/jobs/employers/${profile.id}`, {
         title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
         salaryMin: job.salaryMin, salaryMax: job.salaryMax,
-        location: job.location, workType: job.workType, expiresAt: '2027-06-30T23:59:00',
+        location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
       }, token);
       jobIds[job.key] = created.id;
       jobOwner[job.key] = co.key;
@@ -529,7 +529,7 @@ async function main() {
     const owner = companyAuth[job.company];
     const created = await call('POST', `/jobs/employers/${owner.companyId}`, {
       title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
-      location: job.location, workType: job.workType, expiresAt: '2027-06-30T23:59:00',
+      location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
     }, owner.token);
     if (job.status === 'REJECTED') {
       sql(`UPDATE job_postings SET status='REJECTED', rejection_reason='${esc(job.rejectionReason)}' WHERE id = ${created.id};`);

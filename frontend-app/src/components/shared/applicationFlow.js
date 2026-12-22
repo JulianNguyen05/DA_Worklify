@@ -8,6 +8,7 @@ export const APPLICATION_STATUS_LABEL = {
   INTERVIEW_SCHEDULED: tx("Mời phỏng vấn"),
   ACCEPTED: tx("Trúng tuyển"),
   REJECTED: tx("Từ chối"),
+  WITHDRAWN: tx("Đã rút"),
 };
 
 const NEXT_STATUSES = {
@@ -16,6 +17,7 @@ const NEXT_STATUSES = {
   INTERVIEW_SCHEDULED: ['ACCEPTED', 'REJECTED'],
   ACCEPTED: [],
   REJECTED: [],
+  WITHDRAWN: [],
 };
 
 // Nhãn + kiểu nút cho từng bước chuyển

@@ -3,6 +3,7 @@ package com.worklify.application.common.security;
 import com.worklify.application.common.exception.ForbiddenOperationException;
 import com.worklify.application.subscription.PlanFeature;
 import com.worklify.application.subscription.PlanGuard;
+import com.worklify.domain.application.model.ApplicationStatus;
 import com.worklify.domain.application.repository.ApplicationRepository;
 import com.worklify.domain.auth.model.User;
 import com.worklify.domain.auth.repository.UserRepository;
@@ -62,7 +63,9 @@ public class AccessControlServiceImpl implements AccessControlService {
             return false;
         }
         return applicationRepository.findById(applicationId)
-                .map(app -> isSelf(app.getCandidateId(), email) || ownsJob(app.getJobId(), email))
+                // Đơn ứng viên đã rút: chỉ ứng viên còn xem được, NTD thì không
+                .map(app -> isSelf(app.getCandidateId(), email)
+                        || (app.getStatus() != ApplicationStatus.WITHDRAWN && ownsJob(app.getJobId(), email)))
                 .orElse(false);
     }
 
@@ -81,7 +84,7 @@ public class AccessControlServiceImpl implements AccessControlService {
                 .map(profile -> profile.getId().equals(cv.getCandidateId()))
                 .orElse(false);
         return isOwner || applicationRepository.findByCvId(cvId).stream()
-                .anyMatch(app -> ownsJob(app.getJobId(), email));
+                .anyMatch(app -> app.getStatus() != ApplicationStatus.WITHDRAWN && ownsJob(app.getJobId(), email));
     }
 
     @Override
