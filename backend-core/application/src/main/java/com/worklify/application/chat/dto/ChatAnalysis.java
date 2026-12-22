@@ -24,6 +24,8 @@ public class ChatAnalysis {
     private String workType;
     private Integer salaryMin;
     private Integer salaryMax;
+    /** Lĩnh vực trong danh sách JobIndustry (backend-ml tự nhận ra, ví dụ "ngành ngân hàng"), null = không lọc. */
+    private String industry;
 
     public static ChatAnalysis guide() {
         return ChatAnalysis.builder().intent(GUIDE).keywords(List.of()).build();

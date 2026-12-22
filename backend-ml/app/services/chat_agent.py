@@ -124,6 +124,25 @@ WORK_TYPES = [
     (["full time", "full-time", "fulltime", "toan thoi gian"], "FULL_TIME"),
 ]
 
+# Lĩnh vực của tin (bỏ dấu -> giá trị cột job_postings.industry). Giá trị phải nằm trong JobIndustry.VALUES
+# ở backend-core. Chỉ gồm các cụm không trùng JOB_TITLES: "kế toán", "marketing", "kinh doanh"... vẫn tìm theo
+# từ khoá trong tiêu đề, vì vị trí đó có ở mọi ngành và lọc thêm lĩnh vực sẽ bỏ sót tin.
+# Tránh cụm trùng từ thường sau khi bỏ dấu: "duoc" (được), "co khi" (có khi), "bao hiem" (hỏi phúc lợi).
+INDUSTRIES = [
+    (["cong nghe thong tin", "nganh it", "linh vuc it", "cntt", "phan mem"], "Công nghệ thông tin"),
+    (["ngan hang", "tai chinh", "fintech", "chung khoan", "banking", "finance"], "Tài chính - Ngân hàng"),
+    (["kiem toan", "audit"], "Kế toán - Kiểm toán"),
+    (["hanh chinh"], "Nhân sự - Hành chính"),
+    (["truyen thong", "quang cao", "bao chi"], "Marketing - Truyền thông"),
+    (["san xuat", "nha may", "dien tu", "manufacturing"], "Sản xuất - Kỹ thuật"),
+    (["xay dung", "bat dong san", "kien truc", "real estate", "construction"], "Xây dựng - Bất động sản"),
+    (["logistics", "van tai", "kho van", "xuat nhap khau", "chuoi cung ung"], "Logistics - Vận tải"),
+    (["y te", "duoc pham", "nha thuoc", "benh vien", "dieu duong", "healthcare"], "Y tế - Dược phẩm"),
+    (["giao duc", "dao tao", "truong hoc", "education"], "Giáo dục - Đào tạo"),
+    (["du lich", "khach san", "nha hang", "hospitality", "tourism"], "Du lịch - Khách sạn"),
+    (["nang luong", "dien luc", "dau khi", "energy"], "Năng lượng"),
+]
+
 # Chức danh / ngành nghề (bỏ dấu -> từ khoá tra tiêu đề/mô tả tin)
 JOB_TITLES = [
     (["backend", "back-end", "back end"], "Backend"),
@@ -217,10 +236,11 @@ class ChatAgent:
 
         location = next((value for aliases, value in LOCATIONS if _has_phrase(plain, aliases)), None)
         work_type = next((value for aliases, value in WORK_TYPES if _has_phrase(plain, aliases)), None)
+        industry = next((value for aliases, value in INDUSTRIES if _has_phrase(plain, aliases)), None)
         salary_min, salary_max = self._salary(plain)
         keywords = self._keywords(req.message, plain)
 
-        has_filter = bool(location or work_type or salary_min or salary_max)
+        has_filter = bool(location or work_type or industry or salary_min or salary_max)
         if _has_phrase(plain, PROFILE_MATCH_PHRASES):
             intent = "PROFILE_MATCH" if req.role == "CANDIDATE" else "JOB_SEARCH"
         elif _has_phrase(plain, HOW_TO_PHRASES) and not _has_phrase(plain, ["tim viec", "tim cong viec", "co viec"]):
@@ -237,7 +257,7 @@ class ChatAgent:
         if intent == "GUIDE":
             return ChatAnalyzeResponse(intent="GUIDE")
         return ChatAnalyzeResponse(intent=intent, keywords=keywords, location=location, work_type=work_type,
-                                   salary_min=salary_min, salary_max=salary_max)
+                                   industry=industry, salary_min=salary_min, salary_max=salary_max)
 
     @staticmethod
     def _salary(plain: str) -> tuple[int | None, int | None]:

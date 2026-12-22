@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from app.schemas import ChatAnalyzeRequest, ChatJob, ChatProfile, ChatReplyRequest, ChatTurn
 from app.services import llm
-from app.services.chat_agent import OUT_OF_SCOPE_REPLY, ChatAgent, is_known_route, strip_unknown_links, is_probably_english, load_knowledge, strip_accents
+from app.services.chat_agent import INDUSTRIES, OUT_OF_SCOPE_REPLY, ChatAgent, is_known_route, strip_unknown_links, is_probably_english, load_knowledge, strip_accents
 from app.services.llm import LlmUnavailableError, OllamaClient
 from app.services.skills import SkillDictionary
 
@@ -76,6 +76,38 @@ def test_salary_max_only():
     assert r.intent == "JOB_SEARCH"
     assert r.keywords == ["Kế toán"]
     assert (r.salary_min, r.salary_max) == (None, 12)
+
+
+@pytest.mark.parametrize("message,industry,keywords", [
+    ("Có việc ngành ngân hàng ở Hà Nội không", "Tài chính - Ngân hàng", []),
+    ("tim viec logistics o sai gon", "Logistics - Vận tải", []),
+    ("Việc developer trong lĩnh vực y tế", "Y tế - Dược phẩm", ["Developer"]),
+    ("Tìm việc kế toán ở công ty xây dựng", "Xây dựng - Bất động sản", ["Kế toán"]),
+])
+def test_industry_filter(message, industry, keywords):
+    r = analyze(message)
+    assert r.intent == "JOB_SEARCH"
+    assert r.industry == industry
+    assert r.keywords == keywords
+
+
+def test_common_words_are_not_industries():
+    # "được" bỏ dấu là "duoc", "có khi" là "co khi": không được hiểu thành lĩnh vực
+    r = analyze("Có việc Java ở Hà Nội không, lương được bao nhiêu, có khi nào tuyển gấp")
+    assert r.industry is None
+    # Hỏi phúc lợi bảo hiểm không phải tìm ngành bảo hiểm
+    assert analyze("Việc kế toán có bảo hiểm không").industry is None
+
+
+def test_industry_values_match_backend_core():
+    # Phải khớp JobIndustry.VALUES (backend-core); backend-core bỏ giá trị lạ nên lệch thì lọc âm thầm mất tác dụng
+    backend_values = {
+        "Công nghệ thông tin", "Tài chính - Ngân hàng", "Kế toán - Kiểm toán", "Kinh doanh - Bán hàng",
+        "Marketing - Truyền thông", "Thiết kế - Sáng tạo", "Nhân sự - Hành chính", "Sản xuất - Kỹ thuật",
+        "Xây dựng - Bất động sản", "Logistics - Vận tải", "Y tế - Dược phẩm", "Giáo dục - Đào tạo",
+        "Du lịch - Khách sạn", "Năng lượng", "Khác",
+    }
+    assert {value for _, value in INDUSTRIES} <= backend_values
 
 
 def test_how_to_question_is_guide_even_with_job_words():

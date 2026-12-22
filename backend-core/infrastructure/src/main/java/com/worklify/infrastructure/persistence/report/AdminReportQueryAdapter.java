@@ -38,7 +38,7 @@ public class AdminReportQueryAdapter implements AdminReportPort {
     public List<Map<String, Object>> findJobsCreatedBetween(LocalDateTime from, LocalDateTime to) {
         return query("""
                 SELECT j.id, j.title, c.company_name, j.location, j.work_type, j.status,
-                       (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id), j.created_at
+                       (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id AND a.status <> 'WITHDRAWN'), j.created_at
                 FROM job_postings j
                 JOIN company_profiles c ON c.id = j.company_id
                 WHERE j.created_at >= :from AND j.created_at < :to

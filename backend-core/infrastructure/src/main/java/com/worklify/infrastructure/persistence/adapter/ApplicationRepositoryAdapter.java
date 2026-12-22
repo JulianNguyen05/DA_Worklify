@@ -69,7 +69,7 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
 
     @Override
     public long countAll() {
-        return jpaRepository.count();
+        return jpaRepository.countByStatusNot(ApplicationStatus.WITHDRAWN);
     }
 
     @Override
@@ -99,6 +99,18 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
         java.util.Map<ApplicationStatus, Long> counts = new java.util.EnumMap<>(ApplicationStatus.class);
         for (Object[] row : jpaRepository.countByCompanyIdGroupByStatus(companyId)) {
             counts.put((ApplicationStatus) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
+    @Override
+    public java.util.Map<Long, Long> countByJobIds(java.util.Collection<Long> jobIds) {
+        java.util.Map<Long, Long> counts = new java.util.HashMap<>();
+        if (jobIds == null || jobIds.isEmpty()) {
+            return counts;
+        }
+        for (Object[] row : jpaRepository.countByJobIds(jobIds)) {
+            counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
         }
         return counts;
     }

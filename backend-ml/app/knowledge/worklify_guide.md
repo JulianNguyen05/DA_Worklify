@@ -26,7 +26,7 @@ Xác thực hai lớp (MFA): bật ở mục "Xác thực 2 lớp (MFA)" trong t
 
 ## [all] Chatbot Worklify
 Từ khoá: chatbot assistant bot history chat trợ lý lịch sử
-Trợ lý Worklify trả lời câu hỏi về cách dùng web, tìm việc theo câu hỏi tự nhiên và gợi ý việc hợp hồ sơ.
+Trợ lý Worklify trả lời câu hỏi về cách dùng web, tìm việc theo câu hỏi tự nhiên (lọc theo vị trí, địa điểm, lĩnh vực như ngân hàng, y tế, logistics, hình thức và mức lương) và gợi ý việc hợp hồ sơ.
 Lịch sử trò chuyện được lưu, xem lại hoặc xoá trong khung chat. Số câu hỏi mỗi tháng tuỳ gói dịch vụ.
 
 ## [candidate] Hồ sơ ứng viên

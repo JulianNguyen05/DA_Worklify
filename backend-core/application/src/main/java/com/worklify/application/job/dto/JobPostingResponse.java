@@ -28,4 +28,6 @@ public class JobPostingResponse {
     private String logoUrl;
     // Tin đang mở và còn hạn nộp (ứng viên nộp được)
     private boolean openForApplications;
+    // Số đơn nhận được (không gồm đơn đã rút); chỉ có ở danh sách tin của chủ doanh nghiệp, nơi khác là null
+    private Long applicationCount;
 }
