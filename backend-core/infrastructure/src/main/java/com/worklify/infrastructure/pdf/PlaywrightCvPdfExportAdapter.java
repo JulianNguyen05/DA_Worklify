@@ -23,8 +23,13 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.*;
 
 @Component
@@ -37,6 +42,10 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
 
     @Value("${worklify.cv-export.render-timeout-ms:15000}")
     private long renderTimeoutMs;
+
+    // Nguồn ngoài trang in được phép tải khi render (font Google, ảnh đại diện từ backend), cách nhau dấu phẩy
+    @Value("${worklify.cv-export.allowed-origins:}")
+    private String extraAllowedOrigins;
 
     // Mỗi thread trong pool giữ Playwright/Browser riêng — bắt buộc vì API không
     // thread-safe qua nhiều thread. Tái dùng xuyên suốt, không launch Chromium mới
@@ -78,6 +87,17 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
         try (BrowserContext context = browser.newContext()) {
             // Mọi thao tác (kể cả page.pdf) không chờ lâu hơn hạn render tổng
             context.setDefaultTimeout(renderTimeoutMs);
+            // Chromium này chạy trong mạng nội bộ (thấy backend-ml, Mailpit, Ollama...) và render nội dung CV do
+            // người dùng nhập: chỉ cho tải tài nguyên từ trang in và các nguồn được phép, chặn mọi request khác (SSRF).
+            Set<String> allowed = allowedOrigins();
+            context.route("**/*", route -> {
+                if (isAllowedRequest(route.request().url(), allowed)) {
+                    route.resume();
+                } else {
+                    log.warn("[cv-pdf] Chặn request ngoài danh sách cho phép: {}", route.request().url());
+                    route.abort();
+                }
+            });
             Page page = context.newPage();
             page.navigate(printBaseUrl, new Page.NavigateOptions()
                     .setWaitUntil(WaitUntilState.LOAD)
@@ -107,6 +127,52 @@ public class PlaywrightCvPdfExportAdapter implements CvPdfExportPort, Disposable
             // luồng này khởi tạo cái mới. Không dựa vào isConnected() vì Playwright có thể chưa kịp nhận ra.
             resetBrowser(holder);
             throw e;
+        }
+    }
+
+    private Set<String> allowedOrigins() {
+        Set<String> origins = new HashSet<>();
+        String printOrigin = originOf(printBaseUrl);
+        if (printOrigin != null) {
+            origins.add(printOrigin);
+        }
+        for (String o : extraAllowedOrigins.split(",")) {
+            String origin = originOf(o.trim());
+            if (origin != null) {
+                origins.add(origin);
+            }
+        }
+        return origins;
+    }
+
+    /** Request được phép khi là data:/blob: (ảnh, font nhúng) hoặc cùng origin với một nguồn trong danh sách. */
+    static boolean isAllowedRequest(String url, Set<String> allowedOrigins) {
+        if (url == null) {
+            return false;
+        }
+        String lower = url.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("data:") || lower.startsWith("blob:") || lower.startsWith("about:")) {
+            return true;
+        }
+        String origin = originOf(url);
+        return origin != null && allowedOrigins.contains(origin);
+    }
+
+    /** scheme://host:port (cổng mặc định được ghi rõ) hoặc null nếu không phải URL http(s) hợp lệ. */
+    static String originOf(String url) {
+        if (url == null || url.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = new URI(url);
+            String scheme = uri.getScheme() == null ? null : uri.getScheme().toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme) || uri.getHost() == null) {
+                return null;
+            }
+            int port = uri.getPort() != -1 ? uri.getPort() : ("https".equals(scheme) ? 443 : 80);
+            return scheme + "://" + uri.getHost().toLowerCase(Locale.ROOT) + ":" + port;
+        } catch (URISyntaxException e) {
+            return null;
         }
     }
 

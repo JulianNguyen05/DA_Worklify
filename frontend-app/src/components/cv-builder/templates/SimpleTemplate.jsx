@@ -15,6 +15,7 @@ import {
   useTemplateContext
 } from './cvTemplateCore';
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "../shared/safeText";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION 
@@ -178,7 +179,7 @@ const EditableContactList = ({ items, sectionId, primaryColor, onUpdateItems }) 
               className={`font-bold text-[0.9em] pr-2 after:content-[':'] after:ml-0.5 after:font-bold ${contactEditableClass}`}
               style={{ color: primaryColor }}
               data-placeholder={config.placeholders.contactInfo.title}
-              dangerouslySetInnerHTML={{ __html: item.label }} />
+              dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.label) }} />
 
             {/* Cột 2 (1fr): value. items-start ở container đảm bảo value luôn bắt đầu
                 ngang hàng dòng đầu của label, dù label wrap bao nhiêu dòng cũng vậy. */}
@@ -186,7 +187,7 @@ const EditableContactList = ({ items, sectionId, primaryColor, onUpdateItems }) 
               onBlur={(e) => handleHTMLBlur(e, 'value', (f, v) => handleTextChange(index, f, v))}
               className={`text-gray-700 text-[0.9em] pl-2 w-full ${contactEditableClass}`}
               data-placeholder={item.placeholder || config.placeholders.contactInfo.value}
-              dangerouslySetInnerHTML={{ __html: item.value }} />
+              dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.value) }} />
           </div>
         ))}
       </div>
@@ -204,7 +205,7 @@ const EditableSectionTitle = ({ sectionId, sectionTitle, allSectionTitles, prima
       className={`font-bold text-[1.1em] uppercase mb-1 pb-1.5 w-full ${commonEditableClass}`}
       style={{ color: primaryColor, borderBottom: `2px solid ${primaryColor}` }}
       data-placeholder={defaultTitle}
-      dangerouslySetInnerHTML={{ __html: sectionTitle ?? defaultTitle }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(sectionTitle ?? defaultTitle) }}
     />
   );
 };
@@ -444,13 +445,13 @@ const SECTION_RENDERER = {
           onBlur={(e) => handleHTMLBlur(e, 'fullName', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[2em] font-extrabold tracking-tight min-w-[200px] ${commonEditableClass}`} style={{ color: primaryColor }}
           data-placeholder={config.placeholders.personalInfo.fullName}
-          dangerouslySetInnerHTML={{ __html: data?.fullName || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.fullName || '') }} />
         <br />
         <h2 contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'jobTitle', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1.15em] font-medium mt-1 text-gray-600 ${commonEditableClass}`}
           data-placeholder={config.placeholders.personalInfo.jobTitle}
-          dangerouslySetInnerHTML={{ __html: data?.jobTitle || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.jobTitle || '') }} />
       </div>
     );
   },
@@ -481,12 +482,12 @@ const SECTION_RENDERER = {
           className={`font-bold text-[1.1em] uppercase mb-2 pb-1.5 inline-block min-w-[150px] w-full ${commonEditableClass}`}
           style={{ color: primaryColor, borderBottom: `2px solid ${primaryColor}` }}
           data-placeholder="Tên mục"
-          dangerouslySetInnerHTML={{ __html: data?.title || config.placeholders.sections.customSection }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.title || config.placeholders.sections.customSection) }} />
         <div contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] text-gray-700 leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${commonEditableClass}`}
           data-placeholder="Nội dung thông tin thêm..."
-          dangerouslySetInnerHTML={{ __html: data?.content || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }} />
       </div>
     );
   },

@@ -27,6 +27,12 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
@@ -51,6 +57,19 @@ public class MlChatClient implements ChatAgentPort {
     /** Thời gian chờ backend-ml mở được stream (Ollama nạp model lần đầu có thể mất vài chục giây). */
     @Value("${worklify.chat.reply-open-timeout-seconds:180}")
     private long replyOpenTimeoutSeconds;
+
+    /**
+     * Thời gian tối đa giữa hai dòng của stream. HttpRequest.timeout chỉ áp tới lúc nhận header; sau đó nếu
+     * backend-ml treo, luồng request sẽ đợi mãi và giữ một slot chatbot. Quá mốc này thì ngắt đọc.
+     */
+    @Value("${worklify.chat.reply-idle-timeout-seconds:120}")
+    private long replyIdleTimeoutSeconds;
+
+    private static final ScheduledExecutorService WATCHDOG = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "chat-stream-watchdog");
+        t.setDaemon(true);
+        return t;
+    });
 
     public MlChatClient(RestTemplateBuilder builder, ObjectMapper objectMapper) {
         this.restTemplate = builder
@@ -80,9 +99,29 @@ public class MlChatClient implements ChatAgentPort {
     @Override
     public void streamReply(ChatReplyRequest request, Consumer<String> onDelta) {
         HttpResponse<InputStream> response = open(request);
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
+        InputStream body = response.body();
+        Thread readerThread = Thread.currentThread();
+        long idleNanos = Duration.ofSeconds(Math.max(1, replyIdleTimeoutSeconds)).toNanos();
+        AtomicLong lastActivity = new AtomicLong(System.nanoTime());
+        AtomicBoolean timedOut = new AtomicBoolean(false);
+        Object guard = new Object();
+        boolean[] reading = {true};
+        long checkMs = Math.max(200, Math.min(5_000, idleNanos / 1_000_000 / 4));
+        // Quá lâu không có dòng mới: ngắt luồng đang đọc (đọc stream của HttpClient dừng được khi bị interrupt)
+        // và đóng stream. Khoá guard để không interrupt nhầm luồng sau khi đã đọc xong.
+        ScheduledFuture<?> watchdog = WATCHDOG.scheduleAtFixedRate(() -> {
+            synchronized (guard) {
+                if (reading[0] && System.nanoTime() - lastActivity.get() > idleNanos) {
+                    timedOut.set(true);
+                    readerThread.interrupt();
+                    closeQuietly(body);
+                }
+            }
+        }, checkMs, checkMs, TimeUnit.MILLISECONDS);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                lastActivity.set(System.nanoTime());
                 if (line.isBlank()) {
                     continue;
                 }
@@ -97,8 +136,28 @@ public class MlChatClient implements ChatAgentPort {
             }
             throw new AiServiceException("Trợ lý AI bị gián đoạn, vui lòng thử lại.");
         } catch (IOException ex) {
+            if (timedOut.get()) {
+                log.warn("backend-ml không gửi thêm chữ nào sau {} giây, ngắt câu trả lời chatbot", replyIdleTimeoutSeconds);
+                throw new AiServiceException("Trợ lý AI phản hồi quá lâu, vui lòng thử lại.", ex);
+            }
             log.warn("Mất kết nối backend-ml khi đang nhận câu trả lời chatbot: {}", ex.getMessage());
             throw new AiServiceException("Trợ lý AI bị gián đoạn, vui lòng thử lại.", ex);
+        } finally {
+            synchronized (guard) {
+                reading[0] = false;
+            }
+            watchdog.cancel(false);
+            if (timedOut.get()) {
+                Thread.interrupted(); // xoá cờ interrupt do watchdog đặt, trả luồng Tomcat về trạng thái sạch
+            }
+        }
+    }
+
+    private static void closeQuietly(InputStream in) {
+        try {
+            in.close();
+        } catch (IOException ignored) {
+            // đang huỷ stream, không cần báo
         }
     }
 

@@ -35,6 +35,16 @@ public class ProjectRepositoryAdapter implements ProjectRepository {
     }
 
     @Override
+    public List<Project> findByCandidateIds(java.util.Collection<Long> candidateIds) {
+        if (candidateIds == null || candidateIds.isEmpty()) {
+            return List.of();
+        }
+        return jpaRepository.findByCandidateIdIn(candidateIds).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }

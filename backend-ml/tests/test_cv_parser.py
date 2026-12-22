@@ -368,3 +368,87 @@ def test_title_line_is_not_taken_from_contact_or_section_lines():
     cv = parse_cv("Lê Văn Hùng\nhung@example.com | 0912345678\nKỸ NĂNG\nJava", DICTIONARY)
     assert cv.full_name.value == "Lê Văn Hùng"
     assert cv.job_title is None
+
+
+# ---------------------------------------------------------------------------
+# Ảnh quá lớn / decompression bomb, thu nhỏ ảnh trước OCR, OCR quá giờ
+# ---------------------------------------------------------------------------
+
+def _png(width: int, height: int, mode: str = "1") -> bytes:
+    from PIL import Image
+    import io
+    buf = io.BytesIO()
+    Image.new(mode, (width, height), 1 if mode == "1" else "white").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_api_rejects_decompression_bomb_png(client, monkeypatch):
+    # PNG 1 bit 14000x14000 chỉ vài chục KB nhưng giải nén ra ~196 triệu điểm ảnh
+    called = []
+    monkeypatch.setattr(cv_parser, "_ocr", lambda image: called.append(image) or "x")
+    resp = client.post("/parser/extract", files={"file": ("cv.png", _png(14000, 14000), "image/png")})
+    assert resp.status_code == 400
+    assert "Ảnh quá lớn" in resp.json()["detail"]
+    assert called == []
+
+
+def test_api_rejects_image_over_pixel_limit_below_pil_bomb_threshold(client, monkeypatch):
+    monkeypatch.setattr(cv_parser, "_ocr", lambda image: "x")
+    resp = client.post("/parser/extract", files={"file": ("cv.png", _png(8000, 6000), "image/png")})  # 48M điểm ảnh
+    assert resp.status_code == 400
+    assert "Ảnh quá lớn" in resp.json()["detail"]
+
+
+def test_large_valid_image_is_downscaled_before_ocr(monkeypatch):
+    seen = []
+    monkeypatch.setattr(cv_parser, "_ocr", lambda image: seen.append(image.size) or "Nguyen Van A")
+    text, used_ocr = extract_text(_png(6000, 3000))
+    assert used_ocr and text == "Nguyen Van A"
+    assert max(seen[0]) <= cv_parser.OCR_MAX_SIDE
+
+
+def test_ocr_timeout_becomes_unreadable_error(monkeypatch):
+    import pytesseract
+
+    def slow(*args, **kwargs):
+        assert kwargs.get("timeout") == cv_parser.OCR_TIMEOUT_SECONDS
+        raise RuntimeError("Tesseract process timeout")
+
+    monkeypatch.setattr(pytesseract, "image_to_string", slow)
+    with pytest.raises(cv_parser.UnreadableFileError, match="quá nhiều thời gian"):
+        extract_text(_png(50, 50, "RGB"))
+
+
+def test_pdf_render_scale_shrinks_for_huge_pages():
+    class Page:
+        def __init__(self, w, h):
+            self._size = (w, h)
+
+        def get_size(self):
+            return self._size
+
+    assert cv_parser._render_scale(Page(595, 842)) == 2                     # A4: giữ ~144 DPI
+    huge = Page(14400, 14400)                                               # trang PDF tối đa 200 inch
+    scale = cv_parser._render_scale(huge)
+    assert 14400 * scale <= cv_parser.OCR_MAX_SIDE + 1
+    assert (14400 * scale) ** 2 <= cv_parser.MAX_IMAGE_PIXELS
+
+
+# ---------------------------------------------------------------------------
+# X-Internal-Api-Key có ký tự ngoài ASCII không được làm 500
+# ---------------------------------------------------------------------------
+
+def test_api_key_with_non_ascii_header_is_rejected_not_500(monkeypatch):
+    monkeypatch.setattr("app.main.settings", replace(TEST_SETTINGS, require_api_key=True))
+    monkeypatch.setattr("app.security.settings", replace(TEST_SETTINGS, require_api_key=True,
+                                                         internal_api_key="khoa-noi-bo-du-dai-de-test-123"))
+    from app.main import app
+
+    with TestClient(app) as c:
+        pdf = _minimal_pdf(PDF_LINES)
+        bad = c.post("/parser/extract", files={"file": ("cv.pdf", pdf, "application/pdf")},
+                     headers=[(b"X-Internal-Api-Key", b"caf\xe9")])
+        assert bad.status_code == 403
+        ok = c.post("/parser/extract", files={"file": ("cv.pdf", pdf, "application/pdf")},
+                    headers={"X-Internal-Api-Key": "khoa-noi-bo-du-dai-de-test-123"})
+        assert ok.status_code == 200

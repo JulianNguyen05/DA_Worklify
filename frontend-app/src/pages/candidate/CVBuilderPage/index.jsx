@@ -116,7 +116,13 @@ const wlBuilderStyles = `
 `;
 
 const CVBuilderPage = () => {
-  const { id: cvId } = useParams();
+  const { id: routeCvId } = useParams();
+  // Id của CV vừa được tạo ở lần lưu đầu (trang không đổi URL). Ghi ngay sau khi createCv thành công
+  // để lỗi ở bước sau (đổi tên, ảnh thu nhỏ) không khiến lần lưu tiếp theo tạo thêm một CV mới.
+  const [createdCvId, setCreatedCvId] = useState(null);
+  const cvId = routeCvId || createdCvId;
+  // Khoá đồng bộ: setState không có hiệu lực ngay, bấm Lưu 2 lần liên tiếp vẫn lọt qua isSaving.
+  const savingRef = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("layout");
@@ -200,8 +206,9 @@ const CVBuilderPage = () => {
   }, [isPreviewOpen, cvData, previewPageCount]);
 
   useEffect(() => {
+    // Chỉ tải theo id trên URL: CV vừa tạo ở trang này (createdCvId) đã có sẵn dữ liệu trên màn hình
     const fetchCvData = async () => {
-      if (!cvId) {
+      if (!routeCvId) {
         const prefillData = location.state?.prefillData;
         const prefillTemplate = location.state?.prefillTemplate || "simple";
 
@@ -247,7 +254,7 @@ const CVBuilderPage = () => {
       try {
         const response = await candidateService.getCvDetail(
           currentUser.userId,
-          cvId,
+          routeCvId,
         );
         const fetchedCv = response.data;
 
@@ -291,7 +298,7 @@ const CVBuilderPage = () => {
       }
     };
     fetchCvData();
-  }, [cvId]);
+  }, [routeCvId]);
 
   useEffect(() => {
     if (initialDataStr) {
@@ -374,17 +381,20 @@ const CVBuilderPage = () => {
   };
 
   const handleSaveCv = async () => {
+    if (savingRef.current) return;
     const currentUser = authService.getCurrentUser();
     if (!currentUser?.userId) {
       showToastMsg(tx("Vui lòng đăng nhập để lưu CV."), "error");
       return;
     }
 
-    setSelectedSection(null);
-    await new Promise((resolve) => setTimeout(resolve, 150));
-
+    savingRef.current = true;
     setUiState((prev) => ({ ...prev, isSaving: true }));
     try {
+      setSelectedSection(null);
+      // Chờ bỏ viền chọn mục trước khi chụp ảnh thu nhỏ
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
       const payload = {
         title: cvTitle,
         rawText: JSON.stringify(cvData),
@@ -392,14 +402,15 @@ const CVBuilderPage = () => {
 
       let savedCvId = cvId;
 
-      if (cvId) {
-        await candidateService.updateCv(currentUser.userId, cvId, payload);
+      if (savedCvId) {
+        await candidateService.updateCv(currentUser.userId, savedCvId, payload);
       } else {
         const res = await candidateService.createCv(
           currentUser.userId,
           payload,
         );
         savedCvId = res.data.id;
+        setCreatedCvId(savedCvId);
       }
 
       await candidateService.renameCv(currentUser.userId, savedCvId, cvTitle);
@@ -438,8 +449,12 @@ const CVBuilderPage = () => {
       }, 500);
     } catch (error) {
       console.error("Lỗi khi kết nối với máy chủ:", error);
-      showToastMsg(tx("Đã xảy ra lỗi khi lưu CV. Vui lòng thử lại!"), "error");
+      showToastMsg(
+        error?.response?.data?.message || tx("Đã xảy ra lỗi khi lưu CV. Vui lòng thử lại!"),
+        "error",
+      );
     } finally {
+      savingRef.current = false;
       setUiState((prev) => ({ ...prev, isSaving: false }));
     }
   };

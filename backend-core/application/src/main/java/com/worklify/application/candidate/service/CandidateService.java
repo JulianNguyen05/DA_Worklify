@@ -102,6 +102,13 @@ public interface CandidateService {
 
     CandidateProfileFullResponse getFullProfile(Long userId);
 
+    /**
+     * Hồ sơ của nhiều ứng viên (userId → hồ sơ) cho AI chấm điểm: chỉ gồm thông tin chung, kỹ năng, kinh nghiệm,
+     * dự án, học vấn, chứng chỉ, ngoại ngữ; nạp theo lô (số truy vấn không tăng theo số ứng viên).
+     * Ứng viên chưa có hồ sơ không có trong kết quả. Không ghi DB.
+     */
+    java.util.Map<Long, CandidateProfileFullResponse> getProfilesForMatching(java.util.Collection<Long> userIds);
+
     ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file, CvParsingMode mode);
 
     CvDigitalImportResponse importCvFromDigitalPdf(Long userId, MultipartFile file);

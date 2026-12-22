@@ -1,6 +1,7 @@
 import React from "react";
 import { Trash2, Plus, MoveLeft, MoveRight } from "lucide-react";
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "./safeText";
 
 const EditableTagList = ({
   items,
@@ -122,7 +123,7 @@ const EditableTagList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "title")}
                 className="outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400 empty:before:italic cursor-text"
                 data-placeholder="Nhập nội dung..."
-                dangerouslySetInnerHTML={{ __html: item.title || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.title || "") }}
               />
             </div>
           </div>

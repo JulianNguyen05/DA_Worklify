@@ -16,6 +16,7 @@ import {
   useTemplateContext,
 } from './cvTemplateCore';
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "../shared/safeText";
 
 /**
  * Tạo một mẫu CV từ "kiểu dáng" (style), dùng chung toàn bộ phần chỉnh sửa với các mẫu có sẵn:
@@ -113,7 +114,7 @@ const ContactList = ({ items, sectionId, primaryColor, onUpdateItems, layout, al
       className={`${extraClass} ${contactEditableClass}`}
       style={{ color: labelColor }}
       data-placeholder={config.placeholders.contactInfo.title}
-      dangerouslySetInnerHTML={{ __html: item.label }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.label) }}
     />
   );
   const value = (item, index) => (
@@ -123,7 +124,7 @@ const ContactList = ({ items, sectionId, primaryColor, onUpdateItems, layout, al
       className={`text-[0.95em] ${contactEditableClass}`}
       style={{ color: valueColor }}
       data-placeholder={item.placeholder || config.placeholders.contactInfo.value}
-      dangerouslySetInnerHTML={{ __html: item.value }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.value) }}
     />
   );
 
@@ -172,7 +173,7 @@ const SectionTitle = ({ titleStyle, sectionId, sectionTitle, allSectionTitles, p
       className={`${className} ${commonEditableClass}`}
       style={style}
       data-placeholder={defaultTitle}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(html) }}
     />
   );
 
@@ -237,7 +238,7 @@ export function createStyledTemplate(config, style) {
             className={`${style.nameClass} ${commonEditableClass}`}
             style={{ color: onBand ? '#ffffff' : (style.nameColor === 'primary' ? primaryColor : '#111827') }}
             data-placeholder={cfg.placeholders.personalInfo.fullName}
-            dangerouslySetInnerHTML={{ __html: data?.fullName || '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.fullName || '') }}
           />
           <br />
           <h2
@@ -246,7 +247,7 @@ export function createStyledTemplate(config, style) {
             className={`${style.jobTitleClass} mt-1 ${commonEditableClass}`}
             style={{ color: onBand ? 'rgba(255,255,255,0.85)' : (style.jobTitleColor === 'primary' ? primaryColor : '#6b7280') }}
             data-placeholder={cfg.placeholders.personalInfo.jobTitle}
-            dangerouslySetInnerHTML={{ __html: data?.jobTitle || '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.jobTitle || '') }}
           />
           {style.headerRule && !onBand && variant !== 'side' && (
             <div className="mt-3 mx-auto w-24 border-t-2" style={{ borderColor: primaryColor }} />
@@ -306,7 +307,7 @@ export function createStyledTemplate(config, style) {
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] text-gray-700 leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${commonEditableClass}`}
           data-placeholder="Nội dung thông tin thêm..."
-          dangerouslySetInnerHTML={{ __html: data?.content || '' }}
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }}
         />
       </div>
     ),

@@ -281,6 +281,7 @@ CREATE TABLE cv_documents (
     cv_data         JSON COMMENT 'Lưu toàn bộ state của CV Builder (layout, content, settings)',
     is_generated    BOOLEAN DEFAULT FALSE,
     thumbnail_path  VARCHAR(500),
+    digital_pdf_path VARCHAR(500) COMMENT 'File PDF xuất từ CV Builder (có nhúng JSON dữ liệu CV)',
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_cv_candidate FOREIGN KEY (candidate_id) REFERENCES candidate_profiles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -314,7 +315,8 @@ CREATE TABLE saved_jobs (
     job_id        BIGINT NOT NULL,
     saved_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY unique_candidate_job (candidate_id, job_id),
-    CONSTRAINT fk_saved_candidate FOREIGN KEY (candidate_id) REFERENCES candidate_profiles(id) ON DELETE CASCADE,
+    -- candidate_id là id người dùng (users.id) của ứng viên, không phải candidate_profiles.id
+    CONSTRAINT fk_saved_candidate FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_saved_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -333,7 +335,8 @@ CREATE TABLE applications (
     status_updated_at TIMESTAMP NULL,
     UNIQUE KEY uk_job_candidate (job_id, candidate_id),
     INDEX idx_app_candidate (candidate_id, applied_at),
-    CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES candidate_profiles(id) ON DELETE CASCADE,
+    -- candidate_id là id người dùng (users.id) của ứng viên, không phải candidate_profiles.id
+    CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_app_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE,
     CONSTRAINT fk_app_cv FOREIGN KEY (cv_id) REFERENCES cv_documents(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -356,8 +359,8 @@ CREATE TABLE one_time_codes (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id          BIGINT NOT NULL,
     purpose          VARCHAR(30) NOT NULL COMMENT 'PASSWORD_RESET, LOGIN_MFA',
-    token_hash       CHAR(64) NOT NULL UNIQUE,
-    code_hash        CHAR(64),
+    token_hash       VARCHAR(64) NOT NULL UNIQUE,
+    code_hash        VARCHAR(64),
     expires_at       DATETIME NOT NULL,
     used_at          DATETIME,
     failed_attempts  INT NOT NULL DEFAULT 0,

@@ -1,6 +1,8 @@
 package com.worklify.application.common.security;
 
 import com.worklify.application.common.exception.ForbiddenOperationException;
+import com.worklify.application.subscription.PlanFeature;
+import com.worklify.application.subscription.PlanGuard;
 import com.worklify.domain.application.model.Application;
 import com.worklify.domain.application.repository.ApplicationRepository;
 import com.worklify.domain.auth.model.User;
@@ -42,6 +44,7 @@ class AccessControlServiceImplTest {
     @Mock ApplicationRepository applicationRepository;
     @Mock CvDocumentRepository cvDocumentRepository;
     @Mock CandidateProfileRepository candidateProfileRepository;
+    @Mock PlanGuard planGuard;
     @InjectMocks AccessControlServiceImpl accessControl;
 
     @BeforeEach
@@ -104,5 +107,22 @@ class AccessControlServiceImplTest {
         assertThat(accessControl.requireUserId(CANDIDATE)).isEqualTo(3L);
         assertThatThrownBy(() -> accessControl.requireUserId(" "))
                 .isInstanceOf(ForbiddenOperationException.class);
+    }
+    @Test
+    void hoSoUngVienChiMoChoCongTyDaNhanDonHoacGoiCoTimUngVien() {
+        // Ứng viên 3 đã nộp đơn vào công ty 10, chưa nộp vào công ty 20
+        when(applicationRepository.existsByCandidateIdAndCompanyId(3L, 10L)).thenReturn(true);
+        when(applicationRepository.existsByCandidateIdAndCompanyId(3L, 20L)).thenReturn(false);
+        when(planGuard.limitOf(2L, PlanFeature.CANDIDATE_SEARCH)).thenReturn(0);
+
+        assertThat(accessControl.canViewCandidateProfile(3L, EMPLOYER)).isTrue();
+        assertThat(accessControl.canViewCandidateProfile(3L, OTHER_EMPLOYER)).isFalse();
+        // Người không có công ty (ứng viên khác) không bao giờ qua
+        assertThat(accessControl.canViewCandidateProfile(3L, CANDIDATE)).isFalse();
+        assertThat(accessControl.canViewCandidateProfile(null, EMPLOYER)).isFalse();
+
+        // Gói có "Tìm kiếm ứng viên" thì xem được cả người chưa nộp đơn
+        when(planGuard.limitOf(2L, PlanFeature.CANDIDATE_SEARCH)).thenReturn(1);
+        assertThat(accessControl.canViewCandidateProfile(3L, OTHER_EMPLOYER)).isTrue();
     }
 }

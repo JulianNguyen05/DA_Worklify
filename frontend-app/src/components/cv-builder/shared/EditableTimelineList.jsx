@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "./safeText";
 
 const EditableTimelineList = ({
   items,
@@ -112,7 +113,7 @@ const EditableTimelineList = ({
                 className={`text-[0.85em] font-semibold italic ${editableClasses}`}
                 style={{ color: primaryColor }}
                 data-placeholder="Bắt đầu - Kết thúc"
-                dangerouslySetInnerHTML={{ __html: item.date || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.date || "") }}
               />
             </div>
             <div className="flex-1 w-3/4">
@@ -122,7 +123,7 @@ const EditableTimelineList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "title")}
                 className={`font-semibold text-gray-900 ${editableClasses}`}
                 data-placeholder="Tiêu đề chính..."
-                dangerouslySetInnerHTML={{ __html: item.title || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.title || "") }}
               />
               <div
                 contentEditable
@@ -130,7 +131,7 @@ const EditableTimelineList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "subtitle")}
                 className={`text-[1em] text-gray-600 ${editableClasses}`}
                 data-placeholder="Tiêu đề phụ / Vị trí..."
-                dangerouslySetInnerHTML={{ __html: item.subtitle || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.subtitle || "") }}
               />
               <div
                 contentEditable
@@ -138,7 +139,7 @@ const EditableTimelineList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "description")}
                 className={`text-[1em] text-gray-700 whitespace-pre-wrap min-h-[20px] ${editableClasses}`}
                 data-placeholder="Mô tả chi tiết..."
-                dangerouslySetInnerHTML={{ __html: item.description || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.description || "") }}
               />
             </div>
           </div>

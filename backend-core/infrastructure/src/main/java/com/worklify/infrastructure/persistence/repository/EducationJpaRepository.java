@@ -8,5 +8,6 @@ import java.util.List;
 @Repository
 public interface EducationJpaRepository extends JpaRepository<EducationJpaEntity, Long> {
     List<EducationJpaEntity> findByCandidateId(Long candidateId);
+    List<EducationJpaEntity> findByCandidateIdIn(java.util.Collection<Long> candidateIds);
     void deleteByCandidateId(Long candidateId);
 }

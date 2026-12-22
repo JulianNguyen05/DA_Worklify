@@ -547,7 +547,8 @@ public class CandidateController {
     }
 
     @GetMapping("/{userId}/profile/full")
-    @PreAuthorize("hasAnyRole('EMPLOYER', 'ADMIN') or (hasRole('CANDIDATE') and @accessControl.isSelf(#userId, authentication.name))")
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('CANDIDATE') and @accessControl.isSelf(#userId, authentication.name))"
+            + " or (hasRole('EMPLOYER') and @accessControl.canViewCandidateProfile(#userId, authentication.name))")
     @Operation(summary = "Lấy toàn bộ dữ liệu ProfilePage (layout + 9 block danh sách) trong 1 lần gọi — phục vụ sandbox kéo-thả")
     public ApiResponse<CandidateProfileFullResponse> getFullProfile(
             @PathVariable("userId") Long userId) {

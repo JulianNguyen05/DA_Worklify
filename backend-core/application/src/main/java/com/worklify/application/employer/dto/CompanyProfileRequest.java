@@ -1,6 +1,7 @@
 package com.worklify.application.employer.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -10,6 +11,9 @@ public class CompanyProfileRequest {
     @Size(max = 255, message = "Tên công ty tối đa 255 ký tự")
     private String companyName;
     @Size(max = 255, message = "Website tối đa 255 ký tự")
+    // Chỉ http(s) hoặc tên miền không kèm giao thức: chặn "javascript:..." (website hiện thành link ở trang admin/công khai)
+    @Pattern(regexp = "^(|(?i:https?)://\\S+|[^\\s:/]+(\\.[^\\s:/]+)+([/?#]\\S*)?)$",
+            message = "Website phải là địa chỉ http:// hoặc https://")
     private String website;
     private String description;
     // Thông tin chung, không bắt buộc (kiểm tra giá trị ở CompanyDetails)

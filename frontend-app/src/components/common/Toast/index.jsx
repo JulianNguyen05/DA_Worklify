@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
@@ -15,11 +15,17 @@ const TYPES = {
  * nếu có onClose. Thông báo nổi toàn cục dùng react-hot-toast (Toaster đặt ở App).
  */
 const Toast = ({ type = 'info', message, onClose, className }) => {
+  // Trang thường truyền onClose dạng hàm inline (mỗi lần render một hàm mới); nếu để onClose trong
+  // phụ thuộc của effect thì hẹn giờ bị đặt lại liên tục và thông báo không bao giờ tự đóng.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const hasOnClose = Boolean(onClose);
+
   useEffect(() => {
-    if (!message || !onClose) return undefined;
-    const timer = setTimeout(() => onClose(), 3000);
+    if (!message || !hasOnClose) return undefined;
+    const timer = setTimeout(() => onCloseRef.current?.(), 3000);
     return () => clearTimeout(timer);
-  }, [message, onClose]);
+  }, [message, hasOnClose]);
 
   if (!message) return null;
   const t = TYPES[type] || TYPES.info;

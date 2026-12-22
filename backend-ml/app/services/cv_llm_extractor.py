@@ -290,12 +290,15 @@ class CvLlmExtractor:
         try:
             data = self._llm.chat_json(SYSTEM_PROMPT, f"Nội dung CV:\n<<<\n{text.strip()[:MAX_CV_CHARS]}\n>>>",
                                        options=LLM_OPTIONS)
+            llm, discarded = llm_to_parsed(data, text)
+            merged = merge(rule, llm)
         except LlmUnavailableError as exc:
             logger.warning("Không dùng được LLM để đọc CV: %s", exc)
             return rule.model_copy(update={"warnings": [*rule.warnings, WARN_LLM_FAILED]})
+        except Exception:  # lỗi bất ngờ (client lạ, JSON của LLM sai kiểu...) cũng không được làm hỏng request
+            logger.exception("Lỗi khi dùng LLM để đọc CV, giữ kết quả bộ luật")
+            return rule.model_copy(update={"warnings": [*rule.warnings, WARN_LLM_FAILED]})
 
-        llm, discarded = llm_to_parsed(data, text)
-        merged = merge(rule, llm)
         changed = merged.model_dump(exclude={"warnings"}) != rule.model_dump(exclude={"warnings"})
         warnings = list(merged.warnings)
         if changed:

@@ -59,6 +59,11 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
+      # Mặc định chạy profile dev với bí mật ghi trong repo (backend ghi cảnh báo lúc khởi động): chỉ dùng trên máy
+      # mình. Triển khai thật: đặt SPRING_PROFILES_ACTIVE=prod, JWT_SECRET (openssl rand -base64 48) và
+      # INTERNAL_API_KEY riêng trong file .env cạnh file này; profile prod từ chối khởi động nếu còn giá trị mặc định.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET:-c21hcnRtYXRjaC1zdXBlci1zZWNyZXQta2V5LTIwMjYtbWluaW11bS0yNTYtYml0cyE=}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: worklify
       SPRING_DATASOURCE_PASSWORD: worklify_password

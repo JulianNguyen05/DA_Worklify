@@ -359,3 +359,29 @@ def test_ollama_stream_error_line_raises(monkeypatch):
     _patch_transport(monkeypatch, lambda request: httpx.Response(200, content=b'{"error": "boom"}\n'))
     with pytest.raises(LlmUnavailableError, match="boom"):
         list(OllamaClient(OLLAMA_SETTINGS).open_chat_stream([]))
+
+
+@pytest.mark.parametrize("message", [
+    "viec java tren 1" + "0" * 400 + " trieu",
+    "viec java tu 1" + "0" * 400 + " den 2" + "0" * 400 + " trieu",
+    "viec java duoi 1" + "0" * 400 + " trieu",
+    "viec java luong 99999999999 trieu",
+])
+def test_huge_salary_numbers_are_clamped(message):
+    out = make_agent().analyze(ChatAnalyzeRequest(message=message, role="CANDIDATE"))
+    for value in (out.salary_min, out.salary_max):
+        assert value is None or 0 <= value <= 10_000
+
+
+def test_huge_salary_clamped_to_max():
+    out = make_agent().analyze(ChatAnalyzeRequest(message="viec java luong 99999999999 trieu", role="CANDIDATE"))
+    assert out.salary_min == 10_000
+
+
+def test_analyze_endpoint_huge_number_not_500(client):
+    c, app = client
+    app.state.chat_agent = make_agent()
+    resp = c.post("/agent/chat/analyze",
+                  json={"message": "viec java tren 1" + "0" * 400 + " trieu", "role": "CANDIDATE"})
+    assert resp.status_code == 200
+    assert resp.json()["salaryMin"] in (None, 10_000)

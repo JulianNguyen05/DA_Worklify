@@ -9,6 +9,7 @@ import java.util.List;
 @Repository
 public interface LanguageJpaRepository extends JpaRepository<LanguageJpaEntity, Long> {
     List<LanguageJpaEntity> findByCandidateId(Long candidateId);
+    List<LanguageJpaEntity> findByCandidateIdIn(java.util.Collection<Long> candidateIds);
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);
     long countByLanguageId(Long languageId);

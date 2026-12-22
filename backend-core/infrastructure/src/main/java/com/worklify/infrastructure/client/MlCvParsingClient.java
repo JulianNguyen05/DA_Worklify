@@ -3,6 +3,7 @@ package com.worklify.infrastructure.client;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.worklify.application.candidate.dto.ParsedCvResponse;
+import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.common.port.CvParsingPort;
 import lombok.extern.slf4j.Slf4j;
@@ -72,13 +73,7 @@ public class MlCvParsingClient implements CvParsingPort {
             return response;
 
         } catch (HttpStatusCodeException ex) {
-            // backend-ml trả 415 (sai định dạng file) / 413 (quá 10MB) / 400 (không đọc được nội dung)
-            // kèm body FastAPI dạng {"detail": "..."} — bóc ra để trả thẳng message cho frontend.
-            log.warn("backend-ml từ chối file CV: {} - {}", ex.getStatusCode(), ex.getResponseBodyAsString());
-            throw new ResponseStatusException(
-                    HttpStatus.valueOf(ex.getStatusCode().value()),
-                    extractDetailMessage(ex.getResponseBodyAsString())
-            );
+            throw translate(ex.getStatusCode().value(), ex.getResponseBodyAsString());
         } catch (RestClientException ex) {
             log.error("Lỗi khi gọi backend-ml /parser/extract", ex);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
@@ -86,12 +81,29 @@ public class MlCvParsingClient implements CvParsingPort {
         }
     }
 
+    /**
+     * Lỗi do file (400 không đọc được, 413 quá lớn, 415 sai định dạng, 422 sai tham số) trả lại đúng mã kèm
+     * {"detail": "..."} của FastAPI để frontend hiện cho người dùng. Lỗi khác (401/403 sai khoá nội bộ, 5xx) là
+     * lỗi phía hệ thống: đổi thành AiServiceException (503) để không lộ chi tiết và không làm frontend đăng xuất
+     * người dùng (frontend xoá phiên khi gặp 401).
+     */
+    RuntimeException translate(int status, String responseBody) {
+        if (status == 400 || status == 413 || status == 415 || status == 422) {
+            log.warn("backend-ml từ chối file CV: {} - {}", status, responseBody);
+            return new ResponseStatusException(HttpStatus.valueOf(status), extractDetailMessage(responseBody));
+        }
+        log.error("backend-ml /parser/extract lỗi {}: {}", status, responseBody);
+        return new AiServiceException("Dịch vụ đọc CV đang gặp sự cố, vui lòng thử lại sau.");
+    }
+
     private String extractDetailMessage(String responseBody) {
+        String fallback = "Không thể phân tích file CV.";
         try {
-            JsonNode node = objectMapper.readTree(responseBody);
-            return node.has("detail") ? node.get("detail").asText() : "Không thể phân tích file CV.";
+            JsonNode detail = objectMapper.readTree(responseBody).get("detail");
+            // 422 của FastAPI có detail là mảng lỗi kiểm tra, không phải câu hiển thị được
+            return detail != null && detail.isTextual() && !detail.asText().isBlank() ? detail.asText() : fallback;
         } catch (Exception e) {
-            return "Không thể phân tích file CV.";
+            return fallback;
         }
     }
 

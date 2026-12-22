@@ -525,7 +525,12 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     public PageResponse<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status, DomainPageable pageable) {
         VerificationStatus effective = status != null ? status : VerificationStatus.PENDING;
-        return toPageResponse(companyProfileRepository.findByVerificationStatus(effective, pageable),
+        var page = companyProfileRepository.findByVerificationStatus(effective, pageable);
+        // Đếm theo lô cho cả trang (trước đây 2 truy vấn cho mỗi công ty)
+        List<Long> ids = page.getContent().stream().map(CompanyProfile::getId).toList();
+        java.util.Map<Long, Integer> likes = companyLikeRepository.countLikesByCompanies(ids);
+        java.util.Map<Long, Long> openJobs = jobPostingRepository.countOpenJobsByCompanies(ids, java.time.LocalDateTime.now());
+        return toPageResponse(page,
                 profile -> CompanyProfileResponse.builder()
                         .id(profile.getId())
                         .userId(profile.getUserId())
@@ -539,10 +544,9 @@ public class AdminServiceImpl implements AdminService {
                         .companySize(profile.getCompanySize())
                         .foundedYear(profile.getFoundedYear())
                         .address(profile.getAddress())
-                        .likeCount(companyLikeRepository.countLikesByCompany(profile.getId()))
+                        .likeCount(likes.getOrDefault(profile.getId(), 0))
                         .isLiked(false)
-                        .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(
-                                profile.getId(), java.time.LocalDateTime.now()))
+                        .activeJobsCount(openJobs.getOrDefault(profile.getId(), 0L).intValue())
                         .build());
     }
 

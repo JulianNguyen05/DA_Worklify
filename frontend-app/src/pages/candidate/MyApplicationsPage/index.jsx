@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { fetchAllPages } from '@/utils/fetchAllPages';
 import { Link } from 'react-router-dom';
 import candidateService from '../../../features/candidate/candidateService';
 import applicationService from '../../../features/application/applicationService';
@@ -132,30 +133,31 @@ const MyApplicationsPage = () => {
   const [applications, setApplications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0); // 0-based, khớp với backend
-  const [totalPages, setTotalPages] = useState(0);
+  // Backend không lọc đơn theo trạng thái, nên tải TOÀN BỘ đơn của ứng viên (ít đơn, mỗi lượt 100)
+  // rồi thống kê / lọc / tìm / phân trang ở client — nếu không, các con số chỉ đúng cho trang đang xem.
+  const [currentPage, setCurrentPage] = useState(1); // bắt đầu từ 1 (Pagination)
   const PAGE_SIZE = 8;
 
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [filteredData, setFilteredData] = useState([]);
 
   const fetchApplications = useCallback(async () => {
     if (!userId) { setIsLoading(false); return; }
     setIsLoading(true);
     setError(null);
     try {
-      const res = await candidateService.getMyApplications(userId, currentPage, PAGE_SIZE);
-      const data = res.data?.content || [];
+      const data = await fetchAllPages(
+        async (page, size) => (await candidateService.getMyApplications(userId, page, size))?.data,
+        { size: 100 },
+      );
       setApplications(data);
-      setTotalPages(res.data?.totalPages || 0);
     } catch (err) {
       setError(tx("Không thể tải dữ liệu. Vui lòng thử lại."));
       console.error(err);
     } finally {
       setIsLoading(false);
     }
-  }, [userId, currentPage]);
+  }, [userId]);
 
   useEffect(() => { fetchApplications(); }, [fetchApplications]);
 
@@ -174,18 +176,26 @@ const MyApplicationsPage = () => {
     }
   };
 
-  useEffect(() => {
+  const filteredData = useMemo(() => {
     let result = applications;
     if (statusFilter !== 'ALL') result = result.filter(a => a.status === statusFilter);
     if (searchText.trim()) {
-      const term = searchText.toLowerCase();
+      const term = searchText.trim().toLowerCase();
       result = result.filter(a =>
         a.jobTitle?.toLowerCase().includes(term) ||
         a.companyName?.toLowerCase().includes(term)
       );
     }
-    setFilteredData(result);
+    return result;
   }, [searchText, statusFilter, applications]);
+
+  // Đổi bộ lọc / từ khoá thì về trang 1
+  useEffect(() => { setCurrentPage(1); }, [searchText, statusFilter]);
+
+  const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+  // Rút đơn làm danh sách ngắn lại: giữ trang hiện tại trong khoảng hợp lệ
+  const safePage = Math.min(currentPage, Math.max(totalPages, 1));
+  const pageData = filteredData.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   if (!userId && !isLoading) {
     return (
@@ -252,8 +262,8 @@ const MyApplicationsPage = () => {
                 <Skeleton className="h-6 w-24 rounded-full" />
               </div>
             ))
-          : filteredData.length > 0
-            ? filteredData.map(app => (
+          : pageData.length > 0
+            ? pageData.map(app => (
                 <ApplicationCard
                   key={app.id}
                   app={app}
@@ -276,11 +286,10 @@ const MyApplicationsPage = () => {
       </div>
 
       {!isLoading && totalPages > 1 && (
-        // Pagination dùng trang bắt đầu từ 1, state ở đây bắt đầu từ 0
         <Pagination
-          currentPage={currentPage + 1}
+          currentPage={safePage}
           totalPages={totalPages}
-          onPageChange={(p) => setCurrentPage(p - 1)}
+          onPageChange={setCurrentPage}
         />
       )}
     </div>

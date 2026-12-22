@@ -60,6 +60,12 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
                                                 @Param("now") LocalDateTime now,
                                                 Pageable pageable);
 
+    @Query("SELECT j.companyId, COUNT(j) FROM JobPostingJpaEntity j WHERE j.companyId IN :ids AND j.status = :status " +
+            "AND (j.expiresAt IS NULL OR j.expiresAt > :now) GROUP BY j.companyId")
+    java.util.List<Object[]> countOpenGroupByCompany(@Param("ids") java.util.Collection<Long> ids,
+                                                     @Param("status") JobStatus status,
+                                                     @Param("now") LocalDateTime now);
+
     @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND j.status = :status " +
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now)")
     long countOpenByCompany(@Param("companyId") Long companyId,

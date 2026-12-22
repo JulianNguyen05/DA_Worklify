@@ -105,7 +105,12 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse extendJobDeadline(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
         JobPosting job = findOwnedJob(companyId, jobId);
-        job.extendDeadline(newExpiresAt, LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        // Tin đã quá hạn không còn được tính vào số tin đang mở: gia hạn là mở lại một tin, phải còn chỗ trong gói
+        if (!job.isOpenForApplications(now)) {
+            companyProfileRepository.findById(companyId).ifPresent(this::requireOpenJobRoom);
+        }
+        job.extendDeadline(newExpiresAt, now);
         return mapToResponse(jobPostingRepository.save(job));
     }
 

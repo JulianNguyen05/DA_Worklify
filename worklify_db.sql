@@ -1383,7 +1383,7 @@ ALTER TABLE `users`
 -- Constraints for table `applications`
 --
 ALTER TABLE `applications`
-  ADD CONSTRAINT `fk_app_candidate` FOREIGN KEY (`candidate_id`) REFERENCES `candidate_profiles` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_app_candidate` FOREIGN KEY (`candidate_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_app_cv` FOREIGN KEY (`cv_id`) REFERENCES `cv_documents` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `fk_app_job` FOREIGN KEY (`job_id`) REFERENCES `job_postings` (`id`) ON DELETE CASCADE;
 
@@ -1491,7 +1491,7 @@ ALTER TABLE `reference_value_suggestions`
 -- Constraints for table `saved_jobs`
 --
 ALTER TABLE `saved_jobs`
-  ADD CONSTRAINT `fk_saved_candidate` FOREIGN KEY (`candidate_id`) REFERENCES `candidate_profiles` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_saved_candidate` FOREIGN KEY (`candidate_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_saved_job` FOREIGN KEY (`job_id`) REFERENCES `job_postings` (`id`) ON DELETE CASCADE;
 
 --
@@ -1504,6 +1504,21 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- Mã một lần: link đặt lại mật khẩu và mã đăng nhập 2 lớp (lưu SHA-256, không lưu mã gốc)
+CREATE TABLE IF NOT EXISTS one_time_codes (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id          BIGINT NOT NULL,
+    purpose          VARCHAR(30) NOT NULL COMMENT 'PASSWORD_RESET, LOGIN_MFA',
+    token_hash       VARCHAR(64) NOT NULL UNIQUE,
+    code_hash        VARCHAR(64),
+    expires_at       DATETIME NOT NULL,
+    used_at          DATETIME,
+    failed_attempts  INT NOT NULL DEFAULT 0,
+    created_at       DATETIME NOT NULL,
+    INDEX idx_otc_user_purpose (user_id, purpose),
+    CONSTRAINT fk_otc_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================
 -- GÓI DỊCH VỤ (Pro / Premium), thanh toán giả lập

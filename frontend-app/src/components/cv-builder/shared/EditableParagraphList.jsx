@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "./safeText";
 
 const EditableParagraphList = ({
   items,
@@ -107,7 +108,7 @@ const EditableParagraphList = ({
               onBlur={(e) => handleHTMLBlur(e, index, "description")}
               className={`text-[1em] text-gray-700 whitespace-pre-wrap min-h-[40px] leading-relaxed ${editableClasses}`}
               data-placeholder="Nhập nội dung đoạn văn tự do..."
-              dangerouslySetInnerHTML={{ __html: item.description || "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.description || "") }}
             />
           </div>
         ))}

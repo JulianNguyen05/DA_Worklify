@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface CertificationJpaRepository extends JpaRepository<CertificationJpaEntity, Long> {
     List<CertificationJpaEntity> findByCandidateId(Long candidateId);
+    List<CertificationJpaEntity> findByCandidateIdIn(java.util.Collection<Long> candidateIds);
     void deleteByCandidateId(Long candidateId);
 }

@@ -75,7 +75,16 @@ class OllamaClient:
         if resp.status_code >= 400:
             raise LlmUnavailableError(f"Ollama trả lỗi {resp.status_code}: {resp.text[:300]}")
 
-        return _parse_json_object(resp.json().get("message", {}).get("content", ""))
+        # Ollama (hoặc proxy đứng trước) có thể trả HTML / JSON lạ: mọi lỗi đọc đều coi là LLM không dùng được
+        try:
+            body = resp.json()
+        except ValueError as exc:  # json.JSONDecodeError là ValueError
+            raise LlmUnavailableError(f"Ollama trả về dữ liệu không phải JSON: {resp.text[:300]}") from exc
+        message = body.get("message") if isinstance(body, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise LlmUnavailableError("Ollama trả về dữ liệu không đúng định dạng")
+        return _parse_json_object(content)
 
     def open_chat_stream(self, messages: list[dict]) -> Iterator[str]:
         payload = {
@@ -116,10 +125,14 @@ def _iter_stream(client: httpx.Client, resp: httpx.Response) -> Iterator[str]:
             except json.JSONDecodeError:
                 logger.warning("Dòng stream Ollama không phải JSON: %s", line[:200])
                 continue
+            if not isinstance(chunk, dict):  # dòng JSON hợp lệ nhưng không phải object (vd "null", "[1]")
+                logger.warning("Dòng stream Ollama không đúng định dạng: %s", line[:200])
+                continue
             if chunk.get("error"):
                 raise LlmUnavailableError(f"Ollama báo lỗi: {chunk['error']}")
-            text = (chunk.get("message") or {}).get("content") or ""
-            if text:
+            message = chunk.get("message")
+            text = message.get("content") if isinstance(message, dict) else None
+            if isinstance(text, str) and text:
                 yield text
             if chunk.get("done"):
                 return

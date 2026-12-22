@@ -35,6 +35,16 @@ public class CertificationRepositoryAdapter implements CertificationRepository {
     }
 
     @Override
+    public List<Certification> findByCandidateIds(java.util.Collection<Long> candidateIds) {
+        if (candidateIds == null || candidateIds.isEmpty()) {
+            return List.of();
+        }
+        return jpaRepository.findByCandidateIdIn(candidateIds).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }

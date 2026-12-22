@@ -15,6 +15,7 @@ import {
   useTemplateContext,
 } from './cvTemplateCore';
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "../shared/safeText";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION
@@ -181,7 +182,7 @@ const EditableHeaderContactList = ({ items, sectionId, primaryColor, onUpdateIte
                 onBlur={(e) => handleHTMLBlur(e, 'label', (f, v) => handleTextChange(index, f, v))}
                 className={`text-[0.85em] uppercase tracking-wide text-gray-500 mr-1 ${contactEditableClass}`}
                 data-placeholder={config.placeholders.contactInfo.title}
-                dangerouslySetInnerHTML={{ __html: item.label }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.label) }}
               />
               <span
                 contentEditable
@@ -189,7 +190,7 @@ const EditableHeaderContactList = ({ items, sectionId, primaryColor, onUpdateIte
                 onBlur={(e) => handleHTMLBlur(e, 'value', (f, v) => handleTextChange(index, f, v))}
                 className={`text-[0.95em] text-gray-800 ${contactEditableClass}`}
                 data-placeholder={item.placeholder || config.placeholders.contactInfo.value}
-                dangerouslySetInnerHTML={{ __html: item.value }}
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.value) }}
               />
             </div>
             {index < items.length - 1 && <span className="text-gray-400 select-none">•</span>}
@@ -210,7 +211,7 @@ const EditableSectionTitle = ({ sectionId, sectionTitle, allSectionTitles, prima
       className={`font-bold text-[1.05em] uppercase tracking-[0.08em] mb-2 pb-1 w-full ${commonEditableClass}`}
       style={{ color: primaryColor, borderBottom: `1.5px solid ${primaryColor}` }}
       data-placeholder={defaultTitle}
-      dangerouslySetInnerHTML={{ __html: sectionTitle ?? defaultTitle }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(sectionTitle ?? defaultTitle) }}
     />
   );
 };
@@ -399,13 +400,13 @@ const SECTION_RENDERER = {
           className={`text-[1.9em] font-bold uppercase tracking-[0.14em] ${commonEditableClass}`}
           style={{ color: primaryColor }}
           data-placeholder={config.placeholders.personalInfo.fullName}
-          dangerouslySetInnerHTML={{ __html: data?.fullName || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.fullName || '') }} />
         <br />
         <h2 contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'jobTitle', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] italic mt-1 text-gray-600 ${commonEditableClass}`}
           data-placeholder={config.placeholders.personalInfo.jobTitle}
-          dangerouslySetInnerHTML={{ __html: data?.jobTitle || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.jobTitle || '') }} />
       </div>
     );
   },
@@ -442,12 +443,12 @@ const SECTION_RENDERER = {
           className={`font-bold text-[1.05em] uppercase tracking-[0.08em] mb-2 pb-1 inline-block min-w-[150px] w-full ${commonEditableClass}`}
           style={{ color: primaryColor, borderBottom: `1.5px solid ${primaryColor}` }}
           data-placeholder="Tên mục"
-          dangerouslySetInnerHTML={{ __html: data?.title || config.placeholders.sections.customSection }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.title || config.placeholders.sections.customSection) }} />
         <div contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] text-gray-700 leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${commonEditableClass}`}
           data-placeholder="Nội dung thông tin thêm..."
-          dangerouslySetInnerHTML={{ __html: data?.content || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }} />
       </div>
     );
   },

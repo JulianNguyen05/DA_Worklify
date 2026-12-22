@@ -64,3 +64,36 @@ def test_ollama_not_running(monkeypatch):
     monkeypatch.setattr(llm.httpx, "post", boom)
     with pytest.raises(LlmUnavailableError, match="Không kết nối được Ollama"):
         OllamaClient(OLLAMA_SETTINGS).chat_json("s", "u")
+
+
+class HtmlResponse:
+    status_code = 200
+    text = "<html>502 Bad Gateway</html>"
+
+    def json(self):
+        return json.loads(self.text)
+
+
+def test_ollama_non_json_body_becomes_unavailable(monkeypatch):
+    monkeypatch.setattr(llm.httpx, "post", lambda *a, **k: HtmlResponse())
+    with pytest.raises(LlmUnavailableError, match="không phải JSON"):
+        OllamaClient(OLLAMA_SETTINGS).chat_json("s", "u")
+
+
+@pytest.mark.parametrize("body", [{"message": None}, {"message": {"content": None}}, {"message": "x"}, {}])
+def test_ollama_unexpected_body_shape_becomes_unavailable(monkeypatch, body):
+    monkeypatch.setattr(llm.httpx, "post", lambda *a, **k: FakeResponse(200, body))
+    with pytest.raises(LlmUnavailableError):
+        OllamaClient(OLLAMA_SETTINGS).chat_json("s", "u")
+
+
+def test_stream_skips_malformed_ndjson_lines():
+    lines = ['{"message": {"content": "Xin "}}', "null", "[1, 2]", "không phải json", '{"message": null}',
+             '{"message": {"content": null}}', '{"message": {"content": "chào"}, "done": true}']
+
+    def handler(request):
+        return httpx.Response(200, content="\n".join(lines).encode("utf-8"))
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    resp = client.send(client.build_request("POST", "http://ollama.test/api/chat"), stream=True)
+    assert "".join(llm._iter_stream(client, resp)) == "Xin chào"

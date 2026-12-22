@@ -269,11 +269,17 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên với User ID: " + userId));
 
-        return candidateSkillRepository.findByCandidateId(profile.getId()).stream()
+        List<CandidateSkill> skills = candidateSkillRepository.findByCandidateId(profile.getId());
+        // Tên kỹ năng tra một lần cho cả danh sách (trước đây mỗi kỹ năng một truy vấn)
+        java.util.Map<Long, ReferenceValue> catalog = referenceValueRepository.findAllByIds(
+                skills.stream().map(CandidateSkill::getSkillId).collect(Collectors.toSet()));
+        return skills.stream()
                 .sorted(Comparator.comparingInt(CandidateSkill::getDisplayOrder))
                 .map(cs -> {
-                    ReferenceValue skill = referenceValueRepository.findById(cs.getSkillId())
-                            .orElseThrow(() -> new IllegalArgumentException("Kỹ năng không tồn tại."));
+                    ReferenceValue skill = catalog.get(cs.getSkillId());
+                    if (skill == null) {
+                        throw new IllegalArgumentException("Kỹ năng không tồn tại.");
+                    }
                     return mapToCandidateSkillResponse(cs, skill);
                 })
                 .collect(Collectors.toList());
@@ -1031,8 +1037,11 @@ public class CandidateServiceImpl implements CandidateService {
     public List<LanguageResponse> getLanguagesByUserId(Long userId) {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ ứng viên."));
-        return languageRepository.findByCandidateId(profile.getId()).stream()
-                .map(this::mapToLanguageResponse)
+        List<Language> languages = languageRepository.findByCandidateId(profile.getId());
+        java.util.Map<Long, ReferenceValue> catalog = referenceValueRepository.findAllByIds(
+                languages.stream().map(Language::getLanguageId).collect(Collectors.toSet()));
+        return languages.stream()
+                .map(l -> mapToLanguageResponse(l, catalog.get(l.getLanguageId())))
                 .collect(Collectors.toList());
     }
 
@@ -1089,9 +1098,11 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     private LanguageResponse mapToLanguageResponse(Language l) {
-        String languageName = referenceValueRepository.findById(l.getLanguageId())
-                .map(ReferenceValue::getName)
-                .orElse("Không xác định");
+        return mapToLanguageResponse(l, referenceValueRepository.findById(l.getLanguageId()).orElse(null));
+    }
+
+    private LanguageResponse mapToLanguageResponse(Language l, ReferenceValue language) {
+        String languageName = language != null ? language.getName() : "Không xác định";
 
         return LanguageResponse.builder()
                 .id(l.getId())
@@ -1280,6 +1291,57 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.Map<Long, CandidateProfileFullResponse> getProfilesForMatching(java.util.Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return java.util.Map.of();
+        }
+        java.util.Map<Long, CandidateProfile> byUserId = candidateProfileRepository.findAllByUserIds(userIds);
+        if (byUserId.isEmpty()) {
+            return java.util.Map.of();
+        }
+        List<Long> profileIds = byUserId.values().stream().map(CandidateProfile::getId).toList();
+
+        java.util.Map<Long, List<String>> skills = candidateSkillRepository.findSkillNamesByCandidateIds(profileIds);
+        java.util.Map<Long, List<Experience>> experiences = experienceRepository.findByCandidateIds(profileIds).stream()
+                .collect(Collectors.groupingBy(Experience::getCandidateId));
+        java.util.Map<Long, List<Project>> projects = projectRepository.findByCandidateIds(profileIds).stream()
+                .collect(Collectors.groupingBy(Project::getCandidateId));
+        java.util.Map<Long, List<Education>> educations = educationRepository.findByCandidateIds(profileIds).stream()
+                .collect(Collectors.groupingBy(Education::getCandidateId));
+        java.util.Map<Long, List<Certification>> certifications = certificationRepository.findByCandidateIds(profileIds).stream()
+                .collect(Collectors.groupingBy(Certification::getCandidateId));
+        List<Language> allLanguages = languageRepository.findByCandidateIds(profileIds);
+        java.util.Map<Long, ReferenceValue> languageCatalog = referenceValueRepository.findAllByIds(
+                allLanguages.stream().map(Language::getLanguageId).collect(Collectors.toSet()));
+        java.util.Map<Long, List<Language>> languages = allLanguages.stream()
+                .collect(Collectors.groupingBy(Language::getCandidateId));
+
+        java.util.Map<Long, CandidateProfileFullResponse> result = new java.util.HashMap<>();
+        byUserId.forEach((userId, profile) -> {
+            Long pid = profile.getId();
+            result.put(userId, CandidateProfileFullResponse.builder()
+                    .profile(mapToProfileResponse(profile))
+                    .skills(skills.getOrDefault(pid, List.of()).stream()
+                            .map(name -> CandidateSkillResponse.builder().skillName(name).build())
+                            .collect(Collectors.toList()))
+                    .experiences(experiences.getOrDefault(pid, List.of()).stream()
+                            .map(this::mapToExperienceResponse).collect(Collectors.toList()))
+                    .projects(projects.getOrDefault(pid, List.of()).stream()
+                            .map(this::mapToProjectResponse).collect(Collectors.toList()))
+                    .educations(educations.getOrDefault(pid, List.of()).stream()
+                            .map(this::mapToEducationResponse).collect(Collectors.toList()))
+                    .certifications(certifications.getOrDefault(pid, List.of()).stream()
+                            .map(this::mapToCertificationResponse).collect(Collectors.toList()))
+                    .languages(languages.getOrDefault(pid, List.of()).stream()
+                            .map(l -> mapToLanguageResponse(l, languageCatalog.get(l.getLanguageId())))
+                            .collect(Collectors.toList()))
+                    .build());
+        });
+        return result;
+    }
+
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ParsedCvResponse extractCvFromFile(Long userId, MultipartFile file, CvParsingMode mode) {
         log.info("userId={} yêu cầu trích xuất dữ liệu từ file CV (llm={})", userId, mode.apiValue());
         // Không check profile tồn tại — bước này chỉ để prefill, chưa ghi DB,

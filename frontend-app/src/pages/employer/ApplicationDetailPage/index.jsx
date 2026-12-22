@@ -75,6 +75,7 @@ export default function ApplicationDetailPage() {
   const [updatingStatus, setUpdatingStatus] = useState(null);
   const [statusNote, setStatusNote] = useState("");
   const handleAction = async (newStatus) => {
+    if (updatingStatus) return; // đang gửi một thao tác: chặn bấm lặp
     if (newStatus === "REJECTED" && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
     setUpdatingStatus(newStatus);
     try {
@@ -285,6 +286,7 @@ export default function ApplicationDetailPage() {
                     key={next}
                     variant={STATUS_ACTIONS[next].variant}
                     isLoading={updatingStatus === next}
+                    disabled={updatingStatus != null}
                     onClick={() => handleAction(next)}
                     className="w-full"
                   >

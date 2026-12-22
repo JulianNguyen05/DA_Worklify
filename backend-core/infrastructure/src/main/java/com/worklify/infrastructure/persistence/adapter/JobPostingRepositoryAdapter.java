@@ -93,6 +93,18 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public java.util.Map<Long, Long> countOpenJobsByCompanies(java.util.Collection<Long> companyIds, LocalDateTime now) {
+        java.util.Map<Long, Long> counts = new java.util.HashMap<>();
+        if (companyIds == null || companyIds.isEmpty()) {
+            return counts;
+        }
+        for (Object[] row : jpaRepository.countOpenGroupByCompany(companyIds, JobStatus.ACTIVE, now)) {
+            counts.put((Long) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
+    @Override
     public long countLiveJobsByCompany(Long companyId, LocalDateTime now) {
         return jpaRepository.countLiveByCompany(companyId, JobStatus.PENDING, JobStatus.ACTIVE, now);
     }
