@@ -49,9 +49,6 @@ public interface ApplicationJpaRepository extends JpaRepository<ApplicationJpaEn
             "WHERE j.id = a.jobId AND j.companyId = :companyId AND a.status <> com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN GROUP BY a.status")
     java.util.List<Object[]> countByCompanyIdGroupByStatus(@org.springframework.data.repository.query.Param("companyId") Long companyId);
 
-    @org.springframework.data.jpa.repository.Query(value = "SELECT a FROM ApplicationJpaEntity a, JobPostingJpaEntity j " +
-            "WHERE j.id = a.jobId AND j.companyId = :companyId AND a.status <> com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN ORDER BY a.appliedAt DESC, a.id DESC",
-            countQuery = "SELECT COUNT(a) FROM ApplicationJpaEntity a, JobPostingJpaEntity j WHERE j.id = a.jobId AND j.companyId = :companyId AND a.status <> com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN")
     long countByStatusNot(com.worklify.domain.application.model.ApplicationStatus status);
 
     @org.springframework.data.jpa.repository.Query("SELECT a.jobId, COUNT(a) FROM ApplicationJpaEntity a " +
@@ -59,5 +56,8 @@ public interface ApplicationJpaRepository extends JpaRepository<ApplicationJpaEn
             "GROUP BY a.jobId")
     java.util.List<Object[]> countByJobIds(@org.springframework.data.repository.query.Param("jobIds") java.util.Collection<Long> jobIds);
 
+    @org.springframework.data.jpa.repository.Query(value = "SELECT a FROM ApplicationJpaEntity a, JobPostingJpaEntity j " +
+            "WHERE j.id = a.jobId AND j.companyId = :companyId AND a.status <> com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN ORDER BY a.appliedAt DESC, a.id DESC",
+            countQuery = "SELECT COUNT(a) FROM ApplicationJpaEntity a, JobPostingJpaEntity j WHERE j.id = a.jobId AND j.companyId = :companyId AND a.status <> com.worklify.domain.application.model.ApplicationStatus.WITHDRAWN")
     Page<ApplicationJpaEntity> findByCompanyId(@org.springframework.data.repository.query.Param("companyId") Long companyId, Pageable pageable);
 }
