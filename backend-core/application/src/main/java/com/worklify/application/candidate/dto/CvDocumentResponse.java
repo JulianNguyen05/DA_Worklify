@@ -17,4 +17,6 @@ public class CvDocumentResponse {
     private LocalDateTime createdAt;
     private String thumbnailPath;
     private String digitalPdfPath;
+    /** Chỉ có ở API chi tiết CV: CV đã nằm trong đơn ứng tuyển thì không sửa nội dung được nữa. */
+    private Boolean usedInApplications;
 }

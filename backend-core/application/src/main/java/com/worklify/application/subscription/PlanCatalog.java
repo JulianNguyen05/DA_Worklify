@@ -69,6 +69,24 @@ public final class PlanCatalog {
         return map.get(tier);
     }
 
+    /**
+     * Lên hạng khi gói cũ còn hạn: thời gian còn lại của gói cũ được quy đổi theo giá tháng sang gói mới
+     * (ví dụ còn 10 tháng Pro 49.000đ → khoảng 4,9 tháng Premium 99.000đ) để người dùng không mất phần đã trả.
+     * Không lên hạng (cùng hạng, xuống hạng, đang Miễn phí) → 0.
+     */
+    public static java.time.Duration upgradeCredit(Role audience, PlanTier from, PlanTier to, java.time.Duration remaining) {
+        if (from == null || from == PlanTier.FREE || to == null || from == to || !to.isAtLeast(from)
+                || remaining == null || remaining.isNegative() || remaining.isZero()) {
+            return java.time.Duration.ZERO;
+        }
+        long fromPrice = get(audience, from).monthlyPrice();
+        long toPrice = get(audience, to).monthlyPrice();
+        if (fromPrice <= 0 || toPrice <= 0) {
+            return java.time.Duration.ZERO;
+        }
+        return java.time.Duration.ofSeconds(Math.multiplyExact(remaining.getSeconds(), fromPrice) / toPrice);
+    }
+
     public static int discountPercent(int months) {
         return switch (months) {
             case 3 -> 10;

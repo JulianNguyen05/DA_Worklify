@@ -18,6 +18,16 @@ public interface ApplicationJpaRepository extends JpaRepository<ApplicationJpaEn
     java.util.List<java.time.LocalDateTime> findAppliedAtSince(@org.springframework.data.repository.query.Param("since") java.time.LocalDateTime since);
     java.util.List<ApplicationJpaEntity> findByCvId(Long cvId);
 
+    /** Đổi trạng thái chỉ khi đơn vẫn đang ở trạng thái `expected` (chống hai người đổi cùng lúc). */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("UPDATE ApplicationJpaEntity a SET a.status = :next, a.statusNote = :note, " +
+            "a.statusUpdatedAt = :updatedAt WHERE a.id = :id AND a.status = :expected")
+    int updateStatusIfCurrent(@org.springframework.data.repository.query.Param("id") Long id,
+                              @org.springframework.data.repository.query.Param("expected") ApplicationStatus expected,
+                              @org.springframework.data.repository.query.Param("next") ApplicationStatus next,
+                              @org.springframework.data.repository.query.Param("note") String note,
+                              @org.springframework.data.repository.query.Param("updatedAt") java.time.LocalDateTime updatedAt);
+
     @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
     @org.springframework.data.jpa.repository.Query("UPDATE ApplicationJpaEntity a SET a.cvId = NULL WHERE a.cvId = :cvId")
     int detachCv(@org.springframework.data.repository.query.Param("cvId") Long cvId);

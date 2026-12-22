@@ -120,7 +120,10 @@ const CVBuilderPage = () => {
   // Id của CV vừa được tạo ở lần lưu đầu (trang không đổi URL). Ghi ngay sau khi createCv thành công
   // để lỗi ở bước sau (đổi tên, ảnh thu nhỏ) không khiến lần lưu tiếp theo tạo thêm một CV mới.
   const [createdCvId, setCreatedCvId] = useState(null);
-  const cvId = routeCvId || createdCvId;
+  // CV đã dùng để ứng tuyển: NTD đang xem đúng bản này, nên lưu thay đổi thành CV mới (backend chặn sửa, 409)
+  const [usedInApplications, setUsedInApplications] = useState(false);
+  // CV vừa tạo ở trang này (kể cả bản sao từ CV đã nộp đơn) được ưu tiên hơn id trên URL
+  const cvId = createdCvId || routeCvId;
   // Khoá đồng bộ: setState không có hiệu lực ngay, bấm Lưu 2 lần liên tiếp vẫn lọt qua isSaving.
   const savingRef = useRef(false);
   const navigate = useNavigate();
@@ -257,6 +260,7 @@ const CVBuilderPage = () => {
           routeCvId,
         );
         const fetchedCv = response.data;
+        setUsedInApplications(!!fetchedCv?.usedInApplications);
 
         if (fetchedCv && fetchedCv.rawText) {
           const parsedData = JSON.parse(fetchedCv.rawText);
@@ -400,7 +404,7 @@ const CVBuilderPage = () => {
         rawText: JSON.stringify(cvData),
       };
 
-      let savedCvId = cvId;
+      let savedCvId = usedInApplications ? null : cvId;
 
       if (savedCvId) {
         await candidateService.updateCv(currentUser.userId, savedCvId, payload);
@@ -411,6 +415,7 @@ const CVBuilderPage = () => {
         );
         savedCvId = res.data.id;
         setCreatedCvId(savedCvId);
+        setUsedInApplications(false);
       }
 
       await candidateService.renameCv(currentUser.userId, savedCvId, cvTitle);
@@ -834,13 +839,18 @@ const CVBuilderPage = () => {
                 // lưu thành công. Chỉ coi là "Đã lưu" khi CV đã có cvId (tức đã lưu
                 // ít nhất 1 lần) và hiện không còn thay đổi nào chưa lưu.
                 isDirty || !cvId
-                ? tx("Lưu thay đổi")
+                ? (usedInApplications ? tx("Lưu thành CV mới") : tx("Lưu thay đổi"))
                 : tx("Đã lưu")}
           </button>
         </div>
       </header>
 
       <ImportNoticeBanner notice={importNotice} onClose={() => setImportNotice(null)} />
+      {usedInApplications && (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          {tx("CV này đã được dùng để ứng tuyển, nhà tuyển dụng đang xem đúng bản đã nộp. Thay đổi của bạn sẽ được lưu thành một CV mới.")}
+        </div>
+      )}
 
       <div className="flex flex-1 overflow-hidden relative">
         <div className="wl-sidebar w-[150px] z-20 shadow-sm flex flex-col items-center py-4 gap-3">

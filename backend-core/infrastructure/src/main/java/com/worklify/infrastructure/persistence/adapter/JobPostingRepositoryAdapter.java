@@ -67,6 +67,16 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public long countActiveExpired(LocalDateTime now) {
+        return jpaRepository.countActiveExpired(now);
+    }
+
+    @Override
+    public long countPublicOpen(LocalDateTime now) {
+        return jpaRepository.countPublicOpen(now);
+    }
+
+    @Override
     public List<JobPosting> findByStatus(JobStatus status) {
         return jpaRepository.findByStatus(status).stream()
                 .map(mapper::toDomain)

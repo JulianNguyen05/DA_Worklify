@@ -18,4 +18,8 @@ public class PaymentTransactionResponse {
     private String providerRef;
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
+    /** Chỉ có ở giao dịch chờ thanh toán khi lên hạng: số ngày gói mới được cộng thêm từ phần còn lại của gói cũ. */
+    private Long carryOverDays;
+    /** Tên gói cũ được quy đổi (Pro...). */
+    private String carryOverFromPlan;
 }

@@ -1157,8 +1157,6 @@
   "Đổi gói": "Change plan",
   "Cấp / thu hồi gói": "Grant / revoke plan",
   "Miễn phí (thu hồi gói)": "Free (revoke plan)",
-  "Số tháng (tính từ hôm nay)": "Months (from today)",
-  "Gói do admin cấp ghi đè thời hạn hiện tại và không tạo giao dịch thanh toán.": "An admin-granted plan replaces the current period and creates no payment record.",
   "Ứng dụng vừa được cập nhật": "The app has just been updated",
   "Đã có lỗi xảy ra": "Something went wrong",
   "Vui lòng tải lại trang để dùng phiên bản mới nhất.": "Please reload the page to use the latest version.",
@@ -1396,5 +1394,15 @@
   "Giới thiệu từ 200 ký tự": "Introduction of 200+ characters",
   "Chưa khai": "Not provided",
   "Link không hợp lệ": "Invalid link",
-  "Cuộc trò chuyện này không còn tồn tại. Bấm Thử lại để hỏi trong cuộc trò chuyện mới.": "This conversation no longer exists. Click Retry to ask in a new conversation."
+  "Cuộc trò chuyện này không còn tồn tại. Bấm Thử lại để hỏi trong cuộc trò chuyện mới.": "This conversation no longer exists. Click Retry to ask in a new conversation.",
+  "Số tháng": "Months",
+  "Thời gian còn lại của gói {{plan}} được quy đổi thành {{days}} ngày gói mới và cộng vào hạn sử dụng.": "The remaining time on your {{plan}} plan is converted into {{days}} days of the new plan and added to its expiry.",
+  "Cùng gói đang dùng thì cộng thêm vào hạn hiện tại; lên gói cao hơn thì phần còn lại của gói cũ được quy đổi. Không tạo giao dịch thanh toán.": "Granting the current plan extends its expiry; upgrading converts the remaining time of the old plan. No payment transaction is created.",
+  "Người dùng đang có gói {{plan}} còn hạn đến {{date}}. Hạ hoặc thu hồi gói sẽ làm mất phần thời gian này.": "This user has an active {{plan}} plan until {{date}}. Downgrading or revoking will discard that remaining time.",
+  "Hạn nộp tối đa {{days}} ngày kể từ hôm nay.": "The deadline can be at most {{days}} days from today.",
+  "Lưu thành CV mới": "Save as new CV",
+  "CV này đã được dùng để ứng tuyển, nhà tuyển dụng đang xem đúng bản đã nộp. Thay đổi của bạn sẽ được lưu thành một CV mới.": "This CV was used in a job application and employers see the submitted version. Your changes will be saved as a new CV.",
+  "AI chỉ chấm {{max}} hồ sơ mới nhất trong {{total}} hồ sơ của tin này.": "AI scored only the {{max}} most recent of {{total}} applications for this job.",
+  "CV đã nộp là file tải lên nên AI chấm theo hồ sơ online của ứng viên.": "The submitted CV is an uploaded file, so AI scored the candidate's online profile.",
+  "theo hồ sơ online": "from online profile"
 }

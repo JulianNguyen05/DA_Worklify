@@ -52,7 +52,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         JobPosting jobPosting = jobPostingRepository.findById(request.getJobId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng tương ứng"));
 
-        if (jobPosting.getStatus() != JobStatus.ACTIVE || companyProfileRepository.isOwnerBanned(jobPosting.getCompanyId())) {
+        if (jobPosting.getStatus() != JobStatus.ACTIVE || companyProfileRepository.isHiddenFromPublic(jobPosting.getCompanyId())) {
             throw new IllegalArgumentException("Tin tuyển dụng hiện tại không còn hoạt động hoặc đã đóng");
         }
         if (!jobPosting.isOpenForApplications(LocalDateTime.now())) {
@@ -111,8 +111,14 @@ public class JobApplicationServiceImpl implements JobApplicationService {
             throw new ForbiddenOperationException("Bạn không có quyền thay đổi trạng thái đơn ứng tuyển của công việc này");
         }
 
+        ApplicationStatus previous = application.getStatus();
         application.updateStatus(status, note); // kiểm tra đúng quy trình, sai thì IllegalStateException → 409
-        Application saved = applicationRepository.save(application);
+        // UPDATE có điều kiện: hai request đổi cùng một đơn thì chỉ request đầu được ghi và gửi email,
+        // request sau nhận 409 thay vì ghi đè và gửi thêm một email mâu thuẫn.
+        if (!applicationRepository.updateStatusIfCurrent(application, previous)) {
+            throw new IllegalStateException("Đơn ứng tuyển vừa được cập nhật ở nơi khác, vui lòng tải lại trang.");
+        }
+        Application saved = application;
         ApplicationResponse response = mapToResponse(saved);
         statusNotifier.notifyCandidate(saved, response.getJobTitle(), response.getCompanyName());
         return response;

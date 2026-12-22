@@ -110,6 +110,7 @@ public class JobPosting {
     }
 
     /** Gia hạn tối đa bao xa so với hiện tại. */
+    /** Hạn nộp xa nhất (tính từ hôm nay) khi tạo, sửa hoặc gia hạn tin. */
     public static final int MAX_EXTEND_DAYS = 365;
 
     /**
@@ -151,9 +152,14 @@ public class JobPosting {
         return true;
     }
 
+    /** Hạn nộp khi tạo / sửa tin: sau hiện tại và không quá {@link #MAX_EXTEND_DAYS} ngày (cùng giới hạn với gia hạn). */
     private static void validateExpiry(LocalDateTime expiresAt) {
-        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now())) {
+        LocalDateTime now = LocalDateTime.now();
+        if (expiresAt != null && !expiresAt.isAfter(now)) {
             throw new IllegalArgumentException("Hạn nộp hồ sơ phải sau thời điểm hiện tại.");
+        }
+        if (expiresAt != null && expiresAt.isAfter(now.plusDays(MAX_EXTEND_DAYS))) {
+            throw new IllegalArgumentException("Hạn nộp hồ sơ tối đa " + MAX_EXTEND_DAYS + " ngày kể từ hôm nay.");
         }
     }
 

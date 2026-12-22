@@ -71,9 +71,11 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse updateJobPosting(Long companyId, Long jobId, JobPostingRequest request) {
         JobPosting job = findOwnedJob(companyId, jobId);
+        CompanyProfile company = requireCompanyNotRejected(companyId);
         // Tin bị từ chối / đã hết hạn chưa chiếm hạn mức; sửa xong sẽ về chờ duyệt nên phải còn chỗ
-        if (!job.isOpenForApplications(LocalDateTime.now()) && job.getStatus() != com.worklify.domain.job.model.JobStatus.PENDING) {
-            companyProfileRepository.findById(companyId).ifPresent(this::requireOpenJobRoom);
+        if (company != null && !job.isOpenForApplications(LocalDateTime.now())
+                && job.getStatus() != com.worklify.domain.job.model.JobStatus.PENDING) {
+            requireOpenJobRoom(company);
         }
         job.updateDetails(
                 request.getTitle(),
@@ -96,6 +98,19 @@ public class JobServiceImpl implements JobService {
         return mapToResponse(jobPostingRepository.save(job));
     }
 
+    /**
+     * Công ty bị admin từ chối thì tin của họ bị ẩn, nên không cho sửa (gửi duyệt lại) hay gia hạn tin
+     * cho tới khi hồ sơ được duyệt lại. Công ty đang chờ duyệt lại vẫn sửa tin được.
+     */
+    private CompanyProfile requireCompanyNotRejected(Long companyId) {
+        CompanyProfile company = companyProfileRepository.findById(companyId).orElse(null);
+        if (company != null && company.getVerificationStatus() == VerificationStatus.REJECTED) {
+            throw new ForbiddenOperationException(
+                    "Hồ sơ doanh nghiệp đã bị từ chối, vui lòng cập nhật hồ sơ để được duyệt lại trước khi sửa hoặc gia hạn tin.");
+        }
+        return company;
+    }
+
     /** Số tin đang mở (chờ duyệt + đang hiển thị) bị giới hạn theo gói (OPEN_JOB_LIMIT). */
     private void requireOpenJobRoom(CompanyProfile company) {
         planGuard.requireRoomFor(company.getUserId(), com.worklify.application.subscription.PlanFeature.OPEN_JOB_LIMIT,
@@ -105,10 +120,11 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse extendJobDeadline(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
         JobPosting job = findOwnedJob(companyId, jobId);
+        CompanyProfile company = requireCompanyNotRejected(companyId);
         LocalDateTime now = LocalDateTime.now();
         // Tin đã quá hạn không còn được tính vào số tin đang mở: gia hạn là mở lại một tin, phải còn chỗ trong gói
-        if (!job.isOpenForApplications(now)) {
-            companyProfileRepository.findById(companyId).ifPresent(this::requireOpenJobRoom);
+        if (company != null && !job.isOpenForApplications(now)) {
+            requireOpenJobRoom(company);
         }
         job.extendDeadline(newExpiresAt, now);
         return mapToResponse(jobPostingRepository.save(job));
@@ -122,9 +138,9 @@ public class JobServiceImpl implements JobService {
 
         // Tin ACTIVE/CLOSED ai cũng xem được (tin đã đóng vẫn giữ link cho ứng viên đã nộp);
         // tin chờ duyệt hoặc bị từ chối chỉ chủ tin và admin xem được.
-        // Tin của nhà tuyển dụng bị khoá cũng ẩn với người ngoài.
+        // Tin của công ty bị từ chối hoặc của nhà tuyển dụng bị khoá cũng ẩn với người ngoài.
         boolean publiclyVisible = (job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED)
-                && !companyProfileRepository.isOwnerBanned(job.getCompanyId());
+                && !companyProfileRepository.isHiddenFromPublic(job.getCompanyId());
         if (!publiclyVisible && !isAdmin(viewerEmail) && !accessControlService.ownsJob(jobId, viewerEmail)) {
             throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
         }

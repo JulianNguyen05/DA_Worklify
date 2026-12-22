@@ -37,7 +37,8 @@ class SubscriptionCheckoutTest {
     private final SubscriptionServiceImpl service = new SubscriptionServiceImpl(users, subs, txs, gateway,
             new PlanGuard(subs, mock(com.worklify.domain.subscription.repository.FeatureUsageRepository.class)),
             mock(CandidateProfileRepository.class), mock(CvDocumentRepository.class),
-            mock(CompanyProfileRepository.class), mock(JobPostingRepository.class));
+            mock(CompanyProfileRepository.class), mock(JobPostingRepository.class),
+            mock(com.worklify.domain.admin.repository.SystemLogRepository.class));
 
     private PaymentTransaction pending;
 

@@ -15,6 +15,15 @@ import java.util.List;
 @Repository
 public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEntity, Long> {
 
+    /**
+     * Công ty của tin j bị ẩn khỏi trang công khai: hồ sơ bị admin từ chối hoặc chủ tài khoản bị khoá.
+     * Công ty đang chờ duyệt lại (sau khi sửa hồ sơ) vẫn giữ tin, vì trước đó đã được duyệt.
+     */
+    String HIDDEN_COMPANY = "SELECT 1 FROM CompanyProfileJpaEntity hc WHERE hc.id = j.companyId " +
+            "AND (hc.verificationStatus = com.worklify.domain.employer.model.VerificationStatus.REJECTED " +
+            "OR EXISTS (SELECT 1 FROM UserJpaEntity hu WHERE hu.id = hc.userId " +
+            "AND hu.status = com.worklify.domain.auth.model.UserStatus.BANNED))";
+
     Page<JobPostingJpaEntity> findByCompanyIdOrderByCreatedAtDesc(Long companyId, Pageable pageable);
 
     List<JobPostingJpaEntity> findByStatus(JobStatus status);
@@ -25,22 +34,23 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
 
     /**
      * Tìm tin đang mở. Lọc lương theo giao của hai khoảng: tin [min, max] khớp yêu cầu [salaryMin, salaryMax]
-     * khi max_tin >= salaryMin và min_tin <= salaryMax (đầu khoảng null của tin coi như không giới hạn).
+     * khi max_tin >= salaryMin và min_tin <= salaryMax. Đầu khoảng null của tin coi như không giới hạn:
+     * tin "từ 10 triệu" (max null) khớp mọi salaryMin, tin "lên đến 30 triệu" (min null) khớp mọi salaryMax.
      * Khi có lọc lương, tin không có lương dạng số (thoả thuận) bị loại.
      */
     @Query("SELECT j FROM JobPostingJpaEntity j WHERE j.status = :status " +
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now) " +
-            // Tin của nhà tuyển dụng bị khoá không hiện công khai
-            "AND NOT EXISTS (SELECT 1 FROM CompanyProfileJpaEntity bc, UserJpaEntity bu WHERE bc.id = j.companyId " +
-            "     AND bu.id = bc.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +
+            // Tin của công ty bị từ chối hoặc của nhà tuyển dụng bị khoá không hiện công khai
+            "AND NOT EXISTS (" + HIDDEN_COMPANY + ") " +
             "AND (:keyword IS NULL OR LOWER(j.title) LIKE :keyword ESCAPE '!' " +
             "     OR LOWER(j.description) LIKE :keyword ESCAPE '!' " +
             "     OR LOWER(j.requirements) LIKE :keyword ESCAPE '!') " +
             "AND (:location IS NULL OR LOWER(j.location) LIKE :location ESCAPE '!') " +
             "AND (:workType IS NULL OR j.workType = :workType) " +
-            "AND (:salaryMin IS NULL OR COALESCE(j.salaryMax, j.salaryMin) >= :salaryMin) " +
-            "AND (:salaryMax IS NULL OR COALESCE(j.salaryMin, j.salaryMax) <= :salaryMax) " +
-            "ORDER BY j.createdAt DESC")
+            "AND (:salaryMin IS NULL OR j.salaryMax >= :salaryMin OR (j.salaryMax IS NULL AND j.salaryMin IS NOT NULL)) " +
+            "AND (:salaryMax IS NULL OR j.salaryMin <= :salaryMax OR (j.salaryMin IS NULL AND j.salaryMax IS NOT NULL)) " +
+            // id làm khoá phụ để phân trang ổn định khi nhiều tin trùng createdAt
+            "ORDER BY j.createdAt DESC, j.id DESC")
     Page<JobPostingJpaEntity> searchOpenJobs(@Param("keyword") String keyword,
                                              @Param("location") String location,
                                              @Param("workType") String workType,
@@ -52,8 +62,7 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
 
     @Query("SELECT j FROM JobPostingJpaEntity j WHERE j.companyId = :companyId AND j.status = :status " +
             "AND (j.expiresAt IS NULL OR j.expiresAt > :now) " +
-            "AND NOT EXISTS (SELECT 1 FROM CompanyProfileJpaEntity bc, UserJpaEntity bu WHERE bc.id = j.companyId " +
-            "     AND bu.id = bc.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +
+            "AND NOT EXISTS (" + HIDDEN_COMPANY + ") " +
             "ORDER BY j.createdAt DESC")
     Page<JobPostingJpaEntity> findOpenByCompany(@Param("companyId") Long companyId,
                                                 @Param("status") JobStatus status,
@@ -80,6 +89,16 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
                             @Param("now") LocalDateTime now);
 
     long countByStatus(JobStatus status);
+
+    /** Tin ACTIVE đã quá hạn nộp (vẫn ACTIVE trong DB nhưng không còn nhận hồ sơ). */
+    @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.status = com.worklify.domain.job.model.JobStatus.ACTIVE " +
+            "AND j.expiresAt IS NOT NULL AND j.expiresAt <= :now")
+    long countActiveExpired(@Param("now") LocalDateTime now);
+
+    /** Tin đang mở với khách: cùng điều kiện với searchOpenJobs (ACTIVE, còn hạn, công ty không bị ẩn). */
+    @Query("SELECT COUNT(j) FROM JobPostingJpaEntity j WHERE j.status = com.worklify.domain.job.model.JobStatus.ACTIVE " +
+            "AND (j.expiresAt IS NULL OR j.expiresAt > :now) AND NOT EXISTS (" + HIDDEN_COMPANY + ")")
+    long countPublicOpen(@Param("now") LocalDateTime now);
 
     long countByCompanyId(Long companyId);
 
