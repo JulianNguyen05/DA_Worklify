@@ -9,4 +9,12 @@ public interface CompanyLikeJpaRepository extends JpaRepository<CompanyLikeJpaEn
     boolean existsByUserIdAndCompanyId(Long userId, Long companyId);
     void deleteByUserIdAndCompanyId(Long userId, Long companyId);
     int countByCompanyId(Long companyId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT l.companyId, COUNT(l) FROM CompanyLikeJpaEntity l " +
+            "WHERE l.companyId IN :ids GROUP BY l.companyId")
+    java.util.List<Object[]> countGroupByCompanyId(@org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids);
+
+    @org.springframework.data.jpa.repository.Query("SELECT l.companyId FROM CompanyLikeJpaEntity l WHERE l.userId = :userId AND l.companyId IN :ids")
+    java.util.List<Long> findLikedCompanyIds(@org.springframework.data.repository.query.Param("userId") Long userId,
+                                             @org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids);
 }

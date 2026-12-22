@@ -55,6 +55,20 @@ export function dropFailedTurns(list) {
 }
 
 /**
+ * Cuộc trò chuyện nào còn dùng được sau một lượt gửi. Server chỉ lưu lượt hỏi khi trả lời xong; lượt ĐẦU
+ * của cuộc trò chuyện mới mà lỗi / bị Dừng thì server xoá luôn cuộc trò chuyện rỗng, nên client phải quên
+ * id đó (nếu không câu sau và tải lịch sử đều 404). Server báo 404 (cuộc trò chuyện đã bị xoá ở nơi khác)
+ * thì cũng bắt đầu cuộc trò chuyện mới.
+ *   sentId: id đã gửi đi (null = lượt đầu), startedId: id nhận ở sự kiện start, completed: đã nhận done.
+ */
+export function conversationAfterTurn({ sentId, startedId, completed, notFound }) {
+  if (completed) return startedId ?? sentId ?? null;
+  if (notFound) return null;
+  if (sentId == null) return null;
+  return sentId;
+}
+
+/**
  * Trợ lý Worklify: nút nổi góc phải dưới, mở khung chat. Chỉ ứng viên và nhà tuyển dụng đã đăng nhập
  * mới chat được; khách thấy lời mời đăng nhập; admin và các trang đăng nhập / in CV không hiện.
  * Câu trả lời đến dần qua SSE (chatService.sendMessage); LLM chạy CPU nên có thể mất 30–60 giây.
@@ -238,11 +252,16 @@ function ChatPanel({ userId, role, onClose }) {
     ]);
     const controller = new AbortController();
     abortRef.current = controller;
+    const sentId = conversationId;
     let started = false;
+    let startedId = null;
+    let completed = false;
+    let notFound = false;
     try {
-      await chatService.sendMessage({ conversationId, message: question }, {
+      await chatService.sendMessage({ conversationId: sentId, message: question }, {
         onStart: (data) => {
           started = true;
+          startedId = data.conversationId;
           setConversationId(data.conversationId);
           setPending((p) => p && { ...p, phase: 'writing' });
           setMessages((list) => [...list, {
@@ -254,6 +273,7 @@ function ChatPanel({ userId, role, onClose }) {
           updateLast((last) => ({ content: last.content + delta }));
         },
         onDone: (data) => {
+          completed = true;
           updateLast({ id: data?.messageId ?? `a-${Date.now()}`, streaming: false });
           notifyPlanChanged();
         },
@@ -268,6 +288,14 @@ function ChatPanel({ userId, role, onClose }) {
       if (started) {
         updateLast((last) => ({ streaming: false, interrupted: aborted || Boolean(last.content),
           ...(last.content ? {} : { error: aborted ? tx('Đã dừng.') : tx('Mất kết nối với trợ lý AI, vui lòng thử lại.'), stopped: aborted, retry: question }) }));
+      } else if (err instanceof ChatRequestError && err.status === 404 && sentId != null) {
+        // Cuộc trò chuyện không còn trên server: chuyển sang cuộc trò chuyện mới, Thử lại sẽ gửi như lượt đầu
+        notFound = true;
+        setMessages([
+          { id: `u-${Date.now()}`, sender: 'USER', content: question, jobs: [] },
+          { id: `e-${Date.now()}`, sender: 'ASSISTANT', content: '', jobs: [], retry: question,
+            error: tx('Cuộc trò chuyện này không còn tồn tại. Bấm Thử lại để hỏi trong cuộc trò chuyện mới.') },
+        ]);
       } else if (!aborted) {
         const message = err instanceof ChatRequestError ? err.message : tx('Không kết nối được máy chủ, vui lòng thử lại.');
         setMessages((list) => [...list, { id: `e-${Date.now()}`, sender: 'ASSISTANT', content: '', jobs: [], error: message, retry: question }]);
@@ -275,6 +303,8 @@ function ChatPanel({ userId, role, onClose }) {
     } finally {
       abortRef.current = null;
       setPending(null);
+      // Về null thì effect theo conversationId xoá luôn khỏi sessionStorage
+      setConversationId(conversationAfterTurn({ sentId, startedId, completed, notFound }));
     }
   };
 

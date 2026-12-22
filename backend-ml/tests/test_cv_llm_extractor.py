@@ -152,3 +152,37 @@ def test_api_llm_query_param(client):
 
     resp = c.post("/parser/extract?llm=maybe", files={"file": ("cv.pdf", pdf, "application/pdf")})
     assert resp.status_code == 422
+
+
+class HtmlOllamaResponse:
+    status_code = 200
+    text = "<html>proxy lỗi</html>"
+
+    def json(self):
+        import json
+        return json.loads(self.text)
+
+
+def test_api_llm_on_falls_back_to_rules_when_ollama_returns_html(client, monkeypatch):
+    from app.config import settings
+    from app.services import llm as llm_module
+    from dataclasses import replace
+
+    c, app = client
+    monkeypatch.setattr(llm_module.httpx, "post", lambda *a, **k: HtmlOllamaResponse())
+    app.state.cv_llm_extractor = CvLlmExtractor(llm_module.OllamaClient(replace(settings, ollama_base_url="http://ollama.test")))
+    pdf = _minimal_pdf(["Tran Thi Binh", "Java Developer", "EXPERIENCE",
+                        "Java Developer - FPT Software 01/2020 - 05/2023"])
+    resp = c.post("/parser/extract?llm=on", files={"file": ("cv.pdf", pdf, "application/pdf")})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["extraction_method"] == "RULE_BASED"
+    assert WARN_LLM_FAILED in body["warnings"]
+
+
+def test_refine_never_raises_on_unexpected_errors():
+    rule = parse_cv(ODD_CV, DICTIONARY)
+    for llm in (FakeLlm(error=AttributeError("'NoneType' object has no attribute 'get'")),
+                FakeLlm(answer={"experiences": "không phải danh sách", "skills": 5, "full_name": ["x"]})):
+        cv = CvLlmExtractor(llm).refine(rule, ODD_CV, "on")
+        assert cv.experiences == rule.experiences

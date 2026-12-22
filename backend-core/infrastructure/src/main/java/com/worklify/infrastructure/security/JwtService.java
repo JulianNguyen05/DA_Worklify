@@ -23,6 +23,7 @@ public class JwtService implements TokenProviderPort {
     @Value("${spring.security.jwt.expiration:86400000}")
     private long jwtExpiration;
 
+    @Override
     public long getExpirationTimeMs() {
         return jwtExpiration;
     }

@@ -11,6 +11,7 @@ import Avatar from '../../common/Avatar';
 import { BLOCK_META, BLOCK_ICON } from '../shared/blockConfig';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from '@/i18n';
+import { safeUrl } from '@/utils/safeUrl';
 
 // Mục nào nằm ở cột chính / cột phụ. PERSONAL_INFO, AVATAR, SOCIAL_LINKS hiện ở đầu trang.
 const MAIN_BLOCKS = ['EXPERIENCE', 'EDUCATION', 'PROJECT', 'ACTIVITY', 'AWARD'];
@@ -55,16 +56,6 @@ const duration = (start, end, isCurrent) => {
   return [years && tx('{{n}} năm', { n: years }), rest && tx('{{n}} tháng', { n: rest })].filter(Boolean).join(' ');
 };
 
-const safeUrl = (url) => {
-  if (!url) return null;
-  const withScheme = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-  try {
-    const u = new URL(withScheme);
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
-  } catch {
-    return null;
-  }
-};
 const prettyUrl = (url) => String(url).replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
 /** Mô tả nhập ở textarea: dòng bắt đầu bằng "-", "•", "*" thành gạch đầu dòng, còn lại là đoạn văn. */

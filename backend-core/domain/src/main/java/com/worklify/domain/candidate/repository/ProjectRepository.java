@@ -9,6 +9,8 @@ public interface ProjectRepository {
     Project save(Project education);
     Optional<Project> findById(Long id);
     List<Project> findByCandidateId(Long candidateId);
+    /** Của nhiều hồ sơ một lần (tránh N+1 khi xếp hạng nhiều đơn). */
+    List<Project> findByCandidateIds(java.util.Collection<Long> candidateIds);
     void deleteById(Long id);
     void deleteByCandidateId(Long candidateId);
 }

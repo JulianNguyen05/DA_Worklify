@@ -1,7 +1,7 @@
 import { usePlan, hasFeature } from '@/features/subscription/planMeta';
 import { showUpgradePrompt } from '@/features/subscription/upgradePrompt';
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import employerService from '../../../features/employer/employerService';
 import authService from '../../../features/auth/authService';
 import matchingService, { getMatchingErrorMessage } from '../../../features/matching/matchingService';
@@ -10,6 +10,7 @@ import Toast from '../../../components/common/Toast';
 import PageHeader from '../../../components/common/PageHeader';
 import Card from '../../../components/common/Card';
 import EmptyState from '../../../components/common/EmptyState';
+import Pagination from '../../../components/common/Pagination';
 import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { AppStatusBadge } from '../../../components/shared/StatusBadges';
@@ -19,13 +20,22 @@ import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles 
 import { APPLICATION_STATUS_LABEL, STATUS_ACTIONS, getNextStatuses } from '../../../components/shared/applicationFlow';
 import { tx, locale } from "@/i18n";
 
+// Số hồ sơ mỗi trang; danh sách tin lấy tối đa 100 (size lớn nhất backend nhận)
+const APP_PAGE_SIZE = 20;
+const JOB_LIST_SIZE = 100;
+
 export default function ApplicationListPage() {
   const navigate = useNavigate();
+  // Link "Xem hồ sơ" ở trang quản lý tin gửi kèm ?jobId=
+  const [searchParams] = useSearchParams();
+  const requestedJobId = searchParams.get('jobId');
   const [companyId, setCompanyId] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [activeJobId, setActiveJobId] = useState(null);
   
   const [applications, setApplications] = useState([]);
+  const [appPage, setAppPage] = useState(1); // bắt đầu từ 1 (Pagination), API bắt đầu từ 0
+  const [appTotal, setAppTotal] = useState({ elements: 0, pages: 0 });
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
   const [isLoadingApps, setIsLoadingApps] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ type: null, message: '' });
@@ -57,12 +67,32 @@ export default function ApplicationListPage() {
         }
         setCompanyId(compId);
 
-        const jobsRes = await employerService.getMyJobs(compId, 0, 50); 
-        const jobsData = jobsRes.data?.content || jobsRes.data || [];
+        const jobsRes = await employerService.getMyJobs(compId, 0, JOB_LIST_SIZE);
+        let jobsData = jobsRes.data?.content || jobsRes.data || [];
+
+        // Ưu tiên tin được chỉ định trên URL; tin đó nằm ngoài 100 tin đầu thì tải riêng và đưa lên đầu
+        let initialJob = jobsData[0];
+        if (requestedJobId) {
+          const found = jobsData.find((j) => String(j.id) === String(requestedJobId));
+          if (found) {
+            initialJob = found;
+          } else {
+            try {
+              const jobRes = await employerService.getJobDetail(requestedJobId);
+              const job = jobRes?.data;
+              if (job?.id && (job.companyId == null || String(job.companyId) === String(compId))) {
+                jobsData = [job, ...jobsData];
+                initialJob = job;
+              }
+            } catch {
+              // Tin không tồn tại / không truy cập được: giữ tin đầu danh sách
+            }
+          }
+        }
         setJobs(jobsData);
 
-        if (jobsData.length > 0) {
-          setActiveJobId(jobsData[0].id);
+        if (initialJob) {
+          setActiveJobId(initialJob.id);
         }
       } catch (error) {
         setStatusMsg({ type: 'error', message: tx("Không thể tải danh sách công việc.") });
@@ -72,33 +102,48 @@ export default function ApplicationListPage() {
     };
 
     fetchInitialData();
-  }, [navigate]);
+  }, [navigate, requestedJobId]);
 
-  // 2. KHI CHUYỂN TAB, TẢI DANH SÁCH ỨNG VIÊN
+  // 2. KHI CHUYỂN TAB (về trang 1) HOẶC ĐỔI TRANG, TẢI DANH SÁCH ỨNG VIÊN
+  const selectJob = (jobId) => {
+    if (jobId === activeJobId) return;
+    setAppPage(1);
+    setActiveJobId(jobId);
+  };
+
   useEffect(() => {
-    if (!activeJobId) return;
+    if (!activeJobId) return undefined;
     setMatchByAppId(null);
     setExpandedAppId(null);
+    let cancelled = false;
 
     const fetchApplications = async () => {
       setIsLoadingApps(true);
       try {
-        const res = await employerService.getApplicationsForJob(activeJobId, 0, 50);
-        const appList = res.data?.content || res.data || [];
+        const res = await employerService.getApplicationsForJob(activeJobId, appPage - 1, APP_PAGE_SIZE);
+        if (cancelled) return;
+        const page = res.data;
+        const appList = page?.content || (Array.isArray(page) ? page : []);
         setApplications(appList);
+        setAppTotal({
+          elements: page?.totalElements ?? appList.length,
+          pages: page?.totalPages ?? 1,
+        });
       } catch (error) {
-        setStatusMsg({ type: 'error', message: tx("Lỗi tải danh sách hồ sơ ứng tuyển!") });
+        if (!cancelled) setStatusMsg({ type: 'error', message: tx("Lỗi tải danh sách hồ sơ ứng tuyển!") });
       } finally {
-        setIsLoadingApps(false);
+        if (!cancelled) setIsLoadingApps(false);
       }
     };
 
     fetchApplications();
-  }, [activeJobId]);
+    return () => { cancelled = true; };
+  }, [activeJobId, appPage]);
 
   // 3. CẬP NHẬT TRẠNG THÁI HỒ SƠ
   const [updatingId, setUpdatingId] = useState(null);
   const handleUpdateStatus = async (appId, newStatus) => {
+    if (updatingId) return; // đang đổi trạng thái một đơn: chặn bấm lặp
     if (newStatus === 'REJECTED' && !window.confirm(tx("Loại hồ sơ này? Thao tác không thể hoàn tác."))) return;
     setUpdatingId(`${appId}:${newStatus}`);
     try {
@@ -179,7 +224,7 @@ export default function ApplicationListPage() {
                 <button
                   key={job.id}
                   type="button"
-                  onClick={() => setActiveJobId(job.id)}
+                  onClick={() => selectJob(job.id)}
                   className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
                     activeJobId === job.id ? 'bg-surface text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
                   }`}
@@ -195,7 +240,7 @@ export default function ApplicationListPage() {
               <div className="flex items-center gap-2">
                 <h3 className="text-[15px] font-semibold text-slate-900">{tx("Danh sách hồ sơ")}</h3>
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular-nums">
-                  {applications.length} {tx("ứng viên")}
+                  {appTotal.elements} {tx("ứng viên")}
                 </span>
               </div>
               <Button
@@ -285,6 +330,7 @@ export default function ApplicationListPage() {
                                     variant={STATUS_ACTIONS[next].variant}
                                     size="xs"
                                     isLoading={updatingId === `${app.id}:${next}`}
+                                    disabled={updatingId != null && updatingId.startsWith(`${app.id}:`)}
                                     onClick={() => handleUpdateStatus(app.id, next)}
                                   >
                                     {next === 'ACCEPTED' && <CheckCircle className="h-3.5 w-3.5" />}
@@ -311,6 +357,18 @@ export default function ApplicationListPage() {
                 </tbody>
               </table>
             </div>
+            {appTotal.pages > 1 && (
+              <div className="border-t border-slate-100 px-5 pb-4">
+                <Pagination
+                  currentPage={appPage}
+                  totalPages={appTotal.pages}
+                  onPageChange={(p) => {
+                    if (p >= 1 && p <= appTotal.pages && !isLoadingApps) setAppPage(p);
+                  }}
+                  className="mt-4"
+                />
+              </div>
+            )}
           </Card>
         </>
       )}

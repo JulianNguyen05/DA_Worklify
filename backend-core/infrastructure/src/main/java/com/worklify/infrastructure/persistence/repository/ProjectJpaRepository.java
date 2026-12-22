@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ProjectJpaRepository extends JpaRepository<ProjectJpaEntity, Long> {
     List<ProjectJpaEntity> findByCandidateId(Long candidateId);
+    List<ProjectJpaEntity> findByCandidateIdIn(java.util.Collection<Long> candidateIds);
     void deleteByCandidateId(Long candidateId);
 }

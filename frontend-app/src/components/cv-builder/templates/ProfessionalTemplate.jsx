@@ -15,6 +15,7 @@ import {
   useTemplateContext,
 } from './cvTemplateCore';
 import { tx } from "@/i18n";
+import { sanitizeCvHtml } from "../shared/safeText";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEMPLATE MASTER CONFIGURATION
@@ -254,13 +255,13 @@ const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItem
                 className={`${labelClass} ${editableBase}`}
                 style={labelStyle}
                 data-placeholder={config.placeholders.contactInfo.title}
-                dangerouslySetInnerHTML={{ __html: item.label }} />
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.label) }} />
               <div contentEditable suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, 'value', (f, v) => handleTextChange(index, f, v))}
                 className={`${valueClass} ${editableBase} break-words`}
                 style={valueStyle}
                 data-placeholder={item.placeholder || config.placeholders.contactInfo.value}
-                dangerouslySetInnerHTML={{ __html: item.value }} />
+                dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.value) }} />
             </div>
           </div>
         );
@@ -282,7 +283,7 @@ const MainSectionTitle = ({ sectionId, sectionTitle, allSectionTitles, primaryCo
         onBlur={(e) => handleHTMLBlur(e, sectionId, (f, v) => onUpdateSectionData('sectionTitles', { ...allSectionTitles, [f]: v }))}
         className={`font-bold text-[1.05em] uppercase tracking-wide text-gray-800 flex-1 ${commonEditableClass}`}
         data-placeholder={defaultTitle}
-        dangerouslySetInnerHTML={{ __html: sectionTitle ?? defaultTitle }}
+        dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(sectionTitle ?? defaultTitle) }}
       />
     </div>
   );
@@ -301,7 +302,7 @@ const SidebarSectionTitle = ({ sectionId, sectionTitle, allSectionTitles, onUpda
       className={`inline-block font-bold text-[0.8em] uppercase tracking-wider rounded-full px-3 py-1 mb-2.5 ${darkEditableFocusClass}`}
       style={{ color: textColor, backgroundColor: pillBg }}
       data-placeholder={defaultTitle}
-      dangerouslySetInnerHTML={{ __html: sectionTitle ?? defaultTitle }}
+      dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(sectionTitle ?? defaultTitle) }}
     />
   );
 };
@@ -487,14 +488,14 @@ const SECTION_RENDERER = {
           className={`font-bold leading-tight ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? 'text-[1.5em]' : 'text-[1.9em] text-gray-900'}`}
           style={isDark ? { color: textColor } : { color: primaryColor }}
           data-placeholder={config.placeholders.personalInfo.fullName}
-          dangerouslySetInnerHTML={{ __html: data?.fullName || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.fullName || '') }} />
         <br />
         <h2 contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'jobTitle', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`mt-1 ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? 'text-[0.95em] uppercase tracking-wide' : 'text-[1.1em] text-gray-600'}`}
           style={isDark ? { color: mutedColor } : {}}
           data-placeholder={config.placeholders.personalInfo.jobTitle}
-          dangerouslySetInnerHTML={{ __html: data?.jobTitle || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.jobTitle || '') }} />
       </div>
     );
   },
@@ -537,13 +538,13 @@ const SECTION_RENDERER = {
           className={`font-bold text-[1.05em] uppercase tracking-wide mb-2 pb-1.5 w-full ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? '' : 'text-gray-800 border-b border-gray-200'}`}
           style={isDark ? { color: textColor, borderBottom: `1px solid ${mutedColor}` } : {}}
           data-placeholder="Tên mục"
-          dangerouslySetInnerHTML={{ __html: data?.title || config.placeholders.sections.customSection }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.title || config.placeholders.sections.customSection) }} />
         <div contentEditable suppressContentEditableWarning
           onBlur={(e) => handleHTMLBlur(e, 'content', (f, v) => onUpdateSectionData(sectionId, { ...data, [f]: v }))}
           className={`text-[1em] leading-relaxed whitespace-pre-wrap min-h-[40px] w-full ${isDark ? darkEditableFocusClass : commonEditableClass} ${isDark ? '' : 'text-gray-700'}`}
           style={isDark ? { color: mutedColor } : {}}
           data-placeholder="Nội dung thông tin thêm..."
-          dangerouslySetInnerHTML={{ __html: data?.content || '' }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(data?.content || '') }} />
       </div>
     );
   },

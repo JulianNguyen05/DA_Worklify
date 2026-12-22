@@ -30,6 +30,7 @@ class MlChatClientTest {
     private final AtomicReference<Integer> replyStatus = new AtomicReference<>(200);
     private final AtomicReference<String> seenApiKey = new AtomicReference<>();
     private final AtomicReference<String> seenRequest = new AtomicReference<>();
+    private final java.util.concurrent.atomic.AtomicBoolean hangAfterFirstDelta = new java.util.concurrent.atomic.AtomicBoolean(false);
 
     @BeforeEach
     void start() throws Exception {
@@ -37,6 +38,20 @@ class MlChatClientTest {
         server.createContext("/agent/chat/reply", ex -> {
             seenApiKey.set(ex.getRequestHeaders().getFirst("X-Internal-Api-Key"));
             seenRequest.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            if (hangAfterFirstDelta.get()) {
+                // Gửi header + một đoạn rồi im lặng (backend-ml treo giữa chừng)
+                ex.sendResponseHeaders(200, 0);
+                OutputStream out = ex.getResponseBody();
+                out.write("{\"delta\":\"Xin \"}\n".getBytes(StandardCharsets.UTF_8));
+                out.flush();
+                try {
+                    Thread.sleep(15_000);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                ex.close();
+                return;
+            }
             byte[] body = replyBody.get().getBytes(StandardCharsets.UTF_8);
             ex.sendResponseHeaders(replyStatus.get(), body.length == 0 ? -1 : body.length);
             if (body.length > 0) {
@@ -61,6 +76,7 @@ class MlChatClientTest {
         ReflectionTestUtils.setField(client, "mlBaseUrl", "http://127.0.0.1:" + server.getAddress().getPort());
         ReflectionTestUtils.setField(client, "internalApiKey", "test-key");
         ReflectionTestUtils.setField(client, "replyOpenTimeoutSeconds", 5L);
+        ReflectionTestUtils.setField(client, "replyIdleTimeoutSeconds", 30L);
     }
 
     @AfterEach
@@ -79,6 +95,22 @@ class MlChatClientTest {
         assertThat(analysis.getKeywords()).containsExactly("Java");
         assertThat(analysis.getLocation()).isEqualTo("Hà Nội");
         assertThat(analysis.getSalaryMin()).isEqualTo(20);
+    }
+
+    @Test
+    void streamStalledAfterHeadersIsCutAfterIdleTimeout() {
+        hangAfterFirstDelta.set(true);
+        ReflectionTestUtils.setField(client, "replyIdleTimeoutSeconds", 1L);
+        List<String> deltas = new ArrayList<>();
+        long start = System.nanoTime();
+
+        assertThatThrownBy(() -> client.streamReply(request(), deltas::add))
+                .isInstanceOf(AiServiceException.class)
+                .hasMessageContaining("quá lâu");
+        assertThat(deltas).containsExactly("Xin ");
+        assertThat(java.time.Duration.ofNanos(System.nanoTime() - start)).isLessThan(java.time.Duration.ofSeconds(8));
+        // Luồng gọi (luồng Tomcat) không còn cờ interrupt sau khi bị ngắt
+        assertThat(Thread.currentThread().isInterrupted()).isFalse();
     }
 
     @Test

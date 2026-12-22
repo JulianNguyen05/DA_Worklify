@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ExperienceJpaRepository extends JpaRepository<ExperienceJpaEntity, Long> {
     List<ExperienceJpaEntity> findByCandidateId(Long candidateId);
+    List<ExperienceJpaEntity> findByCandidateIdIn(java.util.Collection<Long> candidateIds);
     void deleteByCandidateId(Long candidateId);
 }

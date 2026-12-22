@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import io
 import logging
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -45,6 +46,10 @@ MAX_PAGES = 5
 MIN_PDF_TEXT_CHARS = 50             # PDF ít chữ hơn thì coi là bản scan, chuyển sang OCR
 MAX_RAW_TEXT_CHARS = 20000
 OCR_LANG = "vie+eng"
+MAX_IMAGE_PIXELS = 40_000_000       # ảnh lớn hơn bị từ chối trước khi giải nén (chống decompression bomb)
+OCR_MAX_SIDE = 4000                 # cạnh dài nhất của ảnh đưa vào OCR, lớn hơn thì thu nhỏ
+OCR_TIMEOUT_SECONDS = 60            # mỗi lần gọi Tesseract
+PDF_RENDER_SCALE = 2                # PDF scan render ở ~144 DPI
 
 
 class UnsupportedFileError(ValueError):
@@ -66,13 +71,31 @@ class OcrUnavailableError(RuntimeError):
 def _ocr(image) -> str:
     try:
         import pytesseract
-        return pytesseract.image_to_string(image.convert("RGB"), lang=OCR_LANG)
     except ImportError as exc:
         raise OcrUnavailableError("Máy chủ chưa cài thư viện OCR (pytesseract).") from exc
+    try:
+        # timeout: ảnh nhiễu/khó có thể khiến Tesseract chạy rất lâu, giữ chặt luồng xử lý request
+        return pytesseract.image_to_string(image.convert("RGB"), lang=OCR_LANG, timeout=OCR_TIMEOUT_SECONDS)
+    except RuntimeError as exc:
+        # pytesseract ném RuntimeError("Tesseract process timeout") khi quá giờ (TesseractError không phải RuntimeError)
+        if "timeout" in str(exc).lower():
+            raise UnreadableFileError(
+                "Nhận dạng chữ trong ảnh mất quá nhiều thời gian. Hãy thử ảnh nhỏ / rõ nét hơn hoặc file PDF gốc."
+            ) from exc
+        raise
     except Exception as exc:  # pytesseract.TesseractNotFoundError, thiếu gói ngôn ngữ vie...
         if "tesseract" in type(exc).__name__.lower() or "tesseract" in str(exc).lower():
             raise OcrUnavailableError("Máy chủ chưa cài Tesseract OCR để đọc ảnh / PDF scan.") from exc
         raise
+
+
+def _render_scale(page) -> float:
+    """Scale render trang PDF scan: mặc định 2 (~144 DPI), nhỏ lại nếu trang quá khổ để ảnh không vượt giới hạn."""
+    width, height = page.get_size()  # đơn vị point (1/72 inch)
+    longest = max(width, height, 1.0)
+    area = max(width * height, 1.0)
+    scale = min(PDF_RENDER_SCALE, OCR_MAX_SIDE / longest, math.sqrt(MAX_IMAGE_PIXELS / area))
+    return max(scale, 0.01)
 
 
 def _read_pdf(data: bytes) -> tuple[str, bool]:
@@ -87,20 +110,38 @@ def _read_pdf(data: bytes) -> tuple[str, bool]:
         text = "\n".join(page.get_textpage().get_text_bounded() for page in pages)
         if len(text.strip()) >= MIN_PDF_TEXT_CHARS:
             return text, False
-        # PDF scan: render từng trang thành ảnh (scale 2 ~ 144 DPI) rồi OCR
-        return "\n".join(_ocr(page.render(scale=2).to_pil()) for page in pages), True
+        # PDF scan: render từng trang thành ảnh rồi OCR
+        return "\n".join(_ocr(page.render(scale=_render_scale(page)).to_pil()) for page in pages), True
     finally:
         pdf.close()
 
 
 def _read_image(data: bytes) -> tuple[str, bool]:
-    from PIL import Image, UnidentifiedImageError
+    from PIL import Image, ImageOps, UnidentifiedImageError
 
+    too_large = UnreadableFileError(
+        f"Ảnh quá lớn (tối đa khoảng {MAX_IMAGE_PIXELS // 1_000_000} triệu điểm ảnh). "
+        "Hãy thu nhỏ ảnh hoặc dùng file PDF."
+    )
     try:
         image = Image.open(io.BytesIO(data))
+        # Kiểm tra kích thước trước khi giải nén: ảnh PNG vài KB có thể nở ra hàng GB RAM (decompression bomb)
+        width, height = image.size
+        if width * height > MAX_IMAGE_PIXELS:
+            raise too_large
         image.load()
-    except (UnidentifiedImageError, OSError) as exc:
+    except UnreadableFileError:
+        raise
+    except Image.DecompressionBombError as exc:  # không phải OSError nên phải bắt riêng
+        raise too_large from exc
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise UnreadableFileError("File ảnh bị hỏng hoặc không đọc được.") from exc
+    try:
+        image = ImageOps.exif_transpose(image)  # ảnh chụp điện thoại: xoay đúng chiều theo EXIF
+    except Exception:  # EXIF hỏng thì dùng nguyên ảnh
+        logger.debug("Không đọc được EXIF để xoay ảnh", exc_info=True)
+    if max(image.size) > OCR_MAX_SIDE:
+        image.thumbnail((OCR_MAX_SIDE, OCR_MAX_SIDE))  # ảnh lớn hợp lệ: thu nhỏ cho OCR nhanh hơn
     return _ocr(image), True
 
 

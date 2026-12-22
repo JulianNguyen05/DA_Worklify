@@ -10,6 +10,8 @@ public interface ApplicationRepository {
     DomainPage<Application> findByJobId(Long jobId, DomainPageable pageable);
     DomainPage<Application> findByCandidateId(Long candidateId, DomainPageable pageable);
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
+    /** Ứng viên (id người dùng) đã từng nộp đơn vào một tin bất kỳ của công ty này chưa. */
+    boolean existsByCandidateIdAndCompanyId(Long candidateId, Long companyId);
     long countAll();
     long countByStatus(ApplicationStatus status);
     /** Thời điểm nộp của các đơn từ `since` trở đi (dùng cho biểu đồ hoạt động ở dashboard admin). */

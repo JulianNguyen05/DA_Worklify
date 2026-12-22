@@ -138,6 +138,18 @@ class AuthorizationRulesTest {
     }
 
     @Test
+    void fullCandidateProfileNeedsApplicationOrSearchPlan() throws Exception {
+        when(accessControl.canViewCandidateProfile(7L, "emp@x.test")).thenReturn(false);
+        mvc.perform(as("emp@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isForbidden());
+        when(accessControl.canViewCandidateProfile(7L, "emp@x.test")).thenReturn(true);
+        mvc.perform(as("emp@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isOk());
+        // Ứng viên khác không đọc được, admin thì được
+        when(accessControl.isSelf(7L, "cand@x.test")).thenReturn(false);
+        mvc.perform(as("cand@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isForbidden());
+        mvc.perform(as("admin@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isOk());
+    }
+
+    @Test
     void cvFileNeedsCanViewCvOrAdmin() throws Exception {
         when(accessControl.canViewCv(5L, "emp@x.test")).thenReturn(false);
         mvc.perform(as("emp@x.test", get("/api/v1/files/cv/5"))).andExpect(status().isForbidden());

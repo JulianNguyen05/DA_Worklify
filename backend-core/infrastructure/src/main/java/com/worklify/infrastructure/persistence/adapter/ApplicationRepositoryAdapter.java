@@ -51,6 +51,11 @@ public class ApplicationRepositoryAdapter implements ApplicationRepository {
     }
 
     @Override
+    public boolean existsByCandidateIdAndCompanyId(Long candidateId, Long companyId) {
+        return jpaRepository.existsByCandidateIdAndCompanyId(candidateId, companyId);
+    }
+
+    @Override
     public long countAll() {
         return jpaRepository.count();
     }

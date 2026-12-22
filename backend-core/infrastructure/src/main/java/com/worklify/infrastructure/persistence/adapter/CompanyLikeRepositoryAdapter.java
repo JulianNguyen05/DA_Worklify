@@ -40,4 +40,24 @@ public class CompanyLikeRepositoryAdapter implements CompanyLikeRepository {
     public int countLikesByCompany(Long companyId) {
         return companyLikeJpaRepository.countByCompanyId(companyId);
     }
+
+    @Override
+    public java.util.Map<Long, Integer> countLikesByCompanies(java.util.Collection<Long> companyIds) {
+        java.util.Map<Long, Integer> counts = new java.util.HashMap<>();
+        if (companyIds == null || companyIds.isEmpty()) {
+            return counts;
+        }
+        for (Object[] row : companyLikeJpaRepository.countGroupByCompanyId(companyIds)) {
+            counts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+        return counts;
+    }
+
+    @Override
+    public java.util.Set<Long> findLikedCompanyIds(Long userId, java.util.Collection<Long> companyIds) {
+        if (userId == null || companyIds == null || companyIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return new java.util.HashSet<>(companyLikeJpaRepository.findLikedCompanyIds(userId, companyIds));
+    }
 }

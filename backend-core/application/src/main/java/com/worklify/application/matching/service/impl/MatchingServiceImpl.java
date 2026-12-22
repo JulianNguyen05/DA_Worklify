@@ -33,6 +33,7 @@ import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
 import com.worklify.domain.job.model.JobPosting;
+import com.worklify.domain.job.model.JobStatus;
 import com.worklify.domain.job.repository.JobPostingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -83,7 +84,7 @@ public class MatchingServiceImpl implements MatchingService {
     @Override
     public CvJdScoreResponse scoreCandidateForJob(String candidateEmail, Long jobId) {
         User candidate = findUserByEmail(candidateEmail);
-        JobPosting job = findJob(jobId);
+        JobPosting job = findPublicJob(jobId);
 
         CvJdScoreRequest.Cv cv = toCvInput(candidateService.getFullProfile(candidate.getId()));
         if (cv.getText().isBlank()) {
@@ -100,6 +101,9 @@ public class MatchingServiceImpl implements MatchingService {
         planGuard.requireFeature(employer.getId(), com.worklify.application.subscription.PlanFeature.AI_RANKING);
 
         List<Application> applications = applicationRepository.findByJobId(jobId, firstPage(MAX_APPLICATIONS)).getContent();
+        // Hồ sơ của mọi ứng viên nạp theo lô: số truy vấn không tăng theo số đơn (trước đây ~11 truy vấn mỗi đơn)
+        java.util.Map<Long, CandidateProfileFullResponse> profiles = candidateService.getProfilesForMatching(
+                applications.stream().map(Application::getCandidateId).collect(java.util.stream.Collectors.toSet()));
 
         // Ghép hồ sơ online của từng ứng viên; ứng viên chưa có hồ sơ thì ghi chú lý do thay vì chấm.
         List<ApplicationMatchResponse.ApplicationMatchResponseBuilder> rows = new ArrayList<>();
@@ -112,8 +116,10 @@ public class MatchingServiceImpl implements MatchingService {
                     .candidateId(app.getCandidateId())
                     .status(app.getStatus())
                     .appliedAt(app.getAppliedAt());
-            try {
-                CandidateProfileFullResponse profile = candidateService.getFullProfile(app.getCandidateId());
+            CandidateProfileFullResponse profile = profiles.get(app.getCandidateId());
+            if (profile == null) {
+                row.note("Ứng viên chưa tạo hồ sơ online nên chưa chấm được.");
+            } else {
                 if (profile.getProfile() != null) {
                     row.candidateName(profile.getProfile().getFullName());
                 }
@@ -124,9 +130,6 @@ public class MatchingServiceImpl implements MatchingService {
                     scoredRowIndexes.add(rows.size());
                     cvsToScore.add(cv);
                 }
-            } catch (RuntimeException ex) {
-                log.debug("Không đọc được hồ sơ ứng viên {}: {}", app.getCandidateId(), ex.getMessage());
-                row.note("Ứng viên chưa tạo hồ sơ online nên chưa chấm được.");
             }
             rows.add(row);
         }
@@ -154,7 +157,7 @@ public class MatchingServiceImpl implements MatchingService {
     @Override
     public CvAdviceResponse adviseCandidateForJob(String candidateEmail, Long jobId) {
         User candidate = findUserByEmail(candidateEmail);
-        JobPosting job = findJob(jobId);
+        JobPosting job = findPublicJob(jobId);
         CandidateProfileFullResponse profile = candidateService.getFullProfile(candidate.getId());
 
         List<CvAdviceRequest.Section> sections = toSections(profile);
@@ -309,6 +312,20 @@ public class MatchingServiceImpl implements MatchingService {
     private JobPosting findJob(Long jobId) {
         return jobPostingRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));
+    }
+
+    /**
+     * Tin mà ứng viên được chấm điểm / nhờ AI gợi ý: phải đang công khai như ở trang chi tiết tin
+     * (ACTIVE hoặc CLOSED, chủ tin không bị khoá). Tin chờ duyệt / bị từ chối trả 404 để không lộ nội dung JD.
+     */
+    private JobPosting findPublicJob(Long jobId) {
+        JobPosting job = findJob(jobId);
+        boolean publiclyVisible = (job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED)
+                && !companyProfileRepository.isOwnerBanned(job.getCompanyId());
+        if (!publiclyVisible) {
+            throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
+        }
+        return job;
     }
 
     private void assertEmployerOwnsJob(User employer, JobPosting job) {

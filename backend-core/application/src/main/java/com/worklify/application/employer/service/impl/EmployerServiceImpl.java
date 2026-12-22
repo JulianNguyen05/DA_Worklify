@@ -104,9 +104,17 @@ public class EmployerServiceImpl implements EmployerService {
         // Danh sách công khai chỉ gồm công ty đã được admin duyệt
         DomainPage<CompanyProfile> page = companyProfileRepository.searchByStatus(VerificationStatus.APPROVED, keyword, pageable);
 
+        // Lượt thích, "đã thích" và số tin đang mở của cả trang: 3 truy vấn thay vì 3 truy vấn cho mỗi công ty
+        List<Long> ids = page.getContent().stream().map(CompanyProfile::getId).toList();
+        java.util.Map<Long, Integer> likes = companyLikeRepository.countLikesByCompanies(ids);
+        java.util.Set<Long> liked = currentUserId != null
+                ? companyLikeRepository.findLikedCompanyIds(currentUserId, ids) : java.util.Set.of();
+        java.util.Map<Long, Long> openJobs = jobPostingRepository.countOpenJobsByCompanies(ids, java.time.LocalDateTime.now());
+
         return PageResponse.<CompanyProfileResponse>builder()
                 .content(page.getContent().stream()
-                        .map(p -> mapToResponse(p, currentUserId))
+                        .map(p -> mapToResponse(p, likes.getOrDefault(p.getId(), 0), liked.contains(p.getId()),
+                                openJobs.getOrDefault(p.getId(), 0L)))
                         .collect(Collectors.toList()))
                 .totalElements(page.getTotalElements())
                 .totalPages(page.getTotalPages())
@@ -132,7 +140,11 @@ public class EmployerServiceImpl implements EmployerService {
         int likeCount = companyLikeRepository.countLikesByCompany(profile.getId());
         boolean isLiked = currentUserId != null
                 && companyLikeRepository.isLikedByUser(currentUserId, profile.getId());
+        long activeJobs = jobPostingRepository.countOpenJobsByCompany(profile.getId(), java.time.LocalDateTime.now());
+        return mapToResponse(profile, likeCount, isLiked, activeJobs);
+    }
 
+    private CompanyProfileResponse mapToResponse(CompanyProfile profile, int likeCount, boolean isLiked, long activeJobs) {
         return CompanyProfileResponse.builder()
                 .id(profile.getId())
                 .userId(profile.getUserId())
@@ -148,7 +160,7 @@ public class EmployerServiceImpl implements EmployerService {
                 .address(profile.getAddress())
                 .likeCount(likeCount)
                 .isLiked(isLiked)
-                .activeJobsCount((int) jobPostingRepository.countOpenJobsByCompany(profile.getId(), java.time.LocalDateTime.now()))
+                .activeJobsCount((int) activeJobs)
                 .build();
     }
 

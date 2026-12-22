@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import chatService, { ChatRequestError, parseSseBuffer } from '@/features/chat/chatService';
 import { isKnownRoute, toBlocks, tokenizeInline } from '@/components/shared/ChatWidget/ChatMarkdown';
-import { dropFailedTurns } from '@/components/shared/ChatWidget';
+import { conversationAfterTurn, dropFailedTurns } from '@/components/shared/ChatWidget';
 
 describe('parseSseBuffer', () => {
   it('tách các sự kiện hoàn chỉnh và giữ lại phần dở', () => {
@@ -143,5 +143,21 @@ describe('dropFailedTurns', () => {
       { id: 6, sender: 'ASSISTANT', content: 'một phần', interrupted: true },
     ];
     expect(dropFailedTurns(list).map((m) => m.id)).toEqual([1, 2, 5, 6]);
+  });
+});
+
+describe('conversationAfterTurn', () => {
+  it('lượt đầu xong thì giữ id mới', () => {
+    expect(conversationAfterTurn({ sentId: null, startedId: 7, completed: true })).toBe(7);
+  });
+
+  it('lượt đầu bị Dừng / lỗi thì quên id (server đã xoá cuộc trò chuyện rỗng)', () => {
+    expect(conversationAfterTurn({ sentId: null, startedId: 7, completed: false })).toBeNull();
+    expect(conversationAfterTurn({ sentId: null, startedId: null, completed: false })).toBeNull();
+  });
+
+  it('lượt sau lỗi thì giữ cuộc trò chuyện cũ, trừ khi server báo 404', () => {
+    expect(conversationAfterTurn({ sentId: 5, startedId: 5, completed: false })).toBe(5);
+    expect(conversationAfterTurn({ sentId: 5, startedId: null, completed: false, notFound: true })).toBeNull();
   });
 });

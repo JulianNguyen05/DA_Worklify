@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface ReferenceValueRepository {
 
     Optional<ReferenceValue> findById(Long id);
+    /** id → giá trị, một truy vấn cho nhiều id. */
+    java.util.Map<Long, ReferenceValue> findAllByIds(java.util.Collection<Long> ids);
 
     Optional<ReferenceValue> findByTypeAndNameIgnoreCase(String type, String name);
 

@@ -171,7 +171,9 @@ public class JobPosting {
         }
     }
 
-    private static final Pattern NUMBER = Pattern.compile("\\d+(?:[.,]\\d+)?");
+    // Số có từ 2 nhóm phân cách hàng nghìn ("15.000.000", "15,000,000") đọc trước, rồi tới số thường / số thập phân
+    private static final Pattern NUMBER = Pattern.compile("\\d{1,3}(?:([.,])\\d{3})(?:\\1\\d{3})+(?!\\d)|\\d+(?:[.,]\\d+)?");
+    private static final Pattern THOUSANDS = Pattern.compile("\\d{1,3}(?:[.,]\\d{3}){2,}");
 
     /**
      * Đọc khoảng lương (triệu VNĐ) từ chuỗi tự do: "15 - 25 triệu", "Lên đến 30 triệu", "Từ 10 triệu".
@@ -188,7 +190,10 @@ public class JobPosting {
         List<Integer> values = new ArrayList<>();
         Matcher m = NUMBER.matcher(lower);
         while (m.find() && values.size() < 2) {
-            double v = Double.parseDouble(m.group().replace(',', '.'));
+            String token = m.group();
+            double v = THOUSANDS.matcher(token).matches()
+                    ? Double.parseDouble(token.replaceAll("[.,]", ""))
+                    : Double.parseDouble(token.replace(',', '.'));
             // Số viết đủ đơn vị đồng (vd 15000000) → đổi sang triệu
             if (v >= 100_000) {
                 v = v / 1_000_000d;

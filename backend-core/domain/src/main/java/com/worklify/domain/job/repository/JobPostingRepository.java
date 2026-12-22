@@ -26,6 +26,9 @@ public interface JobPostingRepository {
     /** Tin ACTIVE, chưa hết hạn của một công ty. */
     DomainPage<JobPosting> findOpenJobsByCompany(Long companyId, LocalDateTime now, DomainPageable pageable);
     long countOpenJobsByCompany(Long companyId, LocalDateTime now);
+
+    /** companyId → số tin đang nhận hồ sơ, một truy vấn cho nhiều công ty. */
+    java.util.Map<Long, Long> countOpenJobsByCompanies(java.util.Collection<Long> companyIds, LocalDateTime now);
     /** Tin đang chiếm hạn mức của gói: chờ duyệt hoặc đang hiển thị chưa hết hạn. */
     long countLiveJobsByCompany(Long companyId, LocalDateTime now);
     /** Tổng số tin của một công ty (mọi trạng thái). */

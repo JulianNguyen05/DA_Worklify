@@ -9,6 +9,8 @@ public interface LanguageRepository {
     Language save(Language education);
     Optional<Language> findById(Long id);
     List<Language> findByCandidateId(Long candidateId);
+    /** Của nhiều hồ sơ một lần (tránh N+1 khi xếp hạng nhiều đơn). */
+    List<Language> findByCandidateIds(java.util.Collection<Long> candidateIds);
     void deleteById(Long id);
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);

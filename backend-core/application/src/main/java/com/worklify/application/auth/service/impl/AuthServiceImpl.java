@@ -230,7 +230,8 @@ public class AuthServiceImpl implements AuthService {
                 .email(user.getEmail().value())
                 .fullName(displayName)
                 .mfaEnabled(user.isMfaEnabled())
-                .expiresIn(3600L)
+                // Khớp thời hạn thật của JWT (trước đây ghi cứng 3600 trong khi token sống 24 giờ)
+                .expiresIn(tokenProviderPort.getExpirationTimeMs() / 1000)
                 .build();
     }
 

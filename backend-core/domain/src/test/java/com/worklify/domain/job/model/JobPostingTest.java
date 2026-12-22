@@ -105,6 +105,10 @@ class JobPostingTest {
             "'Từ 10 triệu',       10,   null",
             "'12,5 triệu',        13,   13",
             "'15000000 - 20000000', 15, 20",
+            "'15.000.000 - 20.000.000 VNĐ', 15, 20",
+            "'15,000,000 - 20,000,000', 15, 20",
+            "'Lên đến 35.000.000đ', null, 35",
+            "'1.5 - 2,5 triệu',   2,    3",
     })
     void docKhoangLuong(String text, Integer min, Integer max) {
         assertThat(JobPosting.parseSalaryRange(text)).containsExactly(min, max);

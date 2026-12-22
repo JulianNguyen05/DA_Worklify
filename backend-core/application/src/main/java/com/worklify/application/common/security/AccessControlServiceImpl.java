@@ -1,6 +1,8 @@
 package com.worklify.application.common.security;
 
 import com.worklify.application.common.exception.ForbiddenOperationException;
+import com.worklify.application.subscription.PlanFeature;
+import com.worklify.application.subscription.PlanGuard;
 import com.worklify.domain.application.repository.ApplicationRepository;
 import com.worklify.domain.auth.model.User;
 import com.worklify.domain.auth.repository.UserRepository;
@@ -26,6 +28,7 @@ public class AccessControlServiceImpl implements AccessControlService {
     private final ApplicationRepository applicationRepository;
     private final CvDocumentRepository cvDocumentRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final PlanGuard planGuard;
 
     @Override
     public boolean isSelf(Long userId, String email) {
@@ -79,6 +82,27 @@ public class AccessControlServiceImpl implements AccessControlService {
                 .orElse(false);
         return isOwner || applicationRepository.findByCvId(cvId).stream()
                 .anyMatch(app -> ownsJob(app.getJobId(), email));
+    }
+
+    @Override
+    public boolean canViewCandidateProfile(Long candidateUserId, String email) {
+        if (candidateUserId == null) {
+            return false;
+        }
+        Long viewerId = currentUserId(email).orElse(null);
+        if (viewerId == null) {
+            return false;
+        }
+        Long companyId = companyProfileRepository.findByUserId(viewerId).map(c -> c.getId()).orElse(null);
+        if (companyId == null) {
+            return false;
+        }
+        // Ứng viên đã nộp đơn vào công ty: nhà tuyển dụng cần xem hồ sơ để xét đơn
+        if (applicationRepository.existsByCandidateIdAndCompanyId(candidateUserId, companyId)) {
+            return true;
+        }
+        // Còn lại chỉ gói có "Tìm kiếm ứng viên" mới mở được hồ sơ của người chưa nộp đơn
+        return planGuard.limitOf(viewerId, PlanFeature.CANDIDATE_SEARCH) != 0;
     }
 
     @Override

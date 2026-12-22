@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.web.util.UrlPathHelper;
 
 /**
  * Giới hạn số request theo IP cho các endpoint dễ bị lạm dụng (đăng nhập, quên mật khẩu, đăng ký, tạo đơn thanh toán, chatbot).
@@ -33,7 +35,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("POST", "/api/v1/auth/register", 30, Duration.ofHours(1)),
             new Rule("POST", "/api/v1/subscriptions/checkout", 20, Duration.ofMinutes(10)),
             // Mỗi câu hỏi chatbot chạy LLM bằng CPU 25-60 giây; hạn mức theo tháng tính riêng ở PlanGuard
-            new Rule("POST", "/api/v1/chat/messages", 20, Duration.ofMinutes(5)));
+            new Rule("POST", "/api/v1/chat/messages", 20, Duration.ofMinutes(5)),
+            // Đọc CV từ file chạy OCR và có thể cả LLM trên CPU (tới vài chục giây mỗi file)
+            new Rule("POST", "/api/v1/candidates/*/cvs/extract", 10, Duration.ofMinutes(10)));
+
+    private static final AntPathMatcher PATTERNS = new AntPathMatcher();
+    // Đường dẫn đã giải mã %xx và bỏ ";..." như cách Spring MVC chọn handler, để "/auth/l%6Fgin" không lách được
+    private static final UrlPathHelper PATHS = new UrlPathHelper();
 
     private static final int MAX_TRACKED = 20_000;
 
@@ -69,11 +77,19 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private Rule match(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = normalizedPath(request);
         for (Rule r : RULES) {
-            if (r.method().equalsIgnoreCase(request.getMethod()) && r.path().equals(path)) return r;
+            if (r.method().equalsIgnoreCase(request.getMethod()) && PATTERNS.match(r.path(), path)) return r;
         }
         return null;
+    }
+
+    static String normalizedPath(HttpServletRequest request) {
+        String path = PATHS.getPathWithinApplication(request);
+        while (path.length() > 1 && path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+        return path;
     }
 
     /** @return 0 nếu được phép, ngược lại số giây phải chờ */

@@ -45,15 +45,17 @@ export function buttonClasses({ variant = 'primary', size = 'md', className } = 
 
 const Button = React.forwardRef(function Button(
   // Không đặt type mặc định: code cũ dựa vào hành vi submit mặc định của <button> trong <form>.
-  { children, isLoading, className = '', variant = 'primary', size = 'md', ...props },
+  { children, isLoading, disabled, className = '', variant = 'primary', size = 'md', ...props },
   ref,
 ) {
+  // disabled tách khỏi props và đặt SAU {...props}: nếu không, disabled={false} của trang sẽ ghi đè
+  // và nút đang tải vẫn bấm được.
   return (
     <button
       ref={ref}
       className={buttonClasses({ variant, size, className })}
-      disabled={isLoading || props.disabled}
       {...props}
+      disabled={Boolean(isLoading || disabled)}
     >
       {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}

@@ -12,6 +12,7 @@ Một câu hỏi đi qua hai bước, backend-core gọi lần lượt:
 from __future__ import annotations
 
 import logging
+import math
 import re
 import unicodedata
 from collections.abc import Iterable, Iterator
@@ -151,8 +152,18 @@ SALARY_MAX_RE = re.compile(rf"(?:duoi|toi da|khong qua|<=?|under|below|up to|max
 SALARY_ANY_RE = re.compile(rf"{_NUM}{_UNIT}")
 
 
-def _to_int(value: str) -> int:
-    return int(round(float(value.replace(",", "."))))
+MAX_SALARY = 10_000  # triệu VNĐ; chặn số khổng lồ (vượt Integer phía Java, float ra inf)
+
+
+def _to_int(value: str) -> int | None:
+    """Số trong câu chat -> triệu VNĐ, kẹp vào 0..MAX_SALARY; số không hữu hạn (quá dài) thì bỏ."""
+    try:
+        number = float(value.replace(",", "."))
+    except ValueError:
+        return None
+    if not math.isfinite(number):
+        return None
+    return int(round(min(max(number, 0.0), MAX_SALARY)))
 
 
 @dataclass
@@ -232,8 +243,12 @@ class ChatAgent:
     def _salary(plain: str) -> tuple[int | None, int | None]:
         m = SALARY_RANGE_RE.search(plain)
         if m:
-            low, high = sorted((_to_int(m.group(1)), _to_int(m.group(2))))
-            return low, high
+            values = [v for v in (_to_int(m.group(1)), _to_int(m.group(2))) if v is not None]
+            if len(values) == 2:
+                low, high = sorted(values)
+                return low, high
+            if values:  # một đầu khoảng không đọc được: coi đầu còn lại là mức tối thiểu
+                return values[0], None
         low = SALARY_MIN_RE.search(plain)
         high = SALARY_MAX_RE.search(plain)
         if low or high:

@@ -18,6 +18,7 @@ import Modal from "../../../components/common/Modal";
 import { tx } from "@/i18n";
 import { getFileUrl } from "@/utils/fileUrl";
 import { companySizeLabel } from "@/components/company/companyMeta";
+import { safeUrl } from '@/utils/safeUrl';
 
 const STATUS_TABS = [
   { value: "PENDING", label: tx("Chờ duyệt") },
@@ -169,9 +170,9 @@ export default function CompanyModerationPage() {
       header: "Website",
       accessor: "website",
       render: (row) =>
-        row.website ? (
+        safeUrl(row.website) ? (
           <a
-            href={row.website}
+            href={safeUrl(row.website)}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1 text-brand-600 hover:text-brand-800 transition-colors font-medium"
@@ -179,6 +180,9 @@ export default function CompanyModerationPage() {
             <Globe className="w-4 h-4" />
             {row.website.replace(/^https?:\/\//, "")}
           </a>
+        ) : row.website ? (
+          // Link không hợp lệ (vd javascript:...): hiện dạng chữ để admin thấy mà kiểm duyệt
+          <span className="break-all text-rose-600" title={tx("Link không hợp lệ")}>{row.website}</span>
         ) : (
           <span className="text-slate-400 italic">{tx("Chưa cập nhật")}</span>
         ),
@@ -277,15 +281,19 @@ export default function CompanyModerationPage() {
                 </h3>
                 <div className="flex items-center gap-2 text-sm text-slate-600">
                   <Globe className="w-4 h-4" />
-                  {selectedCompany.website ? (
+                  {safeUrl(selectedCompany.website) ? (
                     <a
-                      href={selectedCompany.website}
+                      href={safeUrl(selectedCompany.website)}
                       target="_blank"
                       rel="noreferrer"
                       className="text-brand-600 hover:underline font-medium"
                     >
                       {selectedCompany.website}
                     </a>
+                  ) : selectedCompany.website ? (
+                    <span className="break-all text-rose-600" title={tx("Link không hợp lệ")}>
+                      {selectedCompany.website}
+                    </span>
                   ) : (
                     <span className="italic text-slate-400">
                       {tx("Không có website")}

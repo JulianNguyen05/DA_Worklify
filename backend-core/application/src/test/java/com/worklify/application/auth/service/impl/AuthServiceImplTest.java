@@ -119,6 +119,12 @@ class AuthServiceImplTest {
     }
 
     @Test
+    void expiresInKhopThoiHanThatCuaToken() {
+        when(tokens.getExpirationTimeMs()).thenReturn(86_400_000L);
+        assertThat(service.login(login(PASSWORD)).getExpiresIn()).isEqualTo(86_400L);
+    }
+
+    @Test
     void dangNhapSaiMatKhauBaoLoiChung() {
         assertThatThrownBy(() -> service.login(login("sai"))).hasMessage("Email hoặc mật khẩu không chính xác.");
     }

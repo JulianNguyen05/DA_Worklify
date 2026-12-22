@@ -24,6 +24,16 @@ public class ReferenceValueRepositoryAdapter implements ReferenceValueRepository
     }
 
     @Override
+    public java.util.Map<Long, ReferenceValue> findAllByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return java.util.Map.of();
+        }
+        return jpaRepository.findAllById(ids).stream()
+                .map(mapper::toDomain)
+                .collect(java.util.stream.Collectors.toMap(ReferenceValue::getId, v -> v, (a, b) -> a));
+    }
+
+    @Override
     public Optional<ReferenceValue> findByTypeAndNameIgnoreCase(String type, String name) {
         return jpaRepository.findByTypeAndNameIgnoreCase(type, name).map(mapper::toDomain);
     }
