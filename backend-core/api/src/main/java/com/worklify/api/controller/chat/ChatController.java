@@ -41,7 +41,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/chat")
 @RequiredArgsConstructor
-@Tag(name = "8. Chatbot", description = "Trợ lý Worklify: hỏi đáp cách dùng web, tìm việc, lịch sử trò chuyện")
+@Tag(name = "09. Chatbot", description = "Trợ lý Worklify: hỏi đáp cách dùng web, tìm việc, lịch sử trò chuyện")
 @PreAuthorize("hasAnyRole('CANDIDATE','EMPLOYER')")
 public class ChatController {
 

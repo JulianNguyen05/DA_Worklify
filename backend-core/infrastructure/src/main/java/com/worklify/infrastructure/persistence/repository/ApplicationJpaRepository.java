@@ -10,8 +10,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ApplicationJpaRepository extends JpaRepository<ApplicationJpaEntity, Long> {
     boolean existsByJobIdAndCandidateId(Long jobId, Long candidateId);
-    Page<ApplicationJpaEntity> findByJobIdOrderByAppliedAtDesc(Long jobId, Pageable pageable);
-    Page<ApplicationJpaEntity> findByCandidateIdOrderByAppliedAtDesc(Long candidateId, Pageable pageable);
+    Page<ApplicationJpaEntity> findByJobIdOrderByAppliedAtDescIdDesc(Long jobId, Pageable pageable);
+    Page<ApplicationJpaEntity> findByCandidateIdOrderByAppliedAtDescIdDesc(Long candidateId, Pageable pageable);
     long countByStatus(ApplicationStatus status);
 
     @org.springframework.data.jpa.repository.Query("SELECT a.appliedAt FROM ApplicationJpaEntity a WHERE a.appliedAt >= :since")

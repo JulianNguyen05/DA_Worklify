@@ -40,7 +40,7 @@ public class CandidateProfileRepositoryAdapter implements CandidateProfileReposi
     }
 
     /**
-     * [ĐÃ SỬA] Trước đây hardcode trả về Optional.empty(). Nay delegate sang JPA repository thực sự.
+     * Trước đây hardcode trả về Optional.empty(). Nay delegate sang JPA repository thực sự.
      */
     @Override
     public Optional<CandidateProfile> findById(Long id) {

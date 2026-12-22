@@ -179,18 +179,22 @@ public class JobPosting {
 
     // Số có từ 2 nhóm phân cách hàng nghìn ("15.000.000", "15,000,000") đọc trước, rồi tới số thường / số thập phân
     private static final Pattern NUMBER = Pattern.compile("\\d{1,3}(?:([.,])\\d{3})(?:\\1\\d{3})+(?!\\d)|\\d+(?:[.,]\\d+)?");
-    private static final Pattern THOUSANDS = Pattern.compile("\\d{1,3}(?:[.,]\\d{3}){2,}");
+    // "25.000" (dấu chấm + đúng 3 chữ số) là hàng nghìn kiểu Việt Nam, không phải 25 phẩy 0
+    private static final Pattern THOUSANDS = Pattern.compile("\\d{1,3}(?:[.,]\\d{3}){2,}|\\d{1,3}(?:\\.\\d{3})+");
+    // Lương theo giờ / ngày / ca / tuần không quy được ra triệu mỗi tháng
+    private static final Pattern NOT_MONTHLY = Pattern.compile("/\\s*(giờ|gio|h|ngày|ngay|ca|buổi|tuần|hour|day|shift|week)(?!\\p{L})|theo (giờ|ngày|ca|buổi)|mỗi (giờ|ngày|ca|buổi)");
 
     /**
      * Đọc khoảng lương (triệu VNĐ) từ chuỗi tự do: "15 - 25 triệu", "Lên đến 30 triệu", "Từ 10 triệu".
-     * Bỏ qua lương ngoại tệ và chuỗi không có số ("Thoả thuận"). Trả về [min, max] hoặc null.
+     * Bỏ qua lương ngoại tệ, lương theo giờ/ngày ("25.000đ/giờ") và chuỗi không có số ("Thoả thuận").
+     * Trả về [min, max] hoặc null.
      */
     static Integer[] parseSalaryRange(String text) {
         if (text == null || text.isBlank()) {
             return null;
         }
         String lower = text.toLowerCase(Locale.ROOT);
-        if (lower.contains("$") || lower.contains("usd")) {
+        if (lower.contains("$") || lower.contains("usd") || NOT_MONTHLY.matcher(lower).find()) {
             return null;
         }
         List<Integer> values = new ArrayList<>();

@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * [ĐÃ SỬA] Loại bỏ phương thức findAll(Pageable) dùng Spring Page trực tiếp.
+ * Loại bỏ phương thức findAll(Pageable) dùng Spring Page trực tiếp.
  * Toàn bộ phân trang đi qua DomainPageable/DomainPage để giữ sạch ranh giới kiến trúc.
  * Domain Repository interface không được phép khai báo kiểu Spring Data.
  */

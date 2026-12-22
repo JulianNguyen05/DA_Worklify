@@ -23,7 +23,7 @@ import java.nio.charset.StandardCharsets;
 @RestController
 @RequestMapping("/api/v1/files")
 @RequiredArgsConstructor
-@Tag(name = "9. Files", description = "Đọc file CV có kiểm tra quyền")
+@Tag(name = "10. Tệp CV", description = "Đọc file CV có kiểm tra quyền")
 public class FileController {
 
     private final CvDocumentRepository cvDocumentRepository;

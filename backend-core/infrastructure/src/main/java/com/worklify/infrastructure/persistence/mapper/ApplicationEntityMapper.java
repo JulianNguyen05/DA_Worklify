@@ -6,7 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
 /**
- * [ĐÃ SỬA] Loại bỏ @Component thừa — @Mapper(componentModel = "spring") đã đủ để Spring quản lý Bean.
+ * Loại bỏ @Component thừa — @Mapper(componentModel = "spring") đã đủ để Spring quản lý Bean.
  * Đặt @Component trùng trên @Mapper interface gây ra ambiguous bean definition.
  */
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)

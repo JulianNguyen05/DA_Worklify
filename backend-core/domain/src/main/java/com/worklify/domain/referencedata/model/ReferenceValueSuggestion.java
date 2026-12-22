@@ -60,7 +60,7 @@ public class ReferenceValueSuggestion {
         validateTypeAndName(type, name);
         requireUserId(requestedByUserId);
         if (createdValueId == null) {
-            throw new IllegalArgumentException("createdValueId không được null");
+            throw new IllegalArgumentException("Không xác định được giá trị vừa thêm vào danh mục.");
         }
         return new ReferenceValueSuggestion(
                 null, normalizeType(type), name.trim(), requestedByUserId,
@@ -100,7 +100,7 @@ public class ReferenceValueSuggestion {
     public void approve(Long adminId) {
         ensurePending();
         if (adminId == null) {
-            throw new IllegalArgumentException("adminId không được null");
+            throw new IllegalArgumentException("Không xác định được quản trị viên xử lý.");
         }
         this.status = SuggestionStatus.APPROVED;
         this.reviewedByAdminId = adminId;
@@ -111,7 +111,7 @@ public class ReferenceValueSuggestion {
     public void reject(Long adminId, String note) {
         ensurePending();
         if (adminId == null) {
-            throw new IllegalArgumentException("adminId không được null");
+            throw new IllegalArgumentException("Không xác định được quản trị viên xử lý.");
         }
         this.status = SuggestionStatus.REJECTED;
         this.reviewedByAdminId = adminId;
@@ -128,16 +128,16 @@ public class ReferenceValueSuggestion {
 
     private static void validateTypeAndName(String type, String name) {
         if (type == null || type.isBlank()) {
-            throw new IllegalArgumentException("type không được để trống");
+            throw new IllegalArgumentException("Loại danh mục không hợp lệ.");
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("name không được để trống");
+            throw new IllegalArgumentException("Tên không được để trống.");
         }
     }
 
     private static void requireUserId(Long requestedByUserId) {
         if (requestedByUserId == null) {
-            throw new IllegalArgumentException("requestedByUserId không được null");
+            throw new IllegalArgumentException("Không xác định được người gửi đề xuất.");
         }
     }
 

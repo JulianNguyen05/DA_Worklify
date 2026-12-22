@@ -109,6 +109,8 @@ class JobPostingTest {
             "'15,000,000 - 20,000,000', 15, 20",
             "'Lên đến 35.000.000đ', null, 35",
             "'1.5 - 2,5 triệu',   2,    3",
+            "'20 triệu/tháng',    20,   20",
+            "'10 - 20 triệu + hoa hồng', 10, 20",
     })
     void docKhoangLuong(String text, Integer min, Integer max) {
         assertThat(JobPosting.parseSalaryRange(text)).containsExactly(min, max);
@@ -116,7 +118,8 @@ class JobPostingTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"Thoả thuận", "1000 - 2000 USD", "$1500"})
+    @ValueSource(strings = {"Thoả thuận", "1000 - 2000 USD", "$1500", "25.000đ/giờ", "25.000 đ / giờ", "300.000đ/ngày",
+            "Lương theo ca", "25.000 VNĐ", "200k/h"})
     void boQuaLuongKhongDocDuoc(String text) {
         assertThat(JobPosting.parseSalaryRange(text)).isNull();
     }

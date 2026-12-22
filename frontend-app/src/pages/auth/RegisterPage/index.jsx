@@ -53,7 +53,7 @@ const RegisterPage = () => {
 
     try {
       // 2. Chuẩn hóa cấu trúc Payload động dựa theo vai trò (Role)
-      // [ĐÃ SỬA] Thêm trường phone vào payload gửi lên API
+      // Thêm trường phone vào payload gửi lên API
       const payload = {
         email: formData.email,
         phone: formData.phone, 

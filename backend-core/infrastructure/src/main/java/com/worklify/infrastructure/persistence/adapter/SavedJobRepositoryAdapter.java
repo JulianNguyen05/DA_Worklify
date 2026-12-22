@@ -26,13 +26,19 @@ public class SavedJobRepositoryAdapter implements SavedJobRepository {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void saveIfAbsent(Long candidateId, Long jobId) {
+        jpaRepository.insertIgnore(candidateId, jobId, java.time.LocalDateTime.now());
+    }
+
+    @Override
     public Optional<SavedJob> findByCandidateIdAndJobId(Long candidateId, Long jobId) {
         return jpaRepository.findByCandidateIdAndJobId(candidateId, jobId).map(mapper::toDomain);
     }
 
     @Override
     public DomainPage<SavedJob> findByCandidateId(Long candidateId, DomainPageable pageable) {
-        Page<SavedJobJpaEntity> page = jpaRepository.findByCandidateIdOrderBySavedAtDesc(candidateId, PaginationMapper.toSpringPageable(pageable));
+        Page<SavedJobJpaEntity> page = jpaRepository.findByCandidateIdOrderBySavedAtDescIdDesc(candidateId, PaginationMapper.toSpringPageable(pageable));
         return PaginationMapper.toDomainPage(page, mapper::toDomain);
     }
 

@@ -1,6 +1,7 @@
 package com.worklify.application.auth.service.impl;
 
 import com.worklify.application.auth.dto.*;
+import com.worklify.application.common.exception.AuthenticationFailedException;
 import com.worklify.application.common.exception.EmailDeliveryException;
 import com.worklify.application.common.exception.ForbiddenOperationException;
 import com.worklify.application.common.port.EmailSenderPort;
@@ -126,13 +127,15 @@ class AuthServiceImplTest {
 
     @Test
     void dangNhapSaiMatKhauBaoLoiChung() {
-        assertThatThrownBy(() -> service.login(login("sai"))).hasMessage("Email hoặc mật khẩu không chính xác.");
+        assertThatThrownBy(() -> service.login(login("sai")))
+                .isInstanceOf(AuthenticationFailedException.class)
+                .hasMessage("Email hoặc mật khẩu không chính xác.");
     }
 
     @Test
     void saiNamLanThiTamKhoaCaMatKhauDung() {
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(AuthenticationFailedException.class);
         }
         // Lần thứ 6 bị chặn trước khi kiểm tra mật khẩu, kể cả khi mật khẩu đúng
         assertThatThrownBy(() -> service.login(login(PASSWORD)))
@@ -142,11 +145,11 @@ class AuthServiceImplTest {
     @Test
     void dangNhapDungThiXoaBoDemSai() {
         for (int i = 0; i < 4; i++) {
-            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(AuthenticationFailedException.class);
         }
         service.login(login(PASSWORD));
         for (int i = 0; i < 4; i++) {
-            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.login(login("sai"))).isInstanceOf(AuthenticationFailedException.class);
         }
         assertThat(service.login(login(PASSWORD)).getAccessToken()).isEqualTo("jwt-token");
     }

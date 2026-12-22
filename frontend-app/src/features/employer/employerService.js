@@ -99,7 +99,7 @@ const employerService = {
 
   // --- Tìm kiếm ứng viên ---
   searchCandidates: async (keyword, page = 0, size = 10) => {
-    // Gọi API tìm kiếm ứng viên. Nếu Backend chưa có API này, bạn cần tạo thêm ở BE.
+    // Tìm ứng viên (gói Premium), phân trang ở server
     const response = await axiosClient.get(`/candidates/search`, {
       params: { keyword, page, size }
     });

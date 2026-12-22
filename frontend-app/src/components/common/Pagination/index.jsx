@@ -48,11 +48,11 @@ export default function Pagination({ currentPage, totalPages, onPageChange, clas
         )}
       </div>
       <span className="text-sm text-slate-500 sm:hidden">
-        Trang <b className="text-slate-900">{currentPage}</b> / {totalPages}
+        {tx("Trang {{current}}/{{total}}", { current: currentPage, total: totalPages })}
       </span>
 
       <button type="button" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages} className={navBtn}>
-        <span className="hidden sm:inline">Sau</span>
+        <span className="hidden sm:inline">{tx("Sau")}</span>
         <ChevronRight className="h-4 w-4" />
       </button>
     </nav>

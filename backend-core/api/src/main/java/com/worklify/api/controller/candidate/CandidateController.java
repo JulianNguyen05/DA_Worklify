@@ -25,7 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/candidates")
 @RequiredArgsConstructor
-@Tag(name = "2. Candidate", description = "Quản lý hồ sơ và CV của Ứng viên")
+@Tag(name = "02. Ứng viên", description = "Quản lý hồ sơ và CV của Ứng viên")
 // Mặc định: chỉ chính ứng viên đó ({userId} trên URL phải trùng người đăng nhập) mới được gọi.
 // Các method có @PreAuthorize riêng (tìm kiếm, xem hồ sơ đầy đủ, tra cứu danh mục) ghi đè quy tắc này.
 @PreAuthorize("hasRole('CANDIDATE') and @accessControl.isSelf(#userId, authentication.name)")
@@ -494,7 +494,7 @@ public class CandidateController {
     }
 
     // ==========================================
-    // PROFILE LAYOUT (SANDBOX KÉO-THẢ) — [MỚI]
+    // PROFILE LAYOUT (SANDBOX KÉO-THẢ)
     // ==========================================
     @GetMapping("/{userId}/profile/layout")
     @Operation(summary = "Lấy cấu hình layout ProfilePage (tự khởi tạo mặc định nếu chưa có)")

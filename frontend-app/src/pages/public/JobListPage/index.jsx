@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, MapPin, SearchX, Wallet } from 'lucide-react';
+import { Search, MapPin, SearchX, Wallet, AlertTriangle, RotateCw } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import Button from '../../../components/common/Button';
 import Select from '../../../components/common/Select';
@@ -44,6 +44,8 @@ export default function JobListPage() {
   const [filterForm, setFilterForm] = useState({ keyword: current.keyword, location: current.location });
   const [jobs, setJobs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [pageData, setPageData] = useState({ totalElements: 0, totalPages: 0, currentPage: 1 });
 
   // Cập nhật URL (nguồn sự thật của bộ lọc); đổi bộ lọc thì về trang 1
@@ -57,8 +59,11 @@ export default function JobListPage() {
 
   useEffect(() => {
     setFilterForm({ keyword: current.keyword, location: current.location });
+    // Đổi bộ lọc nhanh có thể làm response cũ về sau response mới: bỏ qua response của lần gọi đã bị thay.
+    let cancelled = false;
     const fetchJobs = async () => {
       setIsLoading(true);
+      setLoadError(false);
       try {
         const res = await jobService.searchJobs(
           {
@@ -70,6 +75,7 @@ export default function JobListPage() {
           pageParam - 1, // backend đếm trang từ 0
           10,
         );
+        if (cancelled) return;
         const data = res?.data || {};
         setJobs(data.content || []);
         setPageData({
@@ -77,16 +83,19 @@ export default function JobListPage() {
           totalPages: data.totalPages || 0,
           currentPage: pageParam,
         });
-      } catch (error) {
-        console.error('Lỗi lấy danh sách việc làm:', error);
+      } catch {
+        if (cancelled) return;
         setJobs([]);
+        setPageData({ totalElements: 0, totalPages: 0, currentPage: pageParam });
+        setLoadError(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
     fetchJobs();
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, reloadKey]);
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
@@ -146,7 +155,7 @@ export default function JobListPage() {
       <div className="page-container py-8">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600">
-            {isLoading ? tx("Đang tìm kiếm...") : (
+            {isLoading ? tx("Đang tìm kiếm...") : loadError ? null : (
               <>{tx("Tìm thấy")} <b className="font-semibold text-slate-900">{pageData.totalElements}</b> {tx("việc làm phù hợp")}</>
             )}
           </p>
@@ -190,6 +199,16 @@ export default function JobListPage() {
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <div className="card">
+            <EmptyState
+              icon={AlertTriangle}
+              tone="danger"
+              title={tx("Không tải được danh sách việc làm")}
+              description={tx("Kết nối tới máy chủ bị gián đoạn. Vui lòng thử lại.")}
+              action={<Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}><RotateCw className="h-4 w-4" />{tx("Thử lại")}</Button>}
+            />
+          </div>
         ) : jobs.length === 0 ? (
           <div className="card border-dashed">
             <EmptyState
@@ -212,7 +231,7 @@ export default function JobListPage() {
           </div>
         )}
 
-        {!isLoading && pageData.totalPages > 1 && (
+        {!isLoading && !loadError && pageData.totalPages > 1 && (
           <Pagination
             currentPage={pageData.currentPage}
             totalPages={pageData.totalPages}

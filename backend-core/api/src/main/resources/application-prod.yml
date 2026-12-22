@@ -27,4 +27,4 @@ springdoc:
 
 worklify:
   ml:
-    base-url: http://backend-ml:8000
+    base-url: ${ML_BASE_URL:http://backend-ml:8000}

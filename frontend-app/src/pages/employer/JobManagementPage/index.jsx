@@ -6,10 +6,16 @@ import Button from '../../../components/common/Button';
 import Badge from '../../../components/common/Badge';
 import PageHeader from '../../../components/common/PageHeader';
 import Modal from '../../../components/common/Modal';
+import EmptyState from '../../../components/common/EmptyState';
+import Pagination from '../../../components/common/Pagination';
 import PlanQuotaHint from '../../../components/shared/PlanQuotaHint';
 import { notifyPlanChanged } from '@/features/subscription/planMeta';
-import { Plus } from 'lucide-react';
+import { Plus, AlertTriangle, Building2, RotateCw } from 'lucide-react';
+import { parseServerDate, isPast } from '@/utils/serverDate';
 import { tx, locale } from "@/i18n";
+import { workTypeLabel } from "@/components/shared/jobLabels";
+
+const PAGE_SIZE = 20;
 
 export default function JobManagementPage() {
   const navigate = useNavigate();
@@ -20,59 +26,67 @@ export default function JobManagementPage() {
   const [companyId, setCompanyId] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  // 'noCompany': tài khoản chưa có hồ sơ công ty; 'error': không tải được dữ liệu
+  const [loadState, setLoadState] = useState(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
   const [toastMessage, setToastMessage] = useState('');
   // Gia hạn tin: { job, date: "YYYY-MM-DD" } khi đang mở hộp thoại
   const [extending, setExtending] = useState(null);
   const [isExtending, setIsExtending] = useState(false);
 
-  // LUỒNG 1: Lấy thông tin profile doanh nghiệp dựa trên userId tài khoản đang login
+  // Bước 1: lấy công ty của tài khoản đang đăng nhập
   useEffect(() => {
     if (!userId) {
       setLoading(false);
       navigate('/auth/login');
       return;
     }
-    
     const fetchCompanyId = async () => {
+      setLoading(true);
+      setLoadState(null);
       try {
-        setLoading(true);
         const profileResult = await employerService.getCompanyProfile(userId);
-        const realCompanyId = profileResult.data?.id; 
-
+        const realCompanyId = profileResult.data?.id;
         if (realCompanyId) {
           setCompanyId(realCompanyId);
         } else {
-          console.warn("Tài khoản này chưa được khởi tạo hồ sơ doanh nghiệp!");
+          setLoadState('noCompany');
           setLoading(false);
         }
       } catch (error) {
-        console.error('Lỗi khi lấy thông tin doanh nghiệp:', error);
+        setLoadState(error.response?.status === 404 ? 'noCompany' : 'error');
         setLoading(false);
       }
     };
-
     fetchCompanyId();
-  }, [userId, navigate]);
+  }, [userId, navigate, reloadKey]);
 
-  // LUỒNG 2: Khi đã lấy được companyId thực tế, tiến hành nạp danh sách tin tuyển dụng
+  // Bước 2: có công ty thì tải tin theo trang
   useEffect(() => {
     if (!companyId) return;
     loadJobs();
-  }, [companyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, page]);
 
   const loadJobs = async () => {
     try {
       setLoading(true);
-      const result = await employerService.getMyJobs(companyId, 0, 100);
+      setLoadState(null);
+      const result = await employerService.getMyJobs(companyId, page - 1, PAGE_SIZE);
       setJobs(result.data?.content || []);
+      setTotalPages(result.data?.totalPages || 0);
       notifyPlanChanged();
-    } catch (error) {
-      console.error('Lỗi khi tải danh sách tin:', error.response?.data || error.message);
-      showToast(tx("Không thể tải danh sách tin tuyển dụng từ hệ thống."));
+    } catch {
+      setJobs([]);
+      setLoadState('error');
     } finally {
       setLoading(false);
     }
   };
+
+  const retry = () => (companyId ? loadJobs() : setReloadKey((k) => k + 1));
 
   // Hàm hiển thị thông báo Toast nhanh
   const showToast = (msg) => {
@@ -89,13 +103,12 @@ export default function JobManagementPage() {
       showToast(tx("Đã đóng tin tuyển dụng."));
       loadJobs();
     } catch (error) {
-      console.error('Lỗi khi đóng tin:', error);
       showToast(error.response?.data?.message || tx("Có lỗi xảy ra khi đóng tin."));
     }
   };
 
   // Tin đã duyệt nhưng quá hạn nộp: không còn hiện ở trang tìm việc
-  const isExpired = (job) => job.status === 'ACTIVE' && job.expiresAt && new Date(job.expiresAt) <= new Date();
+  const isExpired = (job) => job.status === 'ACTIVE' && isPast(job.expiresAt);
 
   const toDateInput = (d) => {
     const pad = (n) => String(n).padStart(2, '0');
@@ -104,7 +117,7 @@ export default function JobManagementPage() {
 
   const openExtend = (job) => {
     // Gợi ý: thêm 30 ngày tính từ hạn cũ (hoặc từ hôm nay nếu đã hết hạn)
-    const base = job.expiresAt && new Date(job.expiresAt) > new Date() ? new Date(job.expiresAt) : new Date();
+    const base = job.expiresAt && !isPast(job.expiresAt) ? parseServerDate(job.expiresAt) : new Date();
     base.setDate(base.getDate() + 30);
     setExtending({ job, date: toDateInput(base) });
   };
@@ -136,20 +149,12 @@ export default function JobManagementPage() {
     }
   };
 
-  const formatWorkType = (type) => {
-    switch (type) {
-      case 'FULL_TIME': return tx("Toàn thời gian");
-      case 'PART_TIME': return tx("Bán thời gian");
-      case 'INTERNSHIP': return tx("Thực tập sinh");
-      case 'REMOTE': return tx("Làm việc từ xa");
-      default: return type;
-    }
-  };
+  const formatWorkType = workTypeLabel;
 
   return (
     <div className="relative">
       
-      {/* Toast Notification Giao diện mới sạch sẽ */}
+      {/* Thông báo nổi */}
       {toastMessage && (
         <div className="theme-light fixed top-20 right-5 bg-slate-900/95 backdrop-blur-sm text-white px-5 py-3 rounded-xl shadow-pop text-sm font-medium z-50 transition-all border border-slate-800 animate-fade-in flex items-center gap-2">
           <svg className="w-4 h-4 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -176,7 +181,7 @@ export default function JobManagementPage() {
         />
 
         {loading ? (
-          /* Khung xương Skeleton Table đẹp đẽ thay cho Spinner quay tròn */
+          /* Khung xương trong lúc tải */
           <div className="overflow-x-auto rounded-xl border border-slate-100 shadow-sm animate-pulse">
             <table className="w-full text-left border-collapse text-sm">
               <thead className="bg-slate-50/70">
@@ -204,21 +209,34 @@ export default function JobManagementPage() {
               </tbody>
             </table>
           </div>
+        ) : loadState === 'error' ? (
+          <div className="card">
+            <EmptyState
+              icon={AlertTriangle}
+              tone="danger"
+              title={tx("Không tải được danh sách tin tuyển dụng")}
+              description={tx("Kết nối tới máy chủ bị gián đoạn. Vui lòng thử lại.")}
+              action={<Button variant="outline" onClick={retry}><RotateCw className="h-4 w-4" />{tx("Thử lại")}</Button>}
+            />
+          </div>
+        ) : loadState === 'noCompany' ? (
+          <div className="card border-dashed">
+            <EmptyState
+              icon={Building2}
+              title={tx("Chưa có hồ sơ doanh nghiệp")}
+              description={tx("Tạo hồ sơ công ty và chờ quản trị viên duyệt để bắt đầu đăng tin tuyển dụng.")}
+              action={<Button onClick={() => navigate('/employer/profile')}>{tx("Tạo hồ sơ công ty")}</Button>}
+            />
+          </div>
         ) : jobs.length === 0 ? (
-          /* Trạng thái trống trống trải */
-          <div className="text-center py-20 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-            <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            </div>
-            <p className="text-slate-500 font-medium mb-4">{tx("Doanh nghiệp của bạn chưa đăng tin tuyển dụng nào.")}</p>
-            <Button onClick={() => navigate('/employer/jobs/create')} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors">
-              {tx("Tạo bài đăng đầu tiên")}
-            </Button>
+          <div className="card border-dashed">
+            <EmptyState
+              title={tx("Doanh nghiệp của bạn chưa đăng tin tuyển dụng nào.")}
+              action={<Button onClick={() => navigate('/employer/jobs/create')}><Plus className="h-4 w-4" />{tx("Tạo bài đăng đầu tiên")}</Button>}
+            />
           </div>
         ) : (
-          /* Danh sách bảng tin chính thức */
+          /* Bảng tin tuyển dụng */
           <div className="card overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
@@ -261,7 +279,7 @@ export default function JobManagementPage() {
                       )}
                     </td>
                     <td className="p-4 text-slate-500 font-medium">
-                      {job.expiresAt ? new Date(job.expiresAt).toLocaleDateString(locale) : tx("Không giới hạn")}
+                      {job.expiresAt ? parseServerDate(job.expiresAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : tx("Không giới hạn")}
                     </td>
                     <td className="p-4 text-center">
                       <Link 
@@ -293,7 +311,7 @@ export default function JobManagementPage() {
                           </button>
                         )}
                         
-                        {/* Chỉ hiện nút Đóng tin nếu trạng thái là ACTIVE */}
+                        {/* Chỉ tin đang hiển thị mới đóng được */}
                         {job.status === 'ACTIVE' && (
                           <button 
                             onClick={() => handleStatusChange(job.id, 'CLOSED')}
@@ -309,6 +327,9 @@ export default function JobManagementPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && !loadState && totalPages > 1 && (
+          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
         )}
       </div>
       <Modal

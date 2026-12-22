@@ -112,7 +112,7 @@ const EditableTimelineList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "date")}
                 className={`text-[0.85em] font-semibold italic ${editableClasses}`}
                 style={{ color: primaryColor }}
-                data-placeholder="Bắt đầu - Kết thúc"
+                data-placeholder={tx("Bắt đầu - Kết thúc")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.date || "") }}
               />
             </div>
@@ -122,7 +122,7 @@ const EditableTimelineList = ({
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "title")}
                 className={`font-semibold text-gray-900 ${editableClasses}`}
-                data-placeholder="Tiêu đề chính..."
+                data-placeholder={tx("Tiêu đề chính...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.title || "") }}
               />
               <div
@@ -130,7 +130,7 @@ const EditableTimelineList = ({
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "subtitle")}
                 className={`text-[1em] text-gray-600 ${editableClasses}`}
-                data-placeholder="Tiêu đề phụ / Vị trí..."
+                data-placeholder={tx("Tiêu đề phụ / Vị trí...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.subtitle || "") }}
               />
               <div
@@ -138,7 +138,7 @@ const EditableTimelineList = ({
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "description")}
                 className={`text-[1em] text-gray-700 whitespace-pre-wrap min-h-[20px] ${editableClasses}`}
-                data-placeholder="Mô tả chi tiết..."
+                data-placeholder={tx("Mô tả chi tiết...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.description || "") }}
               />
             </div>

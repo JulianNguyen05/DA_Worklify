@@ -11,6 +11,7 @@ import AdminLayout from "../components/layout/AdminLayout";
 import EmployerLayout from "../components/layout/EmployerLayout";
 import RouteErrorPage from "../components/layout/RouteErrorPage";
 import RequireRole from "../components/layout/RequireRole";
+import { tx } from "@/i18n";
 
 // ==========================================
 // 2. TÁCH MÃ THEO TRANG (code splitting)
@@ -19,8 +20,10 @@ import RequireRole from "../components/layout/RequireRole";
 // trang quản trị... Khi bấm link, trang hiện tại giữ nguyên tới khi mã trang mới về (có thanh tiến
 // trình ở RootShell), không bị nháy trắng.
 // ==========================================
-const page = (load) => ({
+// title: tiêu đề tab trình duyệt (RootShell đặt document.title = "<title> | Worklify")
+const page = (load, title) => ({
   lazy: async () => ({ Component: (await load()).default }),
+  ...(title ? { handle: { title } } : {}),
 });
 
 // ==========================================
@@ -41,27 +44,27 @@ export const router = createBrowserRouter([
         children: [
           // Public Routes
           { index: true, ...page(() => import("../pages/public/HomePage")) },
-          { path: "jobs", ...page(() => import("../pages/public/JobListPage")) },
-          { path: "jobs/:id", ...page(() => import("../pages/public/JobDetailPage")) },
-          { path: "companies", ...page(() => import("../pages/public/CompanyListPage")) },
-          { path: "companies/:id", ...page(() => import("../pages/public/CompanyDetailPage")) },
-          { path: "pricing", ...page(() => import("../pages/public/PricingPage")) },
-          { path: "checkout/:id", ...page(() => import("../pages/public/CheckoutPage")) },
+          { path: "jobs", ...page(() => import("../pages/public/JobListPage"), tx("Việc làm")) },
+          { path: "jobs/:id", ...page(() => import("../pages/public/JobDetailPage"), tx("Chi tiết việc làm")) },
+          { path: "companies", ...page(() => import("../pages/public/CompanyListPage"), tx("Doanh nghiệp")) },
+          { path: "companies/:id", ...page(() => import("../pages/public/CompanyDetailPage"), tx("Thông tin doanh nghiệp")) },
+          { path: "pricing", ...page(() => import("../pages/public/PricingPage"), tx("Bảng giá")) },
+          { path: "checkout/:id", ...page(() => import("../pages/public/CheckoutPage"), tx("Thanh toán")) },
 
           // Candidate Routes (chỉ vai trò CANDIDATE)
           {
             element: <RequireRole role="CANDIDATE" />,
             children: [
-              { path: "candidate/dashboard", ...page(() => import("../pages/candidate/DashboardPage")) },
-              { path: "candidate/cv-manager", ...page(() => import("../pages/candidate/CVManagerPage")) },
-              { path: "candidate/cv-templates", ...page(() => import("../pages/candidate/CVTemplatesPage")) },
-              { path: "candidate/cv-builder", ...page(() => import("../pages/candidate/CVBuilderPage")) },
-              { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage")) },
-              { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage")) },
-              { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage")) },
-              { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage")) },
-              { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage")) },
-              { path: "candidate/plan", ...page(() => import("../pages/candidate/PlanPage")) },
+              { path: "candidate/dashboard", ...page(() => import("../pages/candidate/DashboardPage"), tx("Tổng quan")) },
+              { path: "candidate/cv-manager", ...page(() => import("../pages/candidate/CVManagerPage"), tx("Quản lý CV")) },
+              { path: "candidate/cv-templates", ...page(() => import("../pages/candidate/CVTemplatesPage"), tx("Mẫu CV")) },
+              { path: "candidate/cv-builder", ...page(() => import("../pages/candidate/CVBuilderPage"), tx("Trình tạo CV")) },
+              { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage"), tx("Trình tạo CV")) },
+              { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage"), tx("Việc đã ứng tuyển")) },
+              { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage"), tx("Việc đã lưu")) },
+              { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage"), tx("Hồ sơ của tôi")) },
+              { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage"), tx("Cài đặt")) },
+              { path: "candidate/plan", ...page(() => import("../pages/candidate/PlanPage"), tx("Gói dịch vụ")) },
             ],
           },
         ],
@@ -72,10 +75,10 @@ export const router = createBrowserRouter([
         path: "/auth",
         element: <AuthLayout />,
         children: [
-          { path: "login", ...page(() => import("../pages/auth/LoginPage")) },
-          { path: "register", ...page(() => import("../pages/auth/RegisterPage")) },
-          { path: "forgot-password", ...page(() => import("../pages/auth/ForgotPasswordPage")) },
-          { path: "reset-password", ...page(() => import("../pages/auth/ResetPasswordPage")) },
+          { path: "login", ...page(() => import("../pages/auth/LoginPage"), tx("Đăng nhập")) },
+          { path: "register", ...page(() => import("../pages/auth/RegisterPage"), tx("Đăng ký")) },
+          { path: "forgot-password", ...page(() => import("../pages/auth/ForgotPasswordPage"), tx("Quên mật khẩu")) },
+          { path: "reset-password", ...page(() => import("../pages/auth/ResetPasswordPage"), tx("Đặt lại mật khẩu")) },
         ],
       },
 
@@ -85,17 +88,17 @@ export const router = createBrowserRouter([
         element: <EmployerLayout />,
         children: [
           { index: true, element: <Navigate to="/employer/dashboard" replace /> },
-          { path: "dashboard", ...page(() => import("../pages/employer/DashboardPage")) },
-          { path: "profile", ...page(() => import("../pages/employer/CompanyProfilePage")) },
-          { path: "jobs", ...page(() => import("../pages/employer/JobManagementPage")) },
-          { path: "jobs/create", ...page(() => import("../pages/employer/JobCreatePage")) },
-          { path: "jobs/edit/:id", ...page(() => import("../pages/employer/JobEditPage")) },
-          { path: "applications", ...page(() => import("../pages/employer/ApplicationListPage")) },
-          { path: "applications/:id", ...page(() => import("../pages/employer/ApplicationDetailPage")) },
-          { path: "candidates/search", ...page(() => import("../pages/employer/CandidateSearchPage")) },
-          { path: "candidates/:userId", ...page(() => import("../pages/employer/CandidateProfileViewPage")) },
-          { path: "settings", ...page(() => import("../pages/employer/SettingsPage")) },
-          { path: "plan", ...page(() => import("../pages/employer/PlanPage")) },
+          { path: "dashboard", ...page(() => import("../pages/employer/DashboardPage"), tx("Tổng quan")) },
+          { path: "profile", ...page(() => import("../pages/employer/CompanyProfilePage"), tx("Hồ sơ công ty")) },
+          { path: "jobs", ...page(() => import("../pages/employer/JobManagementPage"), tx("Tin tuyển dụng")) },
+          { path: "jobs/create", ...page(() => import("../pages/employer/JobCreatePage"), tx("Đăng tin mới")) },
+          { path: "jobs/edit/:id", ...page(() => import("../pages/employer/JobEditPage"), tx("Sửa tin tuyển dụng")) },
+          { path: "applications", ...page(() => import("../pages/employer/ApplicationListPage"), tx("Hồ sơ ứng tuyển")) },
+          { path: "applications/:id", ...page(() => import("../pages/employer/ApplicationDetailPage"), tx("Chi tiết hồ sơ")) },
+          { path: "candidates/search", ...page(() => import("../pages/employer/CandidateSearchPage"), tx("Tìm ứng viên")) },
+          { path: "candidates/:userId", ...page(() => import("../pages/employer/CandidateProfileViewPage"), tx("Hồ sơ ứng viên")) },
+          { path: "settings", ...page(() => import("../pages/employer/SettingsPage"), tx("Cài đặt")) },
+          { path: "plan", ...page(() => import("../pages/employer/PlanPage"), tx("Gói dịch vụ")) },
         ],
       },
 
@@ -106,13 +109,13 @@ export const router = createBrowserRouter([
         children: [
           // Tự động chuyển hướng /admin thành /admin/dashboard
           { index: true, element: <Navigate to="/admin/dashboard" replace /> },
-          { path: "dashboard", ...page(() => import("../pages/admin/DashboardPage")) },
-          { path: "users", ...page(() => import("../pages/admin/UserManagementPage")) },
-          { path: "jobs-moderation", ...page(() => import("../pages/admin/JobModerationPage")) },
-          { path: "company-moderation", ...page(() => import("../pages/admin/CompanyModerationPage")) },
-          { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage")) },
-          { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage")) },
-          { path: "reports", ...page(() => import("../pages/admin/ReportExportPage")) },
+          { path: "dashboard", ...page(() => import("../pages/admin/DashboardPage"), tx("Bảng điều khiển")) },
+          { path: "users", ...page(() => import("../pages/admin/UserManagementPage"), tx("Tài khoản")) },
+          { path: "jobs-moderation", ...page(() => import("../pages/admin/JobModerationPage"), tx("Duyệt tin tuyển dụng")) },
+          { path: "company-moderation", ...page(() => import("../pages/admin/CompanyModerationPage"), tx("Duyệt doanh nghiệp")) },
+          { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage"), tx("Danh mục")) },
+          { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage"), tx("Kỹ năng & ngôn ngữ")) },
+          { path: "reports", ...page(() => import("../pages/admin/ReportExportPage"), tx("Xuất báo cáo")) },
         ],
       },
 

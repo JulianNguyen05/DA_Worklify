@@ -16,10 +16,13 @@ import {
 import employerService from "../../../features/employer/employerService";
 import cvFileService from "@/features/files/cvFileService";
 import Toast from "../../../components/common/Toast";
+import Pagination from "../../../components/common/Pagination";
 import { Crown } from "lucide-react";
 import { usePlan, hasFeature } from "@/features/subscription/planMeta";
 import { buttonClasses } from "../../../components/common/Button";
 import { tx } from "@/i18n";
+
+const PAGE_SIZE = 20;
 
 export default function CandidateSearchPage() {
   const navigate = useNavigate();
@@ -29,6 +32,11 @@ export default function CandidateSearchPage() {
   const [candidates, setCandidates] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  // Từ khoá của lần tìm đang hiện, để chuyển trang không lấy chữ vừa gõ mà chưa bấm tìm
+  const [activeKeyword, setActiveKeyword] = useState("");
   const [statusMsg, setStatusMsg] = useState({ type: null, message: "" });
 
   const handleOpenCv = async (cvId) => {
@@ -50,10 +58,10 @@ export default function CandidateSearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canSearch]);
 
-  // [SỬA] Nhận keywordOverride để tránh đọc state "keyword" cũ khi bấm Lọc nhanh
+  // keywordOverride: lọc nhanh theo kỹ năng (không đọc state "keyword" cũ); pageNumber: chuyển trang
   const handleSearch = async (e, options = {}) => {
     if (e) e.preventDefault();
-    const { isInitialLoad = false, keywordOverride } = options;
+    const { isInitialLoad = false, keywordOverride, pageNumber = 1 } = options;
     const searchKeyword =
       keywordOverride !== undefined ? keywordOverride : keyword;
 
@@ -71,18 +79,26 @@ export default function CandidateSearchPage() {
     try {
       const response = await employerService.searchCandidates(
         searchKeyword,
-        0,
-        20,
+        pageNumber - 1,
+        PAGE_SIZE,
       );
       const data = response.data?.content || response.data || [];
       setCandidates(data);
+      setPage(pageNumber);
+      setTotalPages(response.data?.totalPages || 0);
+      setTotalElements(response.data?.totalElements ?? data.length);
+      setActiveKeyword(searchKeyword);
     } catch (error) {
-      console.error(error);
+      // 402 (gói chưa có tính năng) đã có thông báo nâng cấp từ axiosClient.
       setStatusMsg({
         type: "error",
-        message: tx("Lỗi tải dữ liệu hoặc API Backend chưa sẵn sàng!"),
+        message: error.response?.status === 402
+          ? tx("Tìm kiếm ứng viên cần gói Premium.")
+          : error.response?.data?.message || tx("Không tải được danh sách ứng viên. Vui lòng thử lại."),
       });
       setCandidates([]);
+      setTotalPages(0);
+      setTotalElements(0);
     } finally {
       setIsLoading(false);
     }
@@ -98,7 +114,7 @@ export default function CandidateSearchPage() {
       .toUpperCase();
   };
 
-  // [MỚI] Điều hướng sang trang xem hồ sơ đầy đủ
+  // Điều hướng sang trang xem hồ sơ đầy đủ
   const handleViewProfile = (candidate) => {
     if (!candidate.userId) {
       setStatusMsg({
@@ -217,7 +233,7 @@ export default function CandidateSearchPage() {
               ? tx("Kết quả tìm kiếm cho \"{{v0}}\"", { v0: keyword })
               : tx("Ứng viên nổi bật")}
             <span className="ml-2 text-sm font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-              {candidates.length}
+              {totalElements}
             </span>
           </h2>
         </div>
@@ -348,6 +364,13 @@ export default function CandidateSearchPage() {
               </div>
             ))}
           </div>
+        )}
+        {!isLoading && totalPages > 1 && (
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={(p) => handleSearch(null, { isInitialLoad: !hasSearched, keywordOverride: activeKeyword, pageNumber: p })}
+          />
         )}
       </div>
     </div>

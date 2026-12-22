@@ -28,7 +28,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
-@Tag(name = "6. Admin Dashboard", description = "Quản trị hệ thống, Kiểm duyệt và Báo cáo")
+@Tag(name = "07. Quản trị", description = "Quản trị hệ thống, Kiểm duyệt và Báo cáo")
 @PreAuthorize("hasRole('ADMIN')") // Khóa toàn bộ class bằng role ADMIN
 public class AdminController {
 

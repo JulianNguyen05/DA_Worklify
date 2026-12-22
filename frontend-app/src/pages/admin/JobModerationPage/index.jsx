@@ -6,6 +6,7 @@ import Table from "../../../components/common/Table";
 import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
 import { tx, locale } from "@/i18n";
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 
 const STATUS_TABS = [
   { value: "PENDING", label: tx("Chờ duyệt") },
@@ -23,12 +24,6 @@ const EMPTY_TEXT = {
   CLOSED: tx("Chưa có tin nào đã đóng."),
 };
 
-const WORK_TYPE_LABEL = {
-  FULL_TIME: tx("Toàn thời gian"),
-  PART_TIME: tx("Bán thời gian"),
-  INTERNSHIP: tx("Thực tập"),
-  REMOTE: tx("Từ xa"),
-};
 
 export default function JobModerationPage() {
   const [statusFilter, setStatusFilter] = useState("PENDING");

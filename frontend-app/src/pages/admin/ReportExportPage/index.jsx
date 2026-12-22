@@ -7,13 +7,11 @@ import PageHeader from "../../../components/common/PageHeader";
 import { JOB_STATUS, APP_STATUS } from "../../../components/shared/StatusBadges";
 import adminService from "../../../features/admin/adminService";
 import { tx, locale } from "@/i18n";
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { toCsv, downloadCsv, openPrintableReport } from "./reportExport";
 
 const ROLE_LABEL = { CANDIDATE: tx("Ứng viên"), EMPLOYER: tx("Nhà tuyển dụng"), ADMIN: tx("Quản trị viên") };
 const USER_STATUS_LABEL = { ACTIVE: tx("Hoạt động"), BANNED: tx("Bị khoá"), INACTIVE: tx("Chưa kích hoạt") };
-const WORK_TYPE_LABEL = {
-  FULL_TIME: tx("Toàn thời gian"), PART_TIME: tx("Bán thời gian"), INTERNSHIP: tx("Thực tập"), REMOTE: tx("Từ xa"),
-};
 
 const formatDateTime = (v) => (v ? new Date(v).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) : "");
 

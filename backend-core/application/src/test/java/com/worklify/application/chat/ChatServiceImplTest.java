@@ -96,7 +96,7 @@ class ChatServiceImplTest {
 
         assertThat(listener.events).containsExactly("start:100:Làm sao tạo CV?:0", "delta:Xin ", "delta:chào", "done:501");
         verify(planGuard).reserveMonthlyUse(7L, PlanFeature.CHATBOT_PER_MONTH);
-        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any());
+        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any(), any());
         verifyNoInteractions(jobService);
 
         @SuppressWarnings("unchecked")
@@ -247,7 +247,7 @@ class ChatServiceImplTest {
             assertThatThrownBy(() -> service.chat(EMAIL, new ChatMessageRequest(null, "hi"), listener))
                     .isInstanceOf(PlanUpgradeRequiredException.class);
         }
-        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any());
+        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any(), any());
         verifyNoInteractions(agent);
         assertThat(listener.events).isEmpty();
     }
@@ -286,7 +286,7 @@ class ChatServiceImplTest {
         service.chat(EMAIL, new ChatMessageRequest(null, "hi"), listener);
 
         assertThat(listener.events).containsExactly("start:100:hi:0", "error:Trợ lý AI (LLM) đang không hoạt động");
-        verify(planGuard).releaseMonthlyUse(7L, PlanFeature.CHATBOT_PER_MONTH);
+        verify(planGuard).releaseMonthlyUse(eq(7L), eq(PlanFeature.CHATBOT_PER_MONTH), any());
         verify(conversations).deleteWithMessages(100L);
         verify(messages, never()).saveAll(any());
     }
@@ -302,7 +302,7 @@ class ChatServiceImplTest {
         service.chat(EMAIL, new ChatMessageRequest(null, "hi"), listener);
 
         assertThat(listener.events).last().isEqualTo("error:đứt");
-        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any());
+        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any(), any());
         verify(messages, never()).saveAll(any());
     }
 
@@ -312,7 +312,7 @@ class ChatServiceImplTest {
         service.chat(EMAIL, new ChatMessageRequest(null, "hi"), listener);
         verify(messages).saveAll(any());
         verify(conversations, never()).deleteWithMessages(anyLong());
-        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any());
+        verify(planGuard, never()).releaseMonthlyUse(anyLong(), any(), any());
     }
 
     // ------------------------------------------------------------- lịch sử

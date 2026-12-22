@@ -16,7 +16,7 @@ import { Skeleton } from '../../../components/common/Spinner';
 import { AppStatusBadge } from '../../../components/shared/StatusBadges';
 import { MatchScoreBadge, MatchScoreCard } from '../../../components/shared/MatchScore';
 // BỔ SUNG: Import thêm icon Eye
-import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles } from 'lucide-react';
+import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles, Lock } from 'lucide-react';
 import { APPLICATION_STATUS_LABEL, STATUS_ACTIONS, getNextStatuses } from '../../../components/shared/applicationFlow';
 import { tx, locale } from "@/i18n";
 
@@ -256,7 +256,7 @@ export default function ApplicationListPage() {
               >
                 {!isRanking && <Sparkles className="h-4 w-4" />}
                 {isRanking ? tx("AI đang chấm điểm...") : matchByAppId ? tx("Chấm lại") : tx("Xếp hạng bằng AI")}
-                {plan && !canRank && <span className="rounded bg-white/25 px-1.5 text-[10px] font-bold">🔒 PRO</span>}
+                {plan && !canRank && <span className="inline-flex items-center gap-0.5 rounded bg-white/25 px-1.5 text-[10px] font-bold"><Lock className="h-2.5 w-2.5" aria-hidden />PRO</span>}
               </Button>
             </div>
 

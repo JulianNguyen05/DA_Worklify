@@ -110,7 +110,7 @@ const EditableRowList = ({
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "title")}
                 className={`font-semibold text-gray-900 flex-1 ${editableClasses}`}
-                data-placeholder="Tiêu đề chính..."
+                data-placeholder={tx("Tiêu đề chính...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.title || "") }}
               />
               <div
@@ -119,7 +119,7 @@ const EditableRowList = ({
                 onBlur={(e) => handleHTMLBlur(e, index, "date")}
                 className={`text-[0.85em] font-semibold italic text-right min-w-[80px] ${editableClasses}`}
                 style={{ color: primaryColor }}
-                data-placeholder="Thời gian..."
+                data-placeholder={tx("Thời gian...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.date || "") }}
               />
             </div>
@@ -128,7 +128,7 @@ const EditableRowList = ({
               suppressContentEditableWarning
               onBlur={(e) => handleHTMLBlur(e, index, "subtitle")}
               className={`text-[1em] text-gray-600 mb-2 ${editableClasses}`}
-              data-placeholder="Tiêu đề phụ / Vị trí..."
+              data-placeholder={tx("Tiêu đề phụ / Vị trí...")}
               dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.subtitle || "") }}
             />
             <div
@@ -136,7 +136,7 @@ const EditableRowList = ({
               suppressContentEditableWarning
               onBlur={(e) => handleHTMLBlur(e, index, "description")}
               className={`text-[1em] text-gray-700 whitespace-pre-wrap min-h-[20px] ${editableClasses}`}
-              data-placeholder="Mô tả chi tiết..."
+              data-placeholder={tx("Mô tả chi tiết...")}
               dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.description || "") }}
             />
           </div>

@@ -85,7 +85,7 @@ Mật khẩu chung: **`Demo@123456`**
 | **Bảng điều khiển** `/admin/dashboard` | Biểu đồ tin và đơn 7 ngày gần nhất, phân bố trạng thái tin. |
 | **Kiểm duyệt › Tin tuyển dụng** → duyệt tin vừa đăng ở cảnh 3 | Từ chối thì bắt buộc nhập lý do; NTD nhận email. Có sẵn 1 tin lừa đảo (*Cộng tác viên online 50 triệu*) đã bị từ chối làm ví dụ. |
 | **Kiểm duyệt › Doanh nghiệp** | 2 công ty chờ duyệt (Xanh Việt, EduStar); công ty chưa duyệt không đăng tin được. |
-| **Kiểm duyệt › Skill / Language** | Hậu kiểm: ứng viên tự thêm kỹ năng mới (Golang, Next.js, NestJS), admin *Giữ* hoặc *Gộp / Gỡ*. |
+| **Kiểm duyệt › Kỹ năng & ngôn ngữ** | Hậu kiểm: ứng viên tự thêm kỹ năng mới (Golang, Next.js, NestJS), admin *Giữ* hoặc *Gộp / Gỡ*. |
 | **Tài khoản** → tìm `spam` | Tài khoản bị khoá; khoá NTD thì công ty và tin của họ biến khỏi trang công khai. Cột *Gói* để cấp/thu hồi gói. |
 | **Xuất báo cáo** → loại *Đơn ứng tuyển*, 30 ngày → **Tải CSV (Excel)** | Xuất CSV mở được bằng Excel (có dấu tiếng Việt), hoặc in PDF. |
 

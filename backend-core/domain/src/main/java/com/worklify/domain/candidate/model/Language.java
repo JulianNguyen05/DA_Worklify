@@ -26,11 +26,11 @@ public class Language {
     /** Tạo mới. languageId phải trỏ tới một ReferenceValue(type=LANGUAGE) đã tồn tại. */
     public static Language create(Long candidateId, Long languageId, String proficiency, Integer displayOrder) {
         if (candidateId == null) {
-            throw new IllegalArgumentException("candidateId không được null");
+            throw new IllegalArgumentException("Không xác định được hồ sơ ứng viên.");
         }
         if (languageId == null) {
             throw new IllegalArgumentException(
-                    "languageId không được null — phải resolve/tạo ReferenceValue(type=LANGUAGE) trước");
+                    "Vui lòng chọn ngoại ngữ.");
         }
         return new Language(null, candidateId, languageId, proficiency, displayOrder == null ? 0 : displayOrder);
     }
@@ -38,14 +38,14 @@ public class Language {
     /** Dựng lại từ persistence. */
     public static Language restore(Long id, Long candidateId, Long languageId, String proficiency, Integer displayOrder) {
         if (id == null) {
-            throw new IllegalArgumentException("id không được null khi restore");
+            throw new IllegalArgumentException("Dữ liệu ngoại ngữ không hợp lệ.");
         }
         return new Language(id, candidateId, languageId, proficiency, displayOrder);
     }
 
     public void changeLanguage(Long languageId) {
         if (languageId == null) {
-            throw new IllegalArgumentException("languageId không được null");
+            throw new IllegalArgumentException("Vui lòng chọn ngoại ngữ.");
         }
         this.languageId = languageId;
     }

@@ -19,7 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/subscriptions")
 @RequiredArgsConstructor
-@Tag(name = "10. Gói dịch vụ", description = "Bảng giá, gói đang dùng và thanh toán (giả lập) để nâng cấp Pro/Premium")
+@Tag(name = "11. Gói dịch vụ", description = "Bảng giá, gói đang dùng và thanh toán (giả lập) để nâng cấp Pro/Premium")
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;

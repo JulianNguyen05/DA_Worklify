@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Building2, MapPin, Loader2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Heart, Building2, MapPin, Loader2, AlertTriangle, RotateCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Input from '../../../components/common/Input';
+import Button from '../../../components/common/Button';
+import EmptyState from '../../../components/common/EmptyState';
 import employerService from '../../../features/employer/employerService';
-import authService from '../../../features/auth/authService';
 import Pagination from '../../../components/common/Pagination';
+import { isLoggedIn } from '@/features/auth/session';
+import { CompanyLogo, addressCity } from '@/components/company/companyMeta';
 import { tx } from "@/i18n";
 
 const PAGE_SIZE = 12;
@@ -16,6 +20,11 @@ export default function CompanyListPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [companies, setCompanies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [likingId, setLikingId] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const t = setTimeout(() => { setQuery(keyword.trim()); setPage(1); }, 300);
@@ -28,57 +37,47 @@ export default function CompanyListPage() {
     let cancelled = false;
     const fetchCompanies = async () => {
       setIsLoading(true);
+      setLoadError(false);
       try {
         const res = await employerService.getAllCompanies(page - 1, PAGE_SIZE, query);
         if (cancelled) return;
         setCompanies(res.data?.content || []);
         setTotalPages(res.data?.totalPages || 0);
-      } catch (error) {
-        console.error("Lỗi tải danh sách công ty", error);
+      } catch {
+        // Lỗi tải khác với "không có kết quả": hiện thông báo lỗi kèm nút thử lại.
+        if (!cancelled) { setCompanies([]); setTotalPages(0); setLoadError(true); }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     };
     fetchCompanies();
     return () => { cancelled = true; };
-  }, [page, query]);
+  }, [page, query, reloadKey]);
 
-  // Xử lý sự kiện Like
+  // Thích / bỏ thích: cập nhật số tim ngay, API lỗi thì trả lại như cũ.
   const handleLike = async (e, companyId) => {
-    e.preventDefault(); // Ngăn không cho thẻ Link chuyển trang khi bấm nút Like
-    
-    // 1. Lấy thông tin user đang đăng nhập
-    const currentUser = authService.getCurrentUser();
-    
-    // 2. Kiểm tra nếu chưa đăng nhập thì báo lỗi
-    if (!currentUser || !currentUser.userId) {
-      alert(tx("Bạn cần đăng nhập để có thể thả tim doanh nghiệp!"));
-      return; 
+    e.preventDefault(); // nút nằm trong thẻ Link, không chuyển trang khi bấm
+    if (!isLoggedIn()) {
+      navigate('/auth/login', { state: { from: location } });
+      return;
     }
-
-    // 3. Cập nhật UI ngay lập tức (Optimistic UI) để tạo cảm giác mượt mà
-    setCompanies(prev => prev.map(c => {
-      if (c.id === companyId) {
-        // Giả sử nếu user đã like rồi thì bấm lần nữa là unlike (tùy logic BE của bạn)
-        const isCurrentlyLiked = c.isLiked;
-        return { 
-          ...c, 
-          likeCount: isCurrentlyLiked ? Math.max(0, (c.likeCount || 0) - 1) : (c.likeCount || 0) + 1,
-          isLiked: !isCurrentlyLiked 
-        };
-      }
-      return c;
+    if (likingId) return;
+    const toggle = (list) => list.map((c) => (c.id !== companyId ? c : {
+      ...c,
+      isLiked: !c.isLiked,
+      likeCount: Math.max(0, (c.likeCount || 0) + (c.isLiked ? -1 : 1)),
     }));
-
+    setLikingId(companyId);
+    setCompanies(toggle);
     try {
-      // 4. ĐÃ SỬA: Gọi API thực tế lên Backend, truyền thêm tham số currentUser.userId
       await employerService.likeCompany(companyId);
-    } catch (error) {
-      console.error("Lỗi khi like công ty:", error);
-      // Nếu API lỗi, bạn có thể rollback state ở đây
+    } catch {
+      setCompanies(toggle);
+      toast.error(tx("Không thực hiện được, thử lại."));
+    } finally {
+      setLikingId(null);
     }
   };
-
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
@@ -86,7 +85,7 @@ export default function CompanyListPage() {
         
         {/* Header Section */}
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">{tx("Khám Phá Các Doanh Nghiệp Hàng Đầu")}</h1>
+          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">{tx("Khám phá doanh nghiệp")}</h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">{tx("Tìm hiểu văn hóa công ty, môi trường làm việc và các cơ hội nghề nghiệp hấp dẫn nhất.")}</p>
           
           <div className="max-w-xl mx-auto mt-8 relative">
@@ -105,6 +104,14 @@ export default function CompanyListPage() {
              <Loader2 className="w-10 h-10 animate-spin" />
              <p className="font-medium text-slate-500">{tx("Đang tải danh sách doanh nghiệp...")}</p>
           </div>
+        ) : loadError ? (
+          <EmptyState
+            icon={AlertTriangle}
+            tone="danger"
+            title={tx("Không tải được danh sách doanh nghiệp")}
+            description={tx("Kết nối tới máy chủ bị gián đoạn. Vui lòng thử lại.")}
+            action={<Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}><RotateCw className="h-4 w-4" />{tx("Thử lại")}</Button>}
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {companies.map(company => (
@@ -114,8 +121,12 @@ export default function CompanyListPage() {
                 className="card p-6 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col h-full relative overflow-hidden"
               >
                 {/* Nút Like góc phải trên */}
-                <button 
+                <button
+                  type="button"
                   onClick={(e) => handleLike(e, company.id)}
+                  disabled={likingId === company.id}
+                  aria-pressed={!!company.isLiked}
+                  aria-label={company.isLiked ? tx("Bỏ thích") : tx("Thích công ty")}
                   className="absolute top-6 right-6 flex items-center gap-1.5 bg-slate-50 hover:bg-rose-50 px-2.5 py-1.5 rounded-full border border-slate-100 transition-colors z-10"
                 >
                   <Heart 
@@ -127,39 +138,31 @@ export default function CompanyListPage() {
                 </button>
 
                 <div className="flex-grow">
-                  {/* Logo */}
-                  <div className="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 mb-5 overflow-hidden">
-                    {company.logoUrl ? (
-                       <img 
-                          src={getFileUrl(company.logoUrl)} 
-                          alt={company.companyName} 
-                          className="w-full h-full object-cover bg-surface" 
-                          onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/150?text=Logo'; }}
-                        />
-                    ) : (
-                      <span className="text-3xl font-bold text-brand-600">
-                        {company.companyName?.charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  
+                  <CompanyLogo company={company} className="mb-5 h-20 w-20 border-0" textClassName="text-3xl" />
+
                   {/* Tên công ty */}
                   <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors line-clamp-1">
                     {company.companyName}
                   </h3>
                   
-                  {/* Ngành nghề & Địa điểm */}
-                  <div className="flex items-center gap-4 text-sm text-slate-500 mb-6">
-                    <span className="flex items-center gap-1"><Building2 className="w-4 h-4" /> {tx("Đa lĩnh vực")}</span>
-                    <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {tx("Toàn quốc")}</span>
-                  </div>
+                  {/* Lĩnh vực & nơi đặt trụ sở: chỉ hiện khi công ty đã khai */}
+                  {(company.industry || company.address) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 mb-6">
+                      {company.industry && (
+                        <span className="flex min-w-0 items-center gap-1"><Building2 className="w-4 h-4 shrink-0" /><span className="truncate">{company.industry}</span></span>
+                      )}
+                      {company.address && (
+                        <span className="flex min-w-0 items-center gap-1"><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{addressCity(company.address)}</span></span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 
                 {/* Số việc làm đang tuyển */}
                 <div className="pt-4 border-t border-slate-100 mt-auto">
-                  {company.activeJobsCount && company.activeJobsCount > 0 ? (
+                  {company.activeJobsCount > 0 ? (
                     <div className="text-sm font-bold text-brand-600 flex justify-between items-center">
-                      <span>{company.activeJobsCount} {tx("việc làm đang tuyển")}</span>
+                      <span>{tx("{{count}} việc làm đang tuyển", { count: company.activeJobsCount })}</span>
                       <span>&rarr;</span>
                     </div>
                   ) : (
@@ -179,11 +182,10 @@ export default function CompanyListPage() {
           </div>
         )}
 
-        {!isLoading && totalPages > 1 && (
+        {!isLoading && !loadError && totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} className="justify-center" />
         )}
       </div>
     </div>
   );
 }
-import { getFileUrl } from "@/utils/fileUrl";

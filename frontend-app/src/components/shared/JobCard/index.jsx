@@ -3,24 +3,19 @@ import { Link } from 'react-router-dom';
 import { MapPin, Wallet, Clock, ChevronRight } from 'lucide-react';
 import Avatar from '../../common/Avatar';
 import { tx, locale } from "@/i18n";
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { getFileUrl } from "@/utils/fileUrl";
 
-const WORK_TYPE_LABEL = {
-  FULL_TIME: tx("Toàn thời gian"),
-  PART_TIME: tx("Bán thời gian"),
-  INTERNSHIP: tx("Thực tập"),
-  REMOTE: tx("Từ xa"),
-};
 
 export default function JobCard({ job }) {
   // Đồng bộ key JSON (camelCase / snake_case)
   const actualCompanyName = job.companyName || job.company_name;
-  const actualCompanyId = job.companyId || job.company_id;
   const actualLogoUrl = job.logoUrl || job.logo_url;
   const actualSalaryRange = job.salaryRange || job.salary_range;
   const actualCreatedAt = job.createdAt || job.created_at;
 
-  const displayName = actualCompanyName || tx("Công ty ID: {{v0}}", { v0: actualCompanyId });
+  // Backend luôn trả tên công ty; thiếu thì ghi chung chung, không hiện id kỹ thuật
+  const displayName = actualCompanyName || tx("Nhà tuyển dụng");
 
   let displayLogo = null;
   if (actualLogoUrl) {

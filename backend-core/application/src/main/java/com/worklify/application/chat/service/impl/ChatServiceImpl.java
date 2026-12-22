@@ -131,12 +131,13 @@ public class ChatServiceImpl implements ChatService {
         }
         PlanFeature feature = PlanFeature.chatbotFor(user.getRole());
         boolean quotaReserved = false;
+        String quotaPeriod = null;
         ChatConversation created = null;
         boolean started = false;
         boolean saved = false;
         StringBuilder answer = new StringBuilder();
         try {
-            planGuard.reserveMonthlyUse(user.getId(), feature);
+            quotaPeriod = planGuard.reserveMonthlyUse(user.getId(), feature);
             quotaReserved = true;
 
             ChatAnalysis analysis = analyze(question.getContent(), user.getRole());
@@ -188,7 +189,7 @@ public class ChatServiceImpl implements ChatService {
             }
             // Chỉ tính lượt khi người dùng đã nhận được câu trả lời (dù dừng giữa chừng)
             if (quotaReserved && answer.isEmpty()) {
-                planGuard.releaseMonthlyUse(user.getId(), feature);
+                planGuard.releaseMonthlyUse(user.getId(), feature, quotaPeriod);
             }
             if (created != null) {
                 // Cuộc trò chuyện mới mà lượt đầu thất bại -> không để lại cuộc trò chuyện rỗng

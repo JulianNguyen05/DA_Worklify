@@ -12,6 +12,7 @@ import Avatar from '@/components/common/Avatar';
 import { getFileUrl } from '@/utils/fileUrl';
 import { cn } from '@/utils/cn';
 import { tx, locale } from '@/i18n';
+import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import ChatMarkdown from './ChatMarkdown';
 
 const MAX_LENGTH = 1000;
@@ -31,12 +32,6 @@ const SUGGESTIONS = {
   ],
 };
 
-const WORK_TYPE_LABEL = {
-  FULL_TIME: tx('Toàn thời gian'),
-  PART_TIME: tx('Bán thời gian'),
-  INTERNSHIP: tx('Thực tập'),
-  REMOTE: tx('Từ xa'),
-};
 
 const currentKey = (userId) => `worklify.chat.current.${userId}`;
 

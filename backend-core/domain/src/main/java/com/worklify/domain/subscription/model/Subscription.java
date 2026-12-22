@@ -55,7 +55,7 @@ public class Subscription {
         PlanTier current = effectiveTier(now);
         ensureCanBuy(newTier, now);
         if (current == newTier) {
-            this.expiresAt = this.expiresAt.plusMonths(months);
+            this.expiresAt = extendKeepingDay(months);
         } else {
             this.tier = newTier;
             this.startedAt = now;
@@ -99,7 +99,7 @@ public class Subscription {
                 throw new IllegalArgumentException("Số tháng phải lớn hơn 0.");
             }
             if (effectiveTier(now) == newTier) {
-                this.expiresAt = this.expiresAt.plusMonths(months);
+                this.expiresAt = extendKeepingDay(months);
             } else {
                 this.tier = newTier;
                 this.startedAt = now;
@@ -111,6 +111,25 @@ public class Subscription {
 
     public void setByAdmin(PlanTier newTier, int months, LocalDateTime now) {
         setByAdmin(newTier, months, now, Duration.ZERO);
+    }
+
+    /**
+     * Cộng dồn tháng mà không trôi ngày: gói mua ngày 31/01 hết hạn 28/02 (tháng 2 không có ngày 31),
+     * gia hạn thêm 1 tháng phải tới 31/03 chứ không phải 28/03. Chỉ khôi phục ngày gốc (ngày bắt đầu gói)
+     * khi hạn hiện tại đang nằm ở ngày cuối tháng, tức là đã bị cắt bớt vì tháng ngắn.
+     */
+    private LocalDateTime extendKeepingDay(int months) {
+        LocalDateTime next = this.expiresAt.plusMonths(months);
+        if (this.startedAt == null) {
+            return next;
+        }
+        int anchorDay = this.startedAt.getDayOfMonth();
+        boolean wasClamped = this.expiresAt.getDayOfMonth() == this.expiresAt.toLocalDate().lengthOfMonth()
+                && anchorDay > this.expiresAt.getDayOfMonth();
+        if (!wasClamped) {
+            return next;
+        }
+        return next.withDayOfMonth(Math.min(anchorDay, next.toLocalDate().lengthOfMonth()));
     }
 
     private static Duration positive(Duration d) {

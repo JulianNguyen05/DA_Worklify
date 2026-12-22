@@ -19,11 +19,31 @@ export const INDUSTRY_SUGGESTIONS = [
 export const withProtocol = (url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
 export const hostOf = (url) => url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 
+// Tiền tố loại hình doanh nghiệp: bỏ đi khi lấy chữ cái đại diện, nếu không công ty nào cũng thành "C".
+const LEGAL_PREFIX = /^(công ty|cty|ctcp|tnhh|cổ phần|trách nhiệm hữu hạn|một thành viên|mtv|tập đoàn|company|co\.?,?|ltd\.?|jsc)\s+/i;
+
+/** Chữ cái đại diện của công ty, bỏ qua tiền tố "Công ty", "TNHH", "Cổ phần"... */
+export function companyInitial(name) {
+  let rest = (name || "").trim();
+  for (let i = 0; i < 6; i += 1) {
+    const next = rest.replace(LEGAL_PREFIX, "");
+    if (next === rest) break;
+    rest = next;
+  }
+  return (rest || (name || "").trim()).charAt(0).toUpperCase() || "?";
+}
+
+/** Phần tỉnh/thành ở cuối địa chỉ ("12 Lê Lợi, Quận 1, Hồ Chí Minh" → "Hồ Chí Minh"). */
+export function addressCity(address) {
+  const parts = (address || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "";
+}
+
 /** Logo công ty; không có ảnh hoặc ảnh lỗi thì hiện chữ cái đầu. `src` ưu tiên hơn `company.logoUrl` (ảnh xem trước). */
 export function CompanyLogo({ company, src, className = "", textClassName = "text-4xl" }) {
   const [brokenSrc, setBrokenSrc] = useState(null);
   const url = src || (company?.logoUrl ? getFileUrl(company.logoUrl) : null);
-  const initial = company?.companyName?.trim().charAt(0).toUpperCase() || "?";
+  const initial = companyInitial(company?.companyName);
   return (
     <div className={cn("relative z-10 flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-surface shadow-raised ring-1 ring-slate-200", className)}>
       {url && brokenSrc !== url ? (

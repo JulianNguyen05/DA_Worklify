@@ -122,7 +122,7 @@ const EditableTagList = ({
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "title")}
                 className="outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400 empty:before:italic cursor-text"
-                data-placeholder="Nhập nội dung..."
+                data-placeholder={tx("Nhập nội dung...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.title || "") }}
               />
             </div>

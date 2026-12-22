@@ -63,4 +63,41 @@ class SubscriptionTest {
         assertThatThrownBy(() -> PaymentTransaction.checkout(1L, PlanTier.FREE, 1, 0, "SIMULATED", now))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void giaHanCungGoiKhongTroiNgayCuoiThang() {
+        LocalDateTime jan31 = LocalDateTime.of(2027, 1, 31, 10, 0);
+        Subscription sub = Subscription.free(1L);
+        sub.activate(PlanTier.PRO, 1, jan31);
+        assertThat(sub.getExpiresAt()).isEqualTo(LocalDateTime.of(2027, 2, 28, 10, 0));
+
+        sub.activate(PlanTier.PRO, 1, LocalDateTime.of(2027, 2, 10, 9, 0));
+        assertThat(sub.getExpiresAt()).isEqualTo(LocalDateTime.of(2027, 3, 31, 10, 0));
+
+        sub.setByAdmin(PlanTier.PRO, 1, LocalDateTime.of(2027, 3, 1, 9, 0));
+        assertThat(sub.getExpiresAt()).isEqualTo(LocalDateTime.of(2027, 4, 30, 10, 0));
+    }
+
+    @Test
+    void giaHanGiuNguyenNgayKhiKhongBiCat() {
+        Subscription sub = Subscription.free(1L);
+        sub.activate(PlanTier.PRO, 1, LocalDateTime.of(2027, 1, 15, 10, 0));
+        sub.activate(PlanTier.PRO, 2, LocalDateTime.of(2027, 1, 20, 10, 0));
+        assertThat(sub.getExpiresAt()).isEqualTo(LocalDateTime.of(2027, 4, 15, 10, 0));
+    }
+
+    @Test
+    void donChoThanhToanQua30PhutKhongThanhToanDuoc() {
+        LocalDateTime created = LocalDateTime.of(2027, 1, 10, 9, 0);
+        PaymentTransaction tx = PaymentTransaction.checkout(1L, PlanTier.PRO, 1, 49_000, "SIMULATED", created);
+        assertThat(tx.isExpired(created.plusMinutes(29))).isFalse();
+        tx.ensurePayable(created.plusMinutes(29));
+
+        assertThat(tx.isExpired(created.plusMinutes(31))).isTrue();
+        assertThatThrownBy(() -> tx.markPaid("SIM-1", created.plusMinutes(31)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("30 phút");
+        assertThat(tx.getStatus()).isEqualTo(PaymentStatus.PENDING);
+        tx.cancel(); // vẫn huỷ được
+    }
 }

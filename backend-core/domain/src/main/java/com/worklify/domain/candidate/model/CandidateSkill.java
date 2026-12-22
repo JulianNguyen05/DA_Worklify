@@ -15,7 +15,7 @@ public class CandidateSkill {
     private String level;
     private Integer yearsOfEx;
     private String note;
-    // [MỚI - Tiến độ 6] Vị trí hiển thị, phục vụ kéo-thả sắp xếp skill trên ProfilePage
+    // Vị trí hiển thị, phục vụ kéo-thả sắp xếp skill trên ProfilePage
     private int displayOrder;
 
     public CandidateSkill(Long candidateId, Long skillId) {
@@ -30,7 +30,7 @@ public class CandidateSkill {
     // Business Behavior: kéo-thả đổi vị trí skill trong danh sách
     public void reorder(int newPosition) {
         if (newPosition < 0) {
-            throw new IllegalArgumentException("displayOrder không được âm");
+            throw new IllegalArgumentException("Thứ tự hiển thị không hợp lệ.");
         }
         this.displayOrder = newPosition;
     }

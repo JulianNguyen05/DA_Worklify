@@ -22,10 +22,10 @@ public class ReferenceValue {
     /** Tạo mới (chưa có id, sẽ được gán sau khi persist). */
     public static ReferenceValue create(String type, String name) {
         if (type == null || type.isBlank()) {
-            throw new IllegalArgumentException("type không được để trống");
+            throw new IllegalArgumentException("Loại danh mục không hợp lệ.");
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("name không được để trống");
+            throw new IllegalArgumentException("Tên không được để trống.");
         }
         return new ReferenceValue(null, normalizeType(type), name.trim());
     }
@@ -33,7 +33,7 @@ public class ReferenceValue {
     /** Dựng lại từ persistence (đã có id). */
     public static ReferenceValue restore(Long id, String type, String name) {
         if (id == null) {
-            throw new IllegalArgumentException("id không được null khi restore");
+            throw new IllegalArgumentException("Dữ liệu danh mục không hợp lệ.");
         }
         return new ReferenceValue(id, type, name);
     }

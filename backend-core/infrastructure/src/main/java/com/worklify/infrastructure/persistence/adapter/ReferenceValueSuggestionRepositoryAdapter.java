@@ -55,7 +55,7 @@ public class ReferenceValueSuggestionRepositoryAdapter implements ReferenceValue
 
     @Override
     public List<ReferenceValueSuggestion> findByRequestedByUserId(Long userId) {
-        return jpaRepository.findByRequestedByUserIdOrderByCreatedAtDesc(userId).stream()
+        return jpaRepository.findByRequestedByUserIdOrderByCreatedAtDescIdDesc(userId).stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
     }

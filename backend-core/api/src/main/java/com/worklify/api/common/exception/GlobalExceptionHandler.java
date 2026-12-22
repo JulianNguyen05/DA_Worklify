@@ -5,7 +5,8 @@ import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.exception.CvPdfImportException;
 import com.worklify.application.common.exception.EmailDeliveryException;
 import com.worklify.application.common.exception.ForbiddenOperationException;
-import com.worklify.application.common.exception.ResourceNotFoundException; // Nhớ import file này nhé!
+import com.worklify.application.common.exception.AuthenticationFailedException;
+import com.worklify.application.common.exception.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -40,17 +41,24 @@ public class GlobalExceptionHandler {
      * Thường ném ra bằng: throw new IllegalArgumentException("Email đã tồn tại");
      */
     @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST) // Trả về HTTP Status 400 ra Network tab
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleIllegalArgumentException(IllegalArgumentException ex) {
         // Đưa trực tiếp thông điệp nghiệp vụ cụ thể vào thuộc tính 'message'
         return ApiResponse.error(400, ex.getMessage());
+    }
+
+    /** Đăng nhập sai email hoặc mật khẩu. */
+    @ExceptionHandler(AuthenticationFailedException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiResponse<Void> handleAuthenticationFailed(AuthenticationFailedException ex) {
+        return ApiResponse.error(401, ex.getMessage());
     }
 
     /**
      * 2. Bắt lỗi không tìm thấy tài nguyên (Ví dụ: Không tìm thấy doanh nghiệp cần duyệt)
      */
     @ExceptionHandler(ResourceNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND) // Trả về HTTP Status 404 ra Network tab
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiResponse<Void> handleResourceNotFoundException(ResourceNotFoundException ex) {
         return ApiResponse.error(404, ex.getMessage());
     }
@@ -60,7 +68,7 @@ public class GlobalExceptionHandler {
      * Tự động bóc tách lỗi đầu tiên làm thông điệp đại diện (Top-level message) cho React hiển thị nhanh
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST) // Trả về HTTP Status 400 ra Network tab
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         // LinkedHashMap để lỗi đầu tiên (làm message chính) ổn định giữa các lần gọi
         Map<String, String> errors = new java.util.LinkedHashMap<>();
@@ -93,7 +101,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // Trả về HTTP Status 500 ra Network tab
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleGeneralException(Exception ex) {
         // Log chi tiết ở server; không trả nội dung exception (câu SQL, tên class...) ra client
         log.error("Lỗi không mong đợi", ex);

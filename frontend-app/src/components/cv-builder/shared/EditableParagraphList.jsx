@@ -107,7 +107,7 @@ const EditableParagraphList = ({
               suppressContentEditableWarning
               onBlur={(e) => handleHTMLBlur(e, index, "description")}
               className={`text-[1em] text-gray-700 whitespace-pre-wrap min-h-[40px] leading-relaxed ${editableClasses}`}
-              data-placeholder="Nhập nội dung đoạn văn tự do..."
+              data-placeholder={tx("Nhập nội dung đoạn văn tự do...")}
               dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.description || "") }}
             />
           </div>
