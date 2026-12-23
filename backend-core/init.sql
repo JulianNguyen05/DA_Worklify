@@ -438,3 +438,16 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     KEY idx_chat_msg_conv (conversation_id, created_at),
     CONSTRAINT fk_chat_msg_conv FOREIGN KEY (conversation_id) REFERENCES chat_conversations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Thông báo trong ứng dụng (chuông ở thanh trên); read_at NULL = chưa đọc
+CREATE TABLE IF NOT EXISTS notifications (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    title      VARCHAR(255) NOT NULL,
+    message    VARCHAR(1000) NULL,
+    link       VARCHAR(255) NULL,
+    created_at DATETIME(6) NOT NULL,
+    read_at    DATETIME(6) NULL,
+    KEY idx_notification_user (user_id, id),
+    CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -38,6 +38,7 @@ class AdminModerationTest {
     @Mock CompanyProfileRepository companyProfileRepository;
     @Mock SystemLogRepository systemLogRepository;
     @Mock com.worklify.application.common.mail.NotificationMailer notificationMailer;
+    @Mock com.worklify.application.notification.service.NotificationService notificationService;
     @Mock ReferenceValueRepository referenceValueRepository;
     @Mock CandidateSkillRepository candidateSkillRepository;
     @InjectMocks AdminServiceImpl service;

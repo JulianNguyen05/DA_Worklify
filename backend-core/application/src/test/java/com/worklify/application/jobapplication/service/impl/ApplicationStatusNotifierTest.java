@@ -21,8 +21,13 @@ class ApplicationStatusNotifierTest {
 
     private final UserRepository users = mock(UserRepository.class);
     private final EmailSenderPort mail = mock(EmailSenderPort.class);
+    private final com.worklify.application.notification.service.NotificationService notifications =
+            mock(com.worklify.application.notification.service.NotificationService.class);
+    private final com.worklify.domain.employer.repository.CompanyProfileRepository companies =
+            mock(com.worklify.domain.employer.repository.CompanyProfileRepository.class);
     private final ApplicationStatusNotifier notifier =
-            new ApplicationStatusNotifier(users, com.worklify.application.common.mail.NotificationMailer.direct(mail));
+            new ApplicationStatusNotifier(users, com.worklify.application.common.mail.NotificationMailer.direct(mail),
+                    notifications, companies);
 
     private Application interviewWithNote() {
         Application app = Application.createNew(10L, 20L, 7L, null, 1);
@@ -48,6 +53,27 @@ class ApplicationStatusNotifierTest {
         assertThat(subject.getValue()).contains("Java Developer").contains("được mời phỏng vấn");
         assertThat(body.getValue()).contains("Công ty A").contains("Phỏng vấn 9h sáng thứ Hai")
                 .contains("/candidate/applications");
+    }
+
+    @Test
+    void bellNotificationIsCreatedEvenWithoutEmail() {
+        when(users.findById(7L)).thenReturn(Optional.empty());
+        notifier.notifyCandidate(interviewWithNote(), "Java Developer", "Công ty A");
+        verify(notifications).notifyUser(7L, "Hồ sơ \"Java Developer\" được mời phỏng vấn",
+                "Lời nhắn: Phỏng vấn 9h sáng thứ Hai tại văn phòng.", "/candidate/applications");
+        verifyNoInteractions(mail);
+    }
+
+    @Test
+    void newApplicationNotifiesCompanyOwnerWithoutEmail() {
+        when(companies.findById(3L)).thenReturn(Optional.of(
+                com.worklify.domain.employer.model.CompanyProfile.builder().id(3L).userId(99L).build()));
+        Application app = Application.builder().id(55L).candidateId(7L).jobId(10L).build();
+        notifier.notifyEmployer(app, com.worklify.domain.job.model.JobPosting.builder()
+                .id(10L).companyId(3L).title("Java Developer").build(), "Lan");
+        verify(notifications).notifyUser(99L, "Hồ sơ mới cho tin \"Java Developer\"",
+                "Lan vừa ứng tuyển.", "/employer/applications/55");
+        verifyNoInteractions(mail);
     }
 
     @Test

@@ -29,6 +29,11 @@ Từ khoá: chatbot assistant bot history chat trợ lý lịch sử
 Trợ lý Worklify trả lời câu hỏi về cách dùng web, tìm việc theo câu hỏi tự nhiên (lọc theo vị trí, địa điểm, lĩnh vực như ngân hàng, y tế, logistics, hình thức và mức lương) và gợi ý việc hợp hồ sơ.
 Lịch sử trò chuyện được lưu, xem lại hoặc xoá trong khung chat. Số câu hỏi mỗi tháng tuỳ gói dịch vụ.
 
+## [all] Thông báo
+Từ khoá: thông báo chuông chưa đọc notification bell
+Biểu tượng chuông ở thanh trên cùng hiện số thông báo chưa đọc. Bấm vào một thông báo để mở trang liên quan.
+Ứng viên được báo khi nhà tuyển dụng đổi trạng thái đơn (có thêm email). Nhà tuyển dụng được báo khi có hồ sơ mới, và khi tin hoặc hồ sơ công ty được duyệt hay bị từ chối (kết quả duyệt có thêm email).
+
 ## [candidate] Hồ sơ ứng viên
 Từ khoá: profile skills experience education certificate language update edit hồ sơ kỹ năng
 Trang /candidate/profile: điền họ tên, chức danh, giới thiệu bản thân, kinh nghiệm, học vấn, dự án, kỹ năng, ngôn ngữ, chứng chỉ.
