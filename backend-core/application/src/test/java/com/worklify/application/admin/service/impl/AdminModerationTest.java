@@ -57,7 +57,7 @@ class AdminModerationTest {
     void tuChoiCongTyLuuLyDoGhiAdminVaGuiEmail() {
         CompanyProfile company = pendingCompanyOwnedBy(3L);
 
-        service.moderateCompany(ADMIN_ID, 5L, false, "Thiếu mã số thuế");
+        service.moderateCompany(ADMIN_ID, 5L, false, "Thiếu mã số thuế", null);
 
         assertThat(company.getVerificationStatus()).isEqualTo(VerificationStatus.REJECTED);
         assertThat(company.getRejectionReason()).isEqualTo("Thiếu mã số thuế");

@@ -14,6 +14,9 @@ public interface CompanyProfileRepository {
     /** Khoá dòng công ty tới hết transaction (đếm hạn mức tin đang mở); phải gọi đầu tiên, xem UserRepository.lockById. */
     void lockById(Long companyId);
 
+    /** Như lockById, theo chủ doanh nghiệp (sửa hồ sơ, đổi logo). */
+    void lockByUserId(Long userId);
+
     /** userId → tên công ty, một truy vấn cho cả danh sách. */
     /** Chủ doanh nghiệp đang bị admin khoá (khi đó công ty và tin không hiện công khai, không nhận hồ sơ). */
     boolean isOwnerBanned(Long companyId);

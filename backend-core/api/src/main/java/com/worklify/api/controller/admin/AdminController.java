@@ -94,7 +94,7 @@ public class AdminController {
             @RequestBody JobModerationRequest request,
             Principal principal) {
         boolean isApprove = com.worklify.application.admin.dto.ModerationAction.isApprove(request.getAction());
-        adminService.moderateJob(adminId(principal), jobId, isApprove, request.getReason());
+        adminService.moderateJob(adminId(principal), jobId, isApprove, request.getReason(), request.getContentVersion());
         return ApiResponse.success(null, isApprove ? "Đã duyệt tin tuyển dụng" : "Đã từ chối tin tuyển dụng");
     }
 
@@ -117,7 +117,7 @@ public class AdminController {
             @RequestBody CompanyModerationRequest request,
             Principal principal) {
         boolean isApprove = com.worklify.application.admin.dto.ModerationAction.isApprove(request.getAction());
-        adminService.moderateCompany(adminId(principal), companyId, isApprove, request.getReason());
+        adminService.moderateCompany(adminId(principal), companyId, isApprove, request.getReason(), request.getContentVersion());
         return ApiResponse.success(null, isApprove ? "Đã duyệt hồ sơ doanh nghiệp" : "Đã từ chối hồ sơ doanh nghiệp");
     }
 

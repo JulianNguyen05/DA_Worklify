@@ -11,6 +11,13 @@ import java.util.Optional;
 public interface JobPostingRepository {
     JobPosting save(JobPosting jobPosting);
     Optional<JobPosting> findById(Long id);
+    /**
+     * Khoá dòng tin tới hết transaction, để NTD sửa và admin duyệt cùng lúc không ghi đè nhau; phải gọi trước mọi
+     * truy vấn thường và luôn khoá công ty của tin trước (ngược thứ tự thì deadlock).
+     */
+    void lockById(Long id);
+    /** Công ty của tin (không đổi), đọc ngoài transaction hiện tại để còn khoá được dòng công ty đầu tiên. */
+    Optional<Long> findCompanyIdById(Long id);
     /** Tin theo id, một truy vấn cho cả trang. Danh sách rỗng → map rỗng, không truy vấn. */
     java.util.Map<Long, JobPosting> findAllByIds(java.util.Collection<Long> ids);
     DomainPage<JobPosting> findByCompanyId(Long companyId, DomainPageable pageable);

@@ -82,11 +82,11 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse updateJobPosting(Long companyId, Long jobId, JobPostingRequest request) {
         companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
+        jobPostingRepository.lockById(jobId);
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = requireCompanyNotRejected(companyId);
-        // Tin bị từ chối / đã hết hạn chưa chiếm hạn mức; sửa xong sẽ về chờ duyệt nên phải còn chỗ
-        if (company != null && !job.isOpenForApplications(LocalDateTime.now())
-                && job.getStatus() != com.worklify.domain.job.model.JobStatus.PENDING) {
+        // Tin bị từ chối / đã đóng / đã hết hạn (kể cả đang chờ duyệt) không chiếm hạn mức; sửa xong là chiếm lại
+        if (company != null && !job.countsTowardOpenLimit(LocalDateTime.now())) {
             requireOpenJobRoom(company);
         }
         job.updateDetails(
@@ -106,6 +106,8 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingResponse closeJobPosting(Long companyId, Long jobId) {
+        companyProfileRepository.lockById(companyId); // cùng thứ tự khoá với sửa tin, duyệt tin
+        jobPostingRepository.lockById(jobId);
         JobPosting job = findOwnedJob(companyId, jobId);
         job.closeJob();
         return mapToResponse(jobPostingRepository.save(job));
@@ -133,6 +135,7 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse extendJobDeadline(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
         companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
+        jobPostingRepository.lockById(jobId);
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = requireCompanyNotRejected(companyId);
         LocalDateTime now = LocalDateTime.now();
@@ -147,6 +150,7 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponse reopenJob(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
         companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
+        jobPostingRepository.lockById(jobId);
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ doanh nghiệp."));

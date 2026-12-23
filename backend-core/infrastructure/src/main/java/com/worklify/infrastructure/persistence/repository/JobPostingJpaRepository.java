@@ -24,6 +24,15 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
             "OR EXISTS (SELECT 1 FROM UserJpaEntity hu WHERE hu.id = hc.userId " +
             "AND hu.status = com.worklify.domain.auth.model.UserStatus.BANNED))";
 
+    @Query(value = "SELECT id FROM job_postings WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Long lockById(@Param("id") Long id);
+
+    // REQUIRES_NEW: đọc thường trong transaction chính sẽ chốt snapshot trước khi khoá (REPEATABLE READ)
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Query("SELECT j.companyId FROM JobPostingJpaEntity j WHERE j.id = :id")
+    java.util.Optional<Long> findCompanyIdById(@Param("id") Long id);
+
     Page<JobPostingJpaEntity> findByCompanyIdOrderByCreatedAtDescIdDesc(Long companyId, Pageable pageable);
 
     List<JobPostingJpaEntity> findByStatus(JobStatus status);
@@ -51,7 +60,9 @@ public interface JobPostingJpaRepository extends JpaRepository<JobPostingJpaEnti
             "AND NOT EXISTS (" + HIDDEN_COMPANY + ") " +
             "AND (:keyword IS NULL OR LOWER(j.title) LIKE :keyword ESCAPE '!' " +
             "     OR LOWER(j.description) LIKE :keyword ESCAPE '!' " +
-            "     OR LOWER(j.requirements) LIKE :keyword ESCAPE '!') " +
+            "     OR LOWER(j.requirements) LIKE :keyword ESCAPE '!' " +
+            "     OR EXISTS (SELECT 1 FROM CompanyProfileJpaEntity kc WHERE kc.id = j.companyId " +
+            "         AND LOWER(kc.companyName) LIKE :keyword ESCAPE '!')) " +
             "AND (:location IS NULL OR LOWER(j.location) LIKE :location ESCAPE '!') " +
             "AND (:workType IS NULL OR j.workType = :workType) " +
             "AND (:industry IS NULL OR j.industry = :industry) " +

@@ -60,6 +60,7 @@ public class EmployerServiceImpl implements EmployerService {
 
     @Override
     public CompanyProfileResponse updateProfile(Long userId, CompanyProfileRequest request) {
+        companyProfileRepository.lockByUserId(userId); // admin duyệt cùng lúc không ghi đè nội dung vừa sửa
         CompanyProfile profile = companyProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin doanh nghiệp."));
 
@@ -83,6 +84,7 @@ public class EmployerServiceImpl implements EmployerService {
 
     @Override
     public CompanyProfileResponse uploadLogo(Long userId, MultipartFile file) {
+        companyProfileRepository.lockByUserId(userId);
         CompanyProfile profile = companyProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Vui lòng tạo thông tin doanh nghiệp trước khi tải logo."));
 

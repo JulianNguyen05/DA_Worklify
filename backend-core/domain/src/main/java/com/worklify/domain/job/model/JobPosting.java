@@ -177,6 +177,12 @@ public class JobPosting {
         this.expiresAt = newExpiresAt;
     }
 
+    /** Tin đang chiếm một chỗ trong hạn mức của gói: chờ duyệt hoặc đang hiển thị, và còn hạn nộp. */
+    public boolean countsTowardOpenLimit(LocalDateTime now) {
+        return (status == JobStatus.PENDING || status == JobStatus.ACTIVE)
+                && (expiresAt == null || expiresAt.isAfter(now));
+    }
+
     /** Tin đang mở (đã duyệt) và chưa quá hạn nộp. */
     public boolean isOpenForApplications(LocalDateTime now) {
         return this.status == JobStatus.ACTIVE && (this.expiresAt == null || this.expiresAt.isAfter(now));

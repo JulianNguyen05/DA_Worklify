@@ -21,36 +21,50 @@ public class CvDigitalPdfExportRunnerImpl implements CvDigitalPdfExportRunner {
     private final CvDocumentRepository cvDocumentRepository;
     private final FileStoragePort fileStoragePort;
 
+    /** Nội dung đổi trong lúc render thì render lại, tối đa từng này lần (lần lưu mới cũng tự xếp một job riêng). */
+    private static final int MAX_RENDERS = 3;
+
+    /** Kiểm tra nội dung rồi ghi file phải liền nhau, nếu không bản PDF cũ có thể ghi đè bản mới. */
+    private final Object writeLock = new Object();
+
     @Async("cvExportTaskExecutor")
     @Override
-    public void exportAsync(Long cvId, String rawText) {
+    public void exportAsync(Long cvId) {
         try {
-            byte[] pdfBytes = cvPdfExportPort.exportDigitalPdf(rawText);
-            persistPdf(cvId, pdfBytes);
+            for (int i = 0; i < MAX_RENDERS; i++) {
+                CvDocument cv = cvDocumentRepository.findById(cvId).orElse(null);
+                if (cv == null || cv.getRawText() == null) {
+                    log.info("CV id={} không còn tồn tại hoặc không có nội dung để xuất PDF, bỏ qua.", cvId);
+                    return;
+                }
+                byte[] pdfBytes = cvPdfExportPort.exportDigitalPdf(cv.getRawText());
+                if (persistIfCurrent(cv, pdfBytes)) {
+                    return;
+                }
+            }
         } catch (Exception e) {
-            // Nuốt lỗi có chủ đích: đây là background job, không có ai đang chờ
-            // response để báo lỗi. Chỉ log để theo dõi, CV vẫn dùng bình thường,
-            // chỉ thiếu nút tải PDF số (CVManagerPage đã tự disable nút này khi
-            // digitalPdfPath null, không cần sửa gì thêm ở frontend).
+            // Nuốt lỗi có chủ đích: không có ai đang chờ response. CV vẫn dùng bình thường, chỉ thiếu file PDF;
+            // lần khởi động sau MissingCvPdfRunner sẽ xuất lại.
             log.warn("Không thể sinh PDF số cho CV id={}: {}", cvId, e.getMessage(), e);
         }
     }
 
-    private void persistPdf(Long cvId, byte[] pdfBytes) {
-        // findById tách rời khỏi transaction lưu ban đầu (đã commit từ lâu, vì
-        // đây là background job chạy sau khi HTTP response đã trả về) — an toàn
-        // vì domain repository tự quản lý transaction theo từng lời gọi.
-        CvDocument cv = cvDocumentRepository.findById(cvId).orElse(null);
-        if (cv == null) {
-            // CV có thể đã bị người dùng xoá trong lúc PDF đang render — bỏ qua,
-            // không phải lỗi cần báo động.
-            log.info("CV id={} không còn tồn tại khi PDF render xong, bỏ qua.", cvId);
-            return;
+    /** false khi CV đã được sửa trong lúc render (PDF này là bản cũ, không ghi). */
+    private boolean persistIfCurrent(CvDocument rendered, byte[] pdfBytes) {
+        synchronized (writeLock) {
+            CvDocument current = cvDocumentRepository.findById(rendered.getId()).orElse(null);
+            if (current == null) {
+                return true; // CV bị xoá trong lúc render: không còn gì để lưu
+            }
+            if (!rendered.getRawText().equals(current.getRawText())) {
+                return false;
+            }
+            String relativePath = fileStoragePort.storeBytes(pdfBytes, "cv_digital_pdf",
+                    String.valueOf(current.getCandidateId()), "cv_" + current.getId() + ".pdf");
+            if (!cvDocumentRepository.updateDigitalPdfPath(current.getId(), "/uploads/" + relativePath)) {
+                fileStoragePort.deleteFile(relativePath); // vừa bị xoá: không để lại file có thông tin cá nhân
+            }
+            return true;
         }
-
-        String relativePath = fileStoragePort.storeBytes(
-                pdfBytes, "cv_digital_pdf", String.valueOf(cv.getCandidateId()), "cv_" + cv.getId() + ".pdf");
-        cv.updateDigitalPdfPath("/uploads/" + relativePath);   // thêm tiền tố /uploads/
-        cvDocumentRepository.save(cv);
     }
 }
