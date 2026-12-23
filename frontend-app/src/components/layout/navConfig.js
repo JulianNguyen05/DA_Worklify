@@ -63,7 +63,7 @@ export const ADMIN_NAV = [
     items: [
       { name: tx("Tài khoản"), path: '/admin/users', icon: Users },
       { name: tx("Danh mục"), path: '/admin/categories', icon: Tags },
-      { name: tx("Xuất báo cáo"), path: '/admin/reports', icon: BarChart3 },
+      { name: tx("Báo cáo & thống kê"), path: '/admin/reports', icon: BarChart3 },
     ],
   },
 ];

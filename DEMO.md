@@ -88,7 +88,7 @@ Mật khẩu chung: **`Demo@123456`**
 | **Kiểm duyệt › Doanh nghiệp** | 2 công ty chờ duyệt (Xanh Việt, EduStar); công ty chưa duyệt không đăng tin được. |
 | **Kiểm duyệt › Kỹ năng & ngôn ngữ** | Hậu kiểm: ứng viên tự thêm kỹ năng mới (Golang, Next.js, NestJS), admin *Giữ* hoặc *Gộp / Gỡ*. |
 | **Tài khoản** → tìm `spam` | Tài khoản bị khoá; khoá NTD thì công ty và tin của họ biến khỏi trang công khai. Cột *Gói* để cấp/thu hồi gói. |
-| **Xuất báo cáo** → loại *Đơn ứng tuyển*, 30 ngày → **Tải CSV (Excel)** | Xuất CSV mở được bằng Excel (có dấu tiếng Việt), hoặc in PDF. |
+| **Báo cáo & thống kê** `/admin/reports` → bấm ô *Doanh thu*, đổi *7 ngày* / *30 ngày* → cuộn xuống **Tải CSV (Excel)** | Mở ra có số liệu ngay, so với kỳ trước; hiệu quả tuyển dụng, doanh thu theo gói, công ty và lĩnh vực nhận nhiều đơn nhất. CSV mở được bằng Excel (có dấu tiếng Việt), hoặc in PDF. |
 
 ### Cảnh 5 — Gói trả phí (2 phút)
 

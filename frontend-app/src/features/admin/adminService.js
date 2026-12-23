@@ -67,6 +67,11 @@ const adminService = {
     return response.data;
   },
 
+  getReportOverview: async (from, to) => {
+    const response = await axiosClient.get('/admin/reports/overview', { params: { from, to } });
+    return response.data;
+  },
+
   // PENDING | ACTIVE | REJECTED | CLOSED
   getJobs: async (status = 'PENDING', page = 0, size = 10) => {
     const response = await axiosClient.get('/admin/jobs', { params: { status, page, size } });

@@ -128,6 +128,9 @@ class AuthorizationRulesTest {
         mvc.perform(as("cand@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
         mvc.perform(as("emp@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
         mvc.perform(as("admin@x.test", get("/api/v1/admin/users"))).andExpect(status().isOk());
+        String overview = "/api/v1/admin/reports/overview?from=2026-12-01&to=2026-12-31";
+        mvc.perform(as("emp@x.test", get(overview))).andExpect(status().isForbidden());
+        mvc.perform(as("admin@x.test", get(overview))).andExpect(status().isOk());
     }
 
     @Test
