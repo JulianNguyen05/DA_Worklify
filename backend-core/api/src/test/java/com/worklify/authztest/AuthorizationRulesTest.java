@@ -63,6 +63,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         AdminController.class, SubscriptionController.class, CandidateController.class,
         FileController.class, HealthController.class, ChatController.class, JobController.class,
         com.worklify.api.controller.notification.NotificationController.class,
+        com.worklify.api.controller.calendar.CalendarController.class,
         com.worklify.api.controller.jobapplication.InterviewController.class})
 class AuthorizationRulesTest {
 
@@ -86,6 +87,7 @@ class AuthorizationRulesTest {
     @MockBean com.worklify.application.notification.service.NotificationService notificationService;
 
     @MockBean com.worklify.application.jobapplication.service.InterviewService interviewService;
+    @MockBean com.worklify.application.calendar.service.CalendarService calendarService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -256,6 +258,28 @@ class AuthorizationRulesTest {
         when(accessControl.requireUserId("cand@x.test")).thenReturn(7L);
         mvc.perform(as("cand@x.test", patch("/api/v1/notifications/5/read"))).andExpect(status().isOk());
         verify(notificationService).markRead(7L, 5L);
+    }
+
+    @Test
+    void calendarAlwaysBelongsToLoggedInUser() throws Exception {
+        String url = "/api/v1/calendar?from=2030-01-01&to=2030-01-31";
+        mvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mvc.perform(as("admin@x.test", get(url))).andExpect(status().isForbidden());
+        // Thiếu ngày hoặc ngày sai định dạng → 400
+        mvc.perform(as("cand@x.test", get("/api/v1/calendar?from=2030-01-01"))).andExpect(status().isBadRequest());
+        mvc.perform(as("cand@x.test", get("/api/v1/calendar?from=x&to=2030-01-31"))).andExpect(status().isBadRequest());
+        verifyNoInteractions(calendarService);
+
+        var from = java.time.LocalDate.of(2030, 1, 1);
+        var to = java.time.LocalDate.of(2030, 1, 31);
+        when(accessControl.requireUserId("cand@x.test")).thenReturn(7L);
+        when(accessControl.requireUserId("emp@x.test")).thenReturn(8L);
+        // userId do client tự thêm vào bị bỏ qua
+        mvc.perform(as("cand@x.test", get(url + "&userId=99"))).andExpect(status().isOk());
+        verify(calendarService).getEvents(7L, from, to);
+        mvc.perform(as("emp@x.test", get(url))).andExpect(status().isOk());
+        verify(calendarService).getEvents(8L, from, to);
+        verifyNoMoreInteractions(calendarService);
     }
 
     @Test

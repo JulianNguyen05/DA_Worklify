@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fetchAllPages } from '@/utils/fetchAllPages';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import candidateService from '../../../features/candidate/candidateService';
 import applicationService from '../../../features/application/applicationService';
 import toast from 'react-hot-toast';
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
+import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/formatDate';
 import InterviewReply from '@/components/shared/InterviewReply';
 
@@ -63,12 +64,12 @@ const StatsBar = ({ applications }) => {
   );
 };
 
-const ApplicationCard = ({ app, onWithdraw, isWithdrawing, onUpdated }) => {
+const ApplicationCard = ({ app, onWithdraw, isWithdrawing, onUpdated, focused }) => {
   const formattedDate = formatDate(app.appliedAt, '—');
 
   return (
     // Lịch phỏng vấn có nút và link riêng nên nằm ngoài <Link> tới trang tin
-    <div className="card card-hover">
+    <div id={`application-${app.id}`} className={cn('card card-hover scroll-mt-24', focused && 'ring-2 ring-brand-500')}>
     <Link to={`/jobs/${app.jobId}`} className="group flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
@@ -172,6 +173,23 @@ const MyApplicationsPage = () => {
   }, [userId]);
 
   useEffect(() => { fetchApplications(); }, [fetchApplications]);
+
+  // Trang Lịch mở trang này kèm ?application=<id>: nhảy tới trang có đơn đó, cuộn tới và viền nổi (một lần)
+  const [searchParams] = useSearchParams();
+  const focusId = Number(searchParams.get('application')) || null;
+  const focusDone = useRef(false);
+  useEffect(() => {
+    if (!focusId || focusDone.current || isLoading) return;
+    const index = applications.findIndex((a) => a.id === focusId);
+    if (index < 0) return;
+    const targetPage = Math.floor(index / PAGE_SIZE) + 1;
+    if (targetPage !== currentPage) {
+      setCurrentPage(targetPage); // chạy lại effect sau khi trang đó đã hiện
+      return;
+    }
+    focusDone.current = true;
+    document.getElementById(`application-${focusId}`)?.scrollIntoView({ block: 'start' });
+  }, [focusId, applications, isLoading, currentPage]);
 
   const [withdrawingId, setWithdrawingId] = useState(null);
   const handleWithdraw = async (app) => {
@@ -279,6 +297,7 @@ const MyApplicationsPage = () => {
                 <ApplicationCard
                   key={app.id}
                   app={app}
+                  focused={app.id === focusId}
                   onWithdraw={handleWithdraw}
                   isWithdrawing={withdrawingId === app.id}
                   onUpdated={(updated) => setApplications((list) => list.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)))}
