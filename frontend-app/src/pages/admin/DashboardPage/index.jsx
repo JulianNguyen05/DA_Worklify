@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
             {tx("Trung tâm quản trị")}
           </h1>
           <p className="text-slate-500 font-medium mt-1">
-            {tx("Giám sát toàn diện hệ thống tuyển dụng SmartMatch")}
+            {tx("Giám sát toàn diện hệ thống tuyển dụng Worklify")}
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
             to="/admin/reports"
             className="card px-5 py-2.5 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-all"
           >
-            {tx("Xuất báo cáo")}
+            {tx("Báo cáo & thống kê")}
           </Link>
           <Link
             to="/admin/jobs-moderation"

@@ -36,7 +36,7 @@ export default function Tabs({ items, value, onChange, variant = 'underline', cl
     );
   }
   return (
-    <div className={cn('flex gap-6 overflow-x-auto border-b border-slate-200', className)}>
+    <div className={cn('flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200', className)}>
       {items.map((it) => {
         const active = it.value === value;
         const Icon = it.icon;

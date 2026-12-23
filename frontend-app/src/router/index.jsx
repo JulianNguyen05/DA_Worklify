@@ -117,7 +117,7 @@ export const router = createBrowserRouter([
           { path: "company-moderation", ...page(() => import("../pages/admin/CompanyModerationPage"), tx("Duyệt doanh nghiệp")) },
           { path: "categories", ...page(() => import("../pages/admin/CategoryManagementPage"), tx("Danh mục")) },
           { path: "suggestions", ...page(() => import("../pages/admin/SuggestionModerationPage"), tx("Kỹ năng & ngôn ngữ")) },
-          { path: "reports", ...page(() => import("../pages/admin/ReportExportPage"), tx("Xuất báo cáo")) },
+          { path: "reports", ...page(() => import("../pages/admin/ReportExportPage"), tx("Báo cáo & thống kê")) },
         ],
       },
 

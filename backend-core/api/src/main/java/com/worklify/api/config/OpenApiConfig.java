@@ -11,10 +11,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "SmartMatch API Documentation",
+                title = "Worklify API Documentation",
                 version = "1.0.0",
-                description = "Tài liệu đặc tả các Endpoint cho hệ thống tuyển dụng SmartMatch. Hỗ trợ Quản trị viên, Nhà tuyển dụng và Ứng viên.",
-                contact = @Contact(name = "SmartMatch Team")
+                description = "Tài liệu đặc tả các Endpoint cho hệ thống tuyển dụng Worklify. Hỗ trợ Quản trị viên, Nhà tuyển dụng và Ứng viên.",
+                contact = @Contact(name = "Worklify Team")
         ),
         // Áp dụng bảo mật JWT mặc định cho tất cả các API (trừ những API được permitAll)
         security = {@SecurityRequirement(name = "bearerAuth")}

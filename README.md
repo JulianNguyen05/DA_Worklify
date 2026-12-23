@@ -34,7 +34,7 @@
 - 📄 **Trình Tạo CV** — 6 mẫu CV, soạn trực quan, xuất PDF có nhúng dữ liệu để nhập lại; nhập CV từ file có sẵn.
 - 💎 **Gói Dịch Vụ Pro / Premium** — Hạn mức theo gói cho cả ứng viên và nhà tuyển dụng, mua theo tháng, tự hết hạn (thanh toán hiện là mô phỏng).
 - 🔐 **Bảo Mật Nhiều Lớp** — JWT, phân quyền theo vai trò `CANDIDATE` / `EMPLOYER` / `ADMIN` và theo chủ sở hữu dữ liệu, xác thực 2 lớp qua email, giới hạn số lần thử đăng nhập, thu hồi phiên khi đổi mật khẩu.
-- 📊 **Quản Trị & Kiểm Duyệt** — Duyệt công ty và tin tuyển dụng kèm lý do, quản lý người dùng và gói, hậu kiểm danh mục kỹ năng, báo cáo xuất CSV/PDF.
+- 📊 **Quản Trị & Kiểm Duyệt** — Duyệt công ty và tin tuyển dụng kèm lý do, quản lý người dùng và gói, hậu kiểm danh mục kỹ năng, báo cáo & thống kê (so với kỳ trước, doanh thu, hiệu quả tuyển dụng), xuất CSV/PDF.
 - 🌏 **Song Ngữ** — Giao diện Tiếng Việt / English.
 
 ---
@@ -275,7 +275,7 @@
 | **Duyệt Công Ty** | Duyệt hoặc từ chối hồ sơ công ty kèm lý do và email thông báo. |
 | **Danh Mục** | Sửa trực tiếp danh mục **Kỹ năng** và **Ngôn ngữ**, kèm số hồ sơ đang dùng; chỉ xoá được giá trị chưa ai dùng. |
 | **Đề Xuất Danh Mục** | Hậu kiểm kỹ năng ứng viên tự thêm ("Giữ" hoặc "Gộp / Gỡ" sang kỹ năng có sẵn) và duyệt đề xuất thêm ngôn ngữ. |
-| **Báo Cáo** | Báo cáo người dùng, tin hoặc hồ sơ theo khoảng ngày (tối đa 366 ngày): xem trước, xuất **CSV** (mở được bằng Excel) hoặc in ra PDF bằng trình duyệt. |
+| **Báo Cáo** | Mở ra có ngay số liệu 30 ngày gần nhất so với kỳ trước (tài khoản, tin, đơn, doanh thu), biểu đồ, hiệu quả tuyển dụng, doanh thu theo gói, công ty và lĩnh vực nhận nhiều đơn nhất. Danh sách chi tiết 4 loại theo khoảng ngày (tối đa 366 ngày): xem trước, xuất **CSV** (mở được bằng Excel) hoặc in ra PDF bằng trình duyệt. |
 
 ---
 

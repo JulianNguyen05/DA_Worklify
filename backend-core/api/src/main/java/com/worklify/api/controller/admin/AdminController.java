@@ -67,12 +67,20 @@ public class AdminController {
     }
 
     @GetMapping("/reports")
-    @Operation(summary = "Báo cáo thống kê theo khoảng ngày: USERS (tài khoản mới), JOBS (tin mới), APPLICATIONS (đơn ứng tuyển)")
+    @Operation(summary = "Báo cáo thống kê theo khoảng ngày: USERS (tài khoản mới), JOBS (tin mới), APPLICATIONS (đơn ứng tuyển), REVENUE (giao dịch đã thanh toán)")
     public ApiResponse<AdminReportResponse> getReport(
             @RequestParam("type") String type,
             @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ApiResponse.success(adminReportService.getReport(type, from, to));
+    }
+
+    @GetMapping("/reports/overview")
+    @Operation(summary = "Số liệu tổng hợp theo khoảng ngày (tối đa 366 ngày), so với kỳ liền trước")
+    public ApiResponse<AdminReportOverview> getReportOverview(
+            @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ApiResponse.success(adminReportService.getOverview(from, to));
     }
 
     // ==========================================
