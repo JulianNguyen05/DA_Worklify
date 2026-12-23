@@ -6,6 +6,7 @@ import com.worklify.application.common.mail.NotificationEmailDelivery;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.core.NestedExceptionUtils;
@@ -46,7 +47,11 @@ class NotificationEmailConsumer {
         try {
             delay = queue.retryLater(email, failures, error);
         } catch (RuntimeException e) {
-            // Còn kết nối thì message vào hàng đợi lỗi (dead-letter của hàng đợi chính); mất kết nối thì broker giao lại
+            // Broker trục trặc đúng lúc này: trả message về để thử lại một lần; vẫn không được thì vào hàng đợi lỗi
+            // (dead-letter của hàng đợi chính), không trả về mãi để khỏi lặp vô hạn
+            if (!Boolean.TRUE.equals(message.getMessageProperties().getRedelivered())) {
+                throw new ImmediateRequeueAmqpException("Không xếp lịch gửi lại được, trả về hàng đợi " + email, e);
+            }
             throw new AmqpRejectAndDontRequeueException("Không xếp lịch gửi lại được email thông báo " + email, e);
         }
         if (delay != null) {

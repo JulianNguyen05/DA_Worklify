@@ -58,6 +58,7 @@ class NotificationQueueContextTest {
             CachingConnectionFactory connections = context.getBean(CachingConnectionFactory.class);
             assertThat(connections.isPublisherConfirms()).isTrue();
             assertThat(connections.isPublisherReturns()).isTrue();
+            assertThat(connections.getRabbitConnectionFactory().getChannelRpcTimeout()).isEqualTo(5_000);
             assertThat(context.getBean(RabbitTemplate.class).isMandatoryFor(
                     new org.springframework.amqp.core.Message(new byte[0]))).isTrue();
 

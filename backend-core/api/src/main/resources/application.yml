@@ -59,6 +59,7 @@ spring:
     username: ${RABBITMQ_USERNAME:worklify}
     password: ${RABBITMQ_PASSWORD:worklify_password}
     connection-timeout: 3s
+    channel-rpc-timeout: 5s   # mặc định 10 phút: broker treo sẽ giữ luồng gửi email, không kịp gửi thẳng
     # RabbitNotificationEmailQueue cần: broker xác nhận đã lưu, và báo lại khi không có hàng đợi nhận
     publisher-confirm-type: correlated
     publisher-returns: true

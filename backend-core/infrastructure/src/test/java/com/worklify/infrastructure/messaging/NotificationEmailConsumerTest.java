@@ -8,6 +8,7 @@ import com.worklify.application.common.port.EmailSenderPort;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageBuilder;
 
@@ -56,10 +57,13 @@ class NotificationEmailConsumerTest {
     }
 
     @Test
-    void rejectsToDeadQueueWhenRetryCannotBeScheduled() throws Exception {
+    void requeuesOnceThenRejectsWhenRetryCannotBeScheduled() throws Exception {
         smtpFails();
         when(queue.retryLater(any(), anyInt(), anyString())).thenThrow(new AmqpException("nack"));
         Message message = message(null);
+        message.getMessageProperties().setRedelivered(false);
+        assertThatThrownBy(() -> consumer.onMessage(message)).isInstanceOf(ImmediateRequeueAmqpException.class);
+        message.getMessageProperties().setRedelivered(true);
         assertThatThrownBy(() -> consumer.onMessage(message)).isInstanceOf(AmqpRejectAndDontRequeueException.class);
     }
 
