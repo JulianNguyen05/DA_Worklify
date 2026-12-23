@@ -12,5 +12,11 @@ public interface CvDocumentRepository {
     List<CvDocument> findByCandidateId(Long candidateId);
 
     long countByCandidateId(Long candidateId);
+
+    /** Chỉ ghi cột đường dẫn PDF (không ghi đè tên, ảnh, nội dung vừa đổi). false khi CV đã bị xoá. */
+    boolean updateDigitalPdfPath(Long id, String path);
+
+    /** CV tạo trên Worklify chưa có file PDF (lần xuất trước lỗi hoặc backend tắt giữa chừng). */
+    List<Long> findGeneratedIdsWithoutPdf();
     void deleteById(Long id);
 }

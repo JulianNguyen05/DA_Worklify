@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import adminService from "../../../features/admin/adminService";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
@@ -46,10 +46,14 @@ export default function JobModerationPage() {
     fetchJobs(statusFilter, page);
   }, [statusFilter, page]);
 
+  // Đổi tab nhanh: chỉ nhận kết quả của lần tải mới nhất
+  const requestRef = useRef(0);
   const fetchJobs = async (status, pageNumber) => {
+    const request = ++requestRef.current;
     setIsLoading(true);
     try {
       const res = await adminService.getJobs(status, pageNumber - 1, PAGE_SIZE);
+      if (request !== requestRef.current) return;
       const data = res.data || {};
       // Trang hiện tại trống (vừa duyệt hết) thì lùi về trang trước
       if ((data.content || []).length === 0 && pageNumber > 1) {
@@ -59,13 +63,22 @@ export default function JobModerationPage() {
       setJobs(data.content || []);
       setTotalPages(data.totalPages || 0);
     } catch (err) {
+      if (request !== requestRef.current) return;
       setStatusMsg({
         type: "error",
         message: tx("Lỗi tải danh sách tin tuyển dụng."),
       });
     } finally {
-      setIsLoading(false);
+      if (request === requestRef.current) setIsLoading(false);
     }
+  };
+
+  // Nội dung hoặc trạng thái đã đổi từ lúc tải trang (409): đóng chi tiết và tải lại danh sách
+  const reloadIfChanged = (err) => {
+    if (err.response?.status !== 409) return;
+    setIsRejectModalOpen(false);
+    setIsDetailModalOpen(false);
+    fetchJobs(statusFilter, page);
   };
 
   const handleViewDetails = (job) => {
@@ -75,7 +88,7 @@ export default function JobModerationPage() {
 
   const handleApprove = async (jobId) => {
     try {
-      await adminService.moderateJob(jobId, "APPROVED");
+      await adminService.moderateJob(jobId, "APPROVED", "", selectedJob?.contentVersion);
       setStatusMsg({
         type: "success",
         message: tx("Đã phê duyệt tin tuyển dụng."),
@@ -87,6 +100,7 @@ export default function JobModerationPage() {
         type: "error",
         message: err.response?.data?.message || tx("Thao tác thất bại."),
       });
+      reloadIfChanged(err);
     }
   };
 
@@ -102,7 +116,7 @@ export default function JobModerationPage() {
     }
 
     try {
-      await adminService.moderateJob(selectedJob.id, "REJECTED", rejectReason);
+      await adminService.moderateJob(selectedJob.id, "REJECTED", rejectReason, selectedJob.contentVersion);
       setStatusMsg({ type: "success", message: tx("Đã từ chối tin tuyển dụng.") });
       fetchJobs(statusFilter, page);
       setIsRejectModalOpen(false);
@@ -112,6 +126,7 @@ export default function JobModerationPage() {
         type: "error",
         message: err.response?.data?.message || tx("Thao tác thất bại."),
       });
+      reloadIfChanged(err);
     }
   };
 

@@ -51,6 +51,16 @@ public class CvDocumentRepositoryAdapter implements CvDocumentRepository {
     }
 
     @Override
+    public boolean updateDigitalPdfPath(Long id, String path) {
+        return jpaRepository.updateDigitalPdfPath(id, path) == 1;
+    }
+
+    @Override
+    public List<Long> findGeneratedIdsWithoutPdf() {
+        return jpaRepository.findGeneratedIdsWithoutPdf();
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }

@@ -9,5 +9,4 @@ import java.util.List;
 @Repository
 public interface CandidateProfileLayoutJpaRepository extends JpaRepository<CandidateProfileLayoutJpaEntity, Long> {
     List<CandidateProfileLayoutJpaEntity> findByCandidateId(Long candidateId);
-    boolean existsByCandidateId(Long candidateId);
 }

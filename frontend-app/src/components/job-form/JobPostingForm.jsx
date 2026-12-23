@@ -9,6 +9,7 @@ import JobPreviewCard from '../shared/JobPreviewCard';
 import { Field, inputClass } from '../candidate-profile/shared/formControls';
 import { toSalaryNumber, validateSalaryRange } from '../shared/SalaryRangeFields';
 import { cn } from '@/utils/cn';
+import { isPast, parseServerDate } from '@/utils/serverDate';
 import { tx } from '@/i18n';
 import { JOB_INDUSTRIES, industryLabel } from '../shared/jobLabels';
 
@@ -83,8 +84,8 @@ function validate(form, { requireFutureDeadline }) {
   if (!form.location.trim()) errors.location = tx('Nhập địa điểm làm việc.');
   if (!form.industry) errors.industry = tx('Chọn lĩnh vực của tin.');
   if (!form.expiresAt) errors.expiresAt = tx('Chọn hạn nộp hồ sơ.');
-  else if (requireFutureDeadline && new Date(form.expiresAt) <= new Date()) errors.expiresAt = tx('Hạn nộp phải sau thời điểm hiện tại.');
-  else if (new Date(form.expiresAt) > maxDeadline()) errors.expiresAt = tx('Hạn nộp tối đa {{days}} ngày kể từ hôm nay.', { days: MAX_DEADLINE_DAYS });
+  else if (requireFutureDeadline && isPast(form.expiresAt)) errors.expiresAt = tx('Hạn nộp phải sau thời điểm hiện tại.');
+  else if (parseServerDate(form.expiresAt) > maxDeadline()) errors.expiresAt = tx('Hạn nộp tối đa {{days}} ngày kể từ hôm nay.', { days: MAX_DEADLINE_DAYS });
   const salaryError = validateSalaryRange(form);
   if (salaryError) errors.salary = salaryError;
   if (!stripHtml(form.description)) errors.description = tx('Mô tả công việc không được để trống.');

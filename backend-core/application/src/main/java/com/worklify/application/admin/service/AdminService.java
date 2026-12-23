@@ -22,7 +22,7 @@ import java.util.List;
 public interface AdminService {
     DashboardStatsResponse getDashboardStats();
 
-    void moderateJob(Long adminId, Long jobId, boolean approve, String reason);
+    void moderateJob(Long adminId, Long jobId, boolean approve, String reason, String contentVersion);
     PageResponse<AdminJobResponse> getJobsByStatus(JobStatus status, DomainPageable pageable);
 
     PageResponse<SuggestionResponse> getSuggestions(SuggestionStatus status, DomainPageable pageable);
@@ -42,5 +42,5 @@ public interface AdminService {
     void unbanUser(Long adminId, Long userId);
 
     PageResponse<CompanyProfileResponse> getCompaniesByStatus(VerificationStatus status, DomainPageable pageable);
-    void moderateCompany(Long adminId, Long companyId, boolean approve, String reason);
+    void moderateCompany(Long adminId, Long companyId, boolean approve, String reason, String contentVersion);
 }

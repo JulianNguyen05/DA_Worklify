@@ -16,6 +16,9 @@ public interface CompanyProfileJpaRepository extends JpaRepository<CompanyProfil
     @org.springframework.data.jpa.repository.Query(value = "SELECT id FROM company_profiles WHERE id = :id FOR UPDATE", nativeQuery = true)
     Long lockById(@org.springframework.data.repository.query.Param("id") Long id);
 
+    @Query(value = "SELECT id FROM company_profiles WHERE user_id = :userId FOR UPDATE", nativeQuery = true)
+    Long lockByUserId(@Param("userId") Long userId);
+
     Optional<CompanyProfileJpaEntity> findByUserId(Long userId);
 
     @Query("SELECT c.userId, c.companyName FROM CompanyProfileJpaEntity c WHERE c.userId IN :userIds")

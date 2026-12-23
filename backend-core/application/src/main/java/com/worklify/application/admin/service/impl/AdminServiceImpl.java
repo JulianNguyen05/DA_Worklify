@@ -1,6 +1,7 @@
 package com.worklify.application.admin.service.impl;
 
 import com.worklify.application.admin.dto.AdminJobResponse;
+import com.worklify.application.common.util.ContentVersion;
 import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.worklify.application.employer.dto.CompanyProfileResponse;
 import com.worklify.application.referencedata.ReferenceValueType;
@@ -133,9 +134,12 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public void moderateJob(Long adminId, Long jobId, boolean approve, String reason) {
+    public void moderateJob(Long adminId, Long jobId, boolean approve, String reason, String contentVersion) {
+        jobPostingRepository.findCompanyIdById(jobId).ifPresent(companyProfileRepository::lockById);
+        jobPostingRepository.lockById(jobId);
         JobPosting job = jobPostingRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));
+        requireSameContent(contentVersion, versionOf(job), "tin");
 
         if (approve) {
             // Tin của công ty bị từ chối sẽ không hiện công khai, duyệt cũng vô nghĩa: phải duyệt lại công ty trước
@@ -168,6 +172,26 @@ public class AdminServiceImpl implements AdminService {
                 "/employer/jobs"));
     }
 
+    /** Nội dung đã khác bản admin đang xem (NTD vừa sửa) thì không cho duyệt/từ chối. */
+    private static void requireSameContent(String seen, String current, String what) {
+        if (seen != null && !seen.isBlank() && !seen.equals(current)) {
+            throw new IllegalStateException("Nhà tuyển dụng vừa sửa " + what
+                    + " này. Vui lòng xem lại nội dung mới rồi duyệt.");
+        }
+    }
+
+    private static String versionOf(JobPosting job) {
+        return ContentVersion.of(job.getTitle(), job.getDescription(), job.getRequirements(), job.getSalaryRange(),
+                job.getSalaryMin(), job.getSalaryMax(), job.getLocation(), job.getWorkType(), job.getIndustry(),
+                job.getExpiresAt());
+    }
+
+    private static String versionOf(CompanyProfile company) {
+        return ContentVersion.of(company.getCompanyName(), company.getWebsite(), company.getDescription(),
+                company.getLogoUrl(), company.getIndustry(), company.getCompanySize(), company.getFoundedYear(),
+                company.getAddress());
+    }
+
     @Override
     @Transactional(readOnly = true)
     public PageResponse<AdminJobResponse> getJobsByStatus(JobStatus status, DomainPageable pageable) {
@@ -194,6 +218,7 @@ public class AdminServiceImpl implements AdminService {
                             .status(job.getStatus().name())
                             .createdAt(job.getCreatedAt())
                             .expiresAt(job.getExpiresAt())
+                            .contentVersion(versionOf(job))
                             .build();
                 });
     }
@@ -569,13 +594,16 @@ public class AdminServiceImpl implements AdminService {
                         .likeCount(likes.getOrDefault(profile.getId(), 0))
                         .isLiked(false)
                         .activeJobsCount(openJobs.getOrDefault(profile.getId(), 0L).intValue())
+                        .contentVersion(versionOf(profile))
                         .build());
     }
 
     @Override
-    public void moderateCompany(Long adminId, Long companyId, boolean approve, String reason) {
+    public void moderateCompany(Long adminId, Long companyId, boolean approve, String reason, String contentVersion) {
+        companyProfileRepository.lockById(companyId);
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
+        requireSameContent(contentVersion, versionOf(company), "hồ sơ doanh nghiệp");
 
         if (approve) {
             company.approve();
