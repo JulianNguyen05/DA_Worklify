@@ -85,7 +85,33 @@ server:
     # Cho phép Tomcat "nuốt" hết phần body dư khi trả lỗi, tránh đóng kết nối đột ngột
     max-swallow-size: 10MB
 
+# Số liệu cho Prometheus ở cổng riêng: docker-compose không mở cổng này ra ngoài mạng nội bộ của container
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # Thiếu SMTP hoặc RabbitMQ thì backend vẫn phục vụ được, không tính là "hỏng"
+    mail:
+      enabled: false
+    rabbit:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
 logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "   # mã request (RequestIdFilter), trùng với header X-Request-Id trả cho client
   level:
     com.worklify: DEBUG
     org.hibernate.SQL: DEBUG
