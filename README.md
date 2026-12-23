@@ -510,6 +510,21 @@ RabbitMQ tắt thì backend vẫn chạy bình thường: email được gửi t
 
 ---
 
+### 📈 Giám Sát (Prometheus + Grafana)
+
+Không bật mặc định để máy nhẹ. Chạy thêm ở thư mục gốc (chỉ có trong compose gốc, cách 2):
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+| Địa chỉ | Nội dung |
+|---|---|
+| `http://localhost:3000` | Dashboard Worklify trong Grafana: số request, tỷ lệ lỗi, thời gian phản hồi, API chậm nhất, hàng đợi email, bộ nhớ, kết nối MySQL. Xem không cần đăng nhập |
+| `http://localhost:9090/alerts` | Cảnh báo: backend ngừng hoạt động, hơn 5% request lỗi 5xx, có email gửi lỗi hết số lần thử |
+
+Mỗi phản hồi của backend có header `X-Request-Id`; tìm mã này trong log để xem đúng các dòng của request đó.
+
 ### 🧪 Chạy Test
 
 ```bash

@@ -18,6 +18,11 @@ COPY api/src api/src
 # Build toàn bộ project; thư mục ~/.m2 được cache giữa các lần build nên không tải lại thư viện
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q clean package -DskipTests
 
+# Tách riêng thư viện Playwright: bước cài Chromium bên dưới chỉ phụ thuộc các file này, nên sửa code
+# không phải tải lại Chromium (chỉ chạy lại khi đổi phiên bản Playwright)
+RUN mkdir /playwright-cli && cd /playwright-cli \
+    && unzip -q -j /app/api/target/api-*.jar 'BOOT-INF/lib/playwright-*.jar' 'BOOT-INF/lib/driver-*.jar' 'BOOT-INF/lib/gson-*.jar'
+
 ### Stage 2: Runtime
 # Debian/Ubuntu (jammy) thay cho Alpine: Playwright cần Chromium + glibc để xuất CV ra PDF
 # (mở trang /cv-print của frontend). Alpine không chạy được, CV tạo trên Worklify sẽ không có file PDF.
@@ -31,19 +36,19 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN groupadd --system spring && useradd --system --gid spring --no-create-home spring \
     && mkdir -p /app/uploads
 
-COPY --chown=spring:spring --from=builder /app/api/target/api-*.jar app.jar
-
-### Cài Chromium + thư viện hệ thống đúng phiên bản Playwright trong jar (gọi CLI của Playwright qua
-# PropertiesLauncher vì thư viện nằm trong fat jar). wget dùng cho healthcheck trong docker-compose.
+### Cài Chromium + thư viện hệ thống đúng phiên bản Playwright trong jar. Đặt TRƯỚC bước chép app.jar để
+# được cache giữa các lần build. wget dùng cho healthcheck trong docker-compose.
+COPY --from=builder /playwright-cli /playwright-cli
 RUN apt-get update \
     && apt-get install -y --no-install-recommends wget fonts-noto-core \
-    && java -Dloader.main=com.microsoft.playwright.CLI -cp app.jar \
-         org.springframework.boot.loader.launch.PropertiesLauncher install --with-deps chromium \
-    && rm -rf /var/lib/apt/lists/* /tmp/* \
+    && java -cp '/playwright-cli/*' com.microsoft.playwright.CLI install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /playwright-cli \
     && chown -R spring:spring /app /ms-playwright
 
 # Thay Times New Roman/Arial/Roboto bằng Noto (đủ dấu tiếng Việt) khi Chromium render CV
 COPY fontconfig-cv.conf /etc/fonts/local.conf
+
+COPY --chown=spring:spring --from=builder /app/api/target/api-*.jar app.jar
 
 ### Chuyển sang user spring SAU KHI đã cài đặt và cấp quyền
 USER spring
