@@ -43,7 +43,7 @@ public class LoginAttemptGuard {
             prune(times, now);
             if (times.size() >= MAX_FAILURES) {
                 long retryAfter = Math.max(1, (times.peekFirst() + WINDOW.toMillis() - now) / 1000);
-                throw new TooManyRequestsException("Bạn đã nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau "
+                throw new TooManyRequestsException("Bạn đã nhập sai mật khẩu hoặc mã xác thực quá nhiều lần. Vui lòng thử lại sau "
                         + Math.max(1, (retryAfter + 59) / 60) + " phút hoặc dùng \"Quên mật khẩu\".", retryAfter);
             }
         }

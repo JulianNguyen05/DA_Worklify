@@ -94,6 +94,8 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     public PaymentTransactionResponse confirmPayment(String email, Long transactionId) {
+        // Bấm nhiều lần, trả nhiều đơn hay vừa trả vừa huỷ cùng lúc: xử lý lần lượt, nếu không sẽ thu tiền mà mất tháng đã mua
+        userRepository.lockByEmail(email);
         User user = requireBuyer(email);
         PaymentTransaction tx = requireOwnTransaction(user, transactionId);
         if (tx.getStatus() == PaymentStatus.PAID) {
@@ -119,6 +121,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     public PaymentTransactionResponse cancelCheckout(String email, Long transactionId) {
+        userRepository.lockByEmail(email);
         User user = requireBuyer(email);
         PaymentTransaction tx = requireOwnTransaction(user, transactionId);
         tx.cancel();
@@ -135,6 +138,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     public MySubscriptionResponse setPlanByAdmin(Long adminId, Long userId, String tier, Integer months) {
+        userRepository.lockById(userId);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng."));
         if (user.getRole() == Role.ADMIN) {

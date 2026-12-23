@@ -9,13 +9,21 @@ import java.time.LocalDate;
 @Data
 public class ActivityRequest {
     @NotBlank(message = "Tên tổ chức không được để trống")
+    @jakarta.validation.constraints.Size(max = 255, message = "Tên tổ chức tối đa 255 ký tự")
     private String organization;
+    @jakarta.validation.constraints.Size(max = 255, message = "Vai trò tối đa 255 ký tự")
     private String role;
     private LocalDate startDate;
     private LocalDate endDate;
     // Lombok sinh isCurrent() nên Jackson mặc định đặt tên "current"; frontend dùng key "isCurrent"
     @JsonProperty("isCurrent")
     private boolean isCurrent;
+    @jakarta.validation.constraints.Size(max = 10000, message = "Mô tả tối đa 10000 ký tự")
     private String description;
     private int displayOrder;
+
+    @jakarta.validation.constraints.AssertTrue(message = "Ngày kết thúc không được trước ngày bắt đầu")
+    public boolean isDateRangeValid() {
+        return isCurrent || startDate == null || endDate == null || !endDate.isBefore(startDate);
+    }
 }

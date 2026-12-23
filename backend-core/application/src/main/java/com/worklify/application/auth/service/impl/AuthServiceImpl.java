@@ -137,10 +137,10 @@ public class AuthServiceImpl implements AuthService {
             loginAttemptGuard.recordFailure(emailAddress.value());
             throw new AuthenticationFailedException(INVALID_LOGIN);
         }
-        loginAttemptGuard.reset(emailAddress.value());
         ensureNotBanned(user);
 
         if (!user.isMfaEnabled()) {
+            loginAttemptGuard.reset(emailAddress.value());
             return buildSession(user);
         }
 
@@ -180,6 +180,9 @@ public class AuthServiceImpl implements AuthService {
         if (!OneTimeSecrets.hashEquals(challenge.getCodeHash(), OneTimeSecrets.sha256(request.getCode()))) {
             int remaining = challenge.registerFailedAttempt();
             oneTimeCodeRepository.save(challenge);
+            // Tính như một lần đăng nhập sai: nếu không, biết mật khẩu là xin mã mới liên tục để dò mã 6 số
+            userRepository.findById(challenge.getUserId())
+                    .ifPresent(u -> loginAttemptGuard.recordFailure(u.getEmail().value()));
             throw new IllegalArgumentException(remaining > 0
                     ? "Mã xác thực không đúng. Bạn còn " + remaining + " lần thử."
                     : "Nhập sai quá nhiều lần. " + MFA_SESSION_EXPIRED);
@@ -191,6 +194,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(challenge.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException(MFA_SESSION_EXPIRED));
         ensureNotBanned(user);
+        loginAttemptGuard.reset(user.getEmail().value());
         return buildSession(user);
     }
 

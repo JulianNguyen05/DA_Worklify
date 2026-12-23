@@ -64,6 +64,7 @@ public class CandidateServiceImpl implements CandidateService {
     private final CvPdfImportPort cvPdfImportPort;
     private final com.worklify.domain.application.repository.ApplicationRepository applicationRepository;
     private final com.worklify.application.subscription.PlanGuard planGuard;
+    private final com.worklify.domain.auth.repository.UserRepository userRepository;
 
     @Override
     public CandidateProfileResponse createProfile(Long userId, CandidateProfileRequest request) {
@@ -140,6 +141,7 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public CvDocumentResponse uploadCv(Long userId, MultipartFile file) {
+        userRepository.lockById(userId); // nhiều request cùng lúc không vượt hạn mức số CV
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân trước khi tải CV lên."));
 
@@ -188,6 +190,7 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public CvDocumentResponse saveGeneratedCv(Long userId, String rawText) {
+        userRepository.lockById(userId); // nhiều request cùng lúc không vượt hạn mức số CV
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Yêu cầu tạo hồ sơ cá nhân trước khi lưu bản thảo CV."));
 

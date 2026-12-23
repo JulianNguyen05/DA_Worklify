@@ -30,6 +30,11 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     private final CompanyProfileEntityMapper mapper;
 
     @Override
+    public void lockById(Long companyId) {
+        jpaRepository.lockById(companyId);
+    }
+
+    @Override
     public CompanyProfile save(CompanyProfile companyProfile) {
         return mapper.toDomain(jpaRepository.save(mapper.toEntity(companyProfile)));
     }

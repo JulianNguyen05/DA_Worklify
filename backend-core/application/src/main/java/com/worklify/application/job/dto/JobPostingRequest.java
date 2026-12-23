@@ -16,9 +16,11 @@ public class JobPostingRequest {
     private String title;
 
     @NotBlank(message = "Mô tả công việc không được để trống")
+    @Size(max = 20000, message = "Mô tả công việc tối đa 20000 ký tự")
     private String description;
 
     @NotBlank(message = "Yêu cầu công việc không được để trống")
+    @Size(max = 20000, message = "Yêu cầu công việc tối đa 20000 ký tự")
     private String requirements;
 
     // Chuỗi hiển thị tự do, vd "15 - 25 triệu", "Thoả thuận"
@@ -38,6 +40,7 @@ public class JobPostingRequest {
     @Size(max = 255, message = "Địa điểm tối đa 255 ký tự")
     private String location;
 
+    @Size(max = 50, message = "Hình thức làm việc tối đa 50 ký tự")
     private String workType;
 
     /** Lĩnh vực, một giá trị trong JobIndustry.VALUES; để trống thì lấy theo lĩnh vực công ty. */

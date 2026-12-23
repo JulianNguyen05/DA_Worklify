@@ -16,7 +16,9 @@ public class PaginationMapper {
         if (domainPageable == null) {
             return Pageable.unpaged();
         }
-        return PageRequest.of(domainPageable.getPageNumber(), domainPageable.getPageSize());
+        int size = domainPageable.getPageSize();
+        // page * size vượt kiểu int thì JPA ném lỗi (500); trang xa như vậy chắc chắn rỗng nên chỉ cần giới hạn lại
+        return PageRequest.of(Math.min(domainPageable.getPageNumber(), Integer.MAX_VALUE / size - 1), size);
     }
 
     public static <T, E> DomainPage<T> toDomainPage(Page<E> springPage, Function<E, T> mapperFunction) {

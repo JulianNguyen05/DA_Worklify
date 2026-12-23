@@ -44,6 +44,7 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request) {
+        companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ doanh nghiệp."));
         if (!company.isApproved()) {
@@ -80,6 +81,7 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingResponse updateJobPosting(Long companyId, Long jobId, JobPostingRequest request) {
+        companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = requireCompanyNotRejected(companyId);
         // Tin bị từ chối / đã hết hạn chưa chiếm hạn mức; sửa xong sẽ về chờ duyệt nên phải còn chỗ
@@ -130,6 +132,7 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingResponse extendJobDeadline(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
+        companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = requireCompanyNotRejected(companyId);
         LocalDateTime now = LocalDateTime.now();
@@ -143,6 +146,7 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingResponse reopenJob(Long companyId, Long jobId, LocalDateTime newExpiresAt) {
+        companyProfileRepository.lockById(companyId); // nhiều request cùng lúc không vượt hạn mức tin đang mở
         JobPosting job = findOwnedJob(companyId, jobId);
         CompanyProfile company = companyProfileRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ doanh nghiệp."));

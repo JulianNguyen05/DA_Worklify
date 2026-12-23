@@ -17,7 +17,7 @@ Trang /companies liệt kê các công ty đã được duyệt, có ô tìm the
 
 ## [all] Tài khoản, đăng nhập, mật khẩu
 Từ khoá: account login sign in register sign up password forgot reset change mfa two factor 2fa otp code settings language theme dark mode tài khoản đăng ký
-Đăng ký ở /auth/register, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu 8–100 ký tự, có cả chữ và số.
+Đăng ký ở /auth/register, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu 8–72 ký tự, có cả chữ và số.
 Quên mật khẩu: bấm "Quên mật khẩu" ở trang đăng nhập, nhập email để nhận link đặt lại (hiệu lực 30 phút, dùng một lần).
 Trang Cài đặt: ứng viên ở /candidate/settings, nhà tuyển dụng ở /employer/settings (cũng mở được từ menu tên tài khoản góc trên bên phải).
 Trong trang Cài đặt: đổi mật khẩu, bật/tắt xác thực hai lớp, đổi ngôn ngữ Việt/Anh, đổi giao diện sáng/tối.

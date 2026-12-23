@@ -11,6 +11,13 @@ public interface UserRepository {
     java.util.Map<Long, User> findAllByIds(java.util.Collection<Long> ids);
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
+    /**
+     * Khoá dòng của người dùng tới hết transaction, để các thao tác "đọc rồi ghi" của cùng một người (thanh toán, đếm hạn mức)
+     * chạy lần lượt. Phải là câu truy vấn ĐẦU TIÊN của transaction: MySQL (REPEATABLE READ) chốt ảnh dữ liệu ở lần đọc đầu,
+     * đọc trước rồi mới khoá thì vẫn thấy số liệu cũ.
+     */
+    void lockById(Long id);
+    void lockByEmail(String email);
     long count();
     long countByRole(com.worklify.domain.auth.model.Role role);
     DomainPage<User> findAll(DomainPageable pageable);

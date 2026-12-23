@@ -14,6 +14,13 @@ import java.util.Optional;
 public interface UserJpaRepository extends JpaRepository<UserJpaEntity, Long> {
     Optional<UserJpaEntity> findByEmail(String email);
     boolean existsByEmail(String email);
+
+    @Query(value = "SELECT id FROM users WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Long lockById(@Param("id") Long id);
+
+    @Query(value = "SELECT id FROM users WHERE email = :email FOR UPDATE", nativeQuery = true)
+    Long lockByEmail(@Param("email") String email);
+
     long countByRole(com.worklify.domain.auth.model.Role role);
 
     /** kw đã ở dạng "%...%" chữ thường và đã escape ký tự đại diện (dùng ESCAPE '!'); null = không lọc. */
