@@ -74,6 +74,11 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       FRONTEND_BASE_URL: http://localhost:5173
+      # Email thông báo qua hàng đợi; NOTIFICATION_QUEUE_ENABLED=false thì gửi thẳng, không cần RabbitMQ
+      NOTIFICATION_QUEUE_ENABLED: ${NOTIFICATION_QUEUE_ENABLED:-true}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-worklify}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-worklify_password}
     volumes:
       - uploads:/app/uploads
     # wget được cài trong Dockerfile; /api/v1/health trả 503 khi mất kết nối MySQL
@@ -88,6 +93,9 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+      # Không chờ service_healthy: RabbitMQ hỏng thì backend vẫn chạy và gửi email thẳng
+      rabbitmq:
+        condition: service_started
 
   # Hộp thư giả: nhận email quên mật khẩu / mã đăng nhập 2 lớp, xem tại http://localhost:8025
   mailpit:
@@ -97,6 +105,28 @@ services:
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+
+  # Hàng đợi email thông báo (kết quả kiểm duyệt, trạng thái đơn). Giao diện quản trị: http://localhost:15672
+  # Tài khoản chỉ được tạo khi volume còn trống; đổi về sau bằng rabbitmqctl change_password.
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    container_name: worklify-rabbitmq
+    hostname: rabbitmq   # tên thư mục dữ liệu gồm cả hostname: không cố định thì tạo lại container là mất hàng đợi
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-worklify}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-worklify_password}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   # LLM cho agent gợi ý sửa CV. Lần đầu: docker compose exec ollama ollama pull qwen2.5:3b
   ollama:
@@ -152,6 +182,7 @@ services:
 
 volumes:
   mysql_data:
+  rabbitmq_data:
   uploads:
   ml_model_cache:
   ollama_models:

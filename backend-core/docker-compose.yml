@@ -49,9 +49,34 @@ services:
     networks:
       - worklify-network
 
+  # Hàng đợi email thông báo (kết quả kiểm duyệt, trạng thái đơn). Giao diện quản trị: http://localhost:15672
+  # Tài khoản chỉ được tạo khi volume còn trống; đổi về sau bằng rabbitmqctl change_password.
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    container_name: worklify-rabbitmq
+    hostname: rabbitmq   # tên thư mục dữ liệu gồm cả hostname: không cố định thì tạo lại container là mất hàng đợi
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-worklify}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-worklify_password}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - worklify-network
+
 networks:
   worklify-network:
     driver: bridge
 
 volumes:
   mysql_data:
+  rabbitmq_data:

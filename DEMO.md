@@ -100,6 +100,9 @@ Mật khẩu chung: **`Demo@123456`**
 
 ### Cảnh phụ (nếu còn thời gian)
 
+- **Hàng đợi email (RabbitMQ)**: mở `http://localhost:15672` (`worklify` / `worklify_password`) → **Queues and Streams**.
+  Chạy `docker compose stop mailpit`, đổi trạng thái một đơn: thao tác vẫn thành công, email nằm ở hàng đợi `retry-1`.
+  Chạy `docker compose start mailpit`: email tự tới Mailpit sau ít phút, không mất.
 - **Xác thực 2 lớp**: `tuyendung.saomai@…` → **Cài đặt** → bật xác thực 2 lớp → đăng xuất, đăng nhập lại → lấy mã 6 số
   trong Mailpit. Nhớ tắt lại sau demo.
 - **Tìm kiếm ứng viên** (gói Premium): `tuyendung.saomai@…` → **Tìm ứng viên** (lọc theo kỹ năng, xem hồ sơ).

@@ -14,6 +14,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ![DDD](https://img.shields.io/badge/DDD-Hexagonal-8A2BE2?style=for-the-badge&logo=archlinux&logoColor=white)
@@ -355,7 +356,7 @@ Tầng này điều phối luồng xử lý nghiệp vụ và định nghĩa rõ
 
 - **Application Services** — `JobService`, `AuthService`, `CandidateService`, `JobApplicationService`, `MatchingService`, `SubscriptionService`, `AdminService`... triển khai từng use case; hạn mức gói kiểm tra bằng `PlanGuard`.
 - **DTOs (Data Transfer Objects)** — Truyền dữ liệu giữa API layer và application layer, tách biệt khỏi domain entity.
-- **Port Interfaces** — Hợp đồng cho hạ tầng: `FileStoragePort`, `EmailSenderPort`, `TokenProviderPort`, `CvParsingPort`, `CvJdScoringPort`, `CvAdvicePort`, `CvPdfExportPort`, `PaymentGatewayPort`, `AdminReportPort`.
+- **Port Interfaces** — Hợp đồng cho hạ tầng: `FileStoragePort`, `EmailSenderPort`, `NotificationEmailQueuePort`, `TokenProviderPort`, `CvParsingPort`, `CvJdScoringPort`, `CvAdvicePort`, `CvPdfExportPort`, `PaymentGatewayPort`, `AdminReportPort`.
 
 ### ⚙️ Layer 3: Infrastructure — Hiện Thực Hóa Kỹ Thuật
 
@@ -367,6 +368,7 @@ Tầng này **triển khai (implement)** tất cả các port được định n
 - **Security** — `JwtService`, `JwtAuthenticationFilter`, `CustomUserDetailsService`, `RateLimitFilter` xử lý xác thực, phân quyền và giới hạn số request.
 - **AI Client** — Gọi dịch vụ `backend-ml` (chấm điểm, đọc CV, trợ lý sửa hồ sơ) kèm khoá nội bộ `X-Internal-Api-Key`.
 - **Mail / PDF / Payment** — Gửi email qua SMTP; Playwright render CV ra PDF và PDFBox nhúng/đọc dữ liệu CV; cổng thanh toán mô phỏng (`SimulatedPaymentGatewayAdapter`).
+- **Messaging** — Email thông báo đi qua hàng đợi RabbitMQ, tự thử lại khi SMTP lỗi; broker tắt thì gửi thẳng.
 - **File Storage** — `LocalFileStorageService` lưu logo, ảnh đại diện, CV vào thư mục local; file CV không phục vụ công khai.
 - **Configuration** — `SecurityConfig`, `WebConfig`... cấu hình hạ tầng Spring Boot (CORS, endpoint public, executor gửi mail).
 
@@ -391,7 +393,7 @@ Tầng ngoài cùng, chịu trách nhiệm tiếp nhận yêu cầu HTTP và tr�
 |---|---|
 | Java JDK | 21+ |
 | Node.js | 20.19+ (khuyến nghị 22) |
-| Docker Desktop & Docker Compose | Bắt buộc cho MySQL, Mailpit và dịch vụ AI |
+| Docker Desktop & Docker Compose | Bắt buộc cho MySQL, Mailpit, RabbitMQ và dịch vụ AI |
 | Python | 3.11 (chỉ khi chạy `backend-ml` ngoài Docker) |
 
 Có hai cách chạy. **Cách 1** dùng khi phát triển: hạ tầng chạy trong Docker, backend và frontend chạy trên máy. **Cách 2** dựng toàn bộ hệ thống bằng một lệnh.
@@ -400,7 +402,7 @@ Có hai cách chạy. **Cách 1** dùng khi phát triển: hạ tầng chạy tr
 
 ### Cách 1 — Hạ tầng Docker, backend và frontend chạy trên máy
 
-**Bước 1 — Khởi động hạ tầng** (MySQL, phpMyAdmin, Mailpit, dịch vụ AI, Ollama):
+**Bước 1 — Khởi động hạ tầng** (MySQL, phpMyAdmin, Mailpit, RabbitMQ, dịch vụ AI, Ollama):
 
 ```bash
 cd backend-core
@@ -419,7 +421,7 @@ cd backend-core
 ./mvnw spring-boot:run -pl api -Dspring-boot.run.profiles=dev
 ```
 
-Profile `dev` đã cấu hình sẵn kết nối MySQL `localhost:3307`, SMTP Mailpit `localhost:1025` và dịch vụ AI `localhost:8000`, không cần sửa file cấu hình.
+Profile `dev` đã cấu hình sẵn kết nối MySQL `localhost:3307`, SMTP Mailpit `localhost:1025`, RabbitMQ `localhost:5672` và dịch vụ AI `localhost:8000`, không cần sửa file cấu hình.
 
 **Bước 3 — Chạy Frontend (React / Vite):**
 
@@ -446,6 +448,7 @@ node scripts/seed-demo-data.mjs
 | ❤️ Health check | `http://localhost:8080/api/v1/health` |
 | 🤖 Dịch vụ AI (backend-ml) | `http://localhost:8000/docs` |
 | 📬 Mailpit (xem email gửi đi: mã 2 lớp, đặt lại mật khẩu, thông báo) | `http://localhost:8025` |
+| 🐇 RabbitMQ (hàng đợi email, đăng nhập `worklify` / `worklify_password`) | `http://localhost:15672` |
 | 🗄️ phpMyAdmin | `http://localhost:8089` |
 
 ---
@@ -461,7 +464,7 @@ docker compose exec ollama ollama pull qwen2.5:3b   # lần đầu
 Lưu ý:
 - File này và `backend-core/docker-compose.yml` dùng chung tên container, chỉ chạy một trong hai.
 - Image backend-core dựa trên Ubuntu và có sẵn Chromium để xuất CV ra PDF, nên build lần đầu lâu hơn và image nặng khoảng 2GB.
-- Mọi cổng chỉ mở cho chính máy đang chạy (`127.0.0.1`), vì Mailpit chứa mã đăng nhập và link đặt lại mật khẩu, còn MySQL/phpMyAdmin dùng mật khẩu mẫu. Muốn truy cập từ máy khác thì sửa phần `ports` trong file compose.
+- Mọi cổng chỉ mở cho chính máy đang chạy (`127.0.0.1`), vì Mailpit chứa mã đăng nhập và link đặt lại mật khẩu, còn MySQL/phpMyAdmin/RabbitMQ dùng mật khẩu mẫu. Muốn truy cập từ máy khác thì sửa phần `ports` trong file compose.
 
 ---
 
@@ -476,11 +479,34 @@ Lưu ý:
 | `JWT_SECRET` | Chuỗi Base64 mặc định trong `application.yml` | Khoá ký JWT; profile `prod` không khởi động nếu còn giá trị mặc định hoặc ngắn hơn 32 byte (tạo bằng `openssl rand -base64 48`) |
 | `INTERNAL_API_KEY` | `local-dev-only-change-me` | Khoá giữa backend-core và backend-ml; profile `prod` không khởi động nếu còn giá trị mặc định hoặc ngắn hơn 24 ký tự |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Mailpit `localhost:1025` | SMTP gửi email |
+| `NOTIFICATION_QUEUE_ENABLED` | `true` | `false`: không kết nối RabbitMQ, email thông báo gửi thẳng qua SMTP |
+| `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | `localhost:5672`, `worklify` / `worklify_password` | Kết nối RabbitMQ |
+| `NOTIFICATION_RETRY_DELAYS` | `10s,1m,5m` | Thời gian chờ trước mỗi lần gửi lại email thông báo |
 | `RATE_LIMIT_ENABLED` | `true` | Tắt giới hạn số request theo IP (khi chạy thử tải) |
 | `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Múi giờ nghiệp vụ (hạn nộp, giờ hiển thị); DB luôn lưu UTC |
 | `CV_PRINT_BASE_URL` | `http://localhost:5173/cv-print` | Trang frontend mà Playwright mở để xuất CV ra PDF |
 
 Dịch vụ AI đổi model bằng `OLLAMA_MODEL` (mặc định `qwen2.5:3b`).
+
+---
+
+### 🐇 Hàng Đợi Email Thông Báo (RabbitMQ)
+
+Email báo kết quả kiểm duyệt và trạng thái đơn được đẩy vào RabbitMQ sau khi lưu dữ liệu, rồi một consumer trong backend gửi qua SMTP. Mã đăng nhập 2 lớp và link đặt lại mật khẩu vẫn gửi trực tiếp.
+
+| Hàng đợi (tab **Queues and Streams**) | Ý nghĩa |
+|---|---|
+| `worklify.notification-email` | Email chờ gửi, bình thường bằng 0 |
+| `worklify.notification-email.retry-1` / `-2` / `-3` | Gửi lỗi, chờ 10 giây / 1 phút / 5 phút rồi tự gửi lại |
+| `worklify.notification-email.dead` | Đã lỗi 4 lần hoặc message hỏng; mở hàng đợi → **Get messages** để xem, lý do ở header `x-worklify-last-error` |
+
+Gửi lại email trong hàng đợi lỗi: bật plugin một lần (lệnh dưới), mở `worklify.notification-email.dead` → **Move messages** → nhập `worklify.notification-email`.
+
+```bash
+docker compose exec rabbitmq rabbitmq-plugins enable rabbitmq_shovel rabbitmq_shovel_management
+```
+
+RabbitMQ tắt thì backend vẫn chạy bình thường: email được gửi thẳng một lần, không có thử lại.
 
 ---
 
@@ -503,11 +529,11 @@ DA_Worklify/
 ├── 📁 backend-core/         # Spring Boot Multi-Module (DDD + Hexagonal)
 │   ├── 📁 domain/           #   → Layer 1: Entity, Value Object, Repository Interface
 │   ├── 📁 application/      #   → Layer 2: Use Cases, Services, DTOs, Ports
-│   ├── 📁 infrastructure/   #   → Layer 3: JPA, Security, Mail, PDF, AI client, File Storage
+│   ├── 📁 infrastructure/   #   → Layer 3: JPA, Security, Mail, RabbitMQ, PDF, AI client, File Storage
 │   ├── 📁 api/              #   → Layer 4: REST Controllers, Exception Handler
 │   ├── 📁 scripts/          #   → Tạo / xoá dữ liệu demo
 │   ├── 📄 init.sql          #   → Schema + dữ liệu mẫu
-│   └── 📄 docker-compose.yml#   → Hạ tầng cho dev (MySQL, phpMyAdmin, Mailpit + backend-ml)
+│   └── 📄 docker-compose.yml#   → Hạ tầng cho dev (MySQL, phpMyAdmin, Mailpit, RabbitMQ + backend-ml)
 │
 ├── 📁 backend-ml/           # Python + FastAPI: chấm điểm CV–JD, đọc CV (OCR), trợ lý sửa CV (Ollama)
 │
