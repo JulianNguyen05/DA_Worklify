@@ -23,4 +23,6 @@ public class CompanyProfileResponse {
     private Integer likeCount;
     private Boolean isLiked;
     private Integer activeJobsCount;
+    // Chỉ có ở danh sách kiểm duyệt của admin, gửi lại khi duyệt/từ chối
+    private String contentVersion;
 }

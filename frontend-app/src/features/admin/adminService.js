@@ -8,10 +8,12 @@ const adminService = {
   },
 
   // Kiểm duyệt tin tuyển dụng
-  moderateJob: async (jobId, action, reason = '') => {
+  // contentVersion: bản đang xem trên màn hình; nhà tuyển dụng vừa sửa thì backend trả 409
+  moderateJob: async (jobId, action, reason = '', contentVersion = null) => {
     const response = await axiosClient.patch(`/admin/jobs/${jobId}/moderate`, {
       action: action,
-      reason: reason
+      reason: reason,
+      contentVersion
     });
     return response.data;
   },
@@ -43,10 +45,11 @@ const adminService = {
   },
 
   // Duyệt hoặc từ chối doanh nghiệp
-  moderateCompany: async (companyId, action, reason = '') => {
+  moderateCompany: async (companyId, action, reason = '', contentVersion = null) => {
     const response = await axiosClient.patch(`/admin/companies/${companyId}/moderate`, {
       action: action, // 'APPROVED' hoặc 'REJECTED'
-      reason: reason
+      reason: reason,
+      contentVersion
     });
     return response.data;
   },

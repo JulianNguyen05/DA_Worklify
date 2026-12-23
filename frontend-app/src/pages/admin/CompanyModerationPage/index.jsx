@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ShieldCheck,
   Eye,
@@ -54,10 +54,14 @@ export default function CompanyModerationPage() {
     fetchCompanies(statusFilter, page);
   }, [statusFilter, page]);
 
+  // Đổi tab nhanh: chỉ nhận kết quả của lần tải mới nhất
+  const requestRef = useRef(0);
   const fetchCompanies = async (status, pageNumber) => {
+    const request = ++requestRef.current;
     setIsLoading(true);
     try {
       const res = await adminService.getCompanies(status, pageNumber - 1, PAGE_SIZE);
+      if (request !== requestRef.current) return;
       const data = res.data || {};
       // Trang hiện tại trống (vừa duyệt hết) thì lùi về trang trước
       if ((data.content || []).length === 0 && pageNumber > 1) {
@@ -67,13 +71,22 @@ export default function CompanyModerationPage() {
       setCompanies(data.content || []);
       setTotalPages(data.totalPages || 0);
     } catch (error) {
+      if (request !== requestRef.current) return;
       setStatusMsg({
         type: "error",
         message: tx("Lỗi tải danh sách doanh nghiệp."),
       });
     } finally {
-      setIsLoading(false);
+      if (request === requestRef.current) setIsLoading(false);
     }
+  };
+
+  // Nội dung hoặc trạng thái đã đổi từ lúc tải trang (409): đóng chi tiết và tải lại danh sách
+  const reloadIfChanged = (err) => {
+    if (err.response?.status !== 409) return;
+    setIsRejectModalOpen(false);
+    setIsDetailModalOpen(false);
+    fetchCompanies(statusFilter, page);
   };
 
   const handleViewDetails = (company) => {
@@ -83,7 +96,7 @@ export default function CompanyModerationPage() {
 
   const handleApprove = async (companyId) => {
     try {
-      await adminService.moderateCompany(companyId, "APPROVED");
+      await adminService.moderateCompany(companyId, "APPROVED", "", selectedCompany?.contentVersion);
       setStatusMsg({
         type: "success",
         message: tx("Đã duyệt hồ sơ doanh nghiệp thành công."),
@@ -95,6 +108,7 @@ export default function CompanyModerationPage() {
         type: "error",
         message: err.response?.data?.message || tx("Thao tác thất bại. Vui lòng thử lại."),
       });
+      reloadIfChanged(err);
     }
   };
 
@@ -117,6 +131,7 @@ export default function CompanyModerationPage() {
         selectedCompany.id,
         "REJECTED",
         rejectReason,
+        selectedCompany.contentVersion,
       );
       setStatusMsg({
         type: "success",
@@ -130,6 +145,7 @@ export default function CompanyModerationPage() {
         type: "error",
         message: err.response?.data?.message || tx("Thao tác thất bại."),
       });
+      reloadIfChanged(err);
     }
   };
 

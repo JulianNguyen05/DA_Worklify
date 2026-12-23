@@ -31,6 +31,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -201,7 +203,7 @@ public class CandidateServiceImpl implements CandidateService {
         CvDocument cv = CvDocument.generate(candidateId, "CV_Tu_Tao", rawText);
         CvDocument saved = cvDocumentRepository.save(cv);
 
-        cvDigitalPdfExportRunner.exportAsync(saved.getId(), rawText);
+        exportPdfAfterCommit(saved.getId());
 
         return mapToCvResponse(saved);
     }
@@ -538,6 +540,30 @@ public class CandidateServiceImpl implements CandidateService {
         return response;
     }
 
+    /**
+     * Xuất PDF sau khi commit: chạy sớm hơn thì luồng nền có thể đọc phải nội dung cũ. Hàng chờ đầy thì CV vẫn đã lưu,
+     * PDF được xuất lại lúc backend khởi động (MissingCvPdfRunner).
+     */
+    private void exportPdfAfterCommit(Long cvId) {
+        Runnable task = () -> {
+            try {
+                cvDigitalPdfExportRunner.exportAsync(cvId);
+            } catch (org.springframework.core.task.TaskRejectedException e) {
+                log.warn("Hàng chờ xuất PDF đã đầy, chưa xuất được CV id={}", cvId);
+            }
+        };
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                task.run();
+            }
+        });
+    }
+
     /** CV đã được dùng để nộp đơn (đơn chỉ lưu cv_id, NTD mở đúng CV này). */
     private boolean isUsedInApplications(Long cvId) {
         return !applicationRepository.findByCvId(cvId).isEmpty();
@@ -564,7 +590,7 @@ public class CandidateServiceImpl implements CandidateService {
         cv.updateRawText(rawText);
         CvDocument saved = cvDocumentRepository.save(cv);
 
-        cvDigitalPdfExportRunner.exportAsync(saved.getId(), rawText);
+        exportPdfAfterCommit(saved.getId());
 
         return mapToCvResponse(saved);
     }
@@ -1063,6 +1089,7 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("ReferenceValue này không thuộc type LANGUAGE.");
         }
 
+        requireLanguageNotAdded(profile.getId(), languageRef, null);
         Language language = Language.create(
                 profile.getId(), request.getLanguageId(), request.getProficiency(), request.getDisplayOrder()
         );
@@ -1085,11 +1112,21 @@ public class CandidateServiceImpl implements CandidateService {
             throw new IllegalArgumentException("ReferenceValue này không thuộc type LANGUAGE.");
         }
 
+        requireLanguageNotAdded(profile.getId(), languageRef, languageId);
         language.changeLanguage(request.getLanguageId());
         language.changeProficiency(request.getProficiency());
         language.changeDisplayOrder(request.getDisplayOrder());
 
         return mapToLanguageResponse(languageRepository.save(language));
+    }
+
+    /** Mỗi ngoại ngữ chỉ có một dòng trong hồ sơ; exceptId là dòng đang sửa. */
+    private void requireLanguageNotAdded(Long candidateId, ReferenceValue languageRef, Long exceptId) {
+        boolean added = languageRepository.findByCandidateId(candidateId).stream()
+                .anyMatch(l -> l.getLanguageId().equals(languageRef.getId()) && !l.getId().equals(exceptId));
+        if (added) {
+            throw new IllegalStateException("Ngoại ngữ '" + languageRef.getName() + "' đã có trong hồ sơ.");
+        }
     }
 
     @Override
@@ -1205,7 +1242,7 @@ public class CandidateServiceImpl implements CandidateService {
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
-        return getOrInitLayout(profile.getId()).stream()
+        return layoutOrDefault(profile.getId()).stream()
                 .sorted(Comparator.comparingInt(CandidateProfileLayout::getPosition))
                 .map(this::mapToLayoutResponse)
                 .collect(Collectors.toList());
@@ -1213,10 +1250,11 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public List<ProfileLayoutItemResponse> reorderProfileLayout(Long userId, ProfileLayoutReorderRequest request) {
+        userRepository.lockById(userId);
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
-        List<CandidateProfileLayout> layouts = getOrInitLayout(profile.getId());
+        List<CandidateProfileLayout> layouts = layoutOrDefault(profile.getId());
         Map<BlockType, CandidateProfileLayout> byType = layouts.stream()
                 .collect(Collectors.toMap(CandidateProfileLayout::getBlockType, l -> l));
 
@@ -1238,27 +1276,29 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public ProfileLayoutItemResponse toggleBlockVisibility(Long userId, String blockType, boolean visible) {
+        userRepository.lockById(userId);
         CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
 
         BlockType type = parseBlockType(blockType);
-        List<CandidateProfileLayout> layouts = getOrInitLayout(profile.getId());
+        List<CandidateProfileLayout> layouts = layoutOrDefault(profile.getId());
         CandidateProfileLayout target = layouts.stream()
                 .filter(l -> l.getBlockType() == type)
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Block không hợp lệ: " + blockType));
 
         target.toggleVisibility(visible);
-        candidateProfileLayoutRepository.saveAll(List.of(target));
+        candidateProfileLayoutRepository.saveAll(layouts); // lần đầu chưa có dòng nào thì lưu đủ cả bộ
         return mapToLayoutResponse(target);
     }
 
-    // Lấy layout hiện có; nếu candidate chưa từng có layout (mở ProfilePage lần đầu) thì khởi tạo mặc định
-    private List<CandidateProfileLayout> getOrInitLayout(Long candidateId) {
-        if (!candidateProfileLayoutRepository.existsByCandidateId(candidateId)) {
-            return candidateProfileLayoutRepository.saveAll(CandidateProfileLayout.defaultFor(candidateId));
-        }
-        return candidateProfileLayoutRepository.findByCandidateId(candidateId);
+    /**
+     * Bố cục đã lưu, chưa lưu lần nào thì trả bố cục mặc định (chưa có id). Chỉ đọc: trước đây GET lần đầu tự ghi
+     * nên nhiều request cùng lúc bị deadlock. Chỗ nào ghi thì khoá dòng user trước.
+     */
+    private List<CandidateProfileLayout> layoutOrDefault(Long candidateId) {
+        List<CandidateProfileLayout> saved = candidateProfileLayoutRepository.findByCandidateId(candidateId);
+        return saved.isEmpty() ? CandidateProfileLayout.defaultFor(candidateId) : saved;
     }
 
     private BlockType parseBlockType(String raw) {
@@ -1354,27 +1394,6 @@ public class CandidateServiceImpl implements CandidateService {
         // Không check profile tồn tại — bước này chỉ để prefill, chưa ghi DB,
         // nên cho phép dùng cả khi user chưa tạo hồ sơ (vd lần đầu vào CV Builder).
         return cvParsingPort.extractCv(file, mode);
-    }
-
-    @Override
-    public CvDocumentResponse uploadCvDigitalPdf(Long userId, Long cvId, MultipartFile file) {
-        CandidateProfile profile = candidateProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ ứng viên."));
-
-        CvDocument cv = cvDocumentRepository.findById(cvId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV."));
-
-        if (!cv.getCandidateId().equals(profile.getId())) {
-            throw new ForbiddenOperationException("Bạn không có quyền sửa CV này.");
-        }
-
-        String customFileName = cvId + ".pdf";
-
-        String savedRelativePath = fileStoragePort.storeFile(file, "cv_digital_pdfs", String.valueOf(userId), customFileName);
-        String digitalPdfPath = "/uploads/" + savedRelativePath;
-
-        cv.updateDigitalPdfPath(digitalPdfPath);
-        return mapToCvResponse(cvDocumentRepository.save(cv));
     }
 
     @Override

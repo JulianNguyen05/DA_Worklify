@@ -25,11 +25,6 @@ public class CandidateProfileLayoutRepositoryAdapter implements CandidateProfile
     }
 
     @Override
-    public boolean existsByCandidateId(Long candidateId) {
-        return jpaRepository.existsByCandidateId(candidateId);
-    }
-
-    @Override
     public List<CandidateProfileLayout> saveAll(List<CandidateProfileLayout> layouts) {
         List<CandidateProfileLayout> saved = jpaRepository.saveAll(
                 layouts.stream().map(mapper::toEntity).collect(Collectors.toList())

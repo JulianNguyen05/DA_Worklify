@@ -1,6 +1,6 @@
 import { usePlan, hasFeature } from '@/features/subscription/planMeta';
 import { showUpgradePrompt } from '@/features/subscription/upgradePrompt';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import employerService from '../../../features/employer/employerService';
 import authService from '../../../features/auth/authService';
@@ -136,7 +136,11 @@ export default function ApplicationListPage() {
           pages: page?.totalPages ?? 1,
         });
       } catch (error) {
-        if (!cancelled) setStatusMsg({ type: 'error', message: tx("Lỗi tải danh sách hồ sơ ứng tuyển!") });
+        if (cancelled) return;
+        // Không để lại hồ sơ của tin trước dưới tên tin đang chọn
+        setApplications([]);
+        setAppTotal({ elements: 0, pages: 0 });
+        setStatusMsg({ type: 'error', message: tx("Lỗi tải danh sách hồ sơ ứng tuyển!") });
       } finally {
         if (!cancelled) setIsLoadingApps(false);
       }
@@ -171,6 +175,9 @@ export default function ApplicationListPage() {
   };
 
   // 4. CHẤM ĐIỂM AI CHO TOÀN BỘ HỒ SƠ CỦA TIN ĐANG CHỌN
+  // Tin đang chọn lúc kết quả về: AI chấm lâu, NTD có thể đã chuyển sang tin khác
+  const activeJobRef = useRef(null);
+  activeJobRef.current = activeJobId;
   const handleRankWithAi = async () => {
     if (plan && !canRank) {
       showUpgradePrompt(tx("AI xếp hạng hồ sơ dành cho gói Pro trở lên."));
@@ -179,6 +186,7 @@ export default function ApplicationListPage() {
     setIsRanking(true);
     try {
       const res = await matchingService.rankApplicationsForJob(activeJobId);
+      if (activeJobRef.current !== activeJobId) return;
       const map = {};
       (res.data || []).forEach((row) => {
         map[row.applicationId] = { match: row.match, note: row.note, source: row.source };

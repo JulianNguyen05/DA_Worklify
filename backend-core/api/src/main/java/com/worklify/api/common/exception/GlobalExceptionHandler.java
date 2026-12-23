@@ -151,6 +151,14 @@ public class GlobalExceptionHandler {
         return ApiResponse.error(400, message);
     }
 
+    /** Hai thao tác cùng lúc khoá nhau (deadlock, chờ khoá quá lâu): dữ liệu chưa đổi, người dùng thử lại là được. */
+    @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Void>> handleLockFailure(org.springframework.dao.PessimisticLockingFailureException e) {
+        log.warn("Không lấy được khoá dữ liệu: {}", e.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(), "Dữ liệu đang được người khác cập nhật, vui lòng thử lại."));
+    }
+
     /** Sai trạng thái nghiệp vụ (vd chuyển trạng thái đơn sai quy trình, nộp trùng, đóng tin đã đóng). */
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.CONFLICT)

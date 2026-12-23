@@ -299,6 +299,8 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                         .collect(Collectors.toList()))
                 .totalElements(page.getTotalElements())
                 .totalPages(page.getTotalPages())
+                .pageNumber(page.getPageNumber())
+                .pageSize(page.getPageSize())
                 .build();
     }
 }

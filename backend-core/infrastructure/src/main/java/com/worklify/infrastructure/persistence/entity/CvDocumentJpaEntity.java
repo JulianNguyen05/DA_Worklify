@@ -17,6 +17,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @EntityListeners(AuditingEntityListener.class)
+// Chỉ UPDATE cột thực sự đổi: đổi tên, ảnh xem trước và xuất PDF chạy cùng lúc không ghi đè nhau
+@org.hibernate.annotations.DynamicUpdate
 public class CvDocumentJpaEntity {
 
     @Id

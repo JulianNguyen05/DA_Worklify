@@ -97,6 +97,27 @@ class RejectedCompanyJobTest {
         assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
     }
 
+    /** Tin chờ duyệt đã quá hạn không còn được đếm, nên sửa lại với hạn mới phải còn chỗ trong gói. */
+    @Test
+    void suaTinChoDuyetDaQuaHanPhaiConChoTrongGoi() {
+        when(jobPostingRepository.findById(100L)).thenReturn(Optional.of(JobPosting.builder().id(100L).companyId(10L)
+                .title("T").status(JobStatus.PENDING).expiresAt(LocalDateTime.now().minusDays(1)).build()));
+        company(VerificationStatus.APPROVED);
+        org.mockito.Mockito.doThrow(new IllegalStateException("hết chỗ")).when(planGuard)
+                .requireRoomFor(any(), any(), org.mockito.ArgumentMatchers.anyLong());
+
+        assertThatThrownBy(() -> jobService.updateJobPosting(10L, 100L, request())).hasMessage("hết chỗ");
+        verify(jobPostingRepository, never()).save(any());
+    }
+
+    @Test
+    void suaTinChoDuyetConHanKhongTinhThemCho() {
+        job(JobStatus.PENDING);
+        company(VerificationStatus.APPROVED);
+        jobService.updateJobPosting(10L, 100L, request());
+        verify(planGuard, never()).requireRoomFor(any(), any(), org.mockito.ArgumentMatchers.anyLong());
+    }
+
     @Test
     void tinCuaCongTyBiTuChoiKhongHienVoiNguoiNgoai() {
         job(JobStatus.ACTIVE);
@@ -114,6 +135,25 @@ class RejectedCompanyJobTest {
         @Mock SystemLogRepository logs;
         @InjectMocks AdminServiceImpl adminService;
 
+        /** NTD sửa tin sau khi admin mở trang: duyệt theo bản đã xem phải bị chặn. */
+        @Test
+        void khongDuyetNoiDungAdminChuaXem() {
+            JobPosting pending = JobPosting.builder().id(100L).companyId(10L).title("Bản đã xem").status(JobStatus.PENDING)
+                    .createdAt(LocalDateTime.now()).expiresAt(LocalDateTime.now().plusDays(5)).build();
+            when(jobs.findById(100L)).thenReturn(Optional.of(pending));
+            when(companies.findById(10L)).thenReturn(Optional.empty());
+            when(jobs.findByStatus(any(), any())).thenReturn(new com.worklify.domain.common.DomainPage<>(
+                    java.util.List.of(pending), 1, 1, 0, 10));
+            String seen = adminService.getJobsByStatus(JobStatus.PENDING, null).getContent().get(0).getContentVersion();
+
+            pending.updateDetails("Bản mới sửa", "MT", "YC", null, null, null, "Hà Nội", "FULL_TIME",
+                    LocalDateTime.now().plusDays(5));
+            assertThatThrownBy(() -> adminService.moderateJob(7L, 100L, true, null, seen))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("vừa sửa");
+            assertThat(pending.getStatus()).isEqualTo(JobStatus.PENDING);
+            verify(jobs, never()).save(any());
+        }
+
         @Test
         void khongDuyetTinCuaCongTyBiTuChoi() {
             JobPosting pending = JobPosting.builder().id(100L).companyId(10L).title("T").status(JobStatus.PENDING)
@@ -122,7 +162,7 @@ class RejectedCompanyJobTest {
             when(companies.findById(10L)).thenReturn(Optional.of(CompanyProfile.builder()
                     .id(10L).userId(1L).companyName("C").verificationStatus(VerificationStatus.REJECTED).build()));
 
-            assertThatThrownBy(() -> adminService.moderateJob(7L, 100L, true, null))
+            assertThatThrownBy(() -> adminService.moderateJob(7L, 100L, true, null, null))
                     .isInstanceOf(IllegalStateException.class);
             assertThat(pending.getStatus()).isEqualTo(JobStatus.PENDING);
             verify(jobs, never()).save(any());

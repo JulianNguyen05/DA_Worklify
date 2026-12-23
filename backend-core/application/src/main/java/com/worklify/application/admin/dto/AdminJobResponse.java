@@ -20,4 +20,5 @@ public class AdminJobResponse {
     private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
+    private String contentVersion;
 }

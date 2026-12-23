@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight,
   Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw, Layers
@@ -33,6 +33,10 @@ import { formatDate } from '@/utils/formatDate';
 export default function JobDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Chuyển thẳng từ tin này sang tin khác (link trong chatbot): bỏ kết quả về muộn của tin trước
+  const currentIdRef = useRef(id);
+  currentIdRef.current = id;
   
   const [job, setJob] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -63,7 +67,13 @@ export default function JobDetailPage() {
   useEffect(() => {
     setMatch(null);
     setMatchError('');
+    setIsMatching(false);
     setIsAdviceOpen(false);
+    setHasAppliedAdvice(false);
+    setIsApplyModalOpen(false);
+    setCoverLetter('');
+    setIsSaved(false);
+    setApplyState({ state: 'none', attempts: 0 });
   }, [id]);
 
   const handleCloseAdvice = () => {
@@ -80,11 +90,11 @@ export default function JobDetailPage() {
     setMatchError('');
     try {
       const res = await matchingService.getMyMatchForJob(id);
-      setMatch(res.data);
+      if (currentIdRef.current === id) setMatch(res.data);
     } catch (error) {
-      setMatchError(getMatchingErrorMessage(error));
+      if (currentIdRef.current === id) setMatchError(getMatchingErrorMessage(error));
     } finally {
-      setIsMatching(false);
+      if (currentIdRef.current === id) setIsMatching(false);
     }
   };
 
@@ -100,7 +110,7 @@ export default function JobDetailPage() {
     // Ứng viên: biết tin này đã lưu / đã nộp chưa để hiện đúng trạng thái nút
     if (currentUser?.role === 'CANDIDATE') {
       jobService.getSavedJobIds()
-        .then((res) => setIsSaved((res.data || []).includes(Number(id))))
+        .then((res) => { if (currentIdRef.current === id) setIsSaved((res.data || []).includes(Number(id))); })
         .catch(() => {});
       refreshApplyState();
     }
@@ -111,7 +121,7 @@ export default function JobDetailPage() {
   const refreshApplyState = () => {
     if (currentUser?.role !== 'CANDIDATE') return;
     fetchAllPages((page, size) => candidateService.getMyApplications(currentUser.userId, page, size).then((res) => res.data))
-      .then((apps) => setApplyState(applyStateForJob(apps, id)))
+      .then((apps) => { if (currentIdRef.current === id) setApplyState(applyStateForJob(apps, id)); })
       .catch(() => {});
   };
 
@@ -119,12 +129,12 @@ export default function JobDetailPage() {
     setIsLoading(true);
     try {
       const res = await jobService.getJobDetail(id);
-      setJob(res.data);
+      if (currentIdRef.current === id) setJob(res.data);
     } catch (error) {
       console.error(error);
-      setJob(null);
+      if (currentIdRef.current === id) setJob(null);
     } finally {
-      setIsLoading(false);
+      if (currentIdRef.current === id) setIsLoading(false);
     }
   };
 
@@ -132,7 +142,7 @@ export default function JobDetailPage() {
     const user = authService.getCurrentUser();
     if (!user || user.role !== 'CANDIDATE') {
       setStatusMsg({ type: 'error', message: tx("Vui lòng đăng nhập tài khoản Ứng viên để {{v0}}!", { v0: action }) });
-      setTimeout(() => navigate('/auth/login'), 1500);
+      setTimeout(() => navigate('/auth/login', { state: { from: location.pathname } }), 1500);
       return null;
     }
     return user;
@@ -452,7 +462,7 @@ export default function JobDetailPage() {
                 <p className="truncate text-sm font-semibold text-slate-900">{actualCompanyName}</p>
               </div>
               <Button variant="ghost" size="sm" onClick={() => navigate(companyPath)}>
-                Xem <ArrowRight className="h-4 w-4" />
+                {tx("Xem")} <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </Card>

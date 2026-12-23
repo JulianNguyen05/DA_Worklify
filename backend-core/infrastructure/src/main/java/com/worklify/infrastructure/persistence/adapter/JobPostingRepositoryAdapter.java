@@ -36,6 +36,16 @@ public class JobPostingRepositoryAdapter implements JobPostingRepository {
     }
 
     @Override
+    public void lockById(Long id) {
+        jpaRepository.lockById(id);
+    }
+
+    @Override
+    public Optional<Long> findCompanyIdById(Long id) {
+        return jpaRepository.findCompanyIdById(id);
+    }
+
+    @Override
     public java.util.Map<Long, JobPosting> findAllByIds(java.util.Collection<Long> ids) {
         if (ids == null || ids.isEmpty()) return java.util.Map.of();
         java.util.Map<Long, JobPosting> out = new java.util.HashMap<>();
