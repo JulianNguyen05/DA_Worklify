@@ -164,6 +164,9 @@ worklify:
   mail:
     from: ${MAIL_FROM:Worklify <no-reply@worklify.local>}
   # Email thông báo (kiểm duyệt, trạng thái đơn) đi qua RabbitMQ; false = không kết nối broker, gửi thẳng bằng SMTP
+  interview-reminder:   # nhắc lịch phỏng vấn trước 24 giờ (đặt gấp thì trước 2 giờ)
+    enabled: ${INTERVIEW_REMINDER_ENABLED:true}
+    interval: ${INTERVIEW_REMINDER_INTERVAL:PT1M}   # dạng ISO-8601 (PT30S, PT5M)
   notification-queue:
     enabled: ${NOTIFICATION_QUEUE_ENABLED:true}
     # Thời gian chờ trước mỗi lần gửi lại; hết danh sách thì email vào hàng đợi worklify.notification-email.dead

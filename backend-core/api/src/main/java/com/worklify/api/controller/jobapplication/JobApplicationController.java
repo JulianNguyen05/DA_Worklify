@@ -69,7 +69,7 @@ public class JobApplicationController {
 
     @PatchMapping("/employers/{companyId}/{applicationId}/status")
     @PreAuthorize("hasRole('EMPLOYER') and @accessControl.ownsCompany(#companyId, authentication.name)")
-    @Operation(summary = "Cập nhật trạng thái hồ sơ (PENDING → REVIEWED → INTERVIEW_SCHEDULED → ACCEPTED/REJECTED), kèm lời nhắn và email báo ứng viên")
+    @Operation(summary = "Cập nhật trạng thái hồ sơ (PENDING → REVIEWED → ACCEPTED/REJECTED; mời phỏng vấn thì dùng PUT .../interview), kèm lời nhắn và email báo ứng viên")
     public ApiResponse<ApplicationResponse> updateStatus(
             @PathVariable("companyId") Long companyId,
             @PathVariable("applicationId") Long applicationId,

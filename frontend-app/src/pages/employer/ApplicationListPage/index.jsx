@@ -17,6 +17,7 @@ import { AppStatusBadge } from '../../../components/shared/StatusBadges';
 import { MatchScoreBadge, MatchScoreCard } from '../../../components/shared/MatchScore';
 // BỔ SUNG: Import thêm icon Eye
 import { Briefcase, Users, FileText, CheckCircle, XCircle, Clock, Eye, Sparkles, Lock } from 'lucide-react';
+import { InterviewStatusBadge } from '@/components/shared/InterviewCard';
 import { APPLICATION_STATUS_LABEL, STATUS_ACTIONS, getNextStatuses } from '../../../components/shared/applicationFlow';
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
@@ -149,6 +150,10 @@ export default function ApplicationListPage() {
   const [updatingId, setUpdatingId] = useState(null);
   const handleUpdateStatus = async (appId, newStatus) => {
     if (updatingId) return; // đang đổi trạng thái một đơn: chặn bấm lặp
+    if (newStatus === 'INTERVIEW_SCHEDULED') { // mời phỏng vấn cần chọn ngày giờ: mở form ở trang chi tiết
+      navigate(`/employer/applications/${appId}?interview=1`);
+      return;
+    }
     if (newStatus === 'REJECTED' && !(await confirmDialog({ title: tx("Loại hồ sơ"), message: tx("Loại hồ sơ này? Thao tác không thể hoàn tác."), confirmText: tx("Loại"), danger: true }))) return;
     setUpdatingId(`${appId}:${newStatus}`);
     try {
@@ -331,7 +336,12 @@ export default function ApplicationListPage() {
                                 <span className="text-slate-400">—</span>
                               )}
                             </td>
-                            <td className="px-4 py-3.5 text-center">{getStatusBadge(app.status)}</td>
+                            <td className="px-4 py-3.5 text-center">
+                              {getStatusBadge(app.status)}
+                              {app.status === 'INTERVIEW_SCHEDULED' && app.interview && (
+                                <div className="mt-1 whitespace-nowrap"><InterviewStatusBadge interview={app.interview} compact /></div>
+                              )}
+                            </td>
                             <td className="px-5 py-3.5">
                               <div className="flex justify-end gap-1.5">
                                 <Button variant="outline" size="xs" onClick={() => navigate(`/employer/applications/${app.id}`)}>

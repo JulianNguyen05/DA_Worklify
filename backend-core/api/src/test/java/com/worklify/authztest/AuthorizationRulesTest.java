@@ -50,6 +50,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -61,7 +62,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class,
         AdminController.class, SubscriptionController.class, CandidateController.class,
         FileController.class, HealthController.class, ChatController.class, JobController.class,
-        com.worklify.api.controller.notification.NotificationController.class})
+        com.worklify.api.controller.notification.NotificationController.class,
+        com.worklify.api.controller.jobapplication.InterviewController.class})
 class AuthorizationRulesTest {
 
     @Autowired MockMvc mvc;
@@ -82,6 +84,8 @@ class AuthorizationRulesTest {
     @MockBean ChatService chatService;
     @MockBean JobService jobService;
     @MockBean com.worklify.application.notification.service.NotificationService notificationService;
+
+    @MockBean com.worklify.application.jobapplication.service.InterviewService interviewService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -122,6 +126,26 @@ class AuthorizationRulesTest {
         mvc.perform(as("cand@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
         mvc.perform(as("emp@x.test", get("/api/v1/admin/users"))).andExpect(status().isForbidden());
         mvc.perform(as("admin@x.test", get("/api/v1/admin/users"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void interviewScheduleOnlyByOwnerCompanyAndAnswerOnlyByCandidate() throws Exception {
+        String schedule = "{\"scheduledAt\":\"2030-01-07T09:00\",\"durationMinutes\":60,\"mode\":\"PHONE\"}";
+        String answer = "{\"action\":\"CONFIRM\",\"revision\":1}";
+        String put = "/api/v1/applications/employers/5/9/interview";
+        String post = "/api/v1/applications/9/interview/response";
+        when(accessControl.ownsCompany(5L, "emp@x.test")).thenReturn(true);
+        var json = MediaType.APPLICATION_JSON;
+        mvc.perform(put(put).contentType(json).content(schedule))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(as("emp@x.test", put(put)).contentType(json).content(schedule))
+                .andExpect(status().isOk());
+        mvc.perform(as("emp2@x.test", put(put)).contentType(json).content(schedule))
+                .andExpect(status().isForbidden());
+        mvc.perform(as("cand@x.test", put(put)).contentType(json).content(schedule))
+                .andExpect(status().isForbidden());
+        mvc.perform(as("cand@x.test", post(post)).contentType(json).content(answer)).andExpect(status().isOk());
+        mvc.perform(as("emp@x.test", post(post)).contentType(json).content(answer)).andExpect(status().isForbidden());
     }
 
     @Test

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import employerService from "../../../features/employer/employerService";
 import cvFileService from "@/features/files/cvFileService";
 import authService from "../../../features/auth/authService";
@@ -29,6 +29,8 @@ import {
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { formatDate } from '@/utils/formatDate';
+import InterviewCard from '@/components/shared/InterviewCard';
+import InterviewFormModal from '@/components/shared/InterviewFormModal';
 
 const NEXT_ACTION_LONG_LABEL = {
   REVIEWED: tx("Đánh dấu đã xem"),
@@ -79,8 +81,26 @@ export default function ApplicationDetailPage() {
   // 2. XỬ LÝ CẬP NHẬT TRẠNG THÁI (DUYỆT/LOẠI)
   const [updatingStatus, setUpdatingStatus] = useState(null);
   const [statusNote, setStatusNote] = useState("");
+
+  // Lịch phỏng vấn: danh sách hồ sơ mở trang này kèm ?interview=1 để đặt lịch ngay
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [interviewOpen, setInterviewOpen] = useState(searchParams.get("interview") === "1");
+  const canSchedule = ["REVIEWED", "INTERVIEW_SCHEDULED"].includes(application?.status);
+  const closeInterviewForm = () => {
+    setInterviewOpen(false);
+    if (searchParams.has("interview")) setSearchParams({}, { replace: true });
+  };
+  const handleInterviewSaved = (updated) => {
+    setApplication((prev) => ({ ...prev, ...updated }));
+    closeInterviewForm();
+    setStatusMsg({ type: "success", message: tx("Đã gửi lịch phỏng vấn. Ứng viên sẽ nhận thông báo và email.") });
+  };
   const handleAction = async (newStatus) => {
     if (updatingStatus) return; // đang gửi một thao tác: chặn bấm lặp
+    if (newStatus === "INTERVIEW_SCHEDULED") {
+      setInterviewOpen(true); // mời phỏng vấn = đặt lịch
+      return;
+    }
     if (newStatus === "REJECTED" && !(await confirmDialog({ title: tx("Loại hồ sơ"), message: tx("Loại hồ sơ này? Thao tác không thể hoàn tác."), confirmText: tx("Loại"), danger: true }))) return;
     setUpdatingStatus(newStatus);
     try {
@@ -168,6 +188,10 @@ export default function ApplicationDetailPage() {
           message={statusMsg.message}
           onClose={() => setStatusMsg({ type: null, message: "" })}
         />
+      )}
+
+      {interviewOpen && canSchedule && companyId && (
+        <InterviewFormModal companyId={companyId} application={application} onClose={closeInterviewForm} onSaved={handleInterviewSaved} />
       )}
 
       {/* HEADER: INFO CHUNG */}
@@ -278,7 +302,7 @@ export default function ApplicationDetailPage() {
                   onChange={(e) => setStatusNote(e.target.value)}
                   maxLength={1000}
                   rows={3}
-                  placeholder={tx("VD: lịch phỏng vấn, địa điểm, giấy tờ cần mang...")}
+                  placeholder={tx("VD: lý do từ chối, ngày nhận việc, giấy tờ cần mang...")}
                   className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
                 />
                 <p className="mt-1 text-xs text-slate-500">
@@ -315,6 +339,20 @@ export default function ApplicationDetailPage() {
 
         {/* CỘT PHẢI: COVER LETTER & CV */}
         <div className="md:col-span-2 space-y-6">
+          {application.interview ? (
+            <InterviewCard interview={application.interview}>
+              {application.status === "INTERVIEW_SCHEDULED" && (
+                <Button size="sm" variant={application.interview.status === "CHANGE_REQUESTED" ? "primary" : "outline"} onClick={() => setInterviewOpen(true)}>
+                  <Clock className="h-4 w-4" /> {tx("Đổi lịch phỏng vấn")}
+                </Button>
+              )}
+            </InterviewCard>
+          ) : application.status === "INTERVIEW_SCHEDULED" && (
+            <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="text-sm text-slate-600">{tx("Đơn này đã mời phỏng vấn nhưng chưa có lịch cụ thể.")}</p>
+              <Button size="sm" onClick={() => setInterviewOpen(true)}><Clock className="h-4 w-4" /> {tx("Đặt lịch phỏng vấn")}</Button>
+            </div>
+          )}
           <div className="card p-6">
             <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
               {tx("Thư giới thiệu (Cover Letter)")}

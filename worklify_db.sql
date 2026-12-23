@@ -1596,3 +1596,23 @@ CREATE TABLE IF NOT EXISTS notifications (
     KEY idx_notification_user (user_id, id),
     CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Lịch phỏng vấn: mỗi đơn tối đa một lịch, đổi lịch là sửa dòng đó (revision tăng dần)
+CREATE TABLE IF NOT EXISTS interviews (
+    id                BIGINT AUTO_INCREMENT PRIMARY KEY,
+    application_id    BIGINT NOT NULL,
+    scheduled_at      DATETIME(6) NOT NULL,
+    duration_minutes  INT NOT NULL,
+    mode              VARCHAR(20) NOT NULL COMMENT 'ONLINE, ONSITE, PHONE',
+    location          VARCHAR(500) NULL COMMENT 'Địa chỉ hoặc link họp',
+    note              VARCHAR(1000) NULL,
+    status            VARCHAR(30) NOT NULL COMMENT 'PROPOSED, CONFIRMED, CHANGE_REQUESTED',
+    candidate_message VARCHAR(1000) NULL,
+    responded_at      DATETIME(6) NULL,
+    remind_at         DATETIME(6) NULL COMMENT 'Thời điểm cần nhắc lịch, NULL = không cần hoặc đã nhắc',
+    revision          INT NOT NULL,
+    created_at        DATETIME(6) NOT NULL,
+    UNIQUE KEY uk_interview_application (application_id),
+    KEY idx_interview_remind (remind_at),
+    CONSTRAINT fk_interview_application FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

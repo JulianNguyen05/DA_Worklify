@@ -51,6 +51,7 @@ Không xoá được CV đang nằm trong đơn ứng tuyển chưa có kết qu
 Từ khoá: apply application applications status withdraw cancel reapply again interview saved save bookmark ứng tuyển đơn rút nộp lại
 Mở chi tiết tin ở /jobs, bấm "Ứng tuyển ngay", chọn CV và viết thư giới thiệu. Tin chỉ nhận hồ sơ khi đang mở và chưa hết hạn.
 Theo dõi đơn ở /candidate/applications. Trạng thái: Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối; nhà tuyển dụng có thể kèm ghi chú và bạn nhận email khi trạng thái đổi.
+Lịch phỏng vấn hiện ngay dưới đơn ở /candidate/applications (ngày giờ, trực tuyến / tại văn phòng / qua điện thoại). Bấm "Xác nhận tham gia" hoặc "Xin đổi lịch" kèm lý do. Hệ thống nhắc lịch bằng chuông và email trước 24 giờ (đặt gấp thì trước 2 giờ).
 Chỉ rút đơn được khi đơn còn ở trạng thái Chờ duyệt; đơn đã rút vẫn hiện trong danh sách với nhãn "Đã rút", nhà tuyển dụng không thấy nữa.
 Đơn đã rút hoặc bị từ chối thì nộp lại được nếu tin còn mở (nút "Ứng tuyển lại"), mỗi tin tối đa 3 lần.
 Lưu tin để xem sau bằng nút Lưu tin; danh sách ở /candidate/saved-jobs.
@@ -87,6 +88,7 @@ Tin bị từ chối hiện lý do ở trang quản lý tin.
 Từ khoá: applications applicants candidates review status interview accept reject note ranking rank best match search dashboard ứng viên xếp hạng phù hợp nhất
 Xem đơn ở /employer/applications, mở từng đơn để xem CV và thư giới thiệu.
 Đổi trạng thái theo thứ tự Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối, kèm ghi chú tối đa 1000 ký tự; ứng viên nhận email báo.
+Mời phỏng vấn: đánh dấu Đã xem, bấm "Mời phỏng vấn", chọn ngày giờ, thời lượng, hình thức và địa điểm hoặc link. Ứng viên xác nhận hoặc xin đổi lịch; đổi lịch bằng nút "Đổi lịch phỏng vấn" trong trang chi tiết đơn.
 AI xếp hạng hồ sơ (gói Pro trở lên): vào /employer/applications, chọn tin tuyển dụng rồi bấm nút "Xếp hạng bằng AI"; mỗi hồ sơ có cột "Phù hợp AI" để biết ứng viên nào hợp tin nhất. AI chấm theo CV ứng viên đã nộp (CV tải lên dạng file thì chấm theo hồ sơ online), tối đa 200 hồ sơ mới nhất. Tìm ứng viên chủ động ở /employer/candidates/search (gói Premium).
 Trang /employer/dashboard tổng hợp số tin, số đơn theo trạng thái và đơn mới nhất.
 
