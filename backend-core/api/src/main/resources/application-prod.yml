@@ -4,6 +4,9 @@ spring:
     url: ${DB_URL:jdbc:mysql://mysql:3306/worklify_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
     # username/password: DB_USERNAME / DB_PASSWORD (application.yml)
 
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq}
+
   jpa:
     hibernate:
       # Validate để đảm bảo an toàn dữ liệu trên Production
