@@ -88,4 +88,16 @@ class SubscriptionCheckoutTest {
         assertThatThrownBy(() -> service.confirmPayment("lan@x.test", 12L)).isInstanceOf(ResourceNotFoundException.class);
         verify(gateway, never()).charge(any());
     }
+
+    @Test
+    void khoaTaiKhoanTruocKhiDocDuLieuThanhToan() {
+        when(subs.findByUserId(7L)).thenReturn(Optional.empty());
+        service.confirmPayment("lan@x.test", 11L);
+        // Khoá phải là truy vấn đầu tiên, nếu không các lần trả tiền cùng lúc đọc số liệu cũ và mất tháng đã mua
+        var order = inOrder(users, txs, subs);
+        order.verify(users).lockByEmail("lan@x.test");
+        order.verify(users).findByEmail("lan@x.test");
+        order.verify(txs).findById(11L);
+        order.verify(subs).findByUserId(7L);
+    }
 }

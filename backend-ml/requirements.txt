@@ -1,11 +1,11 @@
 # Thư viện lõi (đủ để chạy với EMBEDDING_BACKEND=bow)
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 pydantic==2.9.2
 httpx==0.27.2
 numpy==1.26.4
-# Đọc CV từ file (/parser/extract): upload multipart (python-multipart >= 0.0.18: vá CVE-2024-53981), đọc PDF, OCR ảnh (cần cài Tesseract, xem Dockerfile)
-python-multipart==0.0.22
+# Đọc CV từ file (/parser/extract): upload multipart (python-multipart và Pillow đọc file người dùng tải lên: giữ bản mới nhất), đọc PDF, OCR ảnh (cần cài Tesseract, xem Dockerfile)
+python-multipart==0.0.37
 pypdfium2==4.30.0
-Pillow==10.4.0
+Pillow==13.0.0
 pytesseract==0.3.13

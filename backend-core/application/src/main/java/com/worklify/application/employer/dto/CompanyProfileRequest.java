@@ -15,6 +15,7 @@ public class CompanyProfileRequest {
     @Pattern(regexp = "^(|(?i:https?)://\\S+|[^\\s:/]+(\\.[^\\s:/]+)+([/?#]\\S*)?)$",
             message = "Website phải là địa chỉ http:// hoặc https://")
     private String website;
+    @Size(max = 20000, message = "Giới thiệu công ty tối đa 20000 ký tự")
     private String description;
     // Thông tin chung, không bắt buộc (kiểm tra giá trị ở CompanyDetails)
     private String industry;

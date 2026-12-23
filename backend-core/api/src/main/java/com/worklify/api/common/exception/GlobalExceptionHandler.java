@@ -101,11 +101,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiResponse<Void> handleGeneralException(Exception ex) {
+    public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
+        // Lỗi do request mà Spring đã gắn sẵn mã 4xx (vd thiếu header bắt buộc): không phải sự cố hệ thống
+        if (ex instanceof org.springframework.web.ErrorResponse er && er.getStatusCode().is4xxClientError()) {
+            int status = er.getStatusCode().value();
+            return ResponseEntity.status(status).body(ApiResponse.error(status, "Yêu cầu không hợp lệ."));
+        }
         // Log chi tiết ở server; không trả nội dung exception (câu SQL, tên class...) ra client
         log.error("Lỗi không mong đợi", ex);
-        return ApiResponse.error(500, "Hệ thống Worklify gặp sự cố bất ngờ, vui lòng thử lại sau.");
+        return ResponseEntity.internalServerError()
+                .body(ApiResponse.error(500, "Hệ thống Worklify gặp sự cố bất ngờ, vui lòng thử lại sau."));
     }
 
     /**
@@ -155,10 +160,15 @@ public class GlobalExceptionHandler {
 
     /** Vi phạm ràng buộc DB (unique...) còn lọt qua tầng service. */
     @ExceptionHandler(DataIntegrityViolationException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiResponse<Void> handleDataIntegrity(DataIntegrityViolationException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Vi phạm ràng buộc dữ liệu: {}", ex.getMostSpecificCause().getMessage());
-        return ApiResponse.error(409, "Dữ liệu bị trùng hoặc vi phạm ràng buộc, vui lòng kiểm tra lại.");
+        // Chuỗi dài hơn cột hoặc số ngoài phạm vi: người dùng nhập sai, không phải trùng dữ liệu
+        if (ex.getMostSpecificCause() instanceof java.sql.DataTruncation) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(400, "Có ô nhập quá dài hoặc giá trị nằm ngoài phạm vi cho phép, vui lòng kiểm tra lại."));
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(409, "Dữ liệu bị trùng hoặc vi phạm ràng buộc, vui lòng kiểm tra lại."));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

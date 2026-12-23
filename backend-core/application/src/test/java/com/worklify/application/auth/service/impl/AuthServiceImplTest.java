@@ -279,4 +279,25 @@ class AuthServiceImplTest {
         ReflectionTestUtils.setField(svc, "frontendBaseUrl", "http://localhost:5173");
         svc.forgotPassword(EMAIL);   // không ném lỗi -> không lộ email nào có tài khoản
     }
+
+    @Test
+    void saiMaMfaTinhLaDangNhapSaiNenKhongXinMaMoiDeDoTiep() {
+        user.enableMfa();
+        for (int i = 0; i < 5; i++) {
+            AuthResponse step1 = service.login(login(PASSWORD));
+            String code = extract(outbox.get(i).body(), "là: (\\d{6})");
+            String wrong = code.equals("000000") ? "111111" : "000000";
+            assertThatThrownBy(() -> service.verifyMfa(verify(step1.getMfaToken(), wrong)));
+        }
+        assertThatThrownBy(() -> service.login(login(PASSWORD)))
+                .isInstanceOf(com.worklify.application.common.exception.TooManyRequestsException.class);
+    }
+
+    @Test
+    void matKhauDaiHon72ByteBiTuChoi() {
+        // BCrypt bỏ phần sau byte thứ 72: nhận mật khẩu dài hơn thì gõ sai đuôi vẫn vào được
+        PasswordPolicy.check("a1" + "x".repeat(70), "an@x.test");
+        assertThatThrownBy(() -> PasswordPolicy.check("a1" + "x".repeat(71), "an@x.test")).hasMessageContaining("72");
+        assertThatThrownBy(() -> PasswordPolicy.check("ậ1".repeat(20), "an@x.test")).hasMessageContaining("chữ có dấu");
+    }
 }

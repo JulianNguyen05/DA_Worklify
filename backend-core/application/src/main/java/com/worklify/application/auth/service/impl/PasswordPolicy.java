@@ -9,7 +9,9 @@ import java.util.Locale;
 public final class PasswordPolicy {
 
     public static final int MIN_LENGTH = 8;
-    public static final int MAX_LENGTH = 100;
+    public static final int MAX_LENGTH = 72;
+    /** BCrypt chỉ dùng 72 byte đầu: phần sau bị bỏ qua nên gõ sai đuôi vẫn đăng nhập được. */
+    private static final int MAX_BYTES = 72;
 
     private PasswordPolicy() {
     }
@@ -21,6 +23,9 @@ public final class PasswordPolicy {
         }
         if (password.length() > MAX_LENGTH) {
             throw new IllegalArgumentException("Mật khẩu không được dài quá " + MAX_LENGTH + " ký tự.");
+        }
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_BYTES) {
+            throw new IllegalArgumentException("Mật khẩu quá dài: chữ có dấu tính bằng 2-3 ký tự, tổng cộng tối đa " + MAX_BYTES + ".");
         }
         if (password.chars().noneMatch(Character::isLetter) || password.chars().noneMatch(Character::isDigit)) {
             throw new IllegalArgumentException("Mật khẩu phải có cả chữ và số.");

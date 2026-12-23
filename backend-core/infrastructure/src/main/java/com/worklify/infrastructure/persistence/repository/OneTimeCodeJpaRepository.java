@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public interface OneTimeCodeJpaRepository extends JpaRepository<OneTimeCodeJpaEntity, Long> {
 
+    // Khoá dòng tới hết transaction: gửi nhiều mã cùng lúc vẫn bị đếm lần lượt (không vượt số lần thử), link/mã chỉ dùng được một lần
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     Optional<OneTimeCodeJpaEntity> findByTokenHashAndPurpose(String tokenHash, OneTimeCodePurpose purpose);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)

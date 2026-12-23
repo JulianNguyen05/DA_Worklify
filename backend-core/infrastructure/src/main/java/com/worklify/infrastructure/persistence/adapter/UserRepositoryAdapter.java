@@ -52,6 +52,16 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     @Override
+    public void lockById(Long id) {
+        jpaRepository.lockById(id);
+    }
+
+    @Override
+    public void lockByEmail(String email) {
+        jpaRepository.lockByEmail(email);
+    }
+
+    @Override
     public long count() {
         return jpaRepository.count();
     }
