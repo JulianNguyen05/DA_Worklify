@@ -2,7 +2,6 @@ package com.worklify.application.candidate.service.impl;
 
 import com.worklify.application.common.exception.ForbiddenOperationException;
 import com.worklify.application.common.exception.ResourceNotFoundException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.worklify.application.candidate.dto.*;
 import com.worklify.application.candidate.port.CvPdfImportPort;
@@ -198,15 +197,6 @@ public class CandidateServiceImpl implements CandidateService {
 
         CvDocument cv = CvDocument.generate(candidateId, "CV_Tu_Tao", rawText);
         CvDocument saved = cvDocumentRepository.save(cv);
-
-        try {
-            List<Map<String, Object>> blocks = objectMapper.readValue(
-                    rawText, new TypeReference<List<Map<String, Object>>>() {}
-            );
-            // ... logic bóc tách skill nếu cần
-        } catch (Exception e) {
-            log.error("Lỗi parse JSON CV Builder skills cho userId: {}", userId, e);
-        }
 
         cvDigitalPdfExportRunner.exportAsync(saved.getId(), rawText);
 
