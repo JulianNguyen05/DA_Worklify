@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Sidebar, { SidebarFooterLink } from '../Sidebar';
 import UserMenu from '../UserMenu';
+import NotificationBell from '../NotificationBell';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
 import ThemeSwitcher from '../../common/ThemeSwitcher';
 import { findActivePath } from '../navConfig';
@@ -69,6 +70,7 @@ export default function DashboardShell({ groups, workspaceLabel, homePath }) {
           <div className="ml-auto flex items-center gap-3">
             <ThemeSwitcher className="hidden sm:inline-flex" />
             <LanguageSwitcher />
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>

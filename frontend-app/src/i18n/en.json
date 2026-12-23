@@ -1462,5 +1462,11 @@
   "Tiếp tục": "Continue",
   "Thoát trình tạo CV": "Leave CV builder",
   "Thoát": "Leave",
-  "Rút hồ sơ": "Withdraw application"
+  "Rút hồ sơ": "Withdraw application",
+  "Thông báo": "Notifications",
+  "Thông báo, {{count}} chưa đọc": "Notifications, {{count}} unread",
+  "Đánh dấu tất cả đã đọc": "Mark all as read",
+  "Không tải được thông báo.": "Could not load notifications.",
+  "Chưa có thông báo nào.": "No notifications yet.",
+  "Xem thêm": "Show more"
 }

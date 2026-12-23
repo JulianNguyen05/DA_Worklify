@@ -60,7 +60,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(properties = "worklify.cors.allowed-origins=http://localhost:5173")
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class,
         AdminController.class, SubscriptionController.class, CandidateController.class,
-        FileController.class, HealthController.class, ChatController.class, JobController.class})
+        FileController.class, HealthController.class, ChatController.class, JobController.class,
+        com.worklify.api.controller.notification.NotificationController.class})
 class AuthorizationRulesTest {
 
     @Autowired MockMvc mvc;
@@ -80,6 +81,7 @@ class AuthorizationRulesTest {
     @MockBean DataSource dataSource;
     @MockBean ChatService chatService;
     @MockBean JobService jobService;
+    @MockBean com.worklify.application.notification.service.NotificationService notificationService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -219,6 +221,17 @@ class AuthorizationRulesTest {
         verify(chatService).chat(eq("cand@x.test"), any(), any());
         mvc.perform(as("emp@x.test", get("/api/v1/chat/conversations"))).andExpect(status().isOk());
         verify(chatService).listConversations("emp@x.test", 0, 20);
+    }
+
+    @Test
+    void notificationsAlwaysBelongToLoggedInUser() throws Exception {
+        mvc.perform(get("/api/v1/notifications")).andExpect(status().isUnauthorized());
+        mvc.perform(patch("/api/v1/notifications/5/read")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(notificationService);
+
+        when(accessControl.requireUserId("cand@x.test")).thenReturn(7L);
+        mvc.perform(as("cand@x.test", patch("/api/v1/notifications/5/read"))).andExpect(status().isOk());
+        verify(notificationService).markRead(7L, 5L);
     }
 
     @Test

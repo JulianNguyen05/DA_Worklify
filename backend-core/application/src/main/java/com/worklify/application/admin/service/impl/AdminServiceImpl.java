@@ -65,6 +65,7 @@ public class AdminServiceImpl implements AdminService {
     private final ReferenceValueSuggestionRepository referenceValueSuggestionRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final com.worklify.application.common.mail.NotificationMailer notificationMailer;
+    private final com.worklify.application.notification.service.NotificationService notificationService;
     private final com.worklify.domain.subscription.repository.SubscriptionRepository subscriptionRepository;
 
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
@@ -611,11 +612,12 @@ public class AdminServiceImpl implements AdminService {
     }
 
     /**
-     * Gửi email báo kết quả kiểm duyệt cho chủ tài khoản, sau khi commit và trên luồng riêng
+     * Báo kết quả kiểm duyệt cho chủ tài khoản: chuông trong ứng dụng và email, email gửi sau khi commit và trên luồng riêng
      * (trước đây gửi ngay trong transaction: lưu lỗi bị rollback thì NTD vẫn nhận email "đã duyệt",
      * và SMTP chậm thì giữ transaction DB). Lỗi gửi mail chỉ ghi log.
      */
     private void notifyOwner(Long userId, String subject, String message, String path) {
+        notificationService.notifyUser(userId, subject, message.replaceAll("\\s*\\n+\\s*", " "), path);
         String email = userRepository.findById(userId)
                 .map(u -> u.getEmail() != null ? u.getEmail().value() : null)
                 .orElse(null);

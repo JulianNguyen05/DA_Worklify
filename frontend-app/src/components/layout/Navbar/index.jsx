@@ -4,6 +4,7 @@ import { Menu, X, LayoutDashboard } from 'lucide-react';
 import Logo from '../../common/Logo';
 import { buttonClasses } from '../../common/Button';
 import UserMenu from '../UserMenu';
+import NotificationBell from '../NotificationBell';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
 import ThemeSwitcher from '../../common/ThemeSwitcher';
 import { PUBLIC_LINKS, CANDIDATE_LINKS, ROLE_HOME, findActivePath } from '../navConfig';
@@ -65,7 +66,10 @@ export default function Navbar() {
               </Link>
             </>
           ) : (
-            <UserMenu />
+            <>
+              <NotificationBell />
+              <UserMenu />
+            </>
           )}
           <button
             type="button"

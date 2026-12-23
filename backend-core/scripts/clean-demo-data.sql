@@ -36,6 +36,7 @@ DELETE FROM system_logs WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM chat_messages WHERE conversation_id IN (SELECT id FROM chat_conversations WHERE user_id IN (SELECT id FROM demo_users));
 DELETE FROM chat_conversations WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM reference_value_suggestions WHERE requested_by_user_id IN (SELECT id FROM demo_users);
+DELETE FROM notifications WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM one_time_codes WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM subscriptions WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM payment_transactions WHERE user_id IN (SELECT id FROM demo_users);

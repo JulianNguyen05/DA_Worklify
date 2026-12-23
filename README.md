@@ -228,6 +228,7 @@
 | **Bảng Giá** | So sánh gói Miễn phí / Pro / Premium cho ứng viên và nhà tuyển dụng; mua 1, 3 hoặc 12 tháng (giảm 0 / 10 / 20%). |
 | **Thanh Toán** | Xác nhận đơn hàng và thanh toán (hiện là cổng thanh toán **mô phỏng**, chưa trừ tiền thật). |
 | **Đăng Nhập / Đăng Ký** | Validation phía client và server, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu tối thiểu 8 ký tự, có chữ và số. Tài khoản bật **xác thực 2 lớp** nhập thêm mã 6 số gửi qua email. |
+| **Chuông Thông Báo** | Ứng viên và nhà tuyển dụng thấy ngay trên thanh trên cùng: đơn đổi trạng thái, có hồ sơ mới, kết quả kiểm duyệt; đếm số chưa đọc, bấm để mở trang liên quan. |
 | **Quên / Đặt Lại Mật Khẩu** | Link đặt lại gửi qua email, hiệu lực 30 phút, dùng một lần. Đổi hoặc đặt lại mật khẩu thì mọi phiên đăng nhập cũ bị đăng xuất. |
 
 ---

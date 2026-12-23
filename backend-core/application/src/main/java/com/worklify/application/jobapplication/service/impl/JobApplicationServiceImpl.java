@@ -91,7 +91,9 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 previousAttempts + 1
         );
         // Hai request nộp cùng lúc trùng attempt_no → khoá unique → DataIntegrityViolationException → 409
-        return mapToResponse(applicationRepository.save(application));
+        Application saved = applicationRepository.save(application);
+        statusNotifier.notifyEmployer(saved, jobPosting, profile.getFullName());
+        return mapToResponse(saved);
     }
 
     @Override
