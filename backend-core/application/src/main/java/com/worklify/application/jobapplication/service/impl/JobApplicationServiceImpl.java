@@ -4,6 +4,7 @@ import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.jobapplication.dto.ApplicationRequest;
 import com.worklify.application.jobapplication.dto.ApplicationResponse;
 import com.worklify.application.jobapplication.dto.EmployerDashboardResponse;
+import com.worklify.application.jobapplication.dto.InterviewDto;
 import com.worklify.application.jobapplication.service.JobApplicationService;
 import com.worklify.domain.application.model.Application;
 import com.worklify.domain.application.model.ApplicationStatus;
@@ -18,6 +19,8 @@ import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
+import com.worklify.domain.interview.model.Interview;
+import com.worklify.domain.interview.repository.InterviewRepository;
 import com.worklify.domain.job.model.JobPosting;
 import com.worklify.domain.job.model.JobStatus;
 import com.worklify.domain.job.repository.JobPostingRepository;
@@ -43,6 +46,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     private final UserRepository userRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final ApplicationStatusNotifier statusNotifier;
+    private final InterviewRepository interviewRepository;
 
     @Override
     public ApplicationResponse applyJob(Long candidateId, ApplicationRequest request) {
@@ -122,6 +126,10 @@ public class JobApplicationServiceImpl implements JobApplicationService {
             throw new ForbiddenOperationException("Bạn không có quyền thay đổi trạng thái đơn ứng tuyển của công việc này");
         }
 
+        // Mời phỏng vấn phải kèm lịch để ứng viên xác nhận được (InterviewService.schedule)
+        if (status == ApplicationStatus.INTERVIEW_SCHEDULED) {
+            throw new IllegalArgumentException("Vui lòng đặt lịch phỏng vấn (ngày giờ, hình thức) để mời ứng viên.");
+        }
         ApplicationStatus previous = application.getStatus();
         application.updateStatus(status, note); // kiểm tra đúng quy trình, sai thì IllegalStateException → 409
         // UPDATE có điều kiện: hai request đổi cùng một đơn thì chỉ request đầu được ghi và gửi email,
@@ -197,14 +205,15 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     }
 
     /**
-     * Dữ liệu kèm theo của một trang đơn (tin, công ty, CV, hồ sơ và tài khoản ứng viên), mỗi loại lấy bằng
+     * Dữ liệu kèm theo của một trang đơn (tin, công ty, CV, hồ sơ và tài khoản ứng viên, lịch phỏng vấn), mỗi loại lấy bằng
      * một truy vấn cho cả trang thay vì truy vấn lại cho từng đơn.
      */
     private record LookupCache(java.util.Map<Long, JobPosting> jobs,
                                java.util.Map<Long, CompanyProfile> companies,
                                java.util.Map<Long, CvDocument> cvs,
                                java.util.Map<Long, CandidateProfile> candidatesByUserId,
-                               java.util.Map<Long, User> users) {
+                               java.util.Map<Long, User> users,
+                               java.util.Map<Long, Interview> interviews) {
     }
 
     private LookupCache prefetch(java.util.Collection<Application> apps) {
@@ -219,7 +228,9 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 cvDocumentRepository.findAllByIds(
                         apps.stream().map(Application::getCvId).filter(java.util.Objects::nonNull).collect(Collectors.toSet())),
                 candidateProfileRepository.findAllByUserIds(candidateIds),
-                userRepository.findAllByIds(candidateIds));
+                userRepository.findAllByIds(candidateIds),
+                interviewRepository.findAllByApplicationIds(
+                        apps.stream().map(Application::getId).filter(java.util.Objects::nonNull).collect(Collectors.toSet())));
     }
 
     private ApplicationResponse mapToResponse(Application app, LookupCache cache) {
@@ -268,6 +279,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 .statusUpdatedAt(app.getStatusUpdatedAt())
                 .attemptNo(app.getAttemptNo())
                 .withdrawnAt(app.getWithdrawnAt())
+                .interview(InterviewDto.from(cache.interviews().get(app.getId())))
                 .jobTitle(jobTitle)
                 .companyName(companyName)
                 .companyLogo(companyLogo)

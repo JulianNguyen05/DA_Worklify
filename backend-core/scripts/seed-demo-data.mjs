@@ -305,16 +305,23 @@ const DEMO_ADMIN = { email: `admin@${DOMAIN}`, fullName: 'Quản trị viên Dem
  * Trạng thái đơn đi qua đúng quy trình bằng API (kèm lời nhắn, ứng viên thấy ở trang Việc đã ứng tuyển).
  * Đơn minh → backend cố ý để PENDING để nhà tuyển dụng xử lý trực tiếp khi demo.
  */
+/** Ngày phỏng vấn mẫu: sau hôm nay `days` ngày, rơi vào cuối tuần thì dời sang thứ Hai (giờ Việt Nam). */
+function interviewDate(days) {
+  const d = new Date(Date.now() + 7 * 3600000 + days * 86400000);
+  while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 const STATUS_FLOWS = [
   { app: 'thao:backend', steps: [['REVIEWED', 'Hồ sơ của bạn đã được bộ phận kỹ thuật xem, chúng tôi sẽ liên hệ trong tuần này.']] },
-  { app: 'lan:backend', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Mời bạn phỏng vấn kỹ thuật lúc 9h00 thứ Ba tuần sau tại văn phòng FinNova (12 Nguyễn Huệ, Quận 1). Vui lòng mang theo laptop.']] },
+  { app: 'lan:backend', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 4, time: '09:00', durationMinutes: 90, mode: 'ONSITE', location: 'Văn phòng FinNova, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', note: 'Phỏng vấn kỹ thuật với trưởng nhóm backend. Vui lòng mang theo laptop.' }]], reply: 'CONFIRM' },
   { app: 'huy:backend', steps: [['REJECTED', 'Cảm ơn bạn đã quan tâm. Vị trí này cần kinh nghiệm Java backend, chúng tôi sẽ lưu hồ sơ cho vị trí Frontend phù hợp hơn.']] },
-  { app: 'minh:devops', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Phỏng vấn online qua Google Meet lúc 14h00 thứ Năm, link sẽ gửi qua email trước 1 ngày.']] },
+  { app: 'minh:devops', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 5, time: '14:00', durationMinutes: 60, mode: 'ONLINE', location: 'https://meet.google.com/', note: 'Phỏng vấn với trưởng nhóm hạ tầng, trao đổi về Docker và CI/CD.' }]] },
   { app: 'minh:data', steps: [['REJECTED', 'Rất tiếc, vị trí cần kinh nghiệm Power BI và phân tích dữ liệu bán lẻ.']] },
-  { app: 'nam:data', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', ''], ['ACCEPTED', 'Chúc mừng bạn đã trúng tuyển! Phòng nhân sự sẽ gửi thư mời nhận việc, dự kiến bắt đầu từ ngày 05/01.']] },
+  { app: 'nam:data', steps: [['REVIEWED', ''], ['ACCEPTED', 'Chúc mừng bạn đã trúng tuyển! Phòng nhân sự sẽ gửi thư mời nhận việc, dự kiến bắt đầu từ ngày 05/01.']] },
   { app: 'tuan:devops', steps: [['REVIEWED', 'Hồ sơ rất phù hợp, đang chờ trưởng nhóm hạ tầng xem.']] },
   { app: 'mai:accountant', steps: [['REVIEWED', ''], ['ACCEPTED', 'Chúc mừng bạn! Vui lòng mang hồ sơ gốc tới văn phòng vào sáng thứ Hai.']] },
-  { app: 'khoa:sales', steps: [['REVIEWED', ''], ['INTERVIEW_SCHEDULED', 'Mời bạn phỏng vấn với trưởng phòng kinh doanh lúc 10h00 thứ Sáu.']] },
+  { app: 'khoa:sales', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 3, time: '10:00', durationMinutes: 45, mode: 'PHONE', note: 'Trưởng phòng kinh doanh sẽ gọi cho bạn.' }]], reply: 'REQUEST_CHANGE', message: 'Buổi sáng hôm đó em có lịch thi, anh/chị cho em dời sang buổi chiều được không ạ?' },
 ];
 
 /** Tin đã lưu và công ty đã thích (số lượt thích hiện ở trang công ty). */
@@ -582,6 +589,16 @@ async function main() {
     const jobKey = flow.app.split(':')[1];
     const owner = companyAuth[jobOwner[jobKey]];
     for (const [status, note] of flow.steps) {
+      if (status === 'INTERVIEW') {
+        const { days, time, ...interview } = note;
+        const app = await call('PUT', `/applications/employers/${owner.companyId}/${applicationIds[flow.app]}/interview`,
+          { ...interview, scheduledAt: `${interviewDate(days)}T${time}` }, owner.token);
+        if (flow.reply) {
+          await call('POST', `/applications/${app.id}/interview/response`,
+            { action: flow.reply, revision: app.interview.revision, message: flow.message ?? null }, candidateAuth[flow.app.split(':')[0]].token);
+        }
+        continue;
+      }
       await call('PATCH', `/applications/employers/${owner.companyId}/${applicationIds[flow.app]}/status`, { status, note }, owner.token);
     }
   }

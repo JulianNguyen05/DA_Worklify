@@ -44,6 +44,7 @@ class ConcurrentStatusUpdateTest {
     @Mock UserRepository userRepository;
     @Mock CandidateProfileRepository candidateProfileRepository;
     @Mock ApplicationStatusNotifier statusNotifier;
+    @Mock com.worklify.domain.interview.repository.InterviewRepository interviewRepository;
     @InjectMocks JobApplicationServiceImpl service;
 
     @BeforeEach

@@ -60,7 +60,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Quay lại tin Senior → **Nhờ AI gợi ý sửa hồ sơ** | LLM chạy trên máy (Ollama, qwen2.5:3b), dữ liệu không ra ngoài. Mất 25–60 giây: trong lúc chờ giải thích quy trình *đánh giá → đề xuất → tự sửa phần bịa → kiểm chứng lại điểm*. |
 | Bấm **Áp dụng** một gợi ý → xem lại điểm | Gợi ý được ghi vào hồ sơ, điểm phù hợp tăng. Agent không bịa kỹ năng ứng viên không có. |
 | **Ứng tuyển** tin Senior, chọn CV có sẵn | Đơn mới ở trạng thái *Chờ phản hồi*. |
-| **Đơn ứng tuyển** `/candidate/applications` | Đơn ở nhiều trạng thái kèm lời nhắn của nhà tuyển dụng: DevOps *Phỏng vấn* (có giờ, link), Data Analyst *Từ chối* (có lý do), Backend *Chờ phản hồi*. |
+| **Đơn ứng tuyển** `/candidate/applications` | Đơn ở nhiều trạng thái kèm lời nhắn của nhà tuyển dụng: DevOps *Phỏng vấn* (có lịch, chờ Minh xác nhận), Data Analyst *Từ chối* (có lý do), Backend *Chờ phản hồi*. |
 | (Tuỳ chọn) **CV của tôi** → tạo CV từ mẫu, tải PDF | CV xuất PDF bằng Chromium, có nhúng dữ liệu để nhập lại được. |
 
 ### Cảnh 3 — Nhà tuyển dụng FinNova: xếp hạng AI và xử lý đơn (4 phút)
@@ -72,9 +72,9 @@ Mật khẩu chung: **`Demo@123456`**
 | **Tổng quan** `/employer/dashboard` | Số tin, số đơn theo trạng thái, đơn mới nhất. |
 | **Hồ sơ ứng tuyển** → tin **Backend Developer** → **Xếp hạng bằng AI** | 6 ứng viên được xếp từ rất hợp (Minh ~90) tới không hợp (kế toán, DevOps). Giúp NTD lọc hồ sơ nhanh. |
 | Mở đơn của **Nguyễn Văn Minh** → xem CV PDF | File CV chỉ người có quyền mới mở được (không có link công khai). |
-| Đổi trạng thái → **Đã xem** → **Mời phỏng vấn**, ghi lời nhắn | Quy trình trạng thái chặt (không nhảy cóc), lời nhắn tối đa 1000 ký tự. |
-| Tab **Mailpit** | Email báo ứng viên đến ngay, có lời nhắn. |
-| Cửa sổ ứng viên Minh → tải lại **Đơn ứng tuyển** | Thấy trạng thái và lời nhắn mới. |
+| Đổi trạng thái → **Đã xem** → **Mời phỏng vấn**, chọn ngày giờ và hình thức → **Gửi lịch phỏng vấn** | Quy trình trạng thái chặt (không nhảy cóc). Lịch có giờ, địa điểm hoặc link rõ ràng thay vì gõ vào lời nhắn. |
+| Tab **Mailpit** | Email mời phỏng vấn đến ngay, có đủ thời gian, địa điểm, lời nhắn. |
+| Cửa sổ ứng viên Minh → tải lại **Đơn ứng tuyển** | Thấy lịch phỏng vấn, bấm **Xác nhận tham gia** hoặc **Xin đổi lịch**; chuông của NTD báo lại trong 30 giây. Hệ thống tự nhắc cả hai bên trước 24 giờ. |
 | **Đăng tin mới** `/employer/jobs/create` → điền nhanh, chọn hạn +30 ngày → **Đăng tin** | Có xem trước, kiểm tra đủ trường; tin mới ở trạng thái *Chờ duyệt*. Dùng ở cảnh 4. |
 
 ### Cảnh 4 — Admin: kiểm duyệt và báo cáo (3 phút)

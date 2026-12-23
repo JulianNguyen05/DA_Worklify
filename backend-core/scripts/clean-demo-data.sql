@@ -12,6 +12,8 @@ CREATE TEMPORARY TABLE demo_companies AS SELECT id FROM company_profiles WHERE u
 CREATE TEMPORARY TABLE demo_jobs AS SELECT id FROM job_postings WHERE company_id IN (SELECT id FROM demo_companies);
 
 -- applications.candidate_id là ID người dùng; các bảng candidate_* và cv_documents dùng ID hồ sơ ứng viên
+DELETE FROM interviews WHERE application_id IN (SELECT id FROM applications
+    WHERE candidate_id IN (SELECT id FROM demo_users) OR job_id IN (SELECT id FROM demo_jobs));
 DELETE FROM applications WHERE candidate_id IN (SELECT id FROM demo_users) OR job_id IN (SELECT id FROM demo_jobs);
 DELETE FROM saved_jobs WHERE job_id IN (SELECT id FROM demo_jobs) OR candidate_id IN (SELECT id FROM demo_users);
 DELETE FROM company_likes WHERE user_id IN (SELECT id FROM demo_users) OR company_id IN (SELECT id FROM demo_companies);

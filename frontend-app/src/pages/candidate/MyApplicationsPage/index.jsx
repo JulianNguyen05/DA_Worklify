@@ -21,6 +21,7 @@ import {
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { formatDate } from '@/utils/formatDate';
+import InterviewReply from '@/components/shared/InterviewReply';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -62,11 +63,13 @@ const StatsBar = ({ applications }) => {
   );
 };
 
-const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
+const ApplicationCard = ({ app, onWithdraw, isWithdrawing, onUpdated }) => {
   const formattedDate = formatDate(app.appliedAt, '—');
 
   return (
-    <Link to={`/jobs/${app.jobId}`} className="card card-hover group flex flex-col gap-3 p-4 sm:p-5">
+    // Lịch phỏng vấn có nút và link riêng nên nằm ngoài <Link> tới trang tin
+    <div className="card card-hover">
+    <Link to={`/jobs/${app.jobId}`} className="group flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
         <Avatar src={app.companyLogo} name={app.companyName} size="lg" square className="rounded-xl" />
@@ -126,6 +129,10 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing }) => {
         </div>
       )}
     </Link>
+    {app.interview && (
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5"><InterviewReply application={app} onUpdated={onUpdated} /></div>
+    )}
+    </div>
   );
 };
 
@@ -274,6 +281,7 @@ const MyApplicationsPage = () => {
                   app={app}
                   onWithdraw={handleWithdraw}
                   isWithdrawing={withdrawingId === app.id}
+                  onUpdated={(updated) => setApplications((list) => list.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)))}
                 />
               ))
             : (

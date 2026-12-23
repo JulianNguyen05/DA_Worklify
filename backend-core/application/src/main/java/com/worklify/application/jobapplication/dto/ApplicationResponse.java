@@ -22,6 +22,9 @@ public class ApplicationResponse {
     private int attemptNo;
     private LocalDateTime withdrawnAt;
 
+    /** Lịch phỏng vấn, null khi đơn chưa có lịch. */
+    private InterviewDto interview;
+
     private String jobTitle;
     private String companyName;
     private String companyLogo;
