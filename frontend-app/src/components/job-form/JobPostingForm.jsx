@@ -359,7 +359,7 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
       </div>
 
       {/* Thanh hành động dính đáy */}
-      <div className="sticky bottom-0 z-20 -mx-4 mt-5 border-t border-slate-200 bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div data-bottom-bar className="sticky bottom-0 z-20 -mx-4 mt-5 border-t border-slate-200 bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
             {mode === 'create'

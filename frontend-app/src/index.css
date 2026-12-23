@@ -250,3 +250,21 @@
   :where(html:not(.dark)) .text-cyan-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-cyan-700); }
   :where(html:not(.dark)) .text-sky-600:not(:where(.theme-light *, .cv-paper-root, .cv-paper-root *)) { color: var(--color-sky-700); }
 }
+
+/* Nút Trợ lý nổi ở góc phải dưới (ChatWidget) không được che nội dung:
+   - trang có thanh hành động dính đáy (data-bottom-bar) thì nút nằm phía trên thanh đó;
+   - trang khác chừa khoảng trống ở cuối (chat-clearance) để cuộn hết trang là nội dung thoát khỏi nút. */
+:root {
+  --chat-lift: 0px;
+}
+:root:has([data-bottom-bar]) {
+  --chat-lift: 7.5rem;
+}
+@media (min-width: 640px) {
+  :root:has([data-bottom-bar]) {
+    --chat-lift: 5.75rem;
+  }
+}
+:root:has([data-chat-button]):not(:has([data-bottom-bar])) .chat-clearance {
+  padding-bottom: 5rem;
+}

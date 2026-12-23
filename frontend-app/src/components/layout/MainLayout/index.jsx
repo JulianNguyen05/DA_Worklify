@@ -56,7 +56,7 @@ export default function MainLayout() {
           ))}
         </div>
         <div className="border-t border-slate-100">
-          <div className="page-container flex flex-col gap-2 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="page-container chat-clearance flex flex-col gap-2 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
             <span>&copy; {new Date().getFullYear()} {tx("Worklify. Tất cả các quyền được bảo lưu.")}</span>
             <span>{tx("Đồ án môn học — Hệ thống tuyển dụng")}</span>
           </div>
