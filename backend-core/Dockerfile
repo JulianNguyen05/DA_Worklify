@@ -45,6 +45,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /tmp/* /playwright-cli \
     && chown -R spring:spring /app /ms-playwright
 
+# Chromium đã có sẵn trong image. Thiếu biến này thì lần chạy đầu Playwright tải thêm Firefox và WebKit,
+# CV tạo trong vài phút đầu chưa có file PDF. Đặt SAU bước cài vì lệnh install cũng đọc biến này.
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
 # Thay Times New Roman/Arial/Roboto bằng Noto (đủ dấu tiếng Việt) khi Chromium render CV
 COPY fontconfig-cv.conf /etc/fonts/local.conf
 
