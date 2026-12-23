@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Briefcase, Building2, UserRound, FileText, Send, Settings,
-  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart, Crown,
+  PlusCircle, Users, UserSearch, ShieldCheck, FileCheck2, Tags, BadgeCheck, BarChart3, Heart, Crown, CalendarDays,
 } from 'lucide-react';
 import { tx } from "@/i18n";
 
@@ -19,6 +19,7 @@ export const CANDIDATE_LINKS = [
   { name: tx("Hồ sơ"), path: '/candidate/profile', icon: UserRound },
   { name: tx("CV của tôi"), path: '/candidate/cv-manager', icon: FileText },
   { name: tx("Đơn ứng tuyển"), path: '/candidate/applications', icon: Send },
+  { name: tx("Lịch"), path: '/candidate/calendar', icon: CalendarDays },
   { name: tx("Việc đã lưu"), path: '/candidate/saved-jobs', icon: Heart },
 ];
 
@@ -30,6 +31,7 @@ export const EMPLOYER_NAV = [
       { name: tx("Tin tuyển dụng"), path: '/employer/jobs', icon: Briefcase },
       { name: tx("Đăng tin mới"), path: '/employer/jobs/create', icon: PlusCircle },
       { name: tx("Hồ sơ ứng tuyển"), path: '/employer/applications', icon: Users },
+      { name: tx("Lịch"), path: '/employer/calendar', icon: CalendarDays },
       { name: tx("Tìm ứng viên"), path: '/employer/candidates/search', icon: UserSearch },
     ],
   },

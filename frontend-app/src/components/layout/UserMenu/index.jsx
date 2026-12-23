@@ -22,8 +22,8 @@ const ROLE_ITEMS = {
   ADMIN: [],
 };
 
-/** Nút avatar + menu thả xuống (tài khoản, đăng xuất). */
-export default function UserMenu() {
+/** Nút avatar + menu thả xuống (tài khoản, đăng xuất). `compact`: từ 1280px chỉ hiện avatar, nhường chỗ cho menu ngang. */
+export default function UserMenu({ compact = false }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -62,13 +62,14 @@ export default function UserMenu() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-label={displayName}
         className={cn(
           'flex items-center gap-2.5 rounded-full p-1 pr-2 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20',
           open && 'bg-slate-100',
         )}
       >
         <Avatar name={displayName} size="sm" />
-        <span className="hidden max-w-[160px] flex-col items-start text-left md:flex">
+        <span className={cn('hidden max-w-[160px] flex-col items-start text-left md:flex', compact && 'xl:hidden')}>
           <span className="w-full truncate text-sm font-semibold leading-tight text-slate-900">{displayName}</span>
           <span className="text-xs leading-tight text-slate-500">{ROLE_LABEL[role] || role}</span>
         </span>

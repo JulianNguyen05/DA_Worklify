@@ -402,8 +402,8 @@ class ChatAgent:
 KNOWN_ROUTES = [re.compile(p) for p in (
     r"^/jobs$", r"^/jobs/\d+$", r"^/companies$", r"^/companies/\d+$", r"^/pricing$",
     r"^/auth/(?:login|register|forgot-password)$",
-    r"^/candidate/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|saved-jobs|profile|settings|plan)$",
-    r"^/employer/(?:dashboard|profile|jobs|jobs/create|applications|candidates/search|settings|plan)$",
+    r"^/candidate/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|saved-jobs|profile|settings|plan)$",
+    r"^/employer/(?:dashboard|profile|jobs|jobs/create|applications|calendar|candidates/search|settings|plan)$",
 )]
 _MD_LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]*)\)")
 _HOLD_LIMIT = 300  # giữ lại tối đa bấy nhiêu ký tự chờ đóng link markdown

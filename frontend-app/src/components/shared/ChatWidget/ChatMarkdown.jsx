@@ -11,8 +11,8 @@ const MD_LINK_RE = /\[([^\]\n]+)\]\((\/[^)\s]*)\)/g;
 const KNOWN_ROUTES = [
   /^\/jobs$/, /^\/jobs\/\d+$/, /^\/companies$/, /^\/companies\/\d+$/, /^\/pricing$/,
   /^\/auth\/(?:login|register|forgot-password)$/,
-  /^\/candidate\/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|saved-jobs|profile|settings|plan)$/,
-  /^\/employer\/(?:dashboard|profile|jobs|jobs\/create|applications|candidates\/search|settings|plan)$/,
+  /^\/candidate\/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|saved-jobs|profile|settings|plan)$/,
+  /^\/employer\/(?:dashboard|profile|jobs|jobs\/create|applications|calendar|candidates\/search|settings|plan)$/,
 ];
 
 export function isKnownRoute(path) {

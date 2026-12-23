@@ -28,7 +28,7 @@ export default function Navbar() {
     links = [{ name: tx("Bảng điều khiển"), path: ROLE_HOME[role], icon: LayoutDashboard }, ...PUBLIC_LINKS];
   }
   const activePath = findActivePath(location.pathname, links.map((l) => l.path));
-  // Ứng viên có 6 mục: dưới 1280px không đủ chỗ cạnh nút giao diện/ngôn ngữ/tài khoản (chữ bị xuống 2 dòng),
+  // Ứng viên có 8 mục: dưới 1280px không đủ chỗ cạnh nút giao diện/ngôn ngữ/tài khoản (chữ bị xuống 2 dòng),
   // nên chuyển sang menu thu gọn sớm hơn. Class viết đủ để Tailwind quét được.
   const wide = links.length > 4;
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
@@ -44,7 +44,8 @@ export default function Navbar() {
               key={l.path}
               to={l.path}
               className={cn(
-                'whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'whitespace-nowrap rounded-lg py-2 text-sm font-medium transition-colors',
+                wide ? 'px-2.5' : 'px-3',
                 activePath === l.path ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
               )}
             >
@@ -68,7 +69,7 @@ export default function Navbar() {
           ) : (
             <>
               <NotificationBell />
-              <UserMenu />
+              <UserMenu compact={wide} />
             </>
           )}
           <button
