@@ -90,7 +90,7 @@ function ChatWidgetInner({ session, role }) {
         <div
           role="dialog"
           aria-label={tx('Trợ lý Worklify')}
-          className="fixed inset-x-2 bottom-20 z-[60] flex h-[min(600px,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-pop sm:inset-x-auto sm:right-5 sm:w-[400px]"
+          className="fixed inset-x-2 bottom-[calc(4.5rem+var(--chat-lift))] z-[60] flex h-[min(600px,calc(100dvh-6rem-var(--chat-lift)))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-pop sm:inset-x-auto sm:right-5 sm:w-[400px]"
         >
           {canChat
             ? <ChatPanel userId={session.userId} role={role} onClose={() => setOpen(false)} />
@@ -99,10 +99,11 @@ function ChatWidgetInner({ session, role }) {
       )}
       <button
         type="button"
+        data-chat-button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? tx('Đóng trợ lý') : tx('Mở Trợ lý Worklify')}
         aria-expanded={open}
-        className="fixed bottom-4 right-4 z-[60] inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-pop transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 sm:right-5"
+        className="fixed bottom-[calc(1rem+var(--chat-lift))] right-4 z-[60] inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-pop transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 sm:right-5"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>
