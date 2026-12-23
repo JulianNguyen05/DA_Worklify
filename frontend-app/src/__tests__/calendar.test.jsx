@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addDays, daysBetween, eventEndTime, groupByDay, isDayKey, monthGrid, shiftMonth, todayKey,
 } from '@/features/calendar/calendarDates';
-import { eventLink, needsAction } from '@/features/calendar/calendarEvents';
+import { INTERVIEW_STATUS, eventLink, needsAction } from '@/features/calendar/calendarEvents';
 import CalendarView from '@/components/shared/CalendarView';
 import calendarService from '@/features/calendar/calendarService';
 import { isKnownRoute } from '@/components/shared/ChatWidget/ChatMarkdown';
@@ -70,6 +70,14 @@ describe('mục trên lịch', () => {
     expect(needsAction(change, 'EMPLOYER', now)).toBe(true);
     expect(needsAction(interview({ at: '2026-12-20T09:00:00' }), 'CANDIDATE', now)).toBe(false);
     expect(needsAction(deadline(), 'CANDIDATE', now)).toBe(false);
+  });
+
+  it('mỗi trạng thái phỏng vấn có màu và biểu tượng riêng', () => {
+    for (const statuses of Object.values(INTERVIEW_STATUS)) {
+      const list = Object.values(statuses);
+      expect(new Set(list.map((s) => s.solid)).size).toBe(list.length);
+      expect(new Set(list.map((s) => s.icon)).size).toBe(list.length);
+    }
   });
 
   it('mở đúng trang theo vai trò', () => {
