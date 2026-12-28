@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Tạo dữ liệu demo cho Worklify qua API của backend-core (mật khẩu được mã hoá, dữ liệu đi qua
- * đúng logic nghiệp vụ như khi người dùng tự nhập).
+ * Tạo dữ liệu demo cho Worklify. Hồ sơ, CV, đơn ứng tuyển đi qua API của backend-core, đúng logic nghiệp vụ như khi
+ * người dùng tự nhập. Tài khoản và các công ty làm đầy thị trường ghi thẳng vào DB: API chỉ cho đăng ký 30 tài khoản
+ * mỗi giờ, đi qua đó thì không nạp đủ và không nạp lại được.
  *
- * Tạo: danh mục kỹ năng, 3 công ty + 7 tin tuyển dụng đang mở, 8 ứng viên có hồ sơ đầy đủ + CV,
+ * Tạo: danh mục kỹ năng, 20 công ty + 105 tin tuyển dụng đang mở, 25 ứng viên có hồ sơ đầy đủ + 102 CV
+ * (phần làm đầy thị trường ở demo-market-data.mjs),
  * các đơn ứng tuyển (cố ý có ứng viên hợp và không hợp để thử xếp hạng AI) ở nhiều trạng thái, gói dịch vụ,
  * tin đã lưu, lượt thích công ty, tình huống kiểm duyệt cho admin và ngày tạo rải trong 30 ngày gần đây.
  * Kịch bản demo dùng dữ liệu này: DEMO.md ở gốc repo.
@@ -21,6 +23,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { EXTRA_CANDIDATES, EXTRA_COMPANIES, EXTRA_SKILLS, marketJob } from './demo-market-data.mjs';
 
 const ARGS = process.argv.slice(2);
 const RESET = ARGS.includes('--reset');
@@ -47,6 +50,7 @@ const SKILLS = [
   'Negotiation', 'CRM', 'Customer Care', 'Agile', 'Scrum',
   'SEO', 'Content Marketing', 'Google Ads', 'Facebook Ads', 'Google Analytics', 'Email Marketing', 'Social Media',
   'Copywriting', 'Canva', 'Photoshop', 'Figma',
+  ...EXTRA_SKILLS,
 ];
 
 // Tên tiếng Việt mà bản seed cũ đã ghi vào danh mục dùng chung (không bị xoá khi --reset): đổi tên tại chỗ để hồ sơ đang
@@ -66,16 +70,12 @@ const RENAMED_REFERENCE_VALUES = {
 // năng / ngoại ngữ) phải giữ tiếng Việt vì code lọc và so khớp theo chúng; giao diện dịch lúc hiển thị.
 /**
  * Tin mẫu làm đầy thị trường: Bản đồ kỹ năng (/candidate/skill-map) cần nhiều tin cùng ngành để "học X thì mở thêm mấy
- * việc" có ý nghĩa. Không ai ứng tuyển vào các tin này. Đặt trước 3 công ty của kịch bản để 7 tin kịch bản vẫn mới nhất.
+ * việc" có ý nghĩa. Chỉ ứng viên trong demo-market-data.mjs ứng tuyển vào các tin này. Đặt trước 3 công ty của kịch bản để
+ * 7 tin kịch bản vẫn mới nhất; các công ty khác ngành đứng đầu vì bản đồ chỉ lấy 100 tin mới nhất.
  */
-const marketJob = (key, title, salary, city, workType, industry, description, requirements) => ({
-  key, title, workType, industry, salaryRange: `${salary} million VND`,
-  location: city === 'HCM' ? 'Ho Chi Minh City' : 'Ha Noi',
-  description: `<p>${description}</p>`,
-  requirements: `<ul>${requirements.map((r) => `<li>${r}</li>`).join('')}</ul>`,
-});
 const IT = 'Công nghệ thông tin';
 const MARKET_COMPANIES = [
+  ...EXTRA_COMPANIES.map((c) => ({ ...c, email: `${c.email}@${DOMAIN}` })),
   {
     key: 'cloudpeak', email: `careers.cloudpeak@${DOMAIN}`, name: 'CloudPeak Software JSC', website: 'https://cloudpeak.example',
     description: 'A software outsourcing company building e-commerce, booking and logistics platforms for clients in Japan, Singapore and Australia. Teams of six to ten people own a product from design to operation.',
@@ -169,7 +169,6 @@ const MARKET_COMPANIES = [
 ];
 
 const COMPANIES = [
-  ...MARKET_COMPANIES,
   {
     key: 'finnova', email: `hr.finnova@${DOMAIN}`, name: 'FinNova Technology JSC',
     website: 'https://finnova.example',
@@ -344,6 +343,12 @@ const CANDIDATE_LANGUAGES = {
 };
 for (const c of CANDIDATES) c.languages = CANDIDATE_LANGUAGES[c.key];
 
+/** CV thứ hai (và thứ ba) của ứng viên kịch bản, viết cho một tin chưa nộp. Gói Miễn phí giữ 3 CV nên vẫn còn chỗ tạo thêm. */
+const EXTRA_CVS = {
+  minh: ['cp-cloud', 'gr-java'], lan: ['ml-fresher'], huy: ['cp-react'], thao: ['cp-fullstack'],
+  nam: ['ml-data'], tuan: ['cp-sre'], mai: ['tw-service'], khoa: ['se-key'],
+};
+
 // --- Dữ liệu cho trang quản trị -------------------------------------------
 
 /** Công ty mới đăng ký: chờ duyệt, hoặc đã bị từ chối (có lý do). */
@@ -458,15 +463,28 @@ const COMPANY_LIKES = { minh: ['finnova'], lan: ['finnova'], huy: ['finnova'], t
 const PURCHASES = [
   { who: 'finnova', tier: 'PRO', months: 3 },
   { who: 'saomai', tier: 'PREMIUM', months: 12 },
-  ...MARKET_COMPANIES.map((c) => ({ who: c.key, tier: 'PRO', months: 1 })),
   { who: 'minh', tier: 'PRO', months: 1 },
   { who: 'thao', tier: 'PREMIUM', months: 3 },
 ];
 const EXHAUSTED_AI_ADVICE = 'lan';
 
+/** Giá tháng theo PlanCatalog, cho giao dịch của các tài khoản làm đầy thị trường (ghi thẳng vào DB, không qua checkout). */
+const MONTHLY_PRICE = { EMPLOYER: { PRO: 499_000, PREMIUM: 1_490_000 }, CANDIDATE: { PRO: 49_000, PREMIUM: 99_000 } };
+const MONTHS_DISCOUNT = { 1: 0, 3: 10, 12: 20 };
+
 // ---------------------------------------------------------------------------
 // Tiện ích
 // ---------------------------------------------------------------------------
+
+const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** Chạy `worker` cho từng phần tử, tối đa `limit` việc cùng lúc. */
+async function pool(items, limit, worker) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: limit }, async () => {
+    while (queue.length) await worker(queue.shift());
+  }));
+}
 
 async function call(method, path, body, token) {
   const res = await fetch(API + path, {
@@ -474,6 +492,13 @@ async function call(method, path, body, token) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (res.status === 429 && path === '/auth/login') {
+    // Giới hạn đăng nhập 30 lần / 5 phút theo IP: script dùng 28, người dùng vừa đăng nhập vài lần là chạm
+    const seconds = Number(res.headers.get('Retry-After')) || 60;
+    console.log(`… Chạm giới hạn đăng nhập, chờ ${seconds} giây`);
+    await sleep(seconds * 1000);
+    return call(method, path, body, token);
+  }
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch { json = { message: text }; }
@@ -493,6 +518,10 @@ function sql(statement) {
   }
 }
 
+// Hạn nộp 23:59 ngày 30/06/2027 giờ Việt Nam; DB lưu UTC
+const JOB_DEADLINE = '2027-06-30T23:59:00';
+const JOB_DEADLINE_UTC = '2027-06-30 16:59:00';
+
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "''");
 
 /** Hồ sơ công ty gửi lên API (lĩnh vực, quy mô, năm thành lập, địa chỉ hiện ở trang công ty và thẻ danh sách). */
@@ -507,14 +536,118 @@ function salaryBounds(salaryRange) {
   return m ? { salaryMin: Number(m[1]), salaryMax: Number(m[2]) } : {};
 }
 
-async function registerAndLogin(email, role, fullName, companyName) {
-  await call('POST', '/auth/register', { email, password: DEMO_PASSWORD, role, fullName, companyName });
-  const auth = await call('POST', '/auth/login', { email, password: DEMO_PASSWORD });
-  return { token: auth.accessToken, userId: auth.userId };
+/** Mã băm mật khẩu demo do backend tạo ra (đăng ký một tài khoản thật), dùng chung cho mọi tài khoản demo. */
+let passwordHash;
+
+/** Tạo tài khoản kèm hồ sơ trống như AuthServiceImpl.register. Trả về id người dùng. */
+function createAccount(email, role, name) {
+  const profile = role === 'EMPLOYER'
+    ? `INSERT INTO company_profiles (user_id, company_name, verification_status) VALUES (@user, '${esc(name)}', 'PENDING');`
+    : `INSERT INTO candidate_profiles (user_id, full_name) VALUES (@user, '${esc(name)}');`;
+  return Number(sql(`INSERT INTO users (email, password_hash, role, status, is_mfa_enabled, created_at, updated_at) `
+    + `VALUES ('${esc(email)}', '${esc(passwordHash)}', '${role}', 'ACTIVE', b'0', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)); `
+    + `SET @user = LAST_INSERT_ID(); ${profile} SELECT @user;`).trim());
 }
 
-/** CV theo đúng cấu trúc JSON của trình tạo CV (template "simple"). */
-function buildCvJson(c) {
+async function createAndLogin(email, role, name) {
+  const userId = createAccount(email, role, name);
+  const auth = await call('POST', '/auth/login', { email, password: DEMO_PASSWORD });
+  return { token: auth.accessToken, userId };
+}
+
+const text = (value) => (value === undefined || value === null || value === '' ? 'NULL' : `'${esc(String(value))}'`);
+
+/** Công ty làm đầy thị trường: ghi thẳng công ty đã duyệt và các tin đang mở. Trả về { userId, companyId, jobIds }. */
+function insertMarketCompany(co) {
+  const userId = createAccount(co.email, 'EMPLOYER', co.name);
+  const p = companyPayload(co);
+  const rows = co.jobs.map((j) => {
+    const { salaryMin, salaryMax } = salaryBounds(j.salaryRange);
+    return `(@company, ${[j.title, j.description, j.requirements, j.salaryRange].map(text).join(', ')}, ${salaryMin}, ${salaryMax}, `
+      + `${[j.location, j.workType, j.industry].map(text).join(', ')}, 'ACTIVE', '${JOB_DEADLINE_UTC}', UTC_TIMESTAMP(6))`;
+  });
+  const [companyId, ...jobIds] = sql(`SET @company = (SELECT id FROM company_profiles WHERE user_id = ${userId});
+    UPDATE company_profiles SET website=${text(p.website)}, description=${text(p.description)}, industry=${text(p.industry)},
+      company_size=${text(p.companySize)}, founded_year=${p.foundedYear}, address=${text(p.address)}, verification_status='APPROVED'
+      WHERE id = @company;
+    INSERT INTO job_postings (company_id, title, description, requirements, salary_range, salary_min, salary_max, location,
+      work_type, industry, status, expires_at, created_at) VALUES ${rows.join(',\n')};
+    SELECT @company; SELECT id FROM job_postings WHERE company_id = @company ORDER BY id;`).trim().split('\n').map(Number);
+  return { userId, companyId, jobIds };
+}
+
+/** Gói đã mua cách đây `daysAgo` ngày kèm giao dịch PAID. Mua đủ lâu thì gói đã hết hạn (tài khoản về Miễn phí). */
+function insertPlan(userId, role, tier, months, daysAgo) {
+  const paidAt = `DATE_SUB(UTC_TIMESTAMP(6), INTERVAL ${daysAgo * 24 + (userId % 9)} HOUR)`;
+  const amount = Math.round((MONTHLY_PRICE[role][tier] * months * (100 - MONTHS_DISCOUNT[months])) / 100 / 1000) * 1000;
+  sql(`SET @paid = ${paidAt}; DELETE FROM subscriptions WHERE user_id = ${userId};
+    INSERT INTO subscriptions (user_id, tier, started_at, expires_at, updated_at)
+      VALUES (${userId}, '${tier}', @paid, DATE_ADD(@paid, INTERVAL ${months} MONTH), @paid);
+    INSERT INTO payment_transactions (user_id, tier, months, amount, status, provider, provider_ref, created_at, paid_at)
+      VALUES (${userId}, '${tier}', ${months}, ${amount}, 'PAID', 'SIMULATED', 'SIM-DEMO-${userId}', @paid, @paid);`);
+}
+
+const pendingPdfs = () => Number(sql(`SELECT COUNT(*) FROM cv_documents d JOIN candidate_profiles p ON p.id = d.candidate_id `
+  + `JOIN users u ON u.id = p.user_id WHERE u.email LIKE '%@${DOMAIN}' AND d.is_generated AND d.digital_pdf_path IS NULL;`).trim());
+
+/** Backend xuất PDF nền, hàng chờ chứa 50 CV rồi từ chối: chờ khi còn hơn `max` CV chưa có file. */
+async function waitForPdfs(max, timeoutMs = 600_000) {
+  const deadline = Date.now() + timeoutMs;
+  let left = pendingPdfs();
+  while (left > max && Date.now() < deadline) {
+    await sleep(2000);
+    left = pendingPdfs();
+  }
+  return left;
+}
+
+/** Màu và bố cục của từng mẫu CV, theo defaultSettings/defaultLayout trong registry.js của frontend. */
+const CV_STYLES = {
+  simple: { font: 'Roboto', primaryColor: '#2563EB', accentColor: '#06B6D4' },
+  professional: { font: 'Roboto', primaryColor: '#7C2D12', accentColor: '#F2C185', side: ['personalInfo', 'contactInfo', 'education'] },
+  harvard: { font: 'Times New Roman', primaryColor: '#111827', accentColor: '#111827' },
+  modern: { font: 'Roboto', primaryColor: '#0F766E', accentColor: '#14B8A6', side: ['skills', 'education'] },
+  minimal: { font: 'Arial', primaryColor: '#1F2937', accentColor: '#9CA3AF' },
+  elegant: { font: 'Times New Roman', primaryColor: '#7F1D1D', accentColor: '#B45309', side: ['skills', 'education'] },
+};
+const FREE_TEMPLATES = ['simple', 'professional', 'harvard'];
+
+/** Mẫu "simple" giữ nguyên bố cục có ảnh; các mẫu khác chỉ đặt những mục có nội dung. */
+function cvLayout(template, c) {
+  const main = ['objective', 'experience', ...(c.projects.length ? ['projects'] : [])];
+  const unused = ['activities', 'certifications', 'awards', 'references', 'hobbies', 'customSection'];
+  if (template === 'simple') {
+    return {
+      activeRows: [
+        { id: 'row-1', ratio: '30-70', leftItems: ['avatar'], rightItems: ['personalInfo', 'contactInfo'] },
+        { id: 'row-2', ratio: '10-0', leftItems: [...main, 'skills', 'education'], rightItems: [] },
+      ],
+      unusedItems: c.projects.length ? unused : ['projects', ...unused],
+    };
+  }
+  const { side } = CV_STYLES[template];
+  const header = { id: 'row-1', ratio: '10-0', leftItems: ['personalInfo', 'contactInfo'], rightItems: [] };
+  const rows = !side ? [header, { id: 'row-2', ratio: '10-0', leftItems: [...main, 'skills', 'education'], rightItems: [] }]
+    : side.includes('personalInfo') // Kỹ năng đặt ở cột phải: cột trái hẹp, thẻ dài phải xuống dòng nhiều
+      ? [{ id: 'row-1', ratio: '30-70', leftItems: side, rightItems: ['objective', 'experience', 'skills', ...main.slice(2)] }]
+      : [header, { id: 'row-2', ratio: '30-70', leftItems: side, rightItems: main }];
+  return { activeRows: rows, unusedItems: ['avatar', ...(c.projects.length ? [] : ['projects']), ...unused] };
+}
+
+/** Bản CV viết cho một tin: mục tiêu nhắc tên vị trí, kỹ năng tin cần xếp lên đầu. */
+function tailorTo(c, job) {
+  const wanted = `${job.title} ${job.requirements}`.toLowerCase();
+  const matches = (skill) => wanted.includes(skill.toLowerCase());
+  return {
+    ...c,
+    summary: `${c.summary} Applying for the ${job.title} position, ready to contribute from the first month.`,
+    skills: [...c.skills.filter(matches), ...c.skills.filter((s) => !matches(s))],
+  };
+}
+
+/** CV theo đúng cấu trúc JSON của trình tạo CV. */
+function buildCvJson(c, template = 'simple') {
+  const { font, primaryColor, accentColor } = CV_STYLES[template];
   return JSON.stringify({
     data: {
       avatar: { url: '' },
@@ -538,18 +671,12 @@ function buildCvJson(c) {
         company: e.companyName, role: e.position, description: e.description,
         duration: `${e.startDate.slice(5, 7)}/${e.startDate.slice(0, 4)} - ${e.endDate ? `${e.endDate.slice(5, 7)}/${e.endDate.slice(0, 4)}` : 'Present'}`,
       })),
-      projects: c.projects.map((p) => ({ name: p.projectName, role: p.role, duration: '', description: p.description })),
+      projects: c.projects.map((p) => ({ name: p.projectName, role: p.role, duration: c.experiences[0].startDate.slice(0, 4), description: p.description })),
       skills: c.skills.map((s) => ({ name: s, description: '' })),
       activities: [], certifications: [], awards: [], references: [], hobbies: [],
     },
-    layout: {
-      activeRows: [
-        { id: 'row-1', ratio: '30-70', leftItems: ['avatar'], rightItems: ['personalInfo', 'contactInfo'] },
-        { id: 'row-2', ratio: '10-0', leftItems: ['objective', 'experience', 'projects', 'skills', 'education'], rightItems: [] },
-      ],
-      unusedItems: ['activities', 'certifications', 'awards', 'references', 'hobbies', 'customSection'],
-    },
-    settings: { font: 'Roboto', fontSize: 'medium', template: 'simple', avatarSize: 120, accentColor: '#06B6D4', avatarShape: 'square', primaryColor: '#2563EB' },
+    layout: cvLayout(template, c),
+    settings: { font, fontSize: 'medium', template, avatarSize: 120, accentColor, avatarShape: 'square', primaryColor, sectionLayouts: { skills: 'tags' } },
   });
 }
 
@@ -603,14 +730,33 @@ async function main() {
     .trim().split('\n').map((line) => line.split('\t')).map(([name, id]) => [name, Number(id)]));
   console.log(`✓ Danh mục: ${SKILLS.length} kỹ năng, ${LANGUAGES.length} ngôn ngữ`);
 
+  // Admin demo tạo trước: đây là tài khoản duy nhất đăng ký qua API, để lấy mã băm mật khẩu cho các tài khoản còn lại
+  const adminId = (await call('POST', '/auth/register', {
+    email: DEMO_ADMIN.email, password: DEMO_PASSWORD, role: 'CANDIDATE', fullName: DEMO_ADMIN.fullName,
+  })).id;
+  passwordHash = sql(`SELECT password_hash FROM users WHERE id = ${adminId};`).trim();
+  sql(`DELETE FROM candidate_profiles WHERE user_id = ${adminId}; UPDATE users SET role='ADMIN' WHERE id = ${adminId};`);
+  console.log(`✓ Tài khoản admin demo: ${DEMO_ADMIN.email}`);
+
   // 2. Công ty + tin tuyển dụng
   const jobIds = {};
   const jobOwner = {};
   const companyIds = [];
   const companyAuth = {};
   const candidateAuth = {};
+  const jobByKey = {};
+  for (const co of [...MARKET_COMPANIES, ...COMPANIES]) for (const job of co.jobs) jobByKey[job.key] = job;
+
+  MARKET_COMPANIES.forEach((co, i) => {
+    const created = insertMarketCompany(co);
+    companyIds.push(created.companyId);
+    co.jobs.forEach((job, n) => { jobIds[job.key] = created.jobIds[n]; });
+    insertPlan(created.userId, 'EMPLOYER', co.tier || 'PRO', co.months || 1, 1 + ((i * 5) % 27));
+  });
+  console.log(`✓ ${MARKET_COMPANIES.length} công ty làm đầy thị trường: ${MARKET_COMPANIES.reduce((n, c) => n + c.jobs.length, 0)} tin`);
+
   for (const co of COMPANIES) {
-    const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
+    const { token, userId } = await createAndLogin(co.email, 'EMPLOYER', co.name);
     const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
     await call('PUT', `/employers/${userId}/profile`, companyPayload(co), token);
     companyIds.push(profile.id);
@@ -624,7 +770,7 @@ async function main() {
       const created = await call('POST', `/jobs/employers/${profile.id}`, {
         title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
         ...salaryBounds(job.salaryRange),
-        location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
+        location: job.location, workType: job.workType, industry: job.industry, expiresAt: JOB_DEADLINE,
       }, token);
       jobIds[job.key] = created.id;
       jobOwner[job.key] = co.key;
@@ -633,14 +779,16 @@ async function main() {
   }
 
   // Mở các tin (thay cho bước admin duyệt trên giao diện)
-  sql(`UPDATE job_postings SET status='ACTIVE' WHERE company_id IN (${companyIds.join(',')});`);
+  sql(`UPDATE job_postings SET status='ACTIVE', approved_at=created_at WHERE company_id IN (${companyIds.join(',')});`);
   console.log('✓ Đã duyệt công ty và mở các tin tuyển dụng');
 
   // 3. Ứng viên + hồ sơ + CV + đơn ứng tuyển
-  let applications = 0;
+  let cvCount = 0;
   const applicationIds = {};
-  for (const c of CANDIDATES) {
-    const { token, userId } = await registerAndLogin(c.email, 'CANDIDATE', c.fullName);
+  const marketApplicationIds = [];
+
+  const createCandidate = async (c) => {
+    const { token, userId } = await createAndLogin(c.email, 'CANDIDATE', c.fullName);
     await call('POST', `/candidates/${userId}/profile`, {
       fullName: c.fullName, headline: c.headline, phone: c.phone, emailContact: c.email, gender: c.gender,
       dob: c.dob, address: c.address, summary: c.summary,
@@ -655,35 +803,60 @@ async function main() {
     for (const skill of c.skills) {
       await call('POST', `/candidates/${userId}/skills`, { skillName: skill, level: 'Trung bình' }, token);
     }
-    const cv = await call('POST', `/candidates/${userId}/cvs/generated`, { rawText: buildCvJson(c) }, token);
-    await call('PUT', `/candidates/${userId}/cvs/${cv.id}/rename?newName=${encodeURIComponent(`${c.fullName} - CV`)}`, undefined, token);
-    for (const jobKey of c.applyTo) {
-      const application = await call('POST', `/applications/candidates/${userId}`, {
-        jobId: jobIds[jobKey], cvId: cv.id, coverLetter: `Dear hiring manager, my name is ${c.fullName} and I would like to apply for this position.`,
-      }, token);
-      applicationIds[`${c.key}:${jobKey}`] = application.id;
-      applications++;
-    }
     for (const [i, lang] of (c.languages || [['English', 'Trung cấp']]).entries()) {
       await call('POST', `/candidates/${userId}/languages`, { languageId: languageIds[lang[0]], proficiency: lang[1], displayOrder: i }, token);
     }
     candidateAuth[c.key] = { token, userId };
-    console.log(`✓ ${c.fullName}: hồ sơ, ${c.skills.length} kỹ năng, CV, ứng tuyển ${c.applyTo.length} tin`);
+    return candidateAuth[c.key];
+  };
+  const createCv = async ({ token, userId }, name, rawText) => {
+    if (++cvCount % 10 === 0) await waitForPdfs(25);
+    const cv = await call('POST', `/candidates/${userId}/cvs/generated`, { rawText }, token);
+    await call('PUT', `/candidates/${userId}/cvs/${cv.id}/rename?newName=${encodeURIComponent(name)}`, undefined, token);
+    return cv.id;
+  };
+  const apply = async ({ token, userId }, c, jobKey, cvId) => (await call('POST', `/applications/candidates/${userId}`, {
+    jobId: jobIds[jobKey], cvId,
+    coverLetter: `Dear hiring manager, my name is ${c.fullName} and I would like to apply for this position.`,
+  }, token)).id;
+  const cvNameFor = (c, jobKey) => `${c.fullName} - CV for ${jobByKey[jobKey].title}`;
+
+  // 3a. Ứng viên của kịch bản: một CV chung để nộp đơn, thêm CV viết riêng cho tin chưa nộp
+  for (const c of CANDIDATES) {
+    const auth = await createCandidate(c);
+    const cvId = await createCv(auth, `${c.fullName} - CV`, buildCvJson(c));
+    for (const jobKey of c.applyTo) applicationIds[`${c.key}:${jobKey}`] = await apply(auth, c, jobKey, cvId);
+    for (const [i, jobKey] of EXTRA_CVS[c.key].entries()) {
+      await createCv(auth, cvNameFor(c, jobKey), buildCvJson(tailorTo(c, jobByKey[jobKey]), FREE_TEMPLATES[i + 1]));
+    }
+    console.log(`✓ ${c.fullName}: hồ sơ, ${c.skills.length} kỹ năng, ${1 + EXTRA_CVS[c.key].length} CV, ứng tuyển ${c.applyTo.length} tin`);
   }
 
-  // 4. Tình huống cho trang quản trị (kiểm duyệt công ty, tin, đề xuất danh mục, khoá tài khoản)
-  const admin = await registerAndLogin(DEMO_ADMIN.email, 'CANDIDATE', DEMO_ADMIN.fullName);
-  sql(`DELETE FROM candidate_profiles WHERE user_id = ${admin.userId}; UPDATE users SET role='ADMIN' WHERE id = ${admin.userId};`);
-  const adminId = admin.userId;
-  console.log(`✓ Tài khoản admin demo: ${DEMO_ADMIN.email}`);
-
-  for (const co of MODERATION_COMPANIES) {
-    const { token, userId } = await registerAndLogin(co.email, 'EMPLOYER', co.name, co.name);
-    const profile = await call('GET', `/employers/${userId}/profile`, undefined, token);
-    await call('PUT', `/employers/${userId}/profile`, companyPayload(co), token);
-    if (co.rejectionReason) {
-      sql(`UPDATE company_profiles SET verification_status='REJECTED', rejection_reason='${esc(co.rejectionReason)}' WHERE id = ${profile.id};`);
+  // 3b. Ứng viên làm đầy thị trường: mỗi tin nộp một CV viết riêng. Gói tạm để đủ chỗ 5 CV và dùng được mẫu cao cấp
+  const templates = Object.keys(CV_STYLES);
+  await pool(EXTRA_CANDIDATES.map((c, i) => ({ ...c, i, email: `${c.email}@${DOMAIN}`, phone: `09010001${String(i + 1).padStart(2, '0')}` })), 4, async (c) => {
+    const auth = await createCandidate(c);
+    insertPlan(auth.userId, 'CANDIDATE', c.plan || 'PRO', 1, c.plan ? 1 + ((c.i * 4) % 25) : 0);
+    for (const [n, jobKey] of c.applyTo.entries()) {
+      const template = templates[(c.i + n) % templates.length];
+      const cvId = await createCv(auth, cvNameFor(c, jobKey), buildCvJson(tailorTo(c, jobByKey[jobKey]), template));
+      marketApplicationIds.push(await apply(auth, c, jobKey, cvId));
     }
+    // Không ghi `plan`: gói Pro mua một tháng đã hết hạn, nay về Miễn phí
+    if (!c.plan) {
+      sql(`DELETE FROM payment_transactions WHERE user_id = ${auth.userId};`);
+      insertPlan(auth.userId, 'CANDIDATE', 'PRO', 1, 32 + c.i);
+    }
+    console.log(`✓ ${c.fullName}: hồ sơ, ${c.skills.length} kỹ năng, ${c.applyTo.length} CV, ứng tuyển ${c.applyTo.length} tin`);
+  });
+
+  // 4. Tình huống cho trang quản trị (kiểm duyệt công ty, tin, đề xuất danh mục, khoá tài khoản)
+  for (const co of MODERATION_COMPANIES) {
+    const userId = createAccount(co.email, 'EMPLOYER', co.name);
+    const p = companyPayload(co);
+    sql(`UPDATE company_profiles SET website=${text(p.website)}, description=${text(p.description)}, industry=${text(p.industry)}, `
+      + `company_size=${text(p.companySize)}, founded_year=${p.foundedYear ?? 'NULL'}, address=${text(p.address)}, `
+      + `verification_status='${co.rejectionReason ? 'REJECTED' : 'PENDING'}', rejection_reason=${text(co.rejectionReason)} WHERE user_id = ${userId};`);
   }
   console.log(`✓ Kiểm duyệt công ty: ${MODERATION_COMPANIES.filter((c) => !c.rejectionReason).length} chờ duyệt, `
     + `${MODERATION_COMPANIES.filter((c) => c.rejectionReason).length} bị từ chối`);
@@ -692,7 +865,7 @@ async function main() {
     const owner = companyAuth[job.company];
     const created = await call('POST', `/jobs/employers/${owner.companyId}`, {
       title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
-      ...salaryBounds(job.salaryRange), location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
+      ...salaryBounds(job.salaryRange), location: job.location, workType: job.workType, industry: job.industry, expiresAt: JOB_DEADLINE,
     }, owner.token);
     if (job.status === 'REJECTED') {
       sql(`UPDATE job_postings SET status='REJECTED', rejection_reason='${esc(job.rejectionReason)}' WHERE id = ${created.id};`);
@@ -735,8 +908,7 @@ async function main() {
   }
   console.log(`✓ Kỹ năng/ngôn ngữ chờ kiểm duyệt: ${SUGGESTIONS.filter((s) => !s.status).length} chờ duyệt, ${SUGGESTIONS.filter((s) => s.status).length} đã xử lý`);
 
-  await registerAndLogin(BANNED.email, 'CANDIDATE', BANNED.fullName);
-  sql(`UPDATE users SET status='BANNED' WHERE email = '${BANNED.email}';`);
+  sql(`UPDATE users SET status='BANNED' WHERE id = ${createAccount(BANNED.email, 'CANDIDATE', BANNED.fullName)};`);
   console.log(`✓ Tài khoản bị khoá: ${BANNED.email}`);
 
   // 5. Dữ liệu cho kịch bản demo
@@ -788,12 +960,19 @@ async function main() {
   const demoUserIds = ids(sql(`SELECT id FROM users WHERE email LIKE '%@${DOMAIN}' ORDER BY id;`));
   demoUserIds.forEach((id, i) => sql(`UPDATE users SET created_at = ${daysAgo(30 - Math.round((i * 28) / demoUserIds.length), i % 9)} WHERE id = ${id};`));
   const demoJobIds = ids(sql(`SELECT id FROM job_postings WHERE company_id IN (${companyIds.join(',')}) ORDER BY id;`));
+  const openJobs = Object.keys(jobIds).length;
   demoJobIds.forEach((id, i) => {
     const pending = Object.values(jobIds).includes(id) ? 0 : 1; // tin kiểm duyệt (tạo sau) đăng gần đây
-    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(Math.max(1, 31 - i), i % 9)} WHERE id = ${id};`);
+    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(Math.max(1, 30 - Math.floor((i * 30) / openJobs)), i % 9)} WHERE id = ${id};`);
   });
   const demoAppIds = Object.values(applicationIds).sort((a, b) => a - b);
   demoAppIds.forEach((id, i) => sql(`UPDATE applications SET applied_at = ${daysAgo(6 - (i % 7), 1 + (i % 10))} WHERE id = ${id};`));
+  // Đơn vào các tin khác: rải 25 ngày, một phần đã được nhà tuyển dụng xem hoặc có kết quả
+  marketApplicationIds.sort((a, b) => a - b).forEach((id, i) => {
+    const status = ['PENDING', 'REVIEWED', 'PENDING', 'ACCEPTED', 'PENDING', 'REVIEWED', 'REJECTED'][i % 7];
+    sql(`UPDATE applications SET status='${status}', applied_at = ${daysAgo(i % 25, 1 + (i % 10))} WHERE id = ${id};`);
+  });
+  sql(`UPDATE job_postings SET approved_at = created_at WHERE approved_at IS NOT NULL AND company_id IN (${companyIds.join(',')});`);
   // Đơn chờ xử lý trực tiếp là đơn mới nhất của tin Backend
   sql(`UPDATE applications SET applied_at = ${daysAgo(0)} WHERE id = ${applicationIds['minh:backend']};`);
   console.log('✓ Ngày tạo tài khoản, tin, đơn rải trong 30 ngày gần đây');
@@ -803,6 +982,9 @@ async function main() {
   const translate = (column) => NOTIFICATION_PHRASES.reduce((expr, [vi, en]) => `REPLACE(${expr}, '${esc(vi)}', '${esc(en)}')`, column);
   sql(`UPDATE notifications SET title = ${translate('title')}, message = ${translate('message')} WHERE user_id IN (${demoUserIds.join(',')});`);
   console.log('✓ Thông báo mẫu bằng tiếng Anh');
+
+  const missingPdfs = await waitForPdfs(0);
+  console.log(missingPdfs ? `! Còn ${missingPdfs} CV chưa có file PDF, backend sẽ xuất lại lần khởi động sau` : `✓ ${cvCount} CV đã có file PDF`);
 
   // 5f. Làm nóng AI: tải mô hình chấm điểm và LLM vào bộ nhớ để lần bấm đầu khi demo không phải chờ lâu
   try {
@@ -818,8 +1000,9 @@ async function main() {
     console.log(`! Không gọi được Ollama ở ${OLLAMA_URL}, lần gợi ý AI đầu tiên sẽ chậm hơn`);
   }
 
-  console.log(`\nXong: ${COMPANIES.length + MODERATION_COMPANIES.length} công ty, ${Object.keys(jobIds).length + MODERATION_JOBS.length} tin, `
-    + `${CANDIDATES.length + 1} ứng viên, ${applications} đơn ứng tuyển, ${SUGGESTIONS.length} đề xuất danh mục.`);
+  console.log(`\nXong: ${companyIds.length + MODERATION_COMPANIES.length} công ty, ${Object.keys(jobIds).length + MODERATION_JOBS.length} tin, `
+    + `${CANDIDATES.length + EXTRA_CANDIDATES.length + 1} ứng viên, ${cvCount} CV, ${Object.keys(applicationIds).length + marketApplicationIds.length} đơn ứng tuyển, ${SUGGESTIONS.length} đề xuất danh mục.`);
+  console.log('Script vừa dùng gần hết 30 lượt đăng nhập / 5 phút của máy này: chờ 5 phút rồi hãy đăng nhập trên web.');
   console.log(`Demo trực tiếp: tin "Senior Java Developer" = /jobs/${jobIds.senior}; đơn chờ xử lý Minh → Backend (tin ${jobIds.backend}).`);
 }
 
