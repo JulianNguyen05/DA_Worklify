@@ -17,6 +17,12 @@ const cvFileService = {
     return response.data;
   },
 
+  /** Một trang CV dạng ảnh, tính từ 1. */
+  fetchCvPage: async (cvId, page) => {
+    const response = await axiosClient.get(`/files/cv/${cvId}/pages/${page}`, { responseType: 'blob' });
+    return { blob: response.data, totalPages: Number(response.headers['x-total-pages']) || 1 };
+  },
+
   /** Mở PDF ở tab mới. Tab được mở ngay lúc bấm (tránh bị chặn popup), tải xong mới gán địa chỉ. */
   openCvPdf: async (cvId) => {
     const tab = window.open('', '_blank');

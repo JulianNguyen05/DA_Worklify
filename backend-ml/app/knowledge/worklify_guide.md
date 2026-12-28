@@ -11,7 +11,7 @@ Worklify là nền tảng tuyển dụng việc làm có 3 vai trò: ứng viên
 
 ## [all] Tìm việc làm
 Từ khoá: search find jobs job list filter location salary industry field company companies tìm kiếm lọc lĩnh vực ngành
-Trang /jobs liệt kê các tin đang mở. Lọc theo từ khoá, địa điểm, lĩnh vực (công nghệ thông tin, tài chính - ngân hàng, marketing...; các ô ngành nghề ở trang chủ cũng lọc theo lĩnh vực), hình thức làm việc (toàn thời gian, bán thời gian, thực tập, từ xa) và mức lương (triệu VNĐ).
+Trang /jobs liệt kê các tin đang mở. Lọc theo từ khoá, địa điểm, lĩnh vực (công nghệ thông tin, tài chính - ngân hàng, marketing...; các ô ngành nghề ở trang chủ cũng lọc theo lĩnh vực), hình thức làm việc (toàn thời gian, bán thời gian, thực tập, từ xa) và mức lương (triệu VNĐ). Ứng viên đã đăng nhập thấy điểm phù hợp trên từng tin; bấm "Hợp với tôi" để xếp tin điểm cao lên trước (chấm theo hồ sơ online, miễn phí, tối đa 200 tin mới nhất khớp bộ lọc).
 Bấm vào một tin để xem chi tiết công việc, yêu cầu, mức lương, hạn nộp và thông tin công ty.
 Trang /companies liệt kê các công ty đã được duyệt, có ô tìm theo tên công ty.
 
@@ -20,7 +20,7 @@ Từ khoá: account login sign in register sign up password forgot reset change 
 Đăng ký ở /auth/register, chọn vai trò ứng viên hoặc nhà tuyển dụng. Mật khẩu 8–72 ký tự, có cả chữ và số.
 Quên mật khẩu: bấm "Quên mật khẩu" ở trang đăng nhập, nhập email để nhận link đặt lại (hiệu lực 30 phút, dùng một lần).
 Trang Cài đặt: ứng viên ở /candidate/settings, nhà tuyển dụng ở /employer/settings (cũng mở được từ menu tên tài khoản góc trên bên phải).
-Trong trang Cài đặt: đổi mật khẩu, bật/tắt xác thực hai lớp, đổi ngôn ngữ Việt/Anh, đổi giao diện sáng/tối.
+Trang Cài đặt có các nhóm: Bảo mật (đổi mật khẩu, bật/tắt xác thực hai lớp), Thông báo (báo việc hợp, chỉ ứng viên), Hiển thị (ngôn ngữ Việt/Anh, giao diện sáng/tối).
 Xác thực hai lớp (MFA): bật ở mục "Xác thực 2 lớp (MFA)" trong trang Cài đặt. Khi đăng nhập, Worklify gửi mã 6 số qua email (không dùng số điện thoại), nhập mã để vào. Tắt MFA phải nhập lại mật khẩu.
 Đăng nhập sai mật khẩu 5 lần trong 15 phút thì tài khoản bị tạm chặn đăng nhập, chờ rồi thử lại.
 
@@ -100,7 +100,7 @@ Tin bị từ chối hiện lý do ở trang quản lý tin.
 
 ## [employer] Xử lý hồ sơ ứng tuyển
 Từ khoá: applications applicants candidates review status interview accept reject note ranking rank best match search dashboard ứng viên xếp hạng phù hợp nhất
-Xem đơn ở /employer/applications, mở từng đơn để xem CV và thư giới thiệu.
+Xem đơn ở /employer/applications, mở từng đơn để xem CV ngay trong trang và thư giới thiệu. Bấm "Bảng" để xem đơn theo cột Chờ duyệt, Đã xem, Phỏng vấn, Kết quả và kéo thẻ sang cột kế tiếp để đổi trạng thái.
 Đổi trạng thái theo thứ tự Chờ duyệt → Đã xem → Mời phỏng vấn → Trúng tuyển hoặc Từ chối, kèm ghi chú tối đa 1000 ký tự; ứng viên nhận email báo.
 Mời phỏng vấn: đánh dấu Đã xem, bấm "Mời phỏng vấn", chọn ngày giờ, thời lượng, hình thức và địa điểm hoặc link. Ứng viên xác nhận hoặc xin đổi lịch; đổi lịch bằng nút "Đổi lịch phỏng vấn" trong trang chi tiết đơn.
 Xem lịch phỏng vấn của mọi tin và hạn nộp của các tin đang mở theo tháng ở trang Lịch (/employer/calendar); lịch ứng viên xin đổi được đánh dấu để bạn gửi giờ mới.

@@ -1,5 +1,6 @@
 import axiosClient from '../../services/axiosClient';
 import { tx } from "@/i18n";
+import { cleanParams } from "@/features/job/jobService";
 
 // Chấm điểm mức độ phù hợp CV–JD bằng AI (backend-ml qua backend-core).
 // Người dùng được xác định từ JWT nên không cần truyền userId.
@@ -13,6 +14,19 @@ const matchingService = {
   // Ứng viên: bản đồ kỹ năng — điểm hồ sơ với các tin đang mở, tách phần kỹ năng (tính tiếp ở skillMap.js)
   getMySkillMap: async () => {
     const response = await axiosClient.get('/matching/me/skill-map');
+    return response.data;
+  },
+
+  // Ứng viên: điểm của các tin trong một trang kết quả tìm việc (cùng bộ lọc, trang, số tin với /jobs/search)
+  // → { profileReady, scores: { [jobId]: điểm } }
+  getMyJobScores: async (filters, page, size) => {
+    const response = await axiosClient.get('/matching/me/job-scores', { params: cleanParams({ ...filters, page, size }) });
+    return response.data;
+  },
+
+  // Ứng viên: tìm việc, xếp theo điểm phù hợp → { jobs: PageResponse, scores, totalFound }
+  searchJobsByScore: async (filters, page, size) => {
+    const response = await axiosClient.get('/matching/me/ranked-jobs', { params: cleanParams({ ...filters, page, size }) });
     return response.data;
   },
 

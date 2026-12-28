@@ -2,13 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Wallet, Clock, ChevronRight } from 'lucide-react';
 import Avatar from '../../common/Avatar';
+import { MatchScoreBadge, getMatchLevel } from '../MatchScore';
+import { cn } from '@/utils/cn';
 import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { getFileUrl } from "@/utils/fileUrl";
 import { formatDate } from '@/utils/formatDate';
 
 
-export default function JobCard({ job }) {
+/** Thẻ tin. `score`: điểm phù hợp của ứng viên; `onSelect`: bấm để xem tin ngay bên cạnh thay vì mở trang (vẫn là link nên mở tab mới được). */
+export default function JobCard({ job, score, selected = false, onSelect }) {
   // Đồng bộ key JSON (camelCase / snake_case)
   const actualCompanyName = job.companyName || job.company_name;
   const actualLogoUrl = job.logoUrl || job.logo_url;
@@ -26,12 +29,22 @@ export default function JobCard({ job }) {
   return (
     <Link
       to={`/jobs/${job.id}`}
-      className="card card-hover group flex items-start gap-4 p-4 sm:items-center sm:p-5"
+      aria-current={selected || undefined}
+      onClick={onSelect && ((e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        onSelect(job);
+      })}
+      className={cn(
+        'card card-hover group flex items-start gap-4 p-4 sm:p-5',
+        !onSelect && 'sm:items-center',
+        selected && 'border-brand-500 ring-1 ring-brand-500',
+      )}
     >
       <Avatar src={displayLogo} name={displayName} size="lg" square className="rounded-xl" />
 
       <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-1 text-base font-semibold text-slate-900 transition-colors group-hover:text-brand-700">
+        <h3 className="line-clamp-2 sm:line-clamp-1 text-base font-semibold text-slate-900 transition-colors group-hover:text-brand-700">
           {job.title}
         </h3>
         <p className="mt-0.5 truncate text-sm text-slate-500">{displayName}</p>
@@ -57,7 +70,10 @@ export default function JobCard({ job }) {
         </div>
       </div>
 
-      <ChevronRight className="hidden h-5 w-5 shrink-0 text-slate-300 transition-colors group-hover:text-brand-600 sm:block" />
+      {score != null && (
+        <MatchScoreBadge score={score} title={`${tx("Mức độ phù hợp với bạn")}: ${getMatchLevel(score).label}`} />
+      )}
+      {!onSelect && <ChevronRight className="hidden h-5 w-5 shrink-0 text-slate-300 transition-colors group-hover:text-brand-600 sm:block" />}
     </Link>
   );
 }

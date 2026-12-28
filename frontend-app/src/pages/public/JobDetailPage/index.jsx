@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight, Send, Heart, CheckCircle2, AlertCircle, Sparkles, RefreshCw, Layers, GraduationCap } from 'lucide-react';
-import DOMPurify from 'dompurify';
 
 import jobService from '../../../features/job/jobService';
 import authService from '../../../features/auth/authService';
@@ -26,6 +25,7 @@ import { workTypeLabel, industryLabel } from "@/components/shared/jobLabels";
 import { fetchAllPages } from "@/utils/fetchAllPages";
 import { applyStateForJob, MAX_ATTEMPTS_PER_JOB } from "@/features/application/applyState";
 import { getFileUrl } from "@/utils/fileUrl";
+import { richTextHtml } from "@/utils/richText";
 import { formatDate } from '@/utils/formatDate';
 
 export default function JobDetailPage() {
@@ -218,14 +218,6 @@ export default function JobDetailPage() {
     );
   }
 
-  // Render nội dung HTML từ RichTextEditor một cách an toàn (loại bỏ script/thẻ nguy hiểm).
-  // Chỉ cho phép các thẻ cơ bản mà RichTextEditor (TipTap StarterKit) có thể sinh ra.
-  const renderHtml = (html) => ({
-    __html: DOMPurify.sanitize(html || '', {
-      ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'ul', 'ol', 'li'],
-    }),
-  });
-
   // Đồng bộ JSON (hỗ trợ nhiều cấu trúc backend)
   const actualCompanyName =
     job.company?.companyName ||
@@ -354,7 +346,7 @@ export default function JobDetailPage() {
             <h2 className="text-lg font-semibold text-slate-900">{tx("Mô tả công việc")}</h2>
             <div
               className="prose prose-sm prose-slate mt-3 max-w-none leading-relaxed text-slate-600"
-              dangerouslySetInnerHTML={renderHtml(job.description)}
+              dangerouslySetInnerHTML={richTextHtml(job.description)}
             />
           </section>
 
@@ -363,7 +355,7 @@ export default function JobDetailPage() {
               <h2 className="text-lg font-semibold text-slate-900">{tx("Yêu cầu ứng viên")}</h2>
               <div
                 className="prose prose-sm prose-slate mt-3 max-w-none leading-relaxed text-slate-600"
-                dangerouslySetInnerHTML={renderHtml(job.requirements)}
+                dangerouslySetInnerHTML={richTextHtml(job.requirements)}
               />
             </section>
           )}

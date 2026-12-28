@@ -335,9 +335,10 @@ const PaperSketch = () => (
 );
 
 const CvCard = ({ cv, onEdit, onDelete, onError }) => {
+  // Chưa có ảnh riêng thì backend vẽ từ trang đầu file PDF.
   // Ảnh xem trước và PDF chứa thông tin cá nhân nên không mở công khai: tải qua API kèm token.
   // PDF số (text thật) sinh song song với thumbnail lúc Lưu CV (digitalPdfPath).
-  const thumbSrc = useCvThumbnail(cv.id, cv.thumbnailPath);
+  const thumbSrc = useCvThumbnail(cv.id, cv.thumbnailPath || cv.digitalPdfPath || cv.filePath);
   const hasPdf = Boolean(cv.digitalPdfPath);
 
   const handleDownloadPdf = async (e) => {

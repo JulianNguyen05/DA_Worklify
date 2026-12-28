@@ -93,14 +93,14 @@ export default function MfaSettingsCard() {
               </div>
             </form>
           ) : (
-            <Button variant="outline" onClick={() => setConfirmingDisable(true)} className="w-full">
+            <Button variant="outline" onClick={() => setConfirmingDisable(true)}>
               <ShieldOff className="w-4 h-4" />
               {tx("Tắt xác thực 2 lớp")}
             </Button>
           )}
         </>
       ) : (
-        <Button onClick={handleEnable} isLoading={isLoading} className="w-full">
+        <Button onClick={handleEnable} isLoading={isLoading}>
           <ShieldCheck className="w-4 h-4" />
           {tx("Bật xác thực 2 lớp")}
         </Button>

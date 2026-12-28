@@ -206,6 +206,13 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public java.util.List<JobPostingResponse> toResponses(java.util.List<JobPosting> jobs) {
+        java.util.Map<Long, CompanyProfile> companies = companiesOf(jobs);
+        return jobs.stream().map(job -> mapToResponse(job, companies.get(job.getCompanyId()))).toList();
+    }
+
+    @Override
     public void saveJobForCandidate(Long candidateId, Long jobId) {
         JobPosting job = jobPostingRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));

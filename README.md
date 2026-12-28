@@ -104,6 +104,7 @@ The data below comes from the demo script, so you can reproduce every screen you
 
 **Candidates**
 - Search jobs by keyword, location, industry, work type and salary; save jobs and like companies.
+- See a match score on every job in the list, sort by it, and read a job next to the list without leaving it.
 - Build a CV with drag and drop in six templates and export it to PDF, or import one from a PDF or photo.
 - See a match score with the skills that are missing, then ask the AI assistant for profile improvements and apply them one by one.
 - Open the skill map to see which skill to learn next: try a skill and every open job is rescored at once, or pick a target job and get the missing skills in order.
@@ -113,7 +114,8 @@ The data below comes from the demo script, so you can reproduce every screen you
 
 **Employers**
 - Post a job by hand, or paste or upload a job description (Word, PDF, image) and let the form fill itself.
-- Rank all applicants of a job by AI score and move them through a fixed workflow: pending → reviewed → interview → accepted or rejected.
+- Rank all applicants of a job by AI score and move them through a fixed workflow: pending → reviewed → interview → accepted or rejected, from a list or by dragging cards on a board.
+- Read the submitted CV right on the application page.
 - Schedule interviews on site, online or by phone, with automatic reminders to both sides.
 - Close, extend and reopen jobs, and search the candidate pool on the Premium plan.
 

@@ -21,6 +21,7 @@ const isPaidDowngrade = (edit) =>
   !!edit?.user?.planExpiresAt
   && new Date(edit.user.planExpiresAt) > new Date()
   && (TIER_RANK[edit.tier] ?? 0) < (TIER_RANK[edit.user.planTier] ?? 0);
+import Avatar from "@/components/common/Avatar";
 import PageHeader from "@/components/common/PageHeader";
 import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
@@ -168,6 +169,65 @@ export default function UserManagementPage() {
     );
   };
 
+  // Dùng chung cho dòng của bảng (màn hình rộng) và thẻ (điện thoại)
+  const renderIdentity = (user) => (
+    <div className="flex items-center gap-3">
+      <Avatar name={user.fullName && user.fullName !== NO_NAME ? user.fullName : user.email} />
+      <div className="min-w-0">
+        <p className="font-bold text-slate-900 truncate group-hover:text-brand-600 transition-colors">
+          {!user.fullName || user.fullName === NO_NAME ? tx("Chưa cập nhật tên") : user.fullName}
+        </p>
+        <p className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+          <Mail className="w-3 h-3 flex-shrink-0" />
+          {user.email}
+        </p>
+      </div>
+    </div>
+  );
+  const renderPlan = (user) => (
+    user.planTier ? (
+      <div className="flex flex-col items-start gap-1">
+        <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${TIER_BADGE_CLASS[user.planTier]}`}>
+          {TIER_LABEL[user.planTier]}
+        </span>
+        {user.planExpiresAt && (
+          <span className="text-[11px] text-slate-400">{tx("đến {{date}}", { date: formatDate(user.planExpiresAt) })}</span>
+        )}
+        <button
+          type="button"
+          onClick={() => setPlanEdit({ user, tier: user.planTier === "FREE" ? "PRO" : user.planTier, months: 1 })}
+          className="text-[11px] font-semibold text-brand-600 hover:underline"
+        >
+          {tx("Đổi gói")}
+        </button>
+      </div>
+    ) : (
+      <span className="text-xs text-slate-400">—</span>
+    )
+  );
+  const renderAction = (user) => (
+    user.status === "BANNED" ? (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => handleUnbanUser(user.id)}
+        className="ml-auto text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+      >
+        <ShieldCheck className="w-4 h-4" /> {tx("Mở khóa")}
+      </Button>
+    ) : (
+      <Button
+        variant="danger-outline"
+        size="sm"
+        onClick={() => handleBanUser(user.id)}
+        disabled={user.role === "ADMIN"}
+        className="ml-auto"
+      >
+        <ShieldAlert className="w-4 h-4" /> {tx("Khóa tài khoản")}
+      </Button>
+    )
+  );
+
   const tabs = [
     { id: "ALL", label: tx("Tất cả tài khoản") },
     { id: "CANDIDATE", label: tx("Ứng viên") },
@@ -225,7 +285,18 @@ export default function UserManagementPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {!isLoading && users.length > 0 && (
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {users.map((user) => (
+              <li key={user.id} className="space-y-3 p-4">
+                {renderIdentity(user)}
+                <div className="flex flex-wrap items-center gap-2">{renderRoleBadge(user.role)} {renderStatusBadge(user.status)}</div>
+                <div className="flex items-end justify-between gap-3">{renderPlan(user)} {renderAction(user)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={`overflow-x-auto md:block ${!isLoading && users.length > 0 ? 'hidden' : ''}`}>
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
@@ -283,71 +354,13 @@ export default function UserManagementPage() {
                     key={user.id}
                     className="hover:bg-brand-50/30 transition-colors group"
                   >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
-                          {(user.fullName || user.email)
-                            .charAt(0)
-                            .toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate group-hover:text-brand-600 transition-colors">
-                            {!user.fullName || user.fullName === NO_NAME ? tx("Chưa cập nhật tên") : user.fullName}
-                          </p>
-                          <p className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
-                            <Mail className="w-3 h-3 flex-shrink-0" />
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
+                    <td className="px-6 py-4">{renderIdentity(user)}</td>
                     <td className="px-6 py-4">{renderRoleBadge(user.role)}</td>
-                    <td className="px-6 py-4">
-                      {user.planTier ? (
-                        <div className="flex flex-col items-start gap-1">
-                          <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${TIER_BADGE_CLASS[user.planTier]}`}>
-                            {TIER_LABEL[user.planTier]}
-                          </span>
-                          {user.planExpiresAt && (
-                            <span className="text-[11px] text-slate-400">{tx("đến {{date}}", { date: formatDate(user.planExpiresAt) })}</span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setPlanEdit({ user, tier: user.planTier === "FREE" ? "PRO" : user.planTier, months: 1 })}
-                            className="text-[11px] font-semibold text-brand-600 hover:underline"
-                          >
-                            {tx("Đổi gói")}
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </td>
+                    <td className="px-6 py-4">{renderPlan(user)}</td>
                     <td className="px-6 py-4 text-center">
                       {renderStatusBadge(user.status)}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      {user.status === "BANNED" ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleUnbanUser(user.id)}
-                          className="ml-auto text-emerald-700 border-emerald-200 hover:bg-emerald-50"
-                        >
-                          <ShieldCheck className="w-4 h-4" /> {tx("Mở khóa")}
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="danger-outline"
-                          size="sm"
-                          onClick={() => handleBanUser(user.id)}
-                          disabled={user.role === "ADMIN"}
-                          className="ml-auto"
-                        >
-                          <ShieldAlert className="w-4 h-4" /> {tx("Khóa tài khoản")}
-                        </Button>
-                      )}
-                    </td>
+                    <td className="px-6 py-4 text-right">{renderAction(user)}</td>
                   </tr>
                 ))
               )}

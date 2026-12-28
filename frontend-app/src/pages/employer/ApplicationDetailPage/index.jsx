@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import employerService from "../../../features/employer/employerService";
-import cvFileService from "@/features/files/cvFileService";
 import authService from "../../../features/auth/authService";
 import Button, { buttonClasses } from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
@@ -31,6 +30,7 @@ import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { formatDate } from '@/utils/formatDate';
 import InterviewCard from '@/components/shared/InterviewCard';
 import InterviewFormModal from '@/components/shared/InterviewFormModal';
+import CvPreview from '@/components/shared/CvPreview';
 
 const NEXT_ACTION_LONG_LABEL = {
   REVIEWED: tx("Đánh dấu đã xem"),
@@ -167,18 +167,6 @@ export default function ApplicationDetailPage() {
       </div>
     );
   }
-
-  const handleViewCV = async () => {
-    try {
-      await cvFileService.openCvPdf(application.cvId);
-    } catch (error) {
-      console.error(error);
-      setStatusMsg({
-        type: "error",
-        message: tx("Lỗi! Không thể tải được file CV từ máy chủ."),
-      });
-    }
-  };
 
   return (
     <div className="space-y-6 pb-10">
@@ -352,6 +340,23 @@ export default function ApplicationDetailPage() {
           )}
           <div className="card p-6">
             <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <FileText className="w-5 h-5 text-brand-500" /> {tx("Hồ sơ đính kèm (CV)")}
+            </h3>
+            {application.cvFileName ? (
+              <CvPreview
+                cvId={application.cvId}
+                fileName={application.cvFileName.split(/[\\/]/).pop()}
+                onError={() => setStatusMsg({ type: "error", message: tx("Lỗi! Không thể tải được file CV từ máy chủ.") })}
+              />
+            ) : (
+              <p className="text-slate-400 text-sm italic bg-slate-50 p-4 rounded-xl text-center">
+                {tx("Đơn này không còn CV đính kèm (ứng viên đã xoá CV sau khi đơn có kết quả).")}
+              </p>
+            )}
+          </div>
+
+          <div className="card p-6">
+            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
               {tx("Thư giới thiệu (Cover Letter)")}
             </h3>
             {application.coverLetter ? (
@@ -361,47 +366,6 @@ export default function ApplicationDetailPage() {
             ) : (
               <p className="text-slate-400 text-sm italic bg-slate-50 p-4 rounded-xl text-center">
                 {tx("Ứng viên không viết thư giới thiệu.")}
-              </p>
-            )}
-          </div>
-
-          <div className="card p-6">
-            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <FileText className="w-5 h-5 text-brand-500" /> {tx("Hồ sơ đính kèm (CV)")}
-            </h3>
-            {application.cvFileName ? (
-              <div className="flex items-center justify-between p-5 bg-brand-50/40 border border-brand-100 rounded-xl hover:border-brand-300 transition-colors group">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-brand-100 rounded-xl text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <FileText className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 text-base flex items-center gap-2">
-                      {/* Dùng split để cắt chuỗi theo dấu '/', sau đó lấy phần tử cuối cùng (pop) */}
-                      {application.cvFileName
-                        ? application.cvFileName
-                            .split("/")
-                            .pop()
-                            .split("\\")
-                            .pop()
-                        : tx("Hồ sơ đính kèm")}
-                    </p>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5">
-                      {tx("Tài liệu đính kèm")}
-                    </p>
-                  </div>
-                </div>
-                {/* Đường dẫn tải CV thực tế. Bạn cấu hình URL trỏ về API /api/v1/files/ của bạn nhé */}
-                <button
-                  onClick={handleViewCV}
-                  className="card px-5 py-2.5 text-sm font-bold text-brand-600 hover:bg-brand-50 hover:border-brand-300 transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  {tx("Tải / Xem CV")}
-                </button>
-              </div>
-            ) : (
-              <p className="text-slate-400 text-sm italic bg-slate-50 p-4 rounded-xl text-center">
-                {tx("Đơn này không còn CV đính kèm (ứng viên đã xoá CV sau khi đơn có kết quả).")}
               </p>
             )}
           </div>

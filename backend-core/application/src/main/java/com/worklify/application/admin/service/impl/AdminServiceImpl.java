@@ -200,20 +200,19 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     public PageResponse<AdminJobResponse> getJobsByStatus(JobStatus status, DomainPageable pageable) {
         JobStatus effective = status != null ? status : JobStatus.PENDING;
-        // Tên công ty: tra một lần cho mỗi công ty thay vì mỗi tin
-        java.util.Map<Long, String> companyNames = new java.util.HashMap<>();
-        return toPageResponse(jobPostingRepository.findByStatus(effective, pageable), job -> {
-                    String companyName = companyNames.computeIfAbsent(job.getCompanyId(), id ->
-                            companyProfileRepository.findById(id)
-                                    .map(CompanyProfile::getCompanyName)
-                                    .orElse("Doanh nghiệp không xác định"));
+        com.worklify.domain.common.DomainPage<JobPosting> page = jobPostingRepository.findByStatus(effective, pageable);
+        java.util.Map<Long, CompanyProfile> companies = companyProfileRepository.findAllByIds(
+                page.getContent().stream().map(JobPosting::getCompanyId).collect(Collectors.toSet()));
+        return toPageResponse(page, job -> {
+                    CompanyProfile company = companies.get(job.getCompanyId());
 
                     return AdminJobResponse.builder()
                             .id(job.getId())
                             .companyId(job.getCompanyId())
                             .rejectionReason(job.getRejectionReason())
                             .title(job.getTitle())
-                            .companyName(companyName)
+                            .companyName(company == null ? "Doanh nghiệp không xác định" : company.getCompanyName())
+                            .logoUrl(company == null ? null : company.getLogoUrl())
                             .salaryRange(job.getSalaryRange())
                             .location(job.getLocation())
                             .workType(job.getWorkType())

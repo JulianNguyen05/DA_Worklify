@@ -23,6 +23,8 @@ import StatCard from "@/components/common/StatCard";
 import { buttonClasses } from "@/components/common/Button";
 import { tx, locale } from "@/i18n";
 import { useTheme } from "@/theme";
+import Avatar from "@/components/common/Avatar";
+import { getFileUrl } from "@/utils/fileUrl";
 import { formatDate } from '@/utils/formatDate';
 
 // Màu lưới/trục của recharts theo giao diện sáng/tối (giá trị đặt thẳng vào thuộc tính SVG)
@@ -303,7 +305,7 @@ export default function AdminDashboardPage() {
             <thead>
               <tr className="bg-surface border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
                 <th className="px-6 py-4 w-1/2">{tx("Tiêu đề công việc")}</th>
-                <th className="px-6 py-4">{tx("ID Doanh nghiệp")}</th>
+                <th className="px-6 py-4">{tx("Doanh nghiệp")}</th>
                 <th className="px-6 py-4">{tx("Ngày đăng")}</th>
                 <th className="px-6 py-4 text-right">{tx("Thao tác")}</th>
               </tr>
@@ -355,9 +357,10 @@ export default function AdminDashboardPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                        {job.companyId}
-                      </span>
+                      <div className="flex min-w-40 items-center gap-2.5 text-sm font-medium text-slate-700">
+                        <Avatar src={job.logoUrl ? getFileUrl(job.logoUrl) : null} name={job.companyName || tx("Nhà tuyển dụng")} size="sm" square />
+                        {job.companyName || tx("Nhà tuyển dụng")}
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-slate-500">
                       {formatDate(job.createdAt)}
