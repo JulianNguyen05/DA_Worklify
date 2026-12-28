@@ -7,7 +7,7 @@ import { tx } from '@/i18n';
 import JobSearchForm, { PopularKeywords } from './JobSearchForm';
 import MatchDial from './MatchDial';
 import { EXAMPLES, stepProgress } from './dialState';
-import { CountUp, prefersReducedMotion } from './motion';
+import { CountUp, RisingWords, prefersReducedMotion } from './motion';
 
 const STEPS = [
   { title: tx("Tạo hồ sơ"), desc: tx("Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.") },
@@ -139,13 +139,7 @@ export default function GuestIntro({ counts }) {
           <h1 className="mt-5 font-display text-[2.6rem] font-bold leading-[1.12] tracking-tight sm:text-6xl" aria-label={TITLE.join(' ')}>
             {TITLE.map((line, i) => (
               <span key={line} aria-hidden="true" className={i === 1 ? 'block text-accent-400' : 'block'}>
-                {line.split(' ').map((word, k) => (
-                  <React.Fragment key={k}>
-                    {k > 0 && ' '}
-                    {/* Chừa đệm trên dưới để không cắt dấu tiếng Việt */}
-                    <span className="-my-[0.18em] inline-block overflow-hidden py-[0.18em] align-bottom"><span data-word="" className="inline-block">{word}</span></span>
-                  </React.Fragment>
-                ))}
+                <RisingWords text={line} />
               </span>
             ))}
           </h1>
@@ -168,7 +162,7 @@ export default function GuestIntro({ counts }) {
 
         <div className="sticky top-16 z-10 -mx-4 h-[44svh] bg-slate-950 px-4 sm:-mx-6 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:h-[calc(100svh-4rem)] lg:bg-transparent lg:px-0" style={{ perspective: '1100px' }}>
           <div ref={tilt} className="h-full py-2 lg:py-8"><MatchDial ref={dial} /></div>
-          <p className="absolute inset-x-0 bottom-1 text-center text-xs text-slate-400 lg:bottom-5">{tx("Ví dụ minh hoạ")}</p>
+          <p className="absolute inset-x-0 bottom-1 text-center text-xs text-slate-300 lg:bottom-5">{tx("Ví dụ minh hoạ")}</p>
         </div>
 
         <ol className="lg:col-start-1" aria-label={tx("Quy trình")}>
@@ -192,7 +186,7 @@ export default function GuestIntro({ counts }) {
         </ol>
       </div>
 
-      <p className="pointer-events-none absolute left-1/2 top-[calc(100svh-7rem)] hidden -translate-x-1/2 items-center gap-2 text-sm text-slate-400 lg:flex" aria-hidden="true">
+      <p className="pointer-events-none absolute left-1/2 top-[calc(100svh-7rem)] hidden -translate-x-1/2 items-center gap-2 text-sm text-slate-300 lg:flex" aria-hidden="true">
         <ArrowDown className="h-4 w-4 motion-safe:animate-bounce" /> {tx("Cuộn để xem")}
       </p>
     </section>

@@ -92,7 +92,7 @@ The data below comes from the demo script, so you can reproduce every screen you
 |---|---|
 | <img src="demo_images/job_list_page.png" alt="Job search"/> | <img src="demo_images/company_detail_page.png" alt="Company page"/> |
 | **Dark theme** | **Pricing** |
-| <img src="demo_images/home_page_dark.png" alt="Home page in dark theme"/> | <img src="demo_images/pricing_page.png" alt="Pricing page"/> |
+| <img src="demo_images/home_page_dark.png" alt="Signed-in home page in dark theme"/> | <img src="demo_images/pricing_page.png" alt="Pricing page"/> |
 
 <img src="demo_images/mobile_applications.png" alt="Application history on a phone" width="260"/>
 

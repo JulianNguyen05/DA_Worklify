@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  MapPin, ArrowRight, Sparkles, FileText, Send, UserRound, Wallet,
-  Code2, Megaphone, Palette, Landmark, ShoppingBag, Wrench, HeartPulse, GraduationCap,
-  CheckCircle2, Target, Wand2, Building2, Briefcase,
+  MapPin, ArrowRight, Sparkles, Send, UserRound, Wallet, CheckCircle2, Target, Building2, Briefcase,
 } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import employerService from '../../../features/employer/employerService';
@@ -12,42 +10,16 @@ import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
-import { industryLabel } from "@/components/shared/jobLabels";
 import { isLoggedIn } from "@/features/auth/session";
 import GuestIntro from "./GuestIntro";
 import JobSearchForm, { PopularKeywords } from "./JobSearchForm";
-import { useReveal } from "./motion";
-
-// Ngành nghề: bấm vào sẽ lọc việc theo lĩnh vực của tin (job_postings.industry).
-// industry là giá trị gửi API (khớp JobIndustry ở backend), giữ tiếng Việt; chỉ nhãn được dịch.
-const CATEGORIES = [
-  { icon: Code2, industry: 'Công nghệ thông tin' },
-  { icon: Megaphone, industry: 'Marketing - Truyền thông' },
-  { icon: Palette, industry: 'Thiết kế - Sáng tạo' },
-  { icon: Landmark, industry: 'Tài chính - Ngân hàng' },
-  { icon: ShoppingBag, industry: 'Kinh doanh - Bán hàng' },
-  { icon: Wrench, industry: 'Sản xuất - Kỹ thuật' },
-  { icon: HeartPulse, industry: 'Y tế - Dược phẩm' },
-  { icon: GraduationCap, industry: 'Giáo dục - Đào tạo' },
-].map((c) => ({ ...c, label: industryLabel(c.industry) }));
+import GuestScenes from "./GuestScenes";
+import { AI_FEATURES, CATEGORIES, EMPLOYER_POINTS } from "./homeContent";
 
 const STEPS = [
   { icon: UserRound, title: tx("Tạo hồ sơ"), desc: tx("Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.") },
   { icon: Target, title: tx("Xem mức độ phù hợp"), desc: tx("AI chấm điểm hồ sơ của bạn với từng tin tuyển dụng và chỉ ra kỹ năng còn thiếu.") },
   { icon: Send, title: tx("Ứng tuyển & theo dõi"), desc: tx("Nộp CV trong vài giây và theo dõi trạng thái đơn ngay trên bảng điều khiển.") },
-];
-
-const AI_FEATURES = [
-  { icon: Target, title: tx("Chấm điểm CV – JD"), desc: tx("So sánh nội dung, kỹ năng và kinh nghiệm để ra điểm phù hợp 0–100.") },
-  { icon: Wand2, title: tx("Trợ lý sửa hồ sơ"), desc: tx("Gợi ý viết lại phần giới thiệu, kinh nghiệm, dự án sát với yêu cầu công việc.") },
-  { icon: FileText, title: tx("Trình tạo CV"), desc: tx("Kéo thả khối nội dung, chọn mẫu và xuất PDF chuẩn A4.") },
-];
-
-const EMPLOYER_POINTS = [
-  tx("Đăng tin và quản lý trạng thái tuyển dụng tập trung"),
-  tx("Xếp hạng hồ sơ ứng tuyển theo điểm phù hợp từ AI"),
-  tx("Tìm kiếm ứng viên theo kỹ năng"),
-  tx("Xem CV và hồ sơ chi tiết của ứng viên"),
 ];
 
 function SectionHeading({ eyebrow, title, description, align = 'center' }) {
@@ -62,10 +34,8 @@ function SectionHeading({ eyebrow, title, description, align = 'center' }) {
 
 export default function HomePage() {
   const navigate = useNavigate();
-  // Khách chưa đăng nhập thấy phần mở đầu có chuyển động; người đã đăng nhập vào thẳng ô tìm việc
+  // Khách chưa đăng nhập thấy trang giới thiệu có chuyển động; người đã đăng nhập vào thẳng ô tìm việc
   const [isGuest] = useState(() => !isLoggedIn());
-  const root = useRef(null);
-  useReveal(root, isGuest);
   const [latestJobs, setLatestJobs] = useState([]);
   const [counts, setCounts] = useState({ jobs: null, companies: null });
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
@@ -88,12 +58,18 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
-  return (
-    <div ref={root} className="overflow-x-clip">
-      {isGuest && <GuestIntro counts={counts} />}
+  if (isGuest) {
+    return (
+      <div className="overflow-x-clip">
+        <GuestIntro counts={counts} />
+        <GuestScenes jobs={latestJobs} total={counts.jobs} loading={isLoadingJobs} />
+      </div>
+    );
+  }
 
+  return (
+    <div className="overflow-x-hidden">
       {/* ── HERO ───────────────────────────────────────────── */}
-      {!isGuest && (
       <section className="relative overflow-hidden border-b border-slate-200 bg-surface">
         <div
           className="pointer-events-none absolute inset-0"
@@ -136,7 +112,6 @@ export default function HomePage() {
           </dl>
         </div>
       </section>
-      )}
 
       {/* ── VIỆC LÀM MỚI NHẤT ─────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
@@ -147,7 +122,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div data-reveal="" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoadingJobs
             ? [0, 1, 2].map((i) => (
                 <div key={i} className="card space-y-3 p-5">
@@ -195,7 +170,7 @@ export default function HomePage() {
             title={tx("Khám phá theo lĩnh vực")}
             description={tx("Chọn một lĩnh vực để xem các vị trí đang tuyển.")}
           />
-          <div data-reveal="" className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {CATEGORIES.map(({ icon: Icon, label, industry }) => (
               <button
                 key={industry}
@@ -213,8 +188,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── QUY TRÌNH: khách đã xem ở phần mở đầu ─────────────────────────────────────── */}
-      {!isGuest && (
+      {/* ── QUY TRÌNH ─────────────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
         <SectionHeading eyebrow={tx("Quy trình")} title={tx("Bắt đầu chỉ trong 3 bước")} />
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
@@ -230,7 +204,6 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
-      )}
 
       {/* ── AI ─────────────────────────────────────────────── */}
       <section className="theme-light relative overflow-hidden bg-slate-950 text-white">
@@ -249,7 +222,7 @@ export default function HomePage() {
               {tx("Tạo tài khoản miễn phí")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div data-reveal="" className="grid gap-3">
+          <div className="grid gap-3">
             {AI_FEATURES.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand-200">
@@ -275,7 +248,7 @@ export default function HomePage() {
               description={tx("Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất.")}
               align="left"
             />
-            <ul data-reveal="" className="mt-6 space-y-2.5">
+            <ul className="mt-6 space-y-2.5">
               {EMPLOYER_POINTS.map((p) => (
                 <li key={p} className="flex items-start gap-2.5 text-sm text-slate-700">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {p}
@@ -293,7 +266,7 @@ export default function HomePage() {
           </div>
           <div className="hidden rounded-xl border border-slate-200 bg-slate-50 p-5 lg:block">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tx("Hồ sơ ứng tuyển · xếp theo AI")}</p>
-            <ul data-reveal="" className="mt-4 space-y-2">
+            <ul className="mt-4 space-y-2">
               {[[tx("Ứng viên A"), 86], [tx("Ứng viên B"), 72], [tx("Ứng viên C"), 48]].map(([name, score]) => (
                 <li key={name} className="card flex items-center gap-3 px-3 py-2.5">
                   <Avatar name={name.slice(-1)} size="sm" />
