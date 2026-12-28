@@ -9,10 +9,36 @@ const SIZES = {
   xl: 'h-16 w-16 text-xl',
 };
 
-/** Ảnh đại diện / logo; tự rơi về chữ cái đầu khi không có ảnh hoặc ảnh lỗi. */
+// Nền nhạt + chữ đậm: theme-dark.css tự đổi cho giao diện tối. Viết đủ tên class để Tailwind sinh ra được.
+const TONES = [
+  'bg-brand-100 text-brand-700 ring-brand-200',
+  'bg-emerald-100 text-emerald-700 ring-emerald-200',
+  'bg-amber-100 text-amber-700 ring-amber-200',
+  'bg-rose-100 text-rose-700 ring-rose-200',
+  'bg-violet-100 text-violet-700 ring-violet-200',
+  'bg-cyan-100 text-cyan-700 ring-cyan-200',
+  'bg-orange-100 text-orange-700 ring-orange-200',
+  'bg-fuchsia-100 text-fuchsia-700 ring-fuchsia-200',
+  'bg-lime-100 text-lime-700 ring-lime-200',
+  'bg-indigo-100 text-indigo-700 ring-indigo-200',
+];
+
+/** Cùng một tên luôn ra cùng một màu, ở mọi trang. */
+export const toneOf = (name) => {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  return TONES[hash % TONES.length];
+};
+
+/** Logo: hai chữ đầu của tên công ty ("Sun Bay Hotels" → SB), phân biệt tốt hơn một chữ. Người: một chữ. */
+export const initialsOf = (name, square) => {
+  const words = (name || '').trim().split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w));
+  return (words.slice(0, square ? 2 : 1).map((w) => [...w][0]).join('') || '?').toUpperCase();
+};
+
+/** Ảnh đại diện / logo; tự rơi về chữ cái đầu trên nền màu riêng khi không có ảnh hoặc ảnh lỗi. */
 export default function Avatar({ src, name = '', size = 'md', square = false, className }) {
   const [failed, setFailed] = useState(false);
-  const initial = (name || '?').trim().charAt(0).toUpperCase();
   const shape = square ? 'rounded-lg' : 'rounded-full';
   if (src && !failed) {
     return (
@@ -27,13 +53,14 @@ export default function Avatar({ src, name = '', size = 'md', square = false, cl
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center bg-brand-50 font-semibold text-brand-700 ring-1 ring-inset ring-brand-100',
+        'inline-flex shrink-0 items-center justify-center font-semibold ring-1 ring-inset',
+        toneOf((name || '').trim()),
         shape,
         SIZES[size],
         className,
       )}
     >
-      {initial}
+      {initialsOf(name, square)}
     </span>
   );
 }

@@ -94,6 +94,8 @@ class AuthorizationRulesTest {
     @MockBean com.worklify.application.calendar.service.CalendarService calendarService;
     @MockBean com.worklify.application.jobalert.service.JobAlertService jobAlertService;
     @MockBean com.worklify.application.matching.service.MatchingService matchingService;
+    @MockBean com.worklify.application.matching.service.JobListMatchingService jobListMatchingService;
+    @MockBean com.worklify.application.candidate.port.CvPreviewPort cvPreviewPort;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -210,6 +212,18 @@ class AuthorizationRulesTest {
     }
 
     @Test
+    void jobScoresOnlyForLoggedInCandidate() throws Exception {
+        for (String url : new String[]{"/api/v1/matching/me/job-scores?keyword=java", "/api/v1/matching/me/ranked-jobs?keyword=java"}) {
+            mvc.perform(get(url)).andExpect(status().isUnauthorized());
+            mvc.perform(as("emp@x.test", get(url))).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(jobListMatchingService);
+        mvc.perform(as("cand@x.test", get("/api/v1/matching/me/ranked-jobs?keyword=java&page=-1&size=999"))).andExpect(status().isOk());
+        verify(jobListMatchingService).searchByScore("cand@x.test",
+                new com.worklify.domain.job.model.JobSearchFilter("java", null, null, null, null), 0, 50);
+    }
+
+    @Test
     void reopenJobOnlyForEmployerOwningTheCompany() throws Exception {
         String body = "{\"expiresAt\":\"2027-03-01T23:59:00\"}";
         when(accessControl.ownsCompany(10L, "emp@x.test")).thenReturn(true);
@@ -238,6 +252,8 @@ class AuthorizationRulesTest {
     void cvFileNeedsCanViewCvOrAdmin() throws Exception {
         when(accessControl.canViewCv(5L, "emp@x.test")).thenReturn(false);
         mvc.perform(as("emp@x.test", get("/api/v1/files/cv/5"))).andExpect(status().isForbidden());
+        mvc.perform(as("emp@x.test", get("/api/v1/files/cv/5/pages/1"))).andExpect(status().isForbidden());
+        mvc.perform(as("emp@x.test", get("/api/v1/files/cv/5/thumbnail"))).andExpect(status().isForbidden());
         // Admin qua được bước phân quyền (CV không tồn tại trong mock → 404, không phải 403)
         mvc.perform(as("admin@x.test", get("/api/v1/files/cv/5"))).andExpect(status().isNotFound());
     }

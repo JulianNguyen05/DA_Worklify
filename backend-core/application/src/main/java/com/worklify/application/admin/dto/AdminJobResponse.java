@@ -11,6 +11,7 @@ public class AdminJobResponse {
     private Long companyId;
     private String title;
     private String companyName;
+    private String logoUrl;
     private String salaryRange;
     private String location;
     private String workType;

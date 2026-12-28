@@ -15,6 +15,7 @@
  * Chạy (trong thư mục backend-core):
  *   node scripts/seed-demo-data.mjs                     # backend ở http://localhost:8080
  *   node scripts/seed-demo-data.mjs http://localhost:8082
+ *   node scripts/seed-demo-data.mjs --logos             # chỉ thêm logo cho công ty demo chưa có, giữ nguyên dữ liệu khác
  *   node scripts/seed-demo-data.mjs --reset             # xoá dữ liệu demo cũ (clean-demo-data.sql) rồi tạo lại
  * Biến môi trường tuỳ chọn: MYSQL_CONTAINER (mặc định worklify-mysql), MYSQL_DB (worklify_db),
  * MYSQL_ROOT_PASSWORD (root123).
@@ -24,9 +25,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { EXTRA_CANDIDATES, EXTRA_COMPANIES, EXTRA_SKILLS, marketJob } from './demo-market-data.mjs';
+import { renderLogo } from './demo-logos.mjs';
 
 const ARGS = process.argv.slice(2);
 const RESET = ARGS.includes('--reset');
+const LOGOS_ONLY = ARGS.includes('--logos');
 const API = `${(ARGS.find((a) => !a.startsWith('--')) || 'http://localhost:8080').replace(/\/$/, '')}/api/v1`;
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:3b';
@@ -703,8 +706,48 @@ const NOTIFICATION_PHRASES = [
   ['Thứ Hai', 'Monday'], ['Thứ Ba', 'Tuesday'], ['Thứ Tư', 'Wednesday'], ['Thứ Năm', 'Thursday'], ['Thứ Sáu', 'Friday'],
 ];
 
+/**
+ * Thêm logo cho công ty demo chưa có logo. Tải mọi ảnh lên bằng một tài khoản (FinNova) rồi gán đường dẫn cho từng công ty:
+ * đăng nhập đủ 20 tài khoản thì vượt giới hạn 30 lượt / 5 phút. Tải logo làm công ty về chờ duyệt nên trả lại trạng thái cũ.
+ */
+async function addLogos(token) {
+  const all = [...COMPANIES, ...MARKET_COMPANIES];
+  const missing = new Map(sql(`SELECT u.email, c.id FROM company_profiles c JOIN users u ON u.id = c.user_id `
+    + `WHERE u.email LIKE '%@${DOMAIN}' AND (c.logo_url IS NULL OR c.logo_url = '');`)
+    .trim().split('\n').filter(Boolean).map((row) => row.split('\t')));
+  const todo = all.filter((co) => missing.has(co.email));
+  if (todo.length === 0) return 0;
+
+  const uploader = COMPANIES.find((co) => co.key === 'finnova');
+  const auth = token || (await call('POST', '/auth/login', { email: uploader.email, password: DEMO_PASSWORD })).accessToken;
+  const [userId, companyId, logo, status, reason] = sql(`SELECT c.user_id, c.id, IFNULL(c.logo_url, ''), c.verification_status, IFNULL(c.rejection_reason, '') `
+    + `FROM company_profiles c JOIN users u ON u.id = c.user_id WHERE u.email = '${uploader.email}';`).replace(/\n$/, '').split('\t');
+  let ownLogo = logo;
+  try {
+    for (const co of todo) {
+      // Bỏ trống trước mỗi lần tải: có logo cũ thì backend xoá file đó, tức là xoá logo vừa gán cho công ty khác
+      sql(`UPDATE company_profiles SET logo_url = NULL WHERE id = ${companyId};`);
+      const form = new FormData();
+      form.append('file', new Blob([renderLogo(co.key)], { type: 'image/png' }), `${co.key}.png`);
+      const res = await fetch(`${API}/employers/${userId}/logo`, { method: 'POST', headers: { Authorization: `Bearer ${auth}` }, body: form });
+      const json = await res.json();
+      if (!res.ok) throw new Error(`Tải logo ${co.name}: ${json.message}`);
+      if (co === uploader) ownLogo = json.data.logoUrl;
+      else sql(`UPDATE company_profiles SET logo_url = ${text(json.data.logoUrl)} WHERE id = ${missing.get(co.email)};`);
+    }
+  } finally {
+    sql(`UPDATE company_profiles SET logo_url = ${text(ownLogo)}, verification_status = '${status}', rejection_reason = ${text(reason)} WHERE id = ${companyId};`);
+  }
+  return todo.length;
+}
+
 async function main() {
   console.log(`API: ${API} | DB: ${MYSQL.container}/${MYSQL.db}`);
+
+  if (LOGOS_ONLY) {
+    console.log(`✓ Đã thêm logo cho ${await addLogos()} công ty demo`);
+    return;
+  }
 
   if (RESET) {
     sql(readFileSync(new URL('./clean-demo-data.sql', import.meta.url), 'utf8'));
@@ -781,6 +824,8 @@ async function main() {
   // Mở các tin (thay cho bước admin duyệt trên giao diện)
   sql(`UPDATE job_postings SET status='ACTIVE', approved_at=created_at WHERE company_id IN (${companyIds.join(',')});`);
   console.log('✓ Đã duyệt công ty và mở các tin tuyển dụng');
+
+  console.log(`✓ Logo: ${await addLogos(companyAuth.finnova.token)} công ty`);
 
   // 3. Ứng viên + hồ sơ + CV + đơn ứng tuyển
   let cvCount = 0;

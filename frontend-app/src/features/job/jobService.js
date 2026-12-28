@@ -1,7 +1,7 @@
 import axiosClient from '../../services/axiosClient';
 
 // Bỏ các tham số rỗng để URL gọn và backend không nhận chuỗi ""
-const cleanParams = (params) =>
+export const cleanParams = (params) =>
   Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
 
 const jobService = {

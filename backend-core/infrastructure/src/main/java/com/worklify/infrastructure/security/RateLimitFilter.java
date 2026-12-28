@@ -40,7 +40,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("POST", "/api/v1/candidates/*/cvs/extract", 10, Duration.ofMinutes(10)),
             new Rule("POST", "/api/v1/jobs/import-jd", 20, Duration.ofMinutes(10)),
             // Mỗi lượt chấm tới 100 tin bằng CPU
-            new Rule("GET", "/api/v1/matching/me/skill-map", 30, Duration.ofMinutes(5)));
+            new Rule("GET", "/api/v1/matching/me/skill-map", 30, Duration.ofMinutes(5)),
+            // Tin đã chấm được nhớ lại (JobScoreCache) nên lật trang thoải mái vẫn nhẹ
+            new Rule("GET", "/api/v1/matching/me/job-scores", 120, Duration.ofMinutes(5)),
+            new Rule("GET", "/api/v1/matching/me/ranked-jobs", 60, Duration.ofMinutes(5)));
 
     private static final AntPathMatcher PATTERNS = new AntPathMatcher();
     // Đường dẫn đã giải mã %xx và bỏ ";..." như cách Spring MVC chọn handler, để "/auth/l%6Fgin" không lách được

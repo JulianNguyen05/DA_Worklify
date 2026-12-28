@@ -10,6 +10,7 @@ cd backend-core
 node scripts/seed-demo-data.mjs                         # backend ở http://localhost:8080
 node scripts/seed-demo-data.mjs http://localhost:8082   # backend ở cổng khác
 node scripts/seed-demo-data.mjs --reset                 # xoá dữ liệu demo cũ rồi tạo lại (~2 phút)
+node scripts/seed-demo-data.mjs --logos                 # chỉ thêm logo cho công ty demo chưa có logo, không đụng dữ liệu khác
 ```
 
 Nội dung demo viết bằng tiếng Anh. Các giá trị chọn từ danh sách cố định (lĩnh vực của tin, giới tính, mức độ kỹ năng/ngoại ngữ)
@@ -46,6 +47,8 @@ Script tạo:
 
 Script dùng 28 lượt đăng nhập, mà backend chỉ cho 30 lượt / 5 phút mỗi máy: nạp xong chờ 5 phút rồi hãy đăng nhập trên web. Nạp lại
 liền nhau thì script tự chờ. Tài khoản tạo thẳng trong DB nên không vướng giới hạn 30 lượt đăng ký mỗi giờ.
+
+Logo của 20 công ty demo vẽ bằng `demo-logos.mjs` (hình khối đơn giản, không dùng thương hiệu có thật).
 
 Nếu đã có tài khoản demo, script dừng lại để không tạo trùng (dùng `--reset` để tạo lại).
 
