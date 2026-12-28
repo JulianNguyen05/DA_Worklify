@@ -2,8 +2,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   Briefcase, Clock, GraduationCap, Laptop, Wallet, CalendarClock, FileText,
-  CheckCircle2, Circle, Eye, PencilLine, Loader2, Send, Save,
+  CheckCircle2, Circle, Eye, PencilLine, Loader2, Send, Save, FileUp, X,
 } from 'lucide-react';
+import Button from '../common/Button';
 import RichTextEditor from '../common/RichTextEditor';
 import JobPreviewCard from '../shared/JobPreviewCard';
 import { Field, inputClass } from '../candidate-profile/shared/formControls';
@@ -12,6 +13,9 @@ import { cn } from '@/utils/cn';
 import { isPast, parseServerDate } from '@/utils/serverDate';
 import { tx } from '@/i18n';
 import { JOB_INDUSTRIES, industryLabel } from '../shared/jobLabels';
+import { confirmDialog } from '../common/ConfirmDialog';
+import JdImportModal from './JdImportModal';
+import { leftoverFromPreviousJd, mapJdToForm } from './jdToForm';
 
 export const EMPTY_JOB = {
   title: '',
@@ -112,6 +116,25 @@ function Section({ step, title, description, icon: Icon, children }) {
   );
 }
 
+/** Kết quả nhập JD, hiện tới khi người dùng đóng để không sót ô còn thiếu. */
+function JdImportNotice({ result, onClose }) {
+  return (
+    <div role="status" className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{tx('Đã điền {{n}} mục từ JD, hãy đọc lại trước khi gửi duyệt.', { n: result.filled.length })}</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-amber-800">
+          {result.missing.length > 0 && <li>{tx('Chưa đọc được: {{fields}}.', { fields: result.missing.join(', ') })}</li>}
+          {result.warnings.map((w) => <li key={w}>{w}</li>)}
+        </ul>
+      </div>
+      <button type="button" onClick={onClose} aria-label={tx('Ẩn thông báo')} className="shrink-0 rounded-md p-1 text-amber-700 hover:bg-amber-100">
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 const FieldError = ({ children }) => (children ? <p className="mt-1 text-xs text-rose-600">{children}</p> : null);
 
 /**
@@ -126,6 +149,27 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
   const [form, setForm] = useState(() => ({ ...EMPTY_JOB, ...initialData }));
   const [errors, setErrors] = useState({});
   const [mobileTab, setMobileTab] = useState('form');
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+  const [importedValues, setImportedValues] = useState({}); // giữ cả khi người dùng đã ẩn thông báo
+
+  const applyJd = async (jd) => {
+    setImporting(false);
+    const { values, filled, missing } = mapJdToForm(jd);
+    // Hình thức luôn có giá trị mặc định nên không tính là nội dung người dùng đã nhập
+    const overwrites = Object.keys(values).some((key) => key !== 'workType' && values[key] !== '' && stripHtml(String(form[key] ?? '')));
+    if (overwrites && !(await confirmDialog({
+      title: tx('Thay nội dung đang có?'),
+      message: tx('Một số ô bạn đã nhập sẽ được thay bằng nội dung đọc từ JD.'),
+      confirmText: tx('Thay bằng JD'),
+    }))) return;
+    setForm((prev) => ({ ...prev, ...leftoverFromPreviousJd(prev, importedValues, EMPTY_JOB), ...values }));
+    setErrors({});
+    setImportedValues(values);
+    setImportResult({ filled, missing, warnings: jd.warnings || [] });
+    setMobileTab('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const set = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -175,6 +219,21 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      {mode === 'create' && (
+        <>
+          <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">{tx('Đã có sẵn bản mô tả công việc (JD)?')}</p>
+              <p className="mt-0.5 text-sm text-slate-500">{tx('Dán nội dung hoặc tải file Word, PDF, ảnh để điền sẵn form bên dưới.')}</p>
+            </div>
+            <Button type="button" variant="outline" className="shrink-0" onClick={() => setImporting(true)}>
+              <FileUp className="h-4 w-4" /> {tx('Nhập từ JD có sẵn')}
+            </Button>
+          </div>
+          <JdImportModal isOpen={importing} onClose={() => setImporting(false)} onParsed={applyJd} />
+          {importResult && <JdImportNotice result={importResult} onClose={() => setImportResult(null)} />}
+        </>
+      )}
       {/* Chuyển form / xem trước trên màn hình nhỏ */}
       <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 xl:hidden">
         {[['form', PencilLine, tx('Soạn tin')], ['preview', Eye, tx('Xem trước')]].map(([key, Icon, label]) => (

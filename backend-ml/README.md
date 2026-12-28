@@ -18,6 +18,7 @@ Frontend ──► backend-core (Spring, :8080) ──HTTP──► backend-ml (
 | POST | `/agent/chat/analyze` | Chatbot bước 1: đọc ý định và bộ lọc tìm việc từ câu hỏi, theo luật, không gọi LLM (cần API key) |
 | POST | `/agent/chat/reply` | Chatbot bước 2: LLM viết câu trả lời, trả về dần dạng NDJSON (cần API key) |
 | POST | `/parser/extract` | Đọc CV từ file PDF hoặc ảnh, trả dữ liệu có cấu trúc để điền vào CV Builder (cần API key) |
+| POST | `/parser/extract-jd` | Đọc mô tả công việc từ chữ (`text`) hoặc file Word/PDF/ảnh (`file`) để điền sẵn form đăng tin (cần API key) |
 
 Tài liệu tương tác: http://localhost:8000/docs
 
@@ -72,6 +73,15 @@ Code: `app/services/chat_agent.py`. backend-core gọi hai bước cho mỗi câ
    là `{"error": "..."}`. Ollama chưa chạy / thiếu model thì trả 503 ngay (trước khi stream).
 
 Sửa tính năng trên web thì cập nhật mục tương ứng trong `worklify_guide.md` (mỗi mục `## [all|candidate|employer] Tiêu đề`).
+
+## Đọc JD (`/parser/extract-jd`)
+
+Gửi multipart với `text` hoặc `file` (.docx, PDF, PNG, JPG, WEBP, tối đa 10MB). `app/services/jd_parser.py` nhận nhãn
+("Mức lương: ...") và tiêu đề mục ("Yêu cầu ứng viên"), trả tiêu đề, địa điểm, hình thức, lĩnh vực, lương (triệu đồng/tháng),
+hạn nộp, mô tả, yêu cầu và danh sách cảnh báo. Trường không đọc được để trống, không đoán.
+
+JD không có tiêu đề mục thì hỏi LLM mỗi mục bắt đầu ở dòng số mấy; LLM chỉ trả số dòng nên không thêm được nội dung.
+Ollama tắt thì giữ kết quả bộ luật kèm cảnh báo. File Word cũ (.doc) không hỗ trợ.
 
 ## Đọc CV từ file (`/parser/extract`)
 
@@ -157,7 +167,7 @@ Chạy test: `pytest`
 | `OLLAMA_BASE_URL` | `http://localhost:11434` (compose: `http://ollama:11434`) | Địa chỉ Ollama |
 | `OLLAMA_MODEL` | `qwen2.5:3b` | Model LLM cho agent gợi ý sửa CV |
 | `OLLAMA_TIMEOUT_SECONDS` | `240` | Thời gian chờ tối đa một lượt sinh |
-| `CV_PARSER_LLM` | `true` | `false` thì `/parser/extract` không bao giờ gọi LLM |
+| `CV_PARSER_LLM` | `true` | `false` thì `/parser/extract` và `/parser/extract-jd` không bao giờ gọi LLM |
 | `CV_PARSER_LLM_TIMEOUT_SECONDS` | `150` | Thời gian chờ LLM khi đọc CV (phải ngắn hơn read timeout 180 giây của backend-core) |
 
 ## Huấn luyện model trên Colab

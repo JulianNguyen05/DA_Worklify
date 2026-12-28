@@ -75,7 +75,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Đổi trạng thái → **Đã xem** → **Mời phỏng vấn**, chọn ngày giờ và hình thức → **Gửi lịch phỏng vấn** | Quy trình trạng thái chặt (không nhảy cóc). Lịch có giờ, địa điểm hoặc link rõ ràng thay vì gõ vào lời nhắn. |
 | Tab **Mailpit** | Email mời phỏng vấn đến ngay, có đủ thời gian, địa điểm, lời nhắn. |
 | Cửa sổ ứng viên Minh → tải lại **Đơn ứng tuyển** | Thấy lịch phỏng vấn, bấm **Xác nhận tham gia** hoặc **Xin đổi lịch**; chuông của NTD báo lại trong 30 giây. Hệ thống tự nhắc cả hai bên trước 24 giờ. |
-| **Đăng tin mới** `/employer/jobs/create` → điền nhanh, chọn hạn +30 ngày → **Đăng tin** | Có xem trước, kiểm tra đủ trường; tin mới ở trạng thái *Chờ duyệt*. Dùng ở cảnh 4. |
+| **Đăng tin mới** `/employer/jobs/create` → điền nhanh, chọn hạn +30 ngày → **Đăng tin** | Có xem trước, kiểm tra đủ trường; có thể bấm **Nhập từ JD có sẵn** rồi dán một JD để form tự điền; tin mới ở trạng thái *Chờ duyệt*. Dùng ở cảnh 4. |
 
 ### Cảnh 4 — Admin: kiểm duyệt và báo cáo (3 phút)
 

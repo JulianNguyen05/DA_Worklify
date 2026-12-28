@@ -31,6 +31,17 @@ const employerService = {
     return response.data;
   },
 
+  /** Đọc JD có sẵn (chữ hoặc file Word/PDF/ảnh) để điền sẵn form đăng tin, không lưu gì. */
+  importJd: async ({ text, file }) => {
+    const formData = new FormData();
+    if (file) formData.append('file', file);
+    else formData.append('text', text);
+    const response = await axiosClient.post('/jobs/import-jd', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
   // --- Quản lý Ứng viên & AI ---
   getApplicationsForJob: async (jobId, page = 0, size = 10) => {
     // Sửa: loại bỏ /api/v1/ dư thừa

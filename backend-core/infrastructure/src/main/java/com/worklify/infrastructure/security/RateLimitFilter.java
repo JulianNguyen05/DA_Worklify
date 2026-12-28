@@ -37,7 +37,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             // Mỗi câu hỏi chatbot chạy LLM bằng CPU 25-60 giây; hạn mức theo tháng tính riêng ở PlanGuard
             new Rule("POST", "/api/v1/chat/messages", 20, Duration.ofMinutes(5)),
             // Đọc CV từ file chạy OCR và có thể cả LLM trên CPU (tới vài chục giây mỗi file)
-            new Rule("POST", "/api/v1/candidates/*/cvs/extract", 10, Duration.ofMinutes(10)));
+            new Rule("POST", "/api/v1/candidates/*/cvs/extract", 10, Duration.ofMinutes(10)),
+            new Rule("POST", "/api/v1/jobs/import-jd", 20, Duration.ofMinutes(10)));
 
     private static final AntPathMatcher PATTERNS = new AntPathMatcher();
     // Đường dẫn đã giải mã %xx và bỏ ";..." như cách Spring MVC chọn handler, để "/auth/l%6Fgin" không lách được

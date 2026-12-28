@@ -1,6 +1,7 @@
 """Request/response của API. JSON dùng camelCase để khớp với DTO bên Java."""
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -289,3 +290,19 @@ class ChatReplyRequest(CamelModel):
 
     _history_none = field_validator("history", mode="before")(_none_to_empty_list)
     _jobs_none = field_validator("jobs", mode="before")(_none_to_empty_list)
+
+
+class ParsedJdResponse(CamelModel):
+    """Dữ liệu điền sẵn form đăng tin; trường không đọc được để trống."""
+    title: str | None = None
+    location: str | None = None
+    work_type: Literal["FULL_TIME", "PART_TIME", "INTERNSHIP", "REMOTE"] | None = None
+    industry: str | None = Field(None, description="Một giá trị trong JobIndustry.VALUES của backend-core")
+    salary_min: int | None = Field(None, description="Triệu đồng/tháng")
+    salary_max: int | None = Field(None, description="Triệu đồng/tháng")
+    salary_text: str | None = Field(None, description="Chữ hiển thị khi số không diễn tả hết (USD, theo giờ, thỏa thuận)")
+    deadline: date | None = None
+    description: str = Field("", description="Mỗi ý một dòng: '- ' là gạch đầu dòng, '## ' là tiêu đề nhỏ")
+    requirements: str = ""
+    extraction_method: ExtractionMethod = "RULE_BASED"
+    warnings: list[str] = Field(default_factory=list)
