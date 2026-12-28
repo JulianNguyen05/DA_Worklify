@@ -130,6 +130,13 @@ const pickContrastColor = (bgRgb) => (getLuminance(bgRgb) < 0.5 ? '#FFFFFF' : '#
 const pickMutedContrastColor = (bgRgb) =>
   getLuminance(bgRgb) < 0.5 ? 'rgba(255,255,255,0.62)' : 'rgba(17,24,39,0.6)';
 
+// Màu nhấn cho CHỮ trên cột tối (năm học, viền thẻ, nhãn liên hệ): dùng màu phụ, màu phụ quá
+// gần nền (tương phản dưới 4.5) thì dùng màu chữ chung của cột.
+const pickReadableAccent = (bgRgb, accentColor, fallback) => {
+  const [hi, lo] = [getLuminance(bgRgb), getLuminance(hexToRgb(accentColor))].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05) >= 4.5 ? accentColor : fallback;
+};
+
 // Màu viền/outline khi section được chọn (đang sửa): ở cột tối PHẢI dùng accentColor
 // (màu phụ) chứ không phải primaryColor — vì sidebarBg chính là bản tối của
 // primaryColor, dùng lại nó làm viền sẽ bị "chìm" vào nền như lỗi đã gặp.
@@ -152,11 +159,14 @@ const pickContactIcon = (label = '') => {
 // Ép màu chữ của các list component DÙNG CHUNG (vốn code cứng cho nền sáng)
 // sang màu sáng khi được đặt trong sidebar tối. Chỉ nhắm đúng các class Tailwind
 // đã biết trong EditableRowList/EditableTimelineList/EditableParagraphList.
-// Lưu ý: EditableTagList tô màu chữ bằng inline style nên KHÔNG override được
-// bằng cách này — vì vậy tránh dùng layout "tags" cho các section trong sidebar.
+// Màu đặt bằng inline style (ngày tháng, viền và chữ của thẻ) không override được bằng cách
+// này: truyền sidebarListColors vào primaryColor/textColor của list.
 const sidebarListOverrideClass =
   "[&_.text-gray-900]:!text-white [&_.text-gray-700]:!text-white/80 " +
   "[&_.text-gray-600]:!text-white/60 [&_.border-gray-100]:!border-white/10";
+
+const sidebarListColors = ({ variant, primaryColor, sidebarAccent, textColor }) =>
+  variant === 'dark' ? { primaryColor: sidebarAccent, textColor } : { primaryColor };
 
 const EMPTY_ITEM = { date: '', title: '', subtitle: '', description: '' };
 
@@ -185,7 +195,7 @@ const darkEditableFocusClass =
 // SUB-COMPONENTS — "danh thiếp" (contactInfo) tương thích 2 biến thể sáng/tối vì
 // mục này có thể bị kéo sang cột phải qua tab "Bố cục".
 // ─────────────────────────────────────────────────────────────────────────────
-const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItems, isDark, textColor, mutedColor }) => {
+const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItems, isDark, textColor, mutedColor, labelColor }) => {
   const config = useTemplateContext();
   const iconBadgeTextColor = pickContrastColor(hexToRgb(accentColor));
 
@@ -215,7 +225,7 @@ const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItem
 
   // Nhãn dùng thẳng accentColor (màu phụ) thay vì chữ xám/trắng mờ như trước — vừa
   // tăng độ tương phản, vừa tận dụng đúng "cụm màu chính + phụ" đã chọn ở Thiết kế.
-  const labelStyle = isDark ? { color: accentColor } : { color: primaryColor };
+  const labelStyle = { color: labelColor };
   const valueStyle = isDark ? { color: textColor } : {};
   const labelClass = "text-[0.72em] font-semibold uppercase tracking-wide";
   const valueClass = isDark
@@ -230,7 +240,7 @@ const ContactList = ({ items, sectionId, primaryColor, accentColor, onUpdateItem
       {items.map((item, index) => {
         const Icon = pickContactIcon(item.label);
         return (
-          <div key={index} className="relative group/item flex items-start gap-2.5">
+          <div key={index} data-cv-contact="" className="relative group/item flex items-start gap-2.5">
             <div
               className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
               style={{ backgroundColor: accentColor, color: iconBadgeTextColor }}
@@ -316,8 +326,8 @@ const renderDynamicList = (layoutType, props) => {
   }
 };
 
-const listProps = (dataType, data, sectionId, primaryColor, onUpdateSectionData) => ({
-  items: adaptDataForList(data, dataType), sectionId, primaryColor, emptyItemTemplate: EMPTY_ITEM,
+const listProps = (dataType, data, sectionId, colors, onUpdateSectionData) => ({
+  items: adaptDataForList(data, dataType), sectionId, ...colors, emptyItemTemplate: EMPTY_ITEM,
   onUpdateItems: (id, updated) => onUpdateSectionData(id, revertDataFromList(updated, dataType)),
 });
 
@@ -335,7 +345,7 @@ const makeListSectionRenderer = (dataType, defaultLayoutType) => (props) => {
       <div className={isDark ? sidebarListOverrideClass : ''}>
         {renderDynamicList(
           props.settings?.sectionLayouts?.[props.sectionId] || defaultLayoutType,
-          listProps(dataType, props.data, props.sectionId, primaryColor, props.onUpdateSectionData)
+          listProps(dataType, props.data, props.sectionId, sidebarListColors(props), props.onUpdateSectionData)
         )}
       </div>
     </div>
@@ -500,12 +510,12 @@ const SECTION_RENDERER = {
     );
   },
 
-  contactInfo: ({ data, primaryColor, settings, sectionId, onUpdateSectionData, isHighlighted, variant, textColor, mutedColor }) => {
+  contactInfo: ({ data, primaryColor, settings, sectionId, onUpdateSectionData, isHighlighted, variant, textColor, mutedColor, sidebarAccent }) => {
     const isDark = variant !== 'light';
     const outlineColor = getOutlineColor(isDark ? 'dark' : 'light', primaryColor, settings?.accentColor);
     return (
       <div style={highlightStyle(isHighlighted, outlineColor)} className={sectionWrapClass(isHighlighted)}>
-        <ContactList items={Array.isArray(data) ? data : []} sectionId={sectionId} primaryColor={primaryColor} accentColor={settings?.accentColor || '#F2C185'} onUpdateItems={onUpdateSectionData} isDark={isDark} textColor={textColor} mutedColor={mutedColor} />
+        <ContactList labelColor={isDark ? sidebarAccent : primaryColor} items={Array.isArray(data) ? data : []} sectionId={sectionId} primaryColor={primaryColor} accentColor={settings?.accentColor || '#F2C185'} onUpdateItems={onUpdateSectionData} isDark={isDark} textColor={textColor} mutedColor={mutedColor} />
       </div>
     );
   },
@@ -519,7 +529,7 @@ const SECTION_RENDERER = {
         <div className={isDark ? sidebarListOverrideClass : ''}>
           {renderDynamicList(props.settings?.sectionLayouts?.[props.sectionId] || 'paragraph', {
             items: Array.isArray(props.data) ? props.data : props.data ? [{ description: props.data }] : [],
-            sectionId: props.sectionId, primaryColor: props.primaryColor, emptyItemTemplate: { description: '' },
+            sectionId: props.sectionId, ...sidebarListColors(props), emptyItemTemplate: { description: '' },
             onUpdateItems: (id, updated) => props.onUpdateSectionData(id, updated),
           })}
         </div>
@@ -557,9 +567,7 @@ const SECTION_RENDERER = {
   awards: makeListSectionRenderer('awards', 'row'),
   references: makeListSectionRenderer('references', 'row'),
   hobbies: makeListSectionRenderer('hobbies', 'row'),
-  // Kỹ năng mặc định layout "row" (không phải "tags") vì lý do đã giải thích ở
-  // sidebarListOverrideClass — người dùng vẫn có thể tự đổi sang "Dạng Thẻ" ở
-  // tab Thiết kế nếu section đang nằm ở cột sáng.
+  // Người dùng đổi được sang "Dạng Thẻ" ở tab Thiết kế
   skills: makeListSectionRenderer('skills', 'row'),
 };
 
@@ -589,6 +597,7 @@ const ProfessionalTemplate = ({ cvData, selectedSection, onSectionClick, onUpdat
   const mutedColor = pickMutedContrastColor(sidebarBgRgb);
   // Pill tiêu đề dùng NỀN ĐẶC bằng accentColor (màu phụ) — không dùng overlay trắng
   // mờ nữa vì độ tương phản quá thấp khi nền pill và nền sidebar cùng tông màu.
+  const sidebarAccent = pickReadableAccent(sidebarBgRgb, accentColor, textColor);
   const pillBg = accentColor;
   const pillTextColor = pickContrastColor(hexToRgb(accentColor));
 
@@ -617,6 +626,7 @@ const ProfessionalTemplate = ({ cvData, selectedSection, onSectionClick, onUpdat
             variant={variant}
             textColor={variant === 'dark' ? textColor : undefined}
             mutedColor={variant === 'dark' ? mutedColor : undefined}
+            sidebarAccent={variant === 'dark' ? sidebarAccent : undefined}
             pillBg={variant === 'dark' ? pillBg : undefined}
             pillTextColor={variant === 'dark' ? pillTextColor : undefined}
           />
