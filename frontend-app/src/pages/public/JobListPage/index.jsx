@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, MapPin, SearchX, Wallet, AlertTriangle, RotateCw } from 'lucide-react';
+import { Search, MapPin, SearchX, Wallet, RotateCw, AlertTriangle } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import Button from '../../../components/common/Button';
 import Select from '../../../components/common/Select';
@@ -8,6 +8,7 @@ import { Skeleton } from '../../../components/common/Spinner';
 import EmptyState from '../../../components/common/EmptyState';
 import JobCard from '../../../components/shared/JobCard';
 import Pagination from '../../../components/common/Pagination';
+import PageHeader from '../../../components/common/PageHeader';
 import { tx } from "@/i18n";
 import { JOB_INDUSTRIES, industryLabel } from "@/components/shared/jobLabels";
 
@@ -115,23 +116,17 @@ export default function JobListPage() {
   const hasFilter = FILTER_KEYS.some((k) => current[k]);
 
   return (
-    <div>
-      {/* ================= THANH TÌM KIẾM ================= */}
-      <section className="border-b border-slate-200 bg-surface">
-        <div className="page-container py-8 sm:py-10">
-          <p className="eyebrow">{tx("Việc làm")}</p>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {tx("Tìm công việc phù hợp với bạn")}
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            {tx("Khám phá cơ hội việc làm từ các doanh nghiệp đã được xác minh.")}
-          </p>
-
+    <div className="page-container pt-8">
+      <PageHeader
+        title={tx("Tìm công việc phù hợp với bạn")}
+        description={tx("Khám phá cơ hội việc làm từ các doanh nghiệp đã được xác minh.")}
+        className="sm:flex-col sm:items-stretch"
+        actions={
           <form
             onSubmit={handleFilterSubmit}
-            className="card mt-6 flex flex-col gap-2 p-2 md:flex-row md:items-center"
+            className="mt-2 flex w-full flex-col gap-2 rounded-xl border border-white/15 bg-white/[0.07] p-2 md:flex-row md:items-center"
           >
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-slate-50">
+            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-white/[0.08]">
               <Search className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"
@@ -141,8 +136,8 @@ export default function JobListPage() {
                 onChange={(e) => setFilterForm({ ...filterForm, keyword: e.target.value })}
               />
             </label>
-            <div className="hidden h-6 w-px bg-slate-200 md:block" />
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-slate-50">
+            <div className="hidden h-6 w-px bg-white/15 md:block" />
+            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-white/[0.08]">
               <MapPin className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"
@@ -156,11 +151,11 @@ export default function JobListPage() {
               <Search className="h-4 w-4" /> {tx("Tìm việc")}
             </Button>
           </form>
-        </div>
-      </section>
+        }
+      />
 
       {/* ================= DANH SÁCH ================= */}
-      <div className="page-container py-8">
+      <div className="py-8">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600">
             {isLoading ? tx("Đang tìm kiếm...") : loadError ? null : (

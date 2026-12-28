@@ -105,7 +105,6 @@ export default function EmployerDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={tx("Bảng điều khiển")}
         title={tx("Chào mừng, {{v0}}", { v0: displayName })}
         description={tx("Theo dõi tin tuyển dụng và hồ sơ ứng viên của doanh nghiệp.")}
         actions={

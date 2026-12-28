@@ -1,7 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, stagger } from 'animejs';
+import { prefersReducedMotion } from '@/utils/motion';
 
-export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { prefersReducedMotion };
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 
 /** Chữ tách theo từ để trượt lên từ sau mép che. Đệm trên dưới để không cắt dấu tiếng Việt. */

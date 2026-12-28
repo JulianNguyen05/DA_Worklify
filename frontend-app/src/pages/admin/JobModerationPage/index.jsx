@@ -5,6 +5,8 @@ import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
 import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { formatDate } from '@/utils/formatDate';
@@ -185,29 +187,18 @@ export default function JobModerationPage() {
   ];
 
   return (
-    <div className="card p-6">
-      <h2 className="text-xl font-bold text-slate-800 mb-6">
-        {tx("Kiểm duyệt Tin tuyển dụng")}
-      </h2>
+    <div className="space-y-6">
+      <PageHeader title={tx("Kiểm duyệt Tin tuyển dụng")} description={tx("Tin mới và tin vừa sửa chờ duyệt trước khi hiện công khai.")} />
 
       {statusMsg.type && (
-        <div className="mb-4">
+        <div>
           <Toast type={statusMsg.type} message={statusMsg.message} />
         </div>
       )}
 
-      <div className="inline-flex gap-1 p-1 mb-4 rounded-xl bg-slate-50 border border-slate-100">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-surface"}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs variant="pills" items={STATUS_TABS} value={statusFilter} onChange={(value) => { setStatusFilter(value); setPage(1); }} />
 
+      <div className="card overflow-hidden pb-4">
       <Table
         columns={columns}
         data={jobs}
@@ -215,6 +206,7 @@ export default function JobModerationPage() {
         emptyMessage={EMPTY_TEXT[statusFilter]}
       />
       <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      </div>
 
       {/* --- MODAL XEM CHI TIẾT TIN TUYỂN DỤNG --- */}
       <Modal

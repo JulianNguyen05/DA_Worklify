@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Outlet, useMatches, useNavigation } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Outlet, useLocation, useMatches, useNavigation, useNavigationType } from 'react-router-dom';
 import { tx } from "@/i18n";
 import ChatWidget from '@/components/shared/ChatWidget';
 import { ConfirmDialogHost } from '@/components/common/ConfirmDialog';
@@ -21,6 +21,16 @@ export default function RootShell() {
   useEffect(() => {
     document.title = title ? `${title} | Worklify` : DEFAULT_TITLE;
   }, [title]);
+
+  // Sang trang khác thì về đầu trang (nút Quay lại để trình duyệt tự khôi phục vị trí). Chỉ đổi ?bộ-lọc thì giữ nguyên.
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   return (
     <>

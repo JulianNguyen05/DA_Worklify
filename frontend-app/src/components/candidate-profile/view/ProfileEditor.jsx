@@ -201,7 +201,7 @@ export default function ProfileEditor({
   const checks = COMPLETENESS_CHECKS.map((c) => ({ ...c, ok: c.done(profileData || {}) }));
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
+    <div className="relative mt-6 space-y-5">
       <div className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-brand-800">
           {tx('Sửa trực tiếp trong từng ô, nội dung tự lưu khi bạn rời ô. Kéo biểu tượng ⋮⋮ để đổi thứ tự các mục trong cùng một cột; thu gọn các mục để kéo dễ hơn.')}
@@ -219,7 +219,6 @@ export default function ProfileEditor({
 
       {/* ── Đầu trang: cố định, không kéo thả ───────────────── */}
       <section className="card overflow-hidden">
-        <div className="theme-light h-16 bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500" />
         <div className="grid gap-6 px-5 pb-6 pt-5 sm:px-8 md:grid-cols-[150px_minmax(0,1fr)]">
           <div className="flex flex-col items-center gap-1">
             <span className="mb-1 text-sm font-semibold text-slate-800">{tx('Ảnh đại diện')}</span>

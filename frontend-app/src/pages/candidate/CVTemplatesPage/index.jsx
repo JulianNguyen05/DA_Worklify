@@ -22,6 +22,8 @@ import { SIMPLE_TEMPLATE_CONFIG } from "../../../components/cv-builder/templates
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import TemplatePreview from "../../../components/cv-builder/shared/TemplatePreview";
 import { importCvFile, isAcceptedCvFile, CV_FILE_ACCEPT } from "@/features/candidate/importCvFile";
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 
 // Tra config (defaultData/defaultSettings/defaultLayout) theo id mẫu — dùng để build
@@ -197,47 +199,33 @@ const CVTemplatesPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 bg-surface min-h-screen">
-      {/* HEADER */}
-      <div className="mb-8">
-        <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
-          {tx("Mẫu CV xin việc tiếng Việt chuẩn 2026")}
-        </h1>
-        <p className="text-slate-600">
-          {tx("Tuyển chọn")} {TEMPLATES.length} {tx("mẫu CV đa dạng phong cách, giúp bạn tạo dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.")}
-        </p>
-      </div>
+    <div className="page-container py-8">
+      <PageHeader
+        title={tx("Mẫu CV xin việc tiếng Việt chuẩn 2026")}
+        description={<>{tx("Tuyển chọn")} {TEMPLATES.length} {tx("mẫu CV đa dạng phong cách, giúp bạn tạo dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.")}</>}
+      />
 
       {error && (
-        <div className="mb-6">
+        <div className="mt-6">
           <Toast type="error" message={error} />
         </div>
       )}
 
       {/* FILTER BAR (Các nút hình viên thuốc) */}
-      <div className="flex flex-wrap items-center gap-3 mb-10 pb-4 border-b border-slate-100">
-        {CATEGORIES.map((category) => {
-          const Icon = category.icon;
-          const isActive = activeCategory === category.id;
-          return (
-            <button
-              key={category.id}
-              onClick={() => setActiveCategory(category.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium text-sm border transition-all duration-200 ${ isActive ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "bg-surface text-slate-600 border-slate-300 hover:bg-slate-50 hover:border-slate-400" }`}
-            >
-              <Icon className="w-4 h-4" />
-              {category.id}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        variant="pills"
+        className="my-6"
+        value={activeCategory}
+        onChange={setActiveCategory}
+        items={CATEGORIES.map((c) => ({ value: c.id, label: c.id, icon: c.icon }))}
+      />
 
       {/* TEMPLATES GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-5xl">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {filteredTemplates.map((template) => (
-          <div key={template.id} className="flex flex-col gap-3">
+          <div key={template.id} className="rise-in flex flex-col gap-3">
             {/* VÙNG CHỨA ẢNH (Nền xám nhạt, border bo góc) */}
-            <div className="group relative bg-slate-100 p-4 rounded-xl border border-slate-200 transition-all hover:border-brand-600 hover:shadow-md">
+            <div className="group relative bg-slate-100 p-4 rounded-xl border border-slate-200 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand-400 hover:shadow-raised">
               {/* Thumbnail CV khổ A4 (Tỷ lệ 21/29.7) */}
               <div className="relative w-full aspect-[21/29.7] bg-surface shadow-sm overflow-hidden border border-slate-200">
                 <TemplatePreview component={template.component} config={template.config} />

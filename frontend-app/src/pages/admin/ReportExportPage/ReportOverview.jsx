@@ -131,7 +131,7 @@ function BarRows({ rows, max }) {
             <span className="shrink-0 font-semibold tabular-nums text-slate-900">{row.value}</span>
           </div>
           <div className="mt-1.5 h-2 rounded-r-full bg-slate-100">
-            <div className="h-2 rounded-r-full bg-brand-600" style={{ width: `${max ? (row.amount / max) * 100 : 0}%` }} />
+            <div className="h-2 bar-in rounded-r-full bg-brand-600" style={{ width: `${max ? (row.amount / max) * 100 : 0}%` }} />
           </div>
           {row.note && <p className="mt-1 text-xs text-slate-500">{row.note}</p>}
         </li>

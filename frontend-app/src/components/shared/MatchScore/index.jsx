@@ -53,6 +53,7 @@ function ScoreRing({ score, size = 88 }) {
         <circle
           cx={size / 2} cy={size / 2} r={radius} stroke={level.ring} strokeWidth={stroke} fill="none"
           strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
+          className="ring-in" style={{ '--ring-length': circumference }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -98,7 +99,7 @@ export function MatchScoreCard({ match, compact = false }) {
                 </span>
               </div>
               <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div className={`h-full rounded-full ${value == null ? '' : getMatchLevel(value).bar}`} style={{ width: `${value ?? 0}%` }} />
+                <div className={`h-full bar-in rounded-full ${value == null ? '' : getMatchLevel(value).bar}`} style={{ width: `${value ?? 0}%` }} />
               </div>
             </div>
           );

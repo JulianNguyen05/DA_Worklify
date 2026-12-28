@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  MapPin, ArrowRight, Sparkles, Send, UserRound, Wallet, CheckCircle2, Target, Building2, Briefcase,
+  MapPin, ArrowRight, Send, UserRound, Wallet, CheckCircle2, Target, Building2, Briefcase,
 } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import employerService from '../../../features/employer/employerService';
@@ -9,6 +9,7 @@ import { buttonClasses } from '../../../components/common/Button';
 import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
+import CountUp from '@/components/common/CountUp';
 import { tx } from "@/i18n";
 import { isLoggedIn } from "@/features/auth/session";
 import GuestIntro from "./GuestIntro";
@@ -70,44 +71,33 @@ export default function HomePage() {
   return (
     <div className="overflow-x-hidden">
       {/* ── HERO ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-surface">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: 'radial-gradient(rgb(226 232 240) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%)',
-          }}
-        />
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand-100/60 blur-[100px]" />
+      <section className="dark home-stage ink-surface relative overflow-hidden">
+        <span className="band-ring" aria-hidden="true" />
 
-        <div className="page-container relative py-16 text-center sm:py-24">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface px-3 py-1 text-xs font-medium text-brand-700 shadow-xs">
-            <Sparkles className="h-3.5 w-3.5" /> {tx("Chấm điểm mức độ phù hợp CV bằng AI")}
-          </span>
-          <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
-            {tx("Tìm công việc")} <span className="text-brand-600">{tx("thật sự phù hợp")}</span> {tx("với bạn")}
+        <div className="page-container relative py-14 sm:py-20">
+          <h1 className="title-mask max-w-3xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
+            <span className="block">{tx("Tìm công việc")} <span className="text-accent-400">{tx("thật sự phù hợp")}</span> {tx("với bạn")}</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-500 sm:text-lg">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {tx("Worklify kết nối ứng viên với doanh nghiệp đã xác minh, và cho bạn biết hồ sơ khớp bao nhiêu với từng vị trí trước khi ứng tuyển.")}
           </p>
 
-          <JobSearchForm className="mx-auto mt-9 max-w-3xl" />
+          <JobSearchForm className="mt-8 max-w-3xl" />
           <PopularKeywords
-            className="mt-5 justify-center"
+            className="mt-5"
             chipClassName="border-slate-200 bg-surface text-slate-600 hover:border-brand-300 hover:text-brand-700"
           />
 
-          <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-surface/70 py-4 backdrop-blur-sm">
+          <dl className="mt-10 flex gap-10">
             {/* dt đứng trước dd theo đúng ngữ nghĩa; flex-col-reverse giữ con số nằm trên nhãn */}
             <div className="flex flex-col-reverse">
               <dt className="mt-0.5 text-xs text-slate-500">{tx("Việc làm đang mở")}</dt>
-              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.jobs ?? '—'}</dd>
+              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums"><CountUp value={counts.jobs ?? '—'} /></dd>
             </div>
             <div className="flex flex-col-reverse">
               {/* Số đếm là mọi công ty đã được duyệt, không chỉ công ty đang có tin */}
               <dt className="mt-0.5 text-xs text-slate-500">{tx("Doanh nghiệp đã xác minh")}</dt>
-              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums">{counts.companies ?? '—'}</dd>
+              <dd className="font-display text-2xl font-bold text-slate-900 tabular-nums"><CountUp value={counts.companies ?? '—'} /></dd>
             </div>
           </dl>
         </div>

@@ -56,9 +56,8 @@ export default function SavedJobsPage() {
 
   return (
     <div className="page-container py-8">
-      <div className="mx-auto max-w-5xl space-y-5">
+      <div className="space-y-6">
         <PageHeader
-          eyebrow={tx("Ứng tuyển")}
           title={tx("Việc làm đã lưu")}
           description={tx("Những tin bạn đã lưu để xem lại và ứng tuyển sau.")}
           actions={!isLoading && <span className="text-sm text-slate-500">{tx("{{n}} tin", { n: totalElements })}</span>}

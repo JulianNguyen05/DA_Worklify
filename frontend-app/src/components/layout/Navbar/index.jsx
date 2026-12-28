@@ -4,6 +4,7 @@ import { Menu, X, LayoutDashboard } from 'lucide-react';
 import Logo from '../../common/Logo';
 import { buttonClasses } from '../../common/Button';
 import UserMenu from '../UserMenu';
+import ActivePill from '../../common/ActivePill';
 import NotificationBell from '../NotificationBell';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
 import ThemeSwitcher from '../../common/ThemeSwitcher';
@@ -34,19 +35,21 @@ export default function Navbar({ onStage = false }) {
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
-    <header className={cn('sticky top-0 z-50 border-b border-slate-200/80 bg-surface/95 backdrop-blur-md', onStage && 'dark home-stage')}>
+    <header className={'dark home-stage sticky top-0 z-50 border-b border-white/10 bg-surface/95 backdrop-blur-md'}>
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
-        <nav className={cn('hidden flex-1 items-center gap-1', wide ? 'xl:flex' : 'lg:flex')}>
+        <nav className={cn('relative hidden flex-1 items-center gap-1', wide ? 'xl:flex' : 'lg:flex')}>
+          <ActivePill value={activePath} className="rounded-lg bg-white/12" />
           {links.map((l) => (
             <Link
               key={l.path}
               to={l.path}
+              data-active={activePath === l.path}
               className={cn(
-                'whitespace-nowrap rounded-lg py-2 text-sm font-medium transition-colors',
+                'relative whitespace-nowrap rounded-lg py-2 text-sm font-medium transition-colors',
                 wide ? 'px-2.5' : 'px-3',
-                activePath === l.path ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                activePath === l.path ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900',
               )}
             >
               {l.name}

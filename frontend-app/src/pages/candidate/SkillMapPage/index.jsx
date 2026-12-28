@@ -46,8 +46,8 @@ function ScoreBar({ from, to }) {
   const level = getMatchLevel(to);
   return (
     <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-      <div className={cn('absolute inset-y-0 left-0 rounded-full opacity-40 transition-[width] duration-300', level.bar)} style={{ width: `${to}%` }} />
-      <div className={cn('absolute inset-y-0 left-0 rounded-full transition-[width] duration-300', level.bar)} style={{ width: `${Math.min(from, to)}%` }} />
+      <div className={cn('absolute inset-y-0 left-0 bar-in rounded-full opacity-40 transition-[width] duration-300', level.bar)} style={{ width: `${to}%` }} />
+      <div className={cn('absolute inset-y-0 left-0 bar-in rounded-full transition-[width] duration-300', level.bar)} style={{ width: `${Math.min(from, to)}%` }} />
       <div className="absolute inset-y-0 w-px bg-slate-400" style={{ left: `${HIGH_SCORE}%` }} />
     </div>
   );
@@ -146,7 +146,7 @@ export default function SkillMapPage() {
 
   const header = (
     <PageHeader
-      icon={GraduationCap}
+      overlap
       title={tx("Bản đồ kỹ năng")}
       description={tx("Nên học kỹ năng nào tiếp theo để hợp với nhiều việc đang tuyển hơn.")}
     />
@@ -154,7 +154,7 @@ export default function SkillMapPage() {
 
   if (error || jobs.length === 0) {
     return (
-      <div className="page-container py-8">
+      <div className="page-container space-y-6 py-8">
         {header}
         <Card>
           {error ? (

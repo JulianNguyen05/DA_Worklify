@@ -8,6 +8,7 @@ import {
   FEATURES_BY_AUDIENCE, FEATURE_LABEL, TOGGLE_FEATURES, formatLimit, formatVnd, usePlan, TIER_LABEL,
 } from '@/features/subscription/planMeta';
 import Button from '@/components/common/Button';
+import PageHeader from '@/components/common/PageHeader';
 import Tabs from '@/components/common/Tabs';
 import { Skeleton } from '@/components/common/Spinner';
 import { cn } from '@/utils/cn';
@@ -72,16 +73,13 @@ export default function PricingPage() {
   const features = FEATURES_BY_AUDIENCE[audience];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">{tx('Bảng giá')}</p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">{tx('Chọn gói phù hợp với bạn')}</h1>
-        <p className="mt-3 text-slate-600">
-          {tx('Bắt đầu miễn phí, nâng cấp khi cần thêm CV, lượt AI hay tin tuyển dụng. Gói tự về Miễn phí khi hết hạn.')}
-        </p>
-      </div>
-
-      <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+    <div className="page-container py-8">
+      <PageHeader
+        overlap
+        className="pb-6"
+        title={tx('Chọn gói phù hợp với bạn')}
+        description={tx('Bắt đầu miễn phí, nâng cấp khi cần thêm CV, lượt AI hay tin tuyển dụng. Gói tự về Miễn phí khi hết hạn.')}
+        actions={<div className="flex flex-col items-start gap-2 sm:items-end">
         <Tabs
           variant="pills"
           value={audience}
@@ -92,7 +90,8 @@ export default function PricingPage() {
           ]}
         />
         <Tabs variant="pills" value={months} onChange={setMonths} items={MONTH_OPTIONS} />
-      </div>
+        </div>}
+      />
 
       {isBuyer && role !== audience && (
         <p className="mt-4 text-center text-sm text-slate-500">
@@ -100,7 +99,7 @@ export default function PricingPage() {
         </p>
       )}
 
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
+      <div className="relative mt-6 grid gap-6 md:grid-cols-3">
         {loading
           ? TIER_ORDER.map((t) => <Skeleton key={t} className="h-96 rounded-2xl" />)
           : plans.map((plan) => {
@@ -113,7 +112,7 @@ export default function PricingPage() {
               <div
                 key={plan.tier}
                 className={cn(
-                  'relative flex flex-col rounded-2xl border bg-surface p-6 shadow-xs',
+                  'rise-in relative flex flex-col rounded-2xl border bg-surface p-6 shadow-card',
                   highlighted ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200',
                 )}
               >

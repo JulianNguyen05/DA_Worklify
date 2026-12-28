@@ -108,7 +108,7 @@ const DashboardPage = () => {
   return (
     <div className="page-container space-y-6 py-8">
       <PageHeader
-        eyebrow={tx("Tổng quan")}
+        overlap
         title={tx("Xin chào, {{v0}}", { v0: displayName })}
         description={tx("Theo dõi tiến độ ứng tuyển và khám phá cơ hội nghề nghiệp mới nhất.")}
         actions={

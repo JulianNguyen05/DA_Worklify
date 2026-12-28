@@ -301,7 +301,6 @@ export default function CompanyProfilePage() {
   return (
     <div className="mx-auto max-w-6xl pb-6">
       <PageHeader
-        icon={Building2}
         title={tx("Hồ sơ doanh nghiệp")}
         description={editing
           ? tx("Thông tin rõ ràng giúp hồ sơ được duyệt nhanh và tạo niềm tin với ứng viên.")
@@ -321,7 +320,7 @@ export default function CompanyProfilePage() {
           {!editing ? (
             <>
               <section className="card overflow-hidden">
-                <div className="theme-light h-24 bg-gradient-to-r from-brand-600 via-brand-500 to-cyan-500 sm:h-28" />
+                <div className="ink-surface h-24 sm:h-28" />
                 <div className="px-5 pb-6 sm:px-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <CompanyLogo company={view} className="-mt-12 h-24 w-24 sm:-mt-14 sm:h-28 sm:w-28" />
@@ -503,7 +502,7 @@ export default function CompanyProfilePage() {
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
               <div
-                className={cn("h-full rounded-full transition-all", completeness.percent === 100 ? "bg-emerald-500" : "bg-brand-500")}
+                className={cn("h-full bar-in rounded-full transition-all", completeness.percent === 100 ? "bg-emerald-500" : "bg-brand-500")}
                 style={{ width: `${completeness.percent}%` }}
               />
             </div>

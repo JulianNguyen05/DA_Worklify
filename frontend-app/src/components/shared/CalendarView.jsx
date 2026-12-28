@@ -271,7 +271,6 @@ export default function CalendarView({ role }) {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow={role === 'EMPLOYER' ? tx("Tuyển dụng") : tx("Ứng tuyển")}
         title={tx("Lịch")}
         description={role === 'EMPLOYER'
           ? tx("Lịch phỏng vấn ứng viên và hạn nộp của các tin đang mở.")

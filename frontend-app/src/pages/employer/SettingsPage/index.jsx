@@ -6,6 +6,7 @@ import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
 import ThemeSettingsCard from '../../../components/shared/ThemeSettingsCard';
 import authService from '../../../features/auth/authService';
+import PageHeader from "@/components/common/PageHeader";
 import { tx } from "@/i18n";
 
 // Trước đây trang này chỉ giả lập (userId cố định = 2, API bị comment). Giờ gọi API thật:
@@ -55,8 +56,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <h2 className="text-xl font-bold text-slate-800">{tx("Cài đặt tài khoản")}</h2>
+    <div className="space-y-6">
+      <PageHeader title={tx("Cài đặt tài khoản")} description={tx("Mật khẩu, xác thực 2 lớp, ngôn ngữ và giao diện.")} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Box Đổi mật khẩu */}

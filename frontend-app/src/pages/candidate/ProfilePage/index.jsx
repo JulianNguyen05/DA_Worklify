@@ -6,8 +6,10 @@ import authService from '../../../features/auth/authService';
 import { LoadingSpinner } from '../../../components/shared/cvProfileShared';
 import ProfileView from '../../../components/candidate-profile/view/ProfileView';
 import ProfileEditor from '../../../components/candidate-profile/view/ProfileEditor';
-import { UserRound, Pencil, Check, Lightbulb } from 'lucide-react';
+import { Pencil, Check, Lightbulb } from 'lucide-react';
 import MySuggestionsModal from '../../../components/candidate-profile/shared/MySuggestionsModal';
+import PageHeader from '@/components/common/PageHeader';
+import { buttonClasses } from '@/components/common/Button';
 import { tx } from "@/i18n";
 
 const ProfilePage = () => {
@@ -68,45 +70,24 @@ const ProfilePage = () => {
   if (isLoading) return <LoadingSpinner text={tx("Đang tải hồ sơ...")} />;
 
   return (
-    <div className="w-full h-full min-h-screen bg-paper">
-      {/* ─── Header: Blueprint Dossier — nền trắng, viền mảnh, 1 màu mực ─── */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-graphite/10 bg-surface sticky top-0 z-40">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="shrink-0 p-2 bg-ink-light text-ink rounded-lg">
-            <UserRound size={18} strokeWidth={2} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-graphite/50 leading-none font-body">
-              {isEditMode ? tx("Đang chỉnh sửa hồ sơ") : tx("Hồ sơ của tôi")}
-            </p>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-graphite truncate font-display">
-              {profileData?.profile?.fullName || tx("Portfolio của bạn")}
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={() => setIsSuggestionsOpen(true)}
-          className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors font-body bg-surface text-graphite border border-graphite/15 hover:border-ink hover:text-ink"
-        >
-          <Lightbulb size={16} strokeWidth={2} />
-          <span className="hidden sm:inline">{tx("Đề xuất của tôi")}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setIsEditMode((prev) => !prev)}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors shrink-0 font-body ${isEditMode ? 'bg-ink text-white hover:bg-ink-dark' : 'bg-surface text-graphite border border-graphite/15 hover:border-ink hover:text-ink'}`}
-        >
-          {isEditMode ? (
-            <><Check size={16} strokeWidth={2} /> {tx("Xong")}</>
-          ) : (
-            <><Pencil size={16} strokeWidth={2} /> {tx("Chỉnh sửa hồ sơ")}</>
-          )}
-        </button>
-        </div>
-      </header>
+    <div className="page-container py-8">
+      <PageHeader
+        title={isEditMode ? tx("Đang chỉnh sửa hồ sơ") : tx("Hồ sơ của tôi")}
+        description={tx("Nhà tuyển dụng và AI chấm điểm đều đọc hồ sơ này.")}
+        overlap
+        actions={
+          <>
+            <button type="button" onClick={() => setIsSuggestionsOpen(true)} className={buttonClasses({ variant: 'outline' })}>
+              <Lightbulb className="h-4 w-4" /> {tx("Đề xuất của tôi")}
+            </button>
+            <button type="button" onClick={() => setIsEditMode((prev) => !prev)} className={buttonClasses()}>
+              {isEditMode
+                ? <><Check className="h-4 w-4" /> {tx("Xong")}</>
+                : <><Pencil className="h-4 w-4" /> {tx("Chỉnh sửa hồ sơ")}</>}
+            </button>
+          </>
+        }
+      />
 
       <MySuggestionsModal
         isOpen={isSuggestionsOpen}
@@ -115,13 +96,13 @@ const ProfilePage = () => {
       />
 
       {toast.show && (
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed right-4 top-20 z-50">
           <Toast type={toast.type} message={toast.message} onClose={() => setToast({ show: false })} />
         </div>
       )}
 
       {!profileData ? (
-        <div className="h-full min-h-[60vh] flex items-center justify-center text-graphite/30 font-body">
+        <div className="h-full min-h-[60vh] flex items-center justify-center text-slate-500">
           {tx("Không tải được dữ liệu hồ sơ, vui lòng thử lại.")}
         </div>
       ) : isEditMode ? (
