@@ -12,11 +12,11 @@ export default function Tabs({ items, value, onChange, variant = 'underline', cl
     <div
       className={cn(
         'relative',
-        pills ? 'inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-slate-100 p-1' : 'flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200',
+        pills ? 'inline-flex max-w-full flex-wrap gap-1 rounded-[1.375rem] bg-slate-100 p-1' : 'flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200',
         className,
       )}
     >
-      <ActivePill value={value} line={!pills} className={pills ? 'rounded-md bg-surface shadow-xs' : 'bg-brand-600'} />
+      <ActivePill value={value} line={!pills} className={pills ? 'rounded-full bg-surface shadow-xs' : 'bg-brand-600'} />
       {items.map((it) => {
         const active = it.value === value;
         const Icon = it.icon;
@@ -28,7 +28,7 @@ export default function Tabs({ items, value, onChange, variant = 'underline', cl
             onClick={() => onChange(it.value)}
             className={cn(
               'relative inline-flex shrink-0 items-center text-sm font-medium transition-colors',
-              pills ? 'gap-1.5 rounded-md px-3 py-1.5' : 'gap-2 pb-3 pt-1',
+              pills ? 'gap-1.5 rounded-full px-3.5 py-1.5' : 'gap-2 pb-3 pt-1',
               active ? (pills ? 'text-slate-900' : 'text-brand-700') : 'text-slate-500 hover:text-slate-800',
             )}
           >

@@ -13,7 +13,7 @@ export default function LanguageSwitcher({ className }) {
       role="group"
       aria-label={tx("Ngôn ngữ")}
       title={tx("Ngôn ngữ")}
-      className={cn('inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-surface p-0.5 text-xs font-semibold', className)}
+      className={cn('inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-surface p-0.5 text-xs font-semibold', className)}
     >
       <Languages className="mx-1 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
       {LANGUAGES.map((l) => (
@@ -24,7 +24,7 @@ export default function LanguageSwitcher({ className }) {
           aria-pressed={lang === l.code}
           title={l.label}
           className={cn(
-            'rounded-md px-2 py-1 transition-colors',
+            'rounded-full px-2 py-1 transition-colors',
             lang === l.code ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100',
           )}
         >

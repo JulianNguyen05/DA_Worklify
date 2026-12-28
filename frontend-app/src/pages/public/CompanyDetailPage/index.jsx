@@ -165,7 +165,7 @@ export default function CompanyDetailPage() {
 
   return (
     <div className="page-container space-y-6 py-8">
-      <PageBand>
+      <PageBand art={false}>
       <Link to="/companies" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> {tx("Danh sách công ty")}
       </Link>

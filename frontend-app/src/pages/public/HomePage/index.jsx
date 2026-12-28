@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-  MapPin, ArrowRight, Send, UserRound, Wallet, CheckCircle2, Target, Building2, Briefcase,
-} from 'lucide-react';
+import { ArrowRight, Briefcase, MapPin, Wallet } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import employerService from '../../../features/employer/employerService';
 import { buttonClasses } from '../../../components/common/Button';
@@ -15,22 +13,11 @@ import { isLoggedIn } from "@/features/auth/session";
 import GuestIntro from "./GuestIntro";
 import JobSearchForm, { PopularKeywords } from "./JobSearchForm";
 import GuestScenes from "./GuestScenes";
-import { AI_FEATURES, CATEGORIES, EMPLOYER_POINTS } from "./homeContent";
+import { CATEGORIES } from "./homeContent";
+import ThreadArt from "@/components/common/Threads/ThreadArt";
 
-const STEPS = [
-  { icon: UserRound, title: tx("Tạo hồ sơ"), desc: tx("Khai báo kinh nghiệm, kỹ năng, dự án một lần — dùng lại cho mọi CV.") },
-  { icon: Target, title: tx("Xem mức độ phù hợp"), desc: tx("AI chấm điểm hồ sơ của bạn với từng tin tuyển dụng và chỉ ra kỹ năng còn thiếu.") },
-  { icon: Send, title: tx("Ứng tuyển & theo dõi"), desc: tx("Nộp CV trong vài giây và theo dõi trạng thái đơn ngay trên bảng điều khiển.") },
-];
-
-function SectionHeading({ eyebrow, title, description, align = 'center' }) {
-  return (
-    <div className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'}>
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
-      {description && <p className="mt-3 text-[15px] leading-relaxed text-slate-500">{description}</p>}
-    </div>
-  );
+function SectionTitle({ children }) {
+  return <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{children}</h2>;
 }
 
 export default function HomePage() {
@@ -71,12 +58,12 @@ export default function HomePage() {
   return (
     <div className="overflow-x-hidden">
       {/* ── HERO ───────────────────────────────────────────── */}
-      <section className="dark home-stage ink-surface relative overflow-hidden">
-        <span className="band-ring" aria-hidden="true" />
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-band">
+        <ThreadArt className="absolute inset-y-0 right-0 hidden h-full w-1/2 lg:block" />
 
         <div className="page-container relative py-14 sm:py-20">
-          <h1 className="title-mask max-w-3xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
-            <span className="block">{tx("Tìm công việc")} <span className="text-accent-400">{tx("thật sự phù hợp")}</span> {tx("với bạn")}</span>
+          <h1 className="title-mask max-w-[18ch] font-display text-4xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.06]">
+            <span className="block">{tx("Tìm công việc thật sự phù hợp với bạn")}</span>
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {tx("Worklify kết nối ứng viên với doanh nghiệp đã xác minh, và cho bạn biết hồ sơ khớp bao nhiêu với từng vị trí trước khi ứng tuyển.")}
@@ -106,7 +93,7 @@ export default function HomePage() {
       {/* ── VIỆC LÀM MỚI NHẤT ─────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading eyebrow={tx("Việc làm")} title={tx("Việc làm mới nhất")} align="left" />
+          <SectionTitle>{tx("Việc làm mới nhất")}</SectionTitle>
           <Link to="/jobs" className={buttonClasses({ variant: 'outline' })}>
             {tx("Xem tất cả")} <ArrowRight className="h-4 w-4" />
           </Link>
@@ -155,11 +142,7 @@ export default function HomePage() {
       {/* ── NGÀNH NGHỀ ─────────────────────────────────────── */}
       <section className="border-y border-slate-200 bg-surface">
         <div className="page-container py-16 sm:py-20">
-          <SectionHeading
-            eyebrow={tx("Ngành nghề")}
-            title={tx("Khám phá theo lĩnh vực")}
-            description={tx("Chọn một lĩnh vực để xem các vị trí đang tuyển.")}
-          />
+          <SectionTitle>{tx("Khám phá theo lĩnh vực")}</SectionTitle>
           <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {CATEGORIES.map(({ icon: Icon, label, industry }) => (
               <button
@@ -178,100 +161,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── QUY TRÌNH ─────────────────────────────────────── */}
-      <section className="page-container py-16 sm:py-20">
-        <SectionHeading eyebrow={tx("Quy trình")} title={tx("Bắt đầu chỉ trong 3 bước")} />
-        <ol className="mt-10 grid gap-4 md:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, desc }, i) => (
-            <li key={title} className="card relative p-6">
-              <span className="absolute right-5 top-5 font-display text-4xl font-bold text-slate-200" aria-hidden="true">0{i + 1}</span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
-                <Icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-5 text-base font-semibold text-slate-900">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{desc}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ── AI ─────────────────────────────────────────────── */}
-      <section className="theme-light relative overflow-hidden bg-slate-950 text-white">
-        <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-brand-600/30 blur-[110px]" />
-        <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-accent-500/20 blur-[110px]" />
-        <div className="page-container relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">Worklify AI</p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {tx("Biết trước hồ sơ khớp bao nhiêu — và cách cải thiện")}
-            </h2>
-            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-300">
-              {tx("Mô hình AI đọc hồ sơ online của bạn và mô tả công việc, chấm điểm từng thành phần rồi gợi ý chỉnh sửa dựa trên chính thông tin bạn đã khai báo.")}
-            </p>
-            <Link to="/auth/register" className={buttonClasses({ size: 'lg', className: 'mt-8 bg-surface text-slate-900 hover:bg-slate-100' })}>
-              {tx("Tạo tài khoản miễn phí")} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid gap-3">
-            {AI_FEATURES.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand-200">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="text-[15px] font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-300">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── NHÀ TUYỂN DỤNG ─────────────────────────────────── */}
-      <section className="page-container py-16 sm:py-20">
-        <div className="card grid items-center gap-10 overflow-hidden p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <SectionHeading
-              eyebrow={tx("Nhà tuyển dụng")}
-              title={tx("Tìm đúng người, nhanh hơn")}
-              description={tx("Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất.")}
-              align="left"
-            />
-            <ul className="mt-6 space-y-2.5">
-              {EMPLOYER_POINTS.map((p) => (
-                <li key={p} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {p}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/auth/register?role=employer" className={buttonClasses({ size: 'lg' })}>
-                {tx("Đăng tin tuyển dụng")} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/companies" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-                <Building2 className="h-4 w-4" /> {tx("Xem các công ty")}
-              </Link>
-            </div>
-          </div>
-          <div className="hidden rounded-xl border border-slate-200 bg-slate-50 p-5 lg:block">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tx("Hồ sơ ứng tuyển · xếp theo AI")}</p>
-            <ul className="mt-4 space-y-2">
-              {[[tx("Ứng viên A"), 86], [tx("Ứng viên B"), 72], [tx("Ứng viên C"), 48]].map(([name, score]) => (
-                <li key={name} className="card flex items-center gap-3 px-3 py-2.5">
-                  <Avatar name={name.slice(-1)} size="sm" />
-                  <span className="flex-1 text-sm font-medium text-slate-800">{name}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${ score >= 75 ? 'bg-emerald-50 text-emerald-700' : score >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700' }`}
-                  >
-                    {score}/100
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

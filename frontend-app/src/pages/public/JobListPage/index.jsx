@@ -124,9 +124,9 @@ export default function JobListPage() {
         actions={
           <form
             onSubmit={handleFilterSubmit}
-            className="mt-2 flex w-full flex-col gap-2 rounded-xl border border-white/15 bg-white/[0.07] p-2 md:flex-row md:items-center"
+            className="mt-2 flex w-full flex-col gap-2 rounded-3xl border border-slate-300 bg-surface p-2 shadow-raised md:flex-row md:items-center"
           >
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-white/[0.08]">
+            <label className="flex flex-1 items-center gap-2.5 rounded-full px-3 py-2 focus-within:bg-slate-50">
               <Search className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"
@@ -136,8 +136,8 @@ export default function JobListPage() {
                 onChange={(e) => setFilterForm({ ...filterForm, keyword: e.target.value })}
               />
             </label>
-            <div className="hidden h-6 w-px bg-white/15 md:block" />
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-white/[0.08]">
+            <div className="hidden h-6 w-px bg-slate-200 md:block" />
+            <label className="flex flex-1 items-center gap-2.5 rounded-full px-3 py-2 focus-within:bg-slate-50">
               <MapPin className="h-[18px] w-[18px] shrink-0 text-slate-400" />
               <input
                 type="text"

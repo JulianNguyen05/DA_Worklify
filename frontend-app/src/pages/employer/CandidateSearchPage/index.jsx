@@ -19,6 +19,7 @@ import Pagination from "../../../components/common/Pagination";
 import { Crown } from "lucide-react";
 import { usePlan, hasFeature } from "@/features/subscription/planMeta";
 import { buttonClasses } from "../../../components/common/Button";
+import ThreadArt from "@/components/common/Threads/ThreadArt";
 import { tx } from "@/i18n";
 
 const PAGE_SIZE = 20;
@@ -155,11 +156,11 @@ export default function CandidateSearchPage() {
       )}
 
       {/* HEADER & THANH TÌM KIẾM */}
-      <div className="dark home-stage ink-surface relative overflow-hidden rounded-2xl p-6 sm:p-10">
-        <span className="band-ring band-ring-sm" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-band p-6 sm:p-10">
+        <ThreadArt className="absolute inset-y-0 right-0 hidden h-full w-[62%] opacity-70 md:block" />
 
         <div className="relative z-10 max-w-3xl">
-          <h1 className="title-mask font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="title-mask font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
             <span className="block">{tx("Tìm kiếm nhân tài")}</span>
           </h1>
           <p className="mb-6 mt-2 text-slate-600">
@@ -179,13 +180,13 @@ export default function CandidateSearchPage() {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={tx("Nhập kỹ năng, chức danh, ngôn ngữ lập trình...")}
-                className="block h-12 w-full rounded-xl border border-white/15 bg-white/[0.07] pl-11 pr-4 text-slate-900 placeholder-slate-400 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="block h-12 w-full rounded-full border border-slate-300 bg-surface pl-11 pr-4 text-slate-900 placeholder-slate-400 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className={buttonClasses({ size: "lg", className: "h-12 rounded-xl px-8" })}
+              className={buttonClasses({ size: "lg", className: "px-8" })}
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
