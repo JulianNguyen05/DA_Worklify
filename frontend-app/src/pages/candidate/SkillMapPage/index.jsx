@@ -1,17 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle, ArrowRight, Briefcase, Check, Flag, Gauge, GraduationCap, Info, Plus, RotateCcw, Target, TrendingUp, X,
+  AlertCircle, ArrowRight, Briefcase, Check, Flag, Gauge, GraduationCap, Info, Plus, RotateCcw, Search, Target, TrendingUp, X,
 } from 'lucide-react';
 import matchingService, { getMatchingErrorMessage } from '@/features/matching/matchingService';
 import {
-  HIGH_SCORE, goalPath, missingRequirements, projectedScore, suggestSkills, summarize,
+  HIGH_SCORE, goalPath, missingRequirements, nearJobs, projectedScore, searchJobs, suggestSkills, summarize,
 } from '@/features/matching/skillMap';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
 import Card, { CardBody, CardHeader } from '@/components/common/Card';
 import Badge from '@/components/common/Badge';
 import Button, { buttonClasses } from '@/components/common/Button';
+import Input from '@/components/common/Input';
+import Pagination from '@/components/common/Pagination';
+import Tabs from '@/components/common/Tabs';
 import EmptyState from '@/components/common/EmptyState';
 import { PageLoader } from '@/components/common/Spinner';
 import { MatchScoreBadge, getMatchLevel } from '@/components/shared/MatchScore';
@@ -20,7 +23,8 @@ import { cn } from '@/utils/cn';
 import { tx } from '@/i18n';
 
 const SKILLS_SHOWN = 6;
-const JOBS_SHOWN = 8;
+const MORE_SKILLS_SHOWN = 18;
+const JOBS_PER_PAGE = 6;
 
 const round = (n) => Math.round(n);
 const orText = (skills) => skills.join(` ${tx("hoặc")} `);
@@ -49,7 +53,7 @@ function ScoreBar({ from, to }) {
   );
 }
 
-function SkillToggle({ skill, active, onToggle }) {
+function SkillToggle({ skill, active, onToggle, jobCount }) {
   return (
     <button
       type="button"
@@ -64,6 +68,7 @@ function SkillToggle({ skill, active, onToggle }) {
     >
       {active ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
       {skill}
+      {jobCount > 1 && <span className="font-normal text-slate-500">· {tx("{{n}} tin", { n: jobCount })}</span>}
     </button>
   );
 }
@@ -80,10 +85,9 @@ export default function SkillMapPage() {
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [showAllSkills, setShowAllSkills] = useState(false);
-  const [showAllJobs, setShowAllJobs] = useState(false);
+  const jobsRef = useRef(null);
 
-  // Kỹ năng đang thử và công việc mục tiêu nằm trên URL: mở một tin rồi quay lại vẫn còn
+  // Kỹ năng đang thử, công việc mục tiêu, tab và trang đang xem nằm trên URL: mở một tin rồi quay lại vẫn còn
   const tryKey = params.getAll('try').join('\n');
   const learned = useMemo(() => new Set(tryKey ? tryKey.split('\n') : []), [tryKey]);
   const goalId = Number(params.get('goal')) || null;
@@ -104,6 +108,14 @@ export default function SkillMapPage() {
     setLearned(next);
   };
   const setGoal = (id) => update((next) => (id ? next.set('goal', String(id)) : next.delete('goal')));
+
+  const query = params.get('q') || '';
+  const setView = (value) => update((next) => { next.delete('page'); next.delete('q'); if (value === 'all') next.set('view', 'all'); else next.delete('view'); });
+  const setQuery = (value) => update((next) => { next.delete('page'); if (value) next.set('q', value); else next.delete('q'); });
+  const setPage = (n) => {
+    update((next) => (n > 1 ? next.set('page', String(n)) : next.delete('page')));
+    jobsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const load = useCallback(async () => {
     setError(null);
@@ -164,8 +176,15 @@ export default function SkillMapPage() {
   }
 
   const change = (to, from) => (to > from ? tx("tăng {{n}} so với hiện tại", { n: Math.round((to - from) * 10) / 10 }) : null);
-  const visibleSkills = showAllSkills ? suggestions : suggestions.slice(0, SKILLS_SHOWN);
-  const visibleJobs = showAllJobs ? ranked : ranked.slice(0, JOBS_SHOWN);
+  const moreSkills = suggestions.slice(SKILLS_SHOWN, SKILLS_SHOWN + MORE_SKILLS_SHOWN);
+
+  // Mặc định chỉ hiện tin gần hồ sơ; tab "Tất cả" dành cho người muốn chuyển nghề
+  const showAll = params.get('view') === 'all' || now.nearCount === 0;
+  const inView = new Set((showAll ? searchJobs(jobs, query) : nearJobs(jobs)).map((j) => j.id));
+  const listed = ranked.filter(({ job }) => inView.has(job.id));
+  const totalPages = Math.max(1, Math.ceil(listed.length / JOBS_PER_PAGE));
+  const page = Math.min(Math.max(1, Number.parseInt(params.get('page'), 10) || 1), totalPages);
+  const visibleJobs = listed.slice((page - 1) * JOBS_PER_PAGE, page * JOBS_PER_PAGE);
 
   return (
     <div className="page-container space-y-6 py-8">
@@ -276,7 +295,7 @@ export default function SkillMapPage() {
             <EmptyState icon={Check} title={tx("Không còn kỹ năng nào thiếu")} description={tx("Các tin gần hồ sơ của bạn không yêu cầu thêm kỹ năng nào khác.")} />
           ) : (
             <ul className="divide-y divide-slate-100">
-              {visibleSkills.map((s) => {
+              {suggestions.slice(0, SKILLS_SHOWN).map((s) => {
                 const [main, ...rest] = benefitText(s);
                 return (
                   <li key={s.skill} className="flex items-center gap-4 px-5 py-3.5">
@@ -293,17 +312,42 @@ export default function SkillMapPage() {
               })}
             </ul>
           )}
-          {suggestions.length > SKILLS_SHOWN && (
-            <div className="border-t border-slate-100 p-3 text-center">
-              <Button variant="ghost" size="sm" onClick={() => setShowAllSkills((v) => !v)}>
-                {showAllSkills ? tx("Thu gọn") : tx("Xem thêm {{n}} kỹ năng", { n: suggestions.length - SKILLS_SHOWN })}
-              </Button>
+          {moreSkills.length > 0 && (
+            <div className="border-t border-slate-100 px-5 py-4">
+              <p className="text-sm font-medium text-slate-700">{tx("Kỹ năng khác cũng đang cần")}</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {moreSkills.map((s) => <SkillToggle key={s.skill} skill={s.skill} jobCount={s.jobCount} onToggle={toggle} active={false} />)}
+              </div>
             </div>
           )}
         </Card>
 
+        <div ref={jobsRef} className="min-w-0 scroll-mt-20">
         <Card>
           <CardHeader icon={Briefcase} title={tx("Việc đang tuyển")} description={tx("Xếp theo điểm phù hợp. Vạch trên thanh điểm là mốc 75.")} />
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-3 sm:flex-row sm:items-center">
+            {now.nearCount > 0 && (
+              <Tabs
+                variant="pills"
+                className="shrink-0 self-start"
+                value={showAll ? 'all' : 'near'}
+                onChange={setView}
+                items={[
+                  { value: 'near', label: tx("Gần hồ sơ"), count: now.nearCount },
+                  { value: 'all', label: tx("Tất cả"), count: jobs.length },
+                ]}
+              />
+            )}
+            {showAll && (
+              <Input
+                type="search" icon={Search} value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder={tx("Tên việc, công ty, kỹ năng...")} aria-label={tx("Tìm trong danh sách việc")}
+              />
+            )}
+          </div>
+          {listed.length === 0 && (
+            <EmptyState icon={Search} title={tx("Không có việc nào khớp")} description={tx("Thử từ khoá khác hoặc xoá ô tìm kiếm.")} />
+          )}
           <ul className="divide-y divide-slate-100">
             {visibleJobs.map(({ job, from, to, missing }) => (
               <li key={job.id} className="px-5 py-4">
@@ -317,7 +361,8 @@ export default function SkillMapPage() {
                   <div className="shrink-0"><ScoreChange from={from} to={to} /></div>
                 </div>
                 <div className="mt-2.5"><ScoreBar from={from} to={to} /></div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <div className="mt-2.5 flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   {missing.length > 0 ? (
                     <>
                       <span className="text-xs text-slate-500">{tx("Còn thiếu:")}</span>
@@ -337,25 +382,25 @@ export default function SkillMapPage() {
                       {job.match.requirements.length ? tx("Bạn có đủ kỹ năng tin này nêu") : tx("Tin không nêu kỹ năng cụ thể")}
                     </span>
                   )}
+                  </div>
                   {job.id === goalId ? (
-                    <Badge variant="primary" icon={Flag} className="ml-auto">{tx("Mục tiêu")}</Badge>
+                    <Badge variant="primary" icon={Flag} className="shrink-0">{tx("Mục tiêu")}</Badge>
                   ) : (
-                    <Button variant="ghost" size="xs" className="ml-auto" onClick={() => { setGoal(job.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                      <Flag className="h-3.5 w-3.5" /> {tx("Đặt làm mục tiêu")}
+                    <Button variant="ghost" size="xs" className="shrink-0" aria-label={tx("Đặt làm mục tiêu")} title={tx("Đặt làm mục tiêu")} onClick={() => { setGoal(job.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                      <Flag className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{tx("Đặt làm mục tiêu")}</span>
                     </Button>
                   )}
                 </div>
               </li>
             ))}
           </ul>
-          {ranked.length > JOBS_SHOWN && (
-            <div className="border-t border-slate-100 p-3 text-center">
-              <Button variant="ghost" size="sm" onClick={() => setShowAllJobs((v) => !v)}>
-                {showAllJobs ? tx("Thu gọn") : tx("Xem thêm {{n}} việc", { n: ranked.length - JOBS_SHOWN })}
-              </Button>
+          {totalPages > 1 && (
+            <div className="border-t border-slate-100 px-5 py-3">
+              <Pagination className="mt-0" currentPage={page} totalPages={totalPages} onPageChange={setPage} />
             </div>
           )}
         </Card>
+        </div>
       </div>
 
       <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">

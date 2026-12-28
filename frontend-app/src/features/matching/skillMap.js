@@ -31,6 +31,18 @@ export const missingRequirements = (job, learned) => job.match.requirements.filt
  */
 export const nearJobs = (jobs) => jobs.filter((j) => j.match.score >= NEAR_SCORE);
 
+const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+/** Lọc tin theo chữ gõ vào (không cần dấu): mọi từ phải có trong tên tin, công ty, nơi làm hoặc kỹ năng tin cần. */
+export function searchJobs(jobs, query) {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return jobs;
+  return jobs.filter((j) => {
+    const text = plain([j.title, j.companyName, j.location, ...j.match.requirements.flatMap((r) => r.skills)].join(' '));
+    return words.every((w) => text.includes(w));
+  });
+}
+
 export function summarize(jobs, learned) {
   const scores = jobs.map((j) => projectedScore(j, learned));
   const near = nearJobs(jobs);

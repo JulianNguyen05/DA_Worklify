@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalPath, nearJobs, projectedScore, suggestSkills, summarize } from '@/features/matching/skillMap';
+import { goalPath, nearJobs, projectedScore, searchJobs, suggestSkills, summarize } from '@/features/matching/skillMap';
 
 const req = (skills, met = false) => ({ skills: [].concat(skills), met });
 const job = (id, baseScore, pointsPerRequirement, requirements) => ({
@@ -77,4 +77,21 @@ it('goalPath học trước kỹ năng nhiều tin khác cũng cần, điểm t�
 
   const alternative = goalPath(JOBS[1], JOBS);
   expect(alternative.steps[0]).toMatchObject({ skill: 'MySQL', alternatives: ['PostgreSQL'] });
+});
+
+describe('searchJobs', () => {
+  const list = [
+    { ...JOBS[0], title: 'Kỹ sư Java', companyName: 'Sao Mai', location: 'Đà Nẵng' },
+    { ...JOBS[3], title: 'Kế toán', companyName: 'An Phát', location: 'Hà Nội' },
+  ];
+  const ids = (query) => searchJobs(list, query).map((j) => j.id);
+
+  it('tìm không dấu trong tên tin, công ty, nơi làm và kỹ năng', () => {
+    expect(ids('ke toan')).toEqual([4]);
+    expect(ids('ĐÀ NẴNG')).toEqual([1]);
+    expect(ids('excel an phat')).toEqual([4]);
+    expect(ids('docker')).toEqual([1, 4]);
+    expect(ids('ke toan sao mai')).toEqual([]);
+    expect(ids('  ')).toEqual([1, 4]);
+  });
 });
