@@ -4,7 +4,7 @@ import authService from "../../../features/auth/authService";
 import candidateService from "../../../features/candidate/candidateService";
 import jobService from "../../../features/job/jobService";
 import employerService from "../../../features/employer/employerService";
-import { Globe, Heart, FileText, Send, Briefcase, Building2, ArrowRight, MapPin, Search, FilePlus2, AlertCircle, GraduationCap } from "lucide-react";
+import { Globe, Heart, FileText, Send, Briefcase, Building2, ArrowRight, MapPin, Search, FilePlus2, AlertCircle, GraduationCap, BellRing } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import Card, { CardHeader } from "../../../components/common/Card";
@@ -13,6 +13,9 @@ import Avatar from "../../../components/common/Avatar";
 import { PageLoader } from "../../../components/common/Spinner";
 import { buttonClasses } from "../../../components/common/Button";
 import { getFileUrl } from "../../../utils/fileUrl";
+import { MatchScoreBadge } from "../../../components/shared/MatchScore";
+import jobAlertService from "../../../features/jobAlert/jobAlertService";
+import { formatDate } from "../../../utils/formatDate";
 import { tx } from "@/i18n";
 
 const DashboardPage = () => {
@@ -22,6 +25,7 @@ const DashboardPage = () => {
     stats: { cvCount: 0, appCount: 0, jobCount: 0, companyCount: 0 },
     latestJobs: [],
     topCompanies: [],
+    alerts: [],
   });
 
   useEffect(() => {
@@ -38,12 +42,13 @@ const DashboardPage = () => {
 
       try {
         // Tối ưu hoá thời gian tải bằng cách gọi API song song
-        const [cvRes, appsRes, jobsRes, companiesRes] =
+        const [cvRes, appsRes, jobsRes, companiesRes, alertsRes] =
           await Promise.allSettled([
             candidateService.getCvs(currentUser.userId),
             candidateService.getMyApplications(currentUser.userId),
             jobService.searchJobs({}, 0, 5),
             employerService.getAllCompanies(0, 5),
+            jobAlertService.getAlerts(4),
           ]);
 
         // Trích xuất dữ liệu an toàn
@@ -74,6 +79,7 @@ const DashboardPage = () => {
           },
           latestJobs: jobs?.content || [],
           topCompanies: newestCompanies,
+          alerts: alertsRes.status === "fulfilled" ? alertsRes.value?.data || [] : [],
         });
       } catch (err) {
         setUiState((prev) => ({
@@ -129,6 +135,38 @@ const DashboardPage = () => {
         <StatCard label={tx("Việc làm trên hệ thống")} value={data.stats.jobCount} hint={tx("Khám phá ngay")} to="/jobs" icon={Briefcase} tone="amber" />
         <StatCard label={tx("Công ty đang tuyển")} value={data.stats.companyCount} hint={tx("Xem danh sách")} to="/companies" icon={Building2} tone="violet" />
       </section>
+
+      {data.alerts.length > 0 && (
+        <Card className="overflow-hidden">
+          <CardHeader
+            title={tx("Việc mới hợp với bạn")}
+            icon={BellRing}
+            action={<Link to="/candidate/settings#job-alerts" className="text-sm font-medium text-brand-600 hover:text-brand-700">{tx("Cài đặt báo việc")}</Link>}
+          />
+          <ul className="divide-y divide-slate-100">
+            {data.alerts.map((alert) => (
+              <li key={alert.jobId}>
+                <Link to={`/jobs/${alert.jobId}`} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/80">
+                  <Avatar src={alert.logoUrl ? getFileUrl(alert.logoUrl) : null} name={alert.companyName || alert.title} square />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-700">{alert.title}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {[alert.companyName, alert.salaryRange || tx("Thỏa thuận"), alert.location].filter(Boolean).join(" · ")}
+                    </p>
+                    {alert.missingSkills.length > 0 && (
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{tx("Còn thiếu: {{skills}}", { skills: alert.missingSkills.join(", ") })}</p>
+                    )}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <MatchScoreBadge score={alert.score} title={tx("Điểm lúc báo tin")} />
+                    <p className="mt-1 text-xs text-slate-500">{formatDate(alert.createdAt)}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">

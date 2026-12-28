@@ -133,6 +133,7 @@ class RejectedCompanyJobTest {
         @Mock JobPostingRepository jobs;
         @Mock CompanyProfileRepository companies;
         @Mock SystemLogRepository logs;
+        @Mock com.worklify.application.jobalert.service.JobAlertService jobAlerts;
         @InjectMocks AdminServiceImpl adminService;
 
         /** NTD sửa tin sau khi admin mở trang: duyệt theo bản đã xem phải bị chặn. */
@@ -152,6 +153,19 @@ class RejectedCompanyJobTest {
                     .isInstanceOf(IllegalStateException.class).hasMessageContaining("vừa sửa");
             assertThat(pending.getStatus()).isEqualTo(JobStatus.PENDING);
             verify(jobs, never()).save(any());
+        }
+
+        /** Duyệt thì đưa tin vào hàng chờ báo việc hợp, từ chối thì không. */
+        @Test
+        void chiBaoViecHopKhiTinDuocDuyet() {
+            when(companies.findById(10L)).thenReturn(Optional.empty());
+            for (boolean approve : new boolean[]{false, true}) {
+                when(jobs.findById(100L)).thenReturn(Optional.of(JobPosting.builder().id(100L).companyId(10L).title("T")
+                        .status(JobStatus.PENDING).createdAt(LocalDateTime.now())
+                        .expiresAt(LocalDateTime.now().plusDays(5)).build()));
+                adminService.moderateJob(7L, 100L, approve, "Thiếu mức lương", null);
+                verify(jobAlerts, org.mockito.Mockito.times(approve ? 1 : 0)).jobOpened(100L);
+            }
         }
 
         @Test

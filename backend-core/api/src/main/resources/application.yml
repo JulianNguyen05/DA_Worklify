@@ -1,6 +1,10 @@
 spring:
   profiles:
     active: dev
+  task:
+    scheduling:
+      pool:
+        size: 3   # chấm điểm báo việc hợp có thể mất vài phút, không được làm trễ nhắc lịch phỏng vấn
   application:
     name: worklify-api
 
@@ -173,6 +177,10 @@ worklify:
   interview-reminder:   # nhắc lịch phỏng vấn trước 24 giờ (đặt gấp thì trước 2 giờ)
     enabled: ${INTERVIEW_REMINDER_ENABLED:true}
     interval: ${INTERVIEW_REMINDER_INTERVAL:PT1M}   # dạng ISO-8601 (PT30S, PT5M)
+  job-alert:            # báo việc hợp cho ứng viên khi tin vừa được duyệt / mở lại
+    enabled: ${JOB_ALERT_ENABLED:true}
+    interval: ${JOB_ALERT_INTERVAL:PT1M}
+    email-delay: ${JOB_ALERT_EMAIL_DELAY:PT10M}     # chờ các tin duyệt cùng đợt rồi mới gửi email gộp
   notification-queue:
     enabled: ${NOTIFICATION_QUEUE_ENABLED:true}
     # Thời gian chờ trước mỗi lần gửi lại; hết danh sách thì email vào hàng đợi worklify.notification-email.dead

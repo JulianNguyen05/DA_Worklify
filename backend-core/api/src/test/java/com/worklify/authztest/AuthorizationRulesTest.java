@@ -65,6 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         FileController.class, HealthController.class, ChatController.class, JobController.class,
         com.worklify.api.controller.notification.NotificationController.class,
         com.worklify.api.controller.calendar.CalendarController.class,
+        com.worklify.api.controller.jobalert.JobAlertController.class,
         com.worklify.api.controller.matching.MatchingController.class,
         com.worklify.api.controller.jobapplication.InterviewController.class})
 class AuthorizationRulesTest {
@@ -91,6 +92,7 @@ class AuthorizationRulesTest {
 
     @MockBean com.worklify.application.jobapplication.service.InterviewService interviewService;
     @MockBean com.worklify.application.calendar.service.CalendarService calendarService;
+    @MockBean com.worklify.application.jobalert.service.JobAlertService jobAlertService;
     @MockBean com.worklify.application.matching.service.MatchingService matchingService;
 
     @BeforeEach
@@ -306,6 +308,28 @@ class AuthorizationRulesTest {
         mvc.perform(as("emp@x.test", get(url))).andExpect(status().isOk());
         verify(calendarService).getEvents(8L, from, to);
         verifyNoMoreInteractions(calendarService);
+    }
+
+    @Test
+    void jobAlertsAlwaysBelongToLoggedInCandidate() throws Exception {
+        String url = "/api/v1/job-alerts/settings";
+        String body = "{\"enabled\":true,\"emailEnabled\":false,\"minScore\":60}";
+        mvc.perform(get("/api/v1/job-alerts")).andExpect(status().isUnauthorized());
+        mvc.perform(as("emp@x.test", get("/api/v1/job-alerts"))).andExpect(status().isForbidden());
+        mvc.perform(as("emp@x.test", put(url)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        // Thiếu trường hoặc mức điểm ngoài khoảng → 400
+        mvc.perform(as("cand@x.test", put(url)).contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as("cand@x.test", put(url)).contentType(MediaType.APPLICATION_JSON).content(body.replace("60", "10")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(jobAlertService);
+
+        when(accessControl.requireUserId("cand@x.test")).thenReturn(7L);
+        mvc.perform(as("cand@x.test", put(url + "?userId=99")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        verify(jobAlertService).updateSettings(7L,
+                new com.worklify.application.jobalert.dto.JobAlertSettingsDto(true, false, 60));
     }
 
     @Test

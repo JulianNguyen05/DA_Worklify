@@ -41,6 +41,7 @@ public class JobServiceImpl implements JobService {
     private final AccessControlService accessControlService;
     private final com.worklify.application.subscription.PlanGuard planGuard;
     private final com.worklify.domain.application.repository.ApplicationRepository applicationRepository;
+    private final com.worklify.application.jobalert.service.JobAlertService jobAlertService;
 
     @Override
     public JobPostingResponse createJobPosting(Long companyId, JobPostingRequest request) {
@@ -161,8 +162,13 @@ public class JobServiceImpl implements JobService {
         }
         // Tin đóng không tính vào hạn mức; mở lại (dù hiện ngay hay chờ duyệt) đều chiếm một chỗ
         requireOpenJobRoom(company);
-        job.reopen(newExpiresAt, LocalDateTime.now());
-        return mapToResponse(jobPostingRepository.save(job));
+        boolean needsReview = job.reopen(newExpiresAt, LocalDateTime.now());
+        JobPosting saved = jobPostingRepository.save(job);
+        // Cần duyệt lại thì admin duyệt mới báo; ứng viên từng được báo tin này không bị báo lần nữa
+        if (!needsReview) {
+            jobAlertService.jobOpened(jobId);
+        }
+        return mapToResponse(saved);
     }
 
     @Override

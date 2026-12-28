@@ -34,6 +34,12 @@ Từ khoá: thông báo chuông chưa đọc notification bell
 Biểu tượng chuông ở thanh trên cùng hiện số thông báo chưa đọc. Bấm vào một thông báo để mở trang liên quan.
 Ứng viên được báo khi nhà tuyển dụng đổi trạng thái đơn (có thêm email). Nhà tuyển dụng được báo khi có hồ sơ mới, và khi tin hoặc hồ sơ công ty được duyệt hay bị từ chối (kết quả duyệt có thêm email).
 
+## [candidate] Báo việc hợp
+Từ khoá: job alert alerts notify new matching jobs email turn off unsubscribe báo việc hợp việc mới nhận thông báo tắt email mức điểm
+Khi có tin mới được duyệt, AI chấm điểm với hồ sơ online của bạn; đủ điểm thì bạn nhận chuông ngay và một email gộp mỗi ngày. Tin mới hợp với bạn cũng hiện ở trang Tổng quan (/candidate/dashboard).
+Đổi mức điểm (mặc định từ 75), tắt email hoặc tắt hẳn ở thẻ "Báo việc hợp" trong trang Cài đặt (/candidate/settings). Miễn phí ở mọi gói.
+Hồ sơ còn trống thì chưa được báo; điền kỹ năng và kinh nghiệm để AI chấm đúng hơn.
+
 ## [candidate] Hồ sơ ứng viên
 Từ khoá: profile skills experience education certificate language update edit hồ sơ kỹ năng
 Trang /candidate/profile: điền họ tên, chức danh, giới thiệu bản thân, kinh nghiệm, học vấn, dự án, kỹ năng, ngôn ngữ, chứng chỉ.

@@ -86,7 +86,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Thao tác | Điểm cần nói |
 |---|---|
 | **Bảng điều khiển** `/admin/dashboard` | Biểu đồ tin và đơn 7 ngày gần nhất, phân bố trạng thái tin. |
-| **Kiểm duyệt › Tin tuyển dụng** → duyệt tin vừa đăng ở cảnh 3 | Từ chối thì bắt buộc nhập lý do; NTD nhận email. Có sẵn 1 tin lừa đảo (*ONLINE COLLABORATOR - EARN 50 MILLION VND/MONTH*) đã bị từ chối làm ví dụ. |
+| **Kiểm duyệt › Tin tuyển dụng** → duyệt tin vừa đăng ở cảnh 3 | Từ chối thì bắt buộc nhập lý do; NTD nhận email. Duyệt tin *QA/Tester* thì trong khoảng 1 phút AI chấm tin với mọi hồ sơ và báo chuông cho ứng viên hợp (đăng nhập `long.hoang@…` để xem chuông và thẻ **Việc mới hợp với bạn** ở trang tổng quan; email gộp tới sau khoảng 10 phút, chỉ gửi từ 8 đến 21 giờ). Có sẵn 1 tin lừa đảo (*ONLINE COLLABORATOR - EARN 50 MILLION VND/MONTH*) đã bị từ chối làm ví dụ. |
 | **Kiểm duyệt › Doanh nghiệp** | 2 công ty chờ duyệt (Xanh Viet, EduStar); công ty chưa duyệt không đăng tin được. |
 | **Kiểm duyệt › Kỹ năng & ngôn ngữ** | Hậu kiểm: ứng viên tự thêm kỹ năng mới (Golang, Next.js, NestJS), admin *Giữ* hoặc *Gộp / Gỡ*. |
 | **Tài khoản** → tìm `spam` | Tài khoản bị khoá; khoá NTD thì công ty và tin của họ biến khỏi trang công khai. Cột *Gói* để cấp/thu hồi gói. |
