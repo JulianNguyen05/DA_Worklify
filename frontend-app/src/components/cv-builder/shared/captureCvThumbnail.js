@@ -35,6 +35,7 @@
  *     đầu của item trước, dù ở live editor layout hoàn toàn bình thường.
  */
 import domtoimage from 'dom-to-image-more';
+import { hideEmptyCvParts } from './hideEmptyCvParts';
 import { CV_PAGE_HEIGHT_PX, applyCvPageBreaks } from '../templates/cvTemplateCore';
 
 const PAGE_GAP_PX = 40; // khoảng trắng hiển thị giữa 2 trang trong ảnh thumbnail
@@ -45,6 +46,10 @@ const PAGE_GAP_PX = 40; // khoảng trắng hiển thị giữa 2 trang trong �
  * bản clone. Trả về { clone, cleanup } — cleanup() gỡ clone khỏi DOM.
  */
 function createFrozenOffscreenClone(rootElement) {
+  // Ẩn ô trống để ảnh giống file PDF. Đo, nhân bản rồi trả lại ngay trong cùng một lượt chạy
+  // nên người đang sửa không thấy màn hình nháy.
+  const hidden = hideEmptyCvParts(rootElement);
+
   const liveEditables = Array.from(rootElement.querySelectorAll('[contenteditable]'));
   // Đo kích thước THẬT đang hiển thị (đúng như mắt người dùng thấy) trước khi clone,
   // vì sau khi gắn vào clone offscreen, các phép đo lại (getBoundingClientRect) trên
@@ -102,6 +107,8 @@ function createFrozenOffscreenClone(rootElement) {
     // Gộp lại các text node liền kề / dọn node rỗng còn sót lại từ lúc edit-in-place.
     el.normalize?.();
   });
+
+  hidden.restore();
 
   clone.style.position = 'fixed';
   clone.style.top = '0';

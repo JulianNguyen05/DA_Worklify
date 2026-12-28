@@ -162,7 +162,7 @@ const EditableContactList = ({ items, sectionId, primaryColor, onUpdateItems }) 
     <div className="w-full relative group/section">
       <div className="space-y-0.5 relative">
         {items.map((item, index) => (
-          <div key={index} className="relative grid grid-cols-[auto_1fr] items-start gap-x-2 group/item transition-all border border-transparent hover:border-dashed hover:border-gray-300 rounded">
+          <div key={index} data-cv-contact="" className="relative grid grid-cols-[auto_1fr] items-start gap-x-2 group/item transition-all border border-transparent hover:border-dashed hover:border-gray-300 rounded">
             <div className="absolute right-0 -top-8 flex-row gap-0.5 bg-white shadow-lg border border-gray-200 rounded-lg z-20 opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all flex" contentEditable="false">
               <button onClick={() => handleMoveUp(index)} disabled={index === 0} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title={tx("Di chuyển lên")}><ArrowUp size={13} /></button>
               <button onClick={() => handleMoveDown(index)} disabled={index === items.length - 1} className="px-1.5 hover:bg-blue-100 rounded-md text-blue-600 disabled:opacity-30 disabled:text-gray-300 transition-colors" title={tx("Di chuyển xuống")}><ArrowDown size={13} /></button>

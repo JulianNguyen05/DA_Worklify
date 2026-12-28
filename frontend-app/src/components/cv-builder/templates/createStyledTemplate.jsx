@@ -132,7 +132,7 @@ const ContactList = ({ items, sectionId, primaryColor, onUpdateItems, layout, al
     return (
       <div className="w-full space-y-1.5">
         {items.map((item, index) => (
-          <div key={index} className="relative group/item flex flex-col">
+          <div key={index} data-cv-contact="" className="relative group/item flex flex-col">
             {toolbar(index)}
             {label(item, index, 'text-[0.72em] uppercase tracking-wider font-semibold')}
             {value(item, index)}
@@ -146,12 +146,12 @@ const ContactList = ({ items, sectionId, primaryColor, onUpdateItems, layout, al
     <div className={`w-full flex flex-wrap items-baseline gap-x-2 gap-y-1 ${align === 'center' ? 'justify-center' : 'justify-start'}`}>
       {items.map((item, index) => (
         <React.Fragment key={index}>
-          <div className="relative inline-flex items-baseline group/item">
+          <div data-cv-contact="" className="relative inline-flex items-baseline group/item">
             {toolbar(index)}
             {label(item, index, 'text-[0.8em] mr-1')}
             {value(item, index)}
           </div>
-          {index < items.length - 1 && <span className="select-none" style={{ color: labelColor }}>·</span>}
+          {index < items.length - 1 && <span data-cv-contact-separator="" className="select-none" style={{ color: labelColor }}>·</span>}
         </React.Fragment>
       ))}
     </div>

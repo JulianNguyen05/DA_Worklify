@@ -104,7 +104,7 @@ const EditableRowList = ({
               </button>
             </div>
 
-            <div className="flex justify-between items-start gap-4 mb-0.5">
+            <div className="flex flex-wrap justify-between items-start gap-x-4 mb-0.5">
               <div
                 contentEditable
                 suppressContentEditableWarning
@@ -117,7 +117,7 @@ const EditableRowList = ({
                 contentEditable
                 suppressContentEditableWarning
                 onBlur={(e) => handleHTMLBlur(e, index, "date")}
-                className={`text-[0.85em] font-semibold italic text-right min-w-[80px] ${editableClasses}`}
+                className={`text-[0.85em] font-semibold italic text-right min-w-[80px] ml-auto ${editableClasses}`}
                 style={{ color: primaryColor }}
                 data-placeholder={tx("Thời gian...")}
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.date || "") }}

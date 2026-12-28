@@ -2,14 +2,14 @@
 
 ## Tạo dữ liệu demo
 
-`seed-demo-data.mjs` tạo dữ liệu qua API của backend-core (cần backend đang chạy, MySQL trong container
+`seed-demo-data.mjs` tạo dữ liệu demo, hồ sơ và CV đi qua API của backend-core (cần backend đang chạy, MySQL trong container
 `worklify-mysql`, Node 18+):
 
 ```powershell
 cd backend-core
 node scripts/seed-demo-data.mjs                         # backend ở http://localhost:8080
 node scripts/seed-demo-data.mjs http://localhost:8082   # backend ở cổng khác
-node scripts/seed-demo-data.mjs --reset                 # xoá dữ liệu demo cũ rồi tạo lại (~40 giây)
+node scripts/seed-demo-data.mjs --reset                 # xoá dữ liệu demo cũ rồi tạo lại (~2 phút)
 ```
 
 Nội dung demo viết bằng tiếng Anh. Các giá trị chọn từ danh sách cố định (lĩnh vực của tin, giới tính, mức độ kỹ năng/ngoại ngữ)
@@ -18,13 +18,16 @@ cuối script. Kỹ năng/ngôn ngữ tiếng Việt của bản seed cũ đư�
 
 Script tạo:
 
-- Danh mục 53 kỹ năng (bảng `reference_values`, loại `SKILL`).
+- Danh mục 122 kỹ năng (bảng `reference_values`, loại `SKILL`).
 - 3 công ty đã được duyệt với 7 tin đang mở (Backend, Frontend, Data Analyst, DevOps, General Accountant, B2B Sales, và
   Senior Java Developer chưa ai ứng tuyển để demo trực tiếp).
-- 3 công ty đã duyệt khác (CloudPeak, MedLink, GreenRoute; gói Pro) với 23 tin đang mở (IT, kế toán, bán hàng, marketing), chưa ai ứng tuyển, để trang Bản đồ kỹ năng
-  có đủ tin mà so sánh. Tổng cộng 6 công ty, 30 tin đang mở.
-- 8 ứng viên có hồ sơ đầy đủ (giới thiệu, kinh nghiệm, dự án, học vấn, kỹ năng) và một CV tạo bằng trình tạo CV.
-- 17 đơn ứng tuyển, cố ý có cả ứng viên hợp và không hợp với tin để thử chức năng chấm điểm/xếp hạng AI.
+- 3 công ty đã duyệt khác (CloudPeak, MedLink, GreenRoute; gói Pro) với 23 tin đang mở (IT, kế toán, bán hàng, marketing), để trang Bản đồ kỹ năng
+  có đủ tin mà so sánh.
+- Thêm 14 công ty với 75 tin ở khách sạn, xây dựng, giáo dục, dược, năng lượng, sản xuất, nhân sự, thiết kế, marketing,
+  ngân hàng, kiểm toán, thương mại điện tử và IT (`demo-market-data.mjs`). Tổng cộng 20 công ty đã duyệt, 105 tin đang mở.
+- 17 ứng viên nhiều ngành, mỗi người 5 CV viết riêng cho 5 tin và nộp luôn 5 đơn (`demo-market-data.mjs`), dùng đủ 6 mẫu CV.
+- 8 ứng viên của kịch bản có hồ sơ đầy đủ (giới thiệu, kinh nghiệm, dự án, học vấn, kỹ năng) và 2–3 CV. Tổng cộng 25 ứng viên, 102 CV đều có file PDF.
+- 17 đơn của ứng viên kịch bản, cố ý có cả ứng viên hợp và không hợp với tin để thử chức năng chấm điểm/xếp hạng AI.
 - Danh mục 6 ngôn ngữ (loại `LANGUAGE`), ứng viên có khai báo ngoại ngữ.
 - Dữ liệu cho trang quản trị:
   - 2 công ty chờ duyệt (Xanh Viet, EduStar) và 1 công ty bị từ chối có lý do (Nhanh 24h).
@@ -40,6 +43,9 @@ Script tạo:
   - Tin đã lưu, lượt thích công ty; ngày tạo tài khoản/tin/đơn rải trong 30 ngày để biểu đồ admin có số liệu.
   - Gọi chấm điểm một lần và nạp LLM vào Ollama (`OLLAMA_URL`, mặc định `http://localhost:11434`) để lần bấm
     đầu khi demo không phải chờ.
+
+Script dùng 28 lượt đăng nhập, mà backend chỉ cho 30 lượt / 5 phút mỗi máy: nạp xong chờ 5 phút rồi hãy đăng nhập trên web. Nạp lại
+liền nhau thì script tự chờ. Tài khoản tạo thẳng trong DB nên không vướng giới hạn 30 lượt đăng ký mỗi giờ.
 
 Nếu đã có tài khoản demo, script dừng lại để không tạo trùng (dùng `--reset` để tạo lại).
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import SimpleTemplate from "../../../components/cv-builder/templates/SimpleTemplate";
 import { CV_PAGE_WIDTH_PX, CV_PAGE_HEIGHT_PX, applyCvPageBreaks } from "../../../components/cv-builder/templates/cvTemplateCore";
 // Cùng danh sách mẫu với trình tạo CV, nên mẫu mới xuất PDF được ngay
+import { hideEmptyCvParts } from "../../../components/cv-builder/shared/hideEmptyCvParts";
 import { TEMPLATE_REGISTRY } from "../../../components/cv-builder/templates/registry";
 
 /**
@@ -34,6 +35,9 @@ const CvPrintPage = () => {
 
       await new Promise((resolve) => requestAnimationFrame(resolve));
       if (cancelled || !paperRef.current) return;
+
+      // Ô để trống chỉ hiện chữ gợi ý trong trình tạo CV, không in ra PDF. Làm trước khi ngắt trang.
+      hideEmptyCvParts(paperRef.current);
 
       // Bắt buộc ngắt trang giống hệt live editor/thumbnail — nếu không,
       // Chromium cắt PDF đúng theo biên A4 vật lý, có thể chặt ngang giữa

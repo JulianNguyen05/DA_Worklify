@@ -7,6 +7,7 @@ const EditableTagList = ({
   items,
   sectionId,
   primaryColor,
+  textColor = "#374151", // cột nền tối truyền màu sáng vào
   onUpdateItems,
   emptyItemTemplate,
 }) => {
@@ -114,7 +115,7 @@ const EditableTagList = ({
               style={{
                 backgroundColor: tagBgColor,
                 borderColor: primaryColor,
-                color: "#374151",
+                color: textColor,
               }}
             >
               <span

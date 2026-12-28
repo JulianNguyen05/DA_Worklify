@@ -165,7 +165,7 @@ const EditableHeaderContactList = ({ items, sectionId, primaryColor, onUpdateIte
       <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
         {items.map((item, index) => (
           <React.Fragment key={index}>
-            <div className="relative inline-flex items-baseline group/item">
+            <div data-cv-contact="" className="relative inline-flex items-baseline group/item">
               <div
                 className="absolute left-1/2 -translate-x-1/2 -top-7 flex-row gap-0.5 bg-white shadow-lg border border-gray-200 rounded-md z-20 opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-all flex"
                 contentEditable="false"
@@ -193,7 +193,7 @@ const EditableHeaderContactList = ({ items, sectionId, primaryColor, onUpdateIte
                 dangerouslySetInnerHTML={{ __html: sanitizeCvHtml(item.value) }}
               />
             </div>
-            {index < items.length - 1 && <span className="text-gray-400 select-none">•</span>}
+            {index < items.length - 1 && <span data-cv-contact-separator="" className="text-gray-400 select-none">•</span>}
           </React.Fragment>
         ))}
       </div>
