@@ -60,13 +60,13 @@
   .group:hover .lucide-arrow-up-right { transform: translate(2px, -2px); }
 }
 
-/* Chùm sợi ở đầu trang tự kéo ra khi trang mở (components/common/Threads/ThreadArt) */
-@keyframes thread-draw {
+/* Chữ W ở đầu trang tự vẽ khi trang mở (components/common/BrandArt) */
+@keyframes brand-draw {
   from { stroke-dashoffset: 1; }
 }
-.thread-art path {
+.brand-art path {
   stroke-dasharray: 1;
-  animation: thread-draw 1500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: brand-draw 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Đổi sáng/tối: chuyển mờ cả trang (View Transitions, trình duyệt cũ thì đổi ngay) */

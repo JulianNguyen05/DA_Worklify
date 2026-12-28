@@ -14,7 +14,7 @@ import GuestIntro from "./GuestIntro";
 import JobSearchForm, { PopularKeywords } from "./JobSearchForm";
 import GuestScenes from "./GuestScenes";
 import { CATEGORIES } from "./homeContent";
-import ThreadArt from "@/components/common/Threads/ThreadArt";
+import BrandArt from "@/components/common/BrandArt";
 
 function SectionTitle({ children }) {
   return <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{children}</h2>;
@@ -59,7 +59,7 @@ export default function HomePage() {
     <div className="overflow-x-hidden">
       {/* ── HERO ───────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-band">
-        <ThreadArt className="absolute inset-y-0 right-0 hidden h-full w-1/2 lg:block" />
+        <BrandArt whole className="hidden lg:block" />
 
         <div className="page-container relative py-14 sm:py-20">
           <h1 className="title-mask max-w-[18ch] font-display text-4xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.06]">
