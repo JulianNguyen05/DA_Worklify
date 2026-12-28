@@ -10,6 +10,12 @@ const matchingService = {
     return response.data;
   },
 
+  // Ứng viên: bản đồ kỹ năng — điểm hồ sơ với các tin đang mở, tách phần kỹ năng (tính tiếp ở skillMap.js)
+  getMySkillMap: async () => {
+    const response = await axiosClient.get('/matching/me/skill-map');
+    return response.data;
+  },
+
   // Nhà tuyển dụng: xếp hạng các hồ sơ ứng tuyển của một tin theo điểm phù hợp (điểm cao trước)
   rankApplicationsForJob: async (jobId) => {
     const response = await axiosClient.get(`/matching/jobs/${jobId}/applications`);

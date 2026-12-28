@@ -133,3 +133,43 @@ def test_alternative_requirement_needs_only_one_skill(scorer):
     assert weak.breakdown.skills == 50
     assert weak.missing_skills == ["MySQL hoặc PostgreSQL"]
     assert "1/2 yêu cầu kỹ năng" in weak.explanation
+
+
+def test_skill_map_matches_scoring_and_predicts_learned_skill(scorer):
+    cv = CvInput(text="Backend Java, Spring Boot, MySQL", years_of_experience=1)
+    jds = [
+        JdInput(text=JD),
+        JdInput(text="Tuyển Backend: Java, Vue hoặc Angular, 2 năm kinh nghiệm"),
+        JdInput(text="Tuyển nhân viên kho, chăm chỉ"),
+    ]
+    items = scorer.skill_map(cv, jds)
+
+    # Điểm hiện tại phải bằng điểm ở trang chi tiết tin
+    assert [i.score for i in items] == [scorer.score(CvJdScoreRequest(cv=cv, jd=jd)).score for jd in jds]
+    for item in items:
+        met = sum(r.met for r in item.requirements)
+        assert item.base_score + item.points_per_requirement * met == pytest.approx(item.score, abs=0.06)
+
+    # Khai báo thêm Docker (nội dung CV giữ nguyên) thì điểm thật tăng đúng bằng điểm dự đoán
+    assert [r.skills for r in items[0].requirements if not r.met] == [["Docker"], ["React"]]
+    learned = cv.model_copy(update={"skills": ["Docker"]})
+    actual = scorer.score(CvJdScoreRequest(cv=learned, jd=jds[0])).score
+    assert actual == pytest.approx(items[0].score + items[0].points_per_requirement, abs=0.11)
+
+    # "Vue hoặc Angular" là một yêu cầu; JD không nêu kỹ năng thì học thêm không đổi điểm
+    assert [r.skills for r in items[1].requirements] == [["Java"], ["Vue", "Angular"]]
+    assert items[2].requirements == [] and items[2].points_per_requirement == 0
+
+
+def test_skill_map_api(monkeypatch):
+    monkeypatch.setattr("app.main.settings", TEST_SETTINGS)
+    monkeypatch.setattr("app.security.settings", TEST_SETTINGS)
+    from app.main import app
+
+    with TestClient(app) as client:
+        resp = client.post("/scoring/skill-map", json={"cv": {"text": "Java"}, "jds": [{"text": JD}]})
+        assert resp.status_code == 200, resp.text
+        item = resp.json()["results"][0]
+        assert {"score", "baseScore", "pointsPerRequirement", "requirements"} == item.keys()
+        assert item["requirements"][0] == {"skills": ["Java"], "met": True}
+        assert client.post("/scoring/skill-map", json={"cv": {"text": "Java"}, "jds": []}).status_code == 422

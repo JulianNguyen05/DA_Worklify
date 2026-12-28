@@ -63,6 +63,12 @@ Từ khoá: ai score match matching advice improve suggestion rewrite điểm g�
 Nút "Nhờ AI gợi ý sửa hồ sơ" mở trợ lý AI gợi ý viết lại phần giới thiệu, kinh nghiệm, dự án cho sát tin đó (mất khoảng 25–60 giây), có thể áp dụng từng gợi ý vào hồ sơ.
 Số lượt gợi ý mỗi tháng tuỳ gói: Miễn phí 3, Pro 30, Premium không giới hạn.
 
+## [candidate] Bản đồ kỹ năng: nên học gì tiếp
+Từ khoá: skill map learn next which skill missing skills roadmap career goal target bản đồ kỹ năng nên học gì học thêm kỹ năng thiếu lộ trình mục tiêu
+Trang /candidate/skill-map so hồ sơ của bạn với các tin đang mở trên Worklify và xếp các kỹ năng đáng học nhất.
+Bấm "Thử" một kỹ năng để xem điểm của mọi tin đổi thế nào (chỉ là thử, hồ sơ không bị sửa). Bấm "Đặt làm mục tiêu" ở một tin để xem các kỹ năng còn thiếu theo thứ tự nên học.
+Mở trang này từ menu tên tài khoản hoặc trang Tổng quan. Điểm sau khi học là ước tính; dùng miễn phí ở mọi gói.
+
 ## [candidate] Gói dịch vụ ứng viên
 Từ khoá: plan plans pricing price pro premium free upgrade subscription quota limit billing gói giá nâng cấp
 Xem bảng giá ở /pricing, gói hiện tại ở /candidate/plan.

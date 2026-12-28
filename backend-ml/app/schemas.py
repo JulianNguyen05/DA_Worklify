@@ -74,6 +74,36 @@ class CvJdBatchResponse(CamelModel):
 
 
 # ---------------------------------------------------------------------------
+# Bản đồ kỹ năng: một CV với nhiều tin đang mở
+# ---------------------------------------------------------------------------
+
+class SkillMapRequest(CamelModel):
+    cv: CvInput
+    jds: list[JdInput] = Field(..., min_length=1, max_length=200)
+
+
+class SkillRequirement(CamelModel):
+    """Một yêu cầu kỹ năng của JD; có nhiều kỹ năng nghĩa là chỉ cần một ("MySQL hoặc PostgreSQL")."""
+
+    skills: list[str]
+    met: bool
+
+
+class SkillMapItem(CamelModel):
+    """Điểm = base_score + points_per_requirement × số yêu cầu đã đạt, nên giao diện tự tính được điểm giả định."""
+
+    score: float = Field(..., description="Điểm hiện tại, bằng điểm của /scoring/cv-jd")
+    base_score: float = Field(..., description="Phần điểm không phụ thuộc kỹ năng (nội dung, kinh nghiệm)")
+    points_per_requirement: float = Field(..., description="Điểm cộng khi đạt thêm một yêu cầu; 0 nếu JD không nêu kỹ năng")
+    requirements: list[SkillRequirement]
+
+
+class SkillMapResponse(CamelModel):
+    results: list[SkillMapItem] = Field(..., description="Cùng thứ tự với danh sách jds trong request")
+    model_version: str
+
+
+# ---------------------------------------------------------------------------
 # Agent gợi ý sửa CV theo JD
 # ---------------------------------------------------------------------------
 

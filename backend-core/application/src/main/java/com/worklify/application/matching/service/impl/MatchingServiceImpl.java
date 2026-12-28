@@ -22,6 +22,9 @@ import com.worklify.application.matching.dto.CvJdBatchRequest;
 import com.worklify.application.matching.dto.CvSectionType;
 import com.worklify.application.matching.dto.CvJdScoreRequest;
 import com.worklify.application.matching.dto.CvJdScoreResponse;
+import com.worklify.application.matching.dto.SkillMapResponse;
+import com.worklify.application.matching.dto.SkillMapScore;
+import com.worklify.application.matching.dto.SkillMapScoreRequest;
 import com.worklify.application.matching.port.CvAdvicePort;
 import com.worklify.application.matching.port.CvJdScoringPort;
 import com.worklify.application.matching.service.MatchingService;
@@ -31,10 +34,12 @@ import com.worklify.domain.auth.model.User;
 import com.worklify.domain.auth.repository.UserRepository;
 import com.worklify.domain.candidate.model.CvDocument;
 import com.worklify.domain.candidate.repository.CvDocumentRepository;
+import com.worklify.domain.common.DomainPage;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
 import com.worklify.domain.job.model.JobPosting;
+import com.worklify.domain.job.model.JobSearchFilter;
 import com.worklify.domain.job.model.JobStatus;
 import com.worklify.domain.job.repository.JobPostingRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +49,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -74,6 +80,9 @@ public class MatchingServiceImpl implements MatchingService {
      */
     private static final int MAX_APPLICATIONS = 200;
 
+    /** Số tin đang mở (mới nhất trước) đưa vào bản đồ kỹ năng; chấm 100 tin dài trên CPU mất khoảng 5 giây. */
+    private static final int MAX_SKILL_MAP_JOBS = 100;
+
     /** Khớp giới hạn số mục của backend-ml (/agent/cv-advice). */
     private static final int MAX_ADVICE_SECTIONS = 30;
 
@@ -97,6 +106,43 @@ public class MatchingServiceImpl implements MatchingService {
             throw new IllegalArgumentException("Hồ sơ của bạn chưa có nội dung để chấm điểm, hãy cập nhật hồ sơ trước.");
         }
         return cvJdScoringPort.score(CvJdScoreRequest.builder().cv(cv).jd(toJdInput(job)).build());
+    }
+
+    @Override
+    public SkillMapResponse getSkillMap(String candidateEmail) {
+        User candidate = findUserByEmail(candidateEmail);
+        CvJdScoreRequest.Cv cv = toCvInput(candidateService.getFullProfile(candidate.getId()));
+        if (cv.getText().isBlank()) {
+            throw new IllegalArgumentException("Hồ sơ của bạn chưa có nội dung để lập bản đồ kỹ năng, hãy cập nhật hồ sơ trước.");
+        }
+
+        DomainPage<JobPosting> openJobs = jobPostingRepository.searchOpenJobs(
+                new JobSearchFilter(null, null, null, null, null), LocalDateTime.now(), firstPage(MAX_SKILL_MAP_JOBS));
+        List<JobPosting> jobs = openJobs.getContent();
+        if (jobs.isEmpty()) {
+            return SkillMapResponse.builder().totalOpenJobs(0).jobs(List.of()).build();
+        }
+
+        List<SkillMapScore> scores = cvJdScoringPort.scoreSkillMap(
+                SkillMapScoreRequest.builder().cv(cv).jds(jobs.stream().map(this::toJdInput).toList()).build());
+        java.util.Map<Long, CompanyProfile> companies = companyProfileRepository.findAllByIds(
+                jobs.stream().map(JobPosting::getCompanyId).collect(Collectors.toSet()));
+
+        List<SkillMapResponse.Job> rows = new ArrayList<>();
+        for (int i = 0; i < jobs.size(); i++) {
+            JobPosting job = jobs.get(i);
+            CompanyProfile company = companies.get(job.getCompanyId());
+            rows.add(SkillMapResponse.Job.builder()
+                    .id(job.getId())
+                    .title(job.getTitle())
+                    .companyName(company == null ? null : company.getCompanyName())
+                    .location(job.getLocation())
+                    .salaryRange(job.getSalaryRange())
+                    .workType(job.getWorkType())
+                    .match(scores.get(i))
+                    .build());
+        }
+        return SkillMapResponse.builder().totalOpenJobs(openJobs.getTotalElements()).jobs(rows).build();
     }
 
     @Override

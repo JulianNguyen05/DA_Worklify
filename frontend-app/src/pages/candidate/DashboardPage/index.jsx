@@ -4,7 +4,7 @@ import authService from "../../../features/auth/authService";
 import candidateService from "../../../features/candidate/candidateService";
 import jobService from "../../../features/job/jobService";
 import employerService from "../../../features/employer/employerService";
-import { Globe, Heart, FileText, Send, Briefcase, Building2, ArrowRight, MapPin, Search, FilePlus2, AlertCircle } from "lucide-react";
+import { Globe, Heart, FileText, Send, Briefcase, Building2, ArrowRight, MapPin, Search, FilePlus2, AlertCircle, GraduationCap } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import Card, { CardHeader } from "../../../components/common/Card";
@@ -129,6 +129,19 @@ const DashboardPage = () => {
         <StatCard label={tx("Việc làm trên hệ thống")} value={data.stats.jobCount} hint={tx("Khám phá ngay")} to="/jobs" icon={Briefcase} tone="amber" />
         <StatCard label={tx("Công ty đang tuyển")} value={data.stats.companyCount} hint={tx("Xem danh sách")} to="/companies" icon={Building2} tone="violet" />
       </section>
+
+      <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+          <GraduationCap className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-semibold text-slate-900">{tx("Nên học gì để hợp với nhiều việc hơn?")}</h2>
+          <p className="mt-0.5 text-sm text-slate-500">{tx("Bản đồ kỹ năng so hồ sơ của bạn với mọi tin đang mở và chỉ ra kỹ năng đáng học nhất.")}</p>
+        </div>
+        <Link to="/candidate/skill-map" className={buttonClasses({ variant: "outline" })}>
+          {tx("Mở bản đồ kỹ năng")} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </Card>
 
       <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="overflow-hidden">

@@ -15,7 +15,9 @@ from __future__ import annotations
 import re
 
 from app.config import Settings
-from app.schemas import CvInput, CvJdScoreRequest, CvJdScoreResponse, JdInput, ScoreBreakdown
+from app.schemas import (
+    CvInput, CvJdScoreRequest, CvJdScoreResponse, JdInput, ScoreBreakdown, SkillMapItem, SkillRequirement,
+)
 from app.services.embedder import Embedder
 from app.services.skills import SkillDictionary, describe_group, find_skill_groups, find_skills
 from app.services.text_utils import clean_text, normalize_skill
@@ -50,7 +52,7 @@ class CvJdScorer:
     def model_version(self) -> str:
         return self._embedder.name
 
-    def skill_map(self, extra: list[str] = ()) -> dict[str, str]:
+    def skill_dictionary(self, extra: list[str] = ()) -> dict[str, str]:
         """Danh mục kỹ năng (khoá chuẩn hoá -> tên hiển thị), dùng chung với agent gợi ý sửa CV."""
         return self._skills.build(extra=extra)
 
@@ -68,22 +70,75 @@ class CvJdScorer:
 
         semantics = [self._calibrate(raw) for raw in self._embedder.similarities(jd_text, cv_texts)]
         dictionary = self._skills.build(extra=[*jd.required_skills, *(s for cv in cvs for s in cv.skills)])
-        # Mỗi nhóm là một yêu cầu; nhóm nhiều kỹ năng ("MySQL hoặc PostgreSQL") chỉ cần có một
-        jd_groups = [[s] for s in jd.required_skills] or find_skill_groups(jd_text, dictionary)
-        required_years = jd.min_years_of_experience
-        if required_years is None:
-            required_years = extract_required_years(jd_text)
+        jd_groups, required_years = self._requirements(jd, jd_text, dictionary)
 
         return [
             self._score_one(cv, cv_text, semantic, jd_groups, required_years, dictionary)
             for cv, cv_text, semantic in zip(cvs, cv_texts, semantics)
         ]
 
+    def skill_map(self, cv: CvInput, jds: list[JdInput]) -> list[SkillMapItem]:
+        """
+        Chấm một CV với nhiều JD và tách phần điểm của kỹ năng ra, để tính được "học thêm kỹ năng X thì điểm bao nhiêu"
+        mà không phải chấm lại. Điểm hiện tại đúng bằng score(); điểm giả định chỉ đổi phần kỹ năng (nội dung CV giữ nguyên).
+        """
+        cv_text = clean_text(cv.text)
+        jd_texts = [clean_text(jd.text) for jd in jds]
+        semantics = [self._calibrate(raw) for raw in self._embedder.similarities(cv_text, jd_texts)]
+        dictionary = self._skills.build(extra=[*(s for jd in jds for s in jd.required_skills), *cv.skills])
+        cv_skill_keys = self._skill_keys(cv, cv_text, dictionary)
+
+        items = []
+        for jd, jd_text, semantic in zip(jds, jd_texts, semantics):
+            groups, required_years = self._requirements(jd, jd_text, dictionary)
+            requirements = [
+                SkillRequirement(skills=group, met=any(normalize_skill(s) in cv_skill_keys for s in group))
+                for group in groups
+            ]
+            experience = self._experience(cv, required_years)
+            skills = sum(r.met for r in requirements) / len(requirements) if requirements else None
+            points = 0.0
+            if requirements:
+                points = (self._combine(semantic, 1.0, experience) - self._combine(semantic, 0.0, experience)) / len(requirements)
+            items.append(SkillMapItem(
+                score=round(self._combine(semantic, skills, experience) * 100, 1),
+                base_score=round(self._combine(semantic, 0.0 if requirements else None, experience) * 100, 4),
+                points_per_requirement=round(points * 100, 4),
+                requirements=requirements,
+            ))
+        return items
+
+    @staticmethod
+    def _requirements(jd: JdInput, jd_text: str, dictionary: dict[str, str]) -> tuple[list[list[str]], float | None]:
+        """Yêu cầu kỹ năng và số năm kinh nghiệm của JD."""
+        # Mỗi nhóm là một yêu cầu; nhóm nhiều kỹ năng ("MySQL hoặc PostgreSQL") chỉ cần có một
+        groups = [[s] for s in jd.required_skills] or find_skill_groups(jd_text, dictionary)
+        years = jd.min_years_of_experience
+        return groups, extract_required_years(jd_text) if years is None else years
+
+    @staticmethod
+    def _skill_keys(cv: CvInput, cv_text: str, dictionary: dict[str, str]) -> set[str]:
+        return {normalize_skill(s) for s in [*cv.skills, *find_skills(cv_text, dictionary)]}
+
+    @staticmethod
+    def _experience(cv: CvInput, required_years: float | None) -> float | None:
+        return None if not required_years else _clamp01((cv.years_of_experience or 0.0) / required_years)
+
+    def _combine(self, semantic: float, skills: float | None, experience: float | None) -> float:
+        """Ghép điểm (0-1), bỏ qua thành phần không có dữ liệu."""
+        parts = [
+            (semantic, self._settings.weight_semantic),
+            (skills, self._settings.weight_skills),
+            (experience, self._settings.weight_experience),
+        ]
+        available = [(value, weight) for value, weight in parts if value is not None and weight > 0]
+        total_weight = sum(w for _, w in available)
+        return sum(v * w for v, w in available) / total_weight if total_weight else semantic
+
     def _score_one(self, cv: CvInput, cv_text: str, semantic: float, jd_groups: list[list[str]],
                    required_years: float | None, dictionary: dict[str, str]) -> CvJdScoreResponse:
         # 2. Kỹ năng
-        cv_skill_keys = {normalize_skill(s) for s in cv.skills}
-        cv_skill_keys |= {normalize_skill(s) for s in find_skills(cv_text, dictionary)}
+        cv_skill_keys = self._skill_keys(cv, cv_text, dictionary)
         matched, missing, satisfied = [], [], 0
         for group in jd_groups:
             have = [s for s in group if normalize_skill(s) in cv_skill_keys]
@@ -96,19 +151,9 @@ class CvJdScorer:
 
         # 3. Kinh nghiệm
         cv_years = cv.years_of_experience or 0.0
-        experience = None if not required_years else _clamp01(cv_years / required_years)
+        experience = self._experience(cv, required_years)
 
-        # Ghép điểm, bỏ qua thành phần không có dữ liệu
-        parts = [
-            (semantic, self._settings.weight_semantic),
-            (skills, self._settings.weight_skills),
-            (experience, self._settings.weight_experience),
-        ]
-        available = [(value, weight) for value, weight in parts if value is not None and weight > 0]
-        total_weight = sum(w for _, w in available)
-        total = sum(v * w for v, w in available) / total_weight if total_weight else semantic
-
-        score = round(total * 100, 1)
+        score = round(self._combine(semantic, skills, experience) * 100, 1)
         return CvJdScoreResponse(
             score=score,
             breakdown=ScoreBreakdown(

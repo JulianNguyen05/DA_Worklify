@@ -42,6 +42,8 @@ The data below comes from the demo script, so you can reproduce every screen you
 | <img src="demo_images/candidate_dashboard.png" alt="Candidate dashboard"/> | <img src="demo_images/candidate_profile_page.png" alt="Candidate profile"/> |
 | **Calendar** | **CV templates** |
 | <img src="demo_images/candidate_calendar.png" alt="Candidate calendar"/> | <img src="demo_images/candidate_cv_template.png" alt="CV templates"/> |
+| **Skill map** | |
+| <img src="demo_images/skill_map_page.png" alt="Skill map"/> | |
 
 </details>
 
@@ -102,6 +104,7 @@ The data below comes from the demo script, so you can reproduce every screen you
 - Search jobs by keyword, location, industry, work type and salary; save jobs and like companies.
 - Build a CV with drag and drop in six templates and export it to PDF, or import one from a PDF or photo.
 - See a match score with the skills that are missing, then ask the AI assistant for profile improvements and apply them one by one.
+- Open the skill map to see which skill to learn next: try a skill and every open job is rescored at once, or pick a target job and get the missing skills in order.
 - Track applications, withdraw a pending one and re-apply (up to three times per job).
 - Confirm an interview or ask for another time; interviews and saved-job deadlines appear in a calendar.
 

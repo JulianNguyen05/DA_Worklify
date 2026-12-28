@@ -21,6 +21,8 @@ Script tạo:
 - Danh mục 42 kỹ năng (bảng `reference_values`, loại `SKILL`).
 - 3 công ty đã được duyệt với 7 tin đang mở (Backend, Frontend, Data Analyst, DevOps, General Accountant, B2B Sales, và
   Senior Java Developer chưa ai ứng tuyển để demo trực tiếp).
+- 3 công ty đã duyệt khác (CloudPeak, MedLink, GreenRoute; gói Pro) với 20 tin đang mở, chưa ai ứng tuyển, để trang Bản đồ kỹ năng
+  có đủ tin mà so sánh. Tổng cộng 6 công ty, 27 tin đang mở.
 - 8 ứng viên có hồ sơ đầy đủ (giới thiệu, kinh nghiệm, dự án, học vấn, kỹ năng) và một CV tạo bằng trình tạo CV.
 - 17 đơn ứng tuyển, cố ý có cả ứng viên hợp và không hợp với tin để thử chức năng chấm điểm/xếp hạng AI.
 - Danh mục 6 ngôn ngữ (loại `LANGUAGE`), ứng viên có khai báo ngoại ngữ.
