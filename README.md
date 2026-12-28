@@ -107,6 +107,7 @@ The data below comes from the demo script, so you can reproduce every screen you
 - Build a CV with drag and drop in six templates and export it to PDF, or import one from a PDF or photo.
 - See a match score with the skills that are missing, then ask the AI assistant for profile improvements and apply them one by one.
 - Open the skill map to see which skill to learn next: try a skill and every open job is rescored at once, or pick a target job and get the missing skills in order.
+- Get job alerts: every newly approved job is scored against your profile, and a good match reaches you by bell at once and in one daily email. You choose the minimum score or turn it off.
 - Track applications, withdraw a pending one and re-apply (up to three times per job).
 - Confirm an interview or ask for another time; interviews and saved-job deadlines appear in a calendar.
 
@@ -274,6 +275,8 @@ GitHub Actions runs all three suites on every pull request, builds the frontend,
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | `localhost:5672` | RabbitMQ |
 | `NOTIFICATION_QUEUE_ENABLED` | `true` | `false` sends notification emails straight over SMTP |
 | `NOTIFICATION_RETRY_DELAYS` | `10s,1m,5m` | Wait before each retry |
+| `JOB_ALERT_ENABLED` | `true` | Job alerts for candidates |
+| `JOB_ALERT_INTERVAL`, `JOB_ALERT_EMAIL_DELAY` | `PT1M`, `PT10M` | How often new jobs are scored, and how long the alert email waits to group jobs |
 | `RATE_LIMIT_ENABLED` | `true` | Per-IP rate limits |
 | `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Business time zone; the database stores UTC |
 | `CV_PRINT_BASE_URL` | `http://localhost:5173/cv-print` | Page printed to PDF |

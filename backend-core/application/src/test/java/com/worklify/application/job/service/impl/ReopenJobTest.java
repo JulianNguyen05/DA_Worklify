@@ -48,6 +48,7 @@ class ReopenJobTest {
     @Mock UserRepository userRepository;
     @Mock AccessControlService accessControlService;
     @Mock PlanGuard planGuard;
+    @Mock com.worklify.application.jobalert.service.JobAlertService jobAlertService;
     @InjectMocks JobServiceImpl jobService;
 
     JobPosting closedJob;
@@ -73,6 +74,17 @@ class ReopenJobTest {
         var res = jobService.reopenJob(COMPANY, JOB, LocalDateTime.now().plusDays(20));
         assertThat(res.getStatus()).isEqualTo(JobStatus.ACTIVE);
         verify(planGuard).requireRoomFor(OWNER, PlanFeature.OPEN_JOB_LIMIT, 2L);
+        verify(jobAlertService).jobOpened(JOB);
+    }
+
+    @Test
+    void tinCanDuyetLaiThiChuaBaoUngVien() {
+        closedJob = JobPosting.builder().id(JOB).companyId(COMPANY).title("Java").status(JobStatus.CLOSED)
+                .createdAt(LocalDateTime.now().minusMonths(2)).build();
+        when(jobPostingRepository.findById(JOB)).thenReturn(Optional.of(closedJob));
+        var res = jobService.reopenJob(COMPANY, JOB, LocalDateTime.now().plusDays(20));
+        assertThat(res.getStatus()).isEqualTo(JobStatus.PENDING);
+        verify(jobAlertService, never()).jobOpened(any());
     }
 
     @Test

@@ -68,6 +68,7 @@ public class AdminServiceImpl implements AdminService {
     private final com.worklify.application.common.mail.NotificationMailer notificationMailer;
     private final com.worklify.application.notification.service.NotificationService notificationService;
     private final com.worklify.domain.subscription.repository.SubscriptionRepository subscriptionRepository;
+    private final com.worklify.application.jobalert.service.JobAlertService jobAlertService;
 
     @Value("${worklify.frontend.base-url:http://localhost:5173}")
     private String frontendBaseUrl = "http://localhost:5173";
@@ -154,6 +155,9 @@ public class AdminServiceImpl implements AdminService {
             job.reject(reason);
         }
         jobPostingRepository.save(job);
+        if (approve) {
+            jobAlertService.jobOpened(jobId);
+        }
 
         systemLogRepository.save(SystemLog.record(
                 adminId,

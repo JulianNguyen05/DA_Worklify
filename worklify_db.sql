@@ -1616,3 +1616,37 @@ CREATE TABLE IF NOT EXISTS interviews (
     KEY idx_interview_remind (remind_at),
     CONSTRAINT fk_interview_application FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Báo việc hợp: tin vừa mở chờ chấm điểm (xong thì xoá dòng), tin đã báo cho từng ứng viên, cài đặt nhận báo
+CREATE TABLE IF NOT EXISTS job_alert_queue (
+    job_id          BIGINT PRIMARY KEY,
+    version         INT NOT NULL,
+    attempts        INT NOT NULL,
+    requested_at    DATETIME(6) NOT NULL,
+    next_attempt_at DATETIME(6) NOT NULL,
+    KEY idx_job_alert_queue_next (next_attempt_at),
+    CONSTRAINT fk_job_alert_queue_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS job_match_alerts (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id        BIGINT NOT NULL,
+    job_id         BIGINT NOT NULL,
+    score          INT NOT NULL COMMENT 'Điểm lúc báo, thang 0-100',
+    missing_skills VARCHAR(500) NULL,
+    created_at     DATETIME(6) NOT NULL,
+    emailed_at     DATETIME(6) NULL COMMENT 'NULL = chưa đưa vào email gộp',
+    UNIQUE KEY uk_job_match_alert (user_id, job_id),
+    KEY idx_job_match_alert_email (emailed_at, created_at),
+    CONSTRAINT fk_job_match_alert_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_job_match_alert_job FOREIGN KEY (job_id) REFERENCES job_postings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS job_alert_settings (
+    user_id       BIGINT PRIMARY KEY COMMENT 'Không có dòng = mặc định: bật, nhận email, từ 75 điểm',
+    enabled       BIT(1) NOT NULL,
+    email_enabled BIT(1) NOT NULL,
+    min_score     INT NOT NULL,
+    updated_at    DATETIME(6) NOT NULL,
+    CONSTRAINT fk_job_alert_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

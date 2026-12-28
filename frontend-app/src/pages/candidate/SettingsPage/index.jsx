@@ -3,6 +3,7 @@ import authService from '../../../features/auth/authService';
 import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
 import ThemeSettingsCard from '../../../components/shared/ThemeSettingsCard';
+import JobAlertSettingsCard from '../../../components/shared/JobAlertSettingsCard';
 import PageHeader from "@/components/common/PageHeader";
 import { tx } from "@/i18n";
 
@@ -64,7 +65,7 @@ export default function SettingsPage() {
 
     return (
         <div className="page-container py-8">
-            <PageHeader overlap title={tx("Cài đặt")} description={tx("Mật khẩu, xác thực 2 lớp, ngôn ngữ và giao diện.")} />
+            <PageHeader overlap title={tx("Cài đặt")} description={tx("Mật khẩu, xác thực 2 lớp, báo việc hợp, ngôn ngữ và giao diện.")} />
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <div className="card p-6">
 
@@ -104,6 +105,9 @@ export default function SettingsPage() {
 
             {/* Bảo mật 2 lớp: mã đăng nhập gửi qua email */}
             <MfaSettingsCard />
+
+            {/* Báo tin mới hợp với hồ sơ */}
+            <JobAlertSettingsCard />
 
             {/* Ngôn ngữ giao diện */}
             <LanguageSettingsCard />

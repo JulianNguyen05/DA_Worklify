@@ -31,6 +31,9 @@ DELETE FROM candidate_skills WHERE candidate_id IN (SELECT id FROM demo_profiles
 DELETE FROM cv_documents WHERE candidate_id IN (SELECT id FROM demo_profiles);
 DELETE FROM candidate_profiles WHERE id IN (SELECT id FROM demo_profiles);
 
+DELETE FROM job_alert_queue WHERE job_id IN (SELECT id FROM demo_jobs);
+DELETE FROM job_match_alerts WHERE job_id IN (SELECT id FROM demo_jobs) OR user_id IN (SELECT id FROM demo_users);
+DELETE FROM job_alert_settings WHERE user_id IN (SELECT id FROM demo_users);
 DELETE FROM job_postings WHERE id IN (SELECT id FROM demo_jobs);
 DELETE FROM company_profiles WHERE id IN (SELECT id FROM demo_companies);
 DELETE FROM system_logs WHERE user_id IN (SELECT id FROM demo_users);
