@@ -34,7 +34,7 @@ export default function Navbar() {
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/75">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-surface/95 backdrop-blur-md">
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
