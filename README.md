@@ -92,7 +92,9 @@ The data below comes from the demo script, so you can reproduce every screen you
 |---|---|
 | <img src="demo_images/job_list_page.png" alt="Job search"/> | <img src="demo_images/company_detail_page.png" alt="Company page"/> |
 | **Dark theme** | **Pricing** |
-| <img src="demo_images/home_page_dark.png" alt="Signed-in home page in dark theme"/> | <img src="demo_images/pricing_page.png" alt="Pricing page"/> |
+| <img src="demo_images/home_page_dark.png" alt="Home page in dark theme"/> | <img src="demo_images/pricing_page.png" alt="Pricing page"/> |
+| **Home page after scrolling: skills tied to requirements** | **Sign in** |
+| <img src="demo_images/home_page_story.png" alt="Home page scene joining profile skills to job requirements"/> | <img src="demo_images/sign_in_page.png" alt="Sign-in page"/> |
 
 <img src="demo_images/mobile_applications.png" alt="Application history on a phone" width="260"/>
 
@@ -120,7 +122,8 @@ The data below comes from the demo script, so you can reproduce every screen you
 - Compare any period with the previous one (accounts, jobs, applications, revenue) and export to CSV or PDF.
 
 **Everyone**
-- Vietnamese and English interface, light and dark themes, phone-friendly layout.
+- Vietnamese and English interface, phone-friendly layout, and light and dark themes that switch at once without a reload.
+- A home page for visitors that tells the matching story as you scroll: orange threads (candidates) and blue threads (jobs) join where skills meet requirements. Animation is turned off when the system asks for reduced motion.
 - In-app notifications and email, optional two-factor sign-in by email, password reset.
 - A chatbot (for candidates and employers) that searches live jobs and explains how to use the site.
 
@@ -331,6 +334,11 @@ DA_Worklify/
 ├── SUMMARY.md           one-page summary (English and Vietnamese)
 └── docker-compose.yml   the whole system
 ```
+
+## Credits
+
+- The thread artwork started from the *Energy Fibres* example in [Motionsites-AI/claude-skill](https://github.com/Motionsites-AI/claude-skill) (MIT); the code here was written for Worklify.
+- Scroll scenes on the home page use [anime.js](https://github.com/juliangarnier/anime).
 
 ---
 
