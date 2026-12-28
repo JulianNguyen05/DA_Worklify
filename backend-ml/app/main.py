@@ -9,6 +9,7 @@ from app.services.chat_agent import ChatAgent
 from app.services.cv_advisor import CvAdvisor
 from app.services.cv_llm_extractor import CvLlmExtractor
 from app.services.embedder import create_embedder
+from app.services.jd_parser import JdLlmSectioner
 from app.services.llm import OllamaClient
 from app.services.scorer import CvJdScorer
 from app.services.skills import SkillDictionary
@@ -32,10 +33,9 @@ async def lifespan(app: FastAPI):
     llm = OllamaClient(settings)
     app.state.cv_advisor = CvAdvisor(scorer, llm)
     app.state.chat_agent = ChatAgent(llm, skills)
-    app.state.cv_llm_extractor = CvLlmExtractor(
-        OllamaClient(settings, timeout_seconds=settings.cv_parser_llm_timeout_seconds),
-        enabled=settings.cv_parser_llm_enabled,
-    )
+    parser_llm = OllamaClient(settings, timeout_seconds=settings.cv_parser_llm_timeout_seconds)
+    app.state.cv_llm_extractor = CvLlmExtractor(parser_llm, enabled=settings.cv_parser_llm_enabled)
+    app.state.jd_llm_sectioner = JdLlmSectioner(parser_llm, enabled=settings.cv_parser_llm_enabled)
     yield
 
 

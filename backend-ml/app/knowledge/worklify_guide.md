@@ -79,8 +79,8 @@ Chỉ công ty đã được duyệt mới đăng tin và hiện ở danh sách 
 Trong lúc hồ sơ bị từ chối, các tin của công ty tạm ẩn khỏi trang công khai, không nhận hồ sơ và không sửa hay gia hạn được; công ty được duyệt lại thì tin hiện lại.
 
 ## [employer] Đăng và quản lý tin tuyển dụng
-Từ khoá: post job posting create edit close reopen extend deadline expire industry field rejected reject approval pending đăng tin từ chối gia hạn đóng mở lại lĩnh vực
-Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, lĩnh vực, hình thức, hạn nộp (tối đa 365 ngày kể từ hôm nay). Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
+Từ khoá: import jd nhập jd có sẵn word pdf post job posting create edit close reopen extend deadline expire industry field rejected reject approval pending đăng tin từ chối gia hạn đóng mở lại lĩnh vực
+Đăng tin ở /employer/jobs/create: tiêu đề, mô tả, yêu cầu, mức lương, địa điểm, lĩnh vực, hình thức, hạn nộp (tối đa 365 ngày kể từ hôm nay). Đã có bản mô tả công việc (JD) thì bấm "Nhập từ JD có sẵn" ở đầu trang, dán nội dung hoặc tải file Word (.docx), PDF, ảnh để điền sẵn form, xem lại rồi gửi. Tin mới chờ quản trị viên duyệt rồi mới hiện công khai.
 Quản lý tin ở /employer/jobs: sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, gia hạn tin đã duyệt (kể cả đã hết hạn, tối đa 365 ngày, không phải duyệt lại).
 Tin đã đóng mở lại được bằng nút "Mở lại" kèm hạn nộp mới: tin từng được duyệt thì hiện lại ngay, chưa từng được duyệt thì chờ duyệt. Tin mở lại tính vào số tin đang mở của gói.
 Tin bị từ chối hiện lý do ở trang quản lý tin.

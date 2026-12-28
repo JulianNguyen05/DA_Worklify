@@ -6,6 +6,8 @@ import com.worklify.application.candidate.dto.ParsedCvResponse;
 import com.worklify.application.common.exception.AiServiceException;
 import com.worklify.application.common.port.CvParsingMode;
 import com.worklify.application.common.port.CvParsingPort;
+import com.worklify.application.common.port.JdParsingPort;
+import com.worklify.application.job.dto.ParsedJdResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -21,15 +23,16 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 /**
- * Gọi sang backend-ml POST /parser/extract (đọc CV từ file PDF/ảnh), xác thực bằng header
+ * Gọi sang backend-ml POST /parser/extract (đọc CV từ file PDF/ảnh) và /parser/extract-jd (đọc JD), xác thực bằng header
  * X-Internal-Api-Key như các endpoint ML khác.
  */
 @Slf4j
 @Component
-public class MlCvParsingClient implements CvParsingPort {
+public class MlCvParsingClient implements CvParsingPort, JdParsingPort {
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
@@ -53,31 +56,47 @@ public class MlCvParsingClient implements CvParsingPort {
 
     @Override
     public ParsedCvResponse extractCv(MultipartFile file, CvParsingMode mode) {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("file", toResource(file));
+        return post("/parser/extract?llm=" + mode.apiValue(), body, ParsedCvResponse.class, "CV");
+    }
+
+    @Override
+    public ParsedJdResponse extractJd(MultipartFile file, String text) {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        if (file != null) {
+            body.add("file", toResource(file));
+        } else {
+            // Ghi rõ UTF-8: phần chữ của multipart mặc định là ISO-8859-1, mất dấu tiếng Việt
+            HttpHeaders textHeaders = new HttpHeaders();
+            textHeaders.setContentType(new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8));
+            body.add("text", new HttpEntity<>(text, textHeaders));
+        }
+        return post("/parser/extract-jd", body, ParsedJdResponse.class, "JD");
+    }
+
+    /** @param document tên loại tài liệu trong thông báo lỗi: CV hoặc JD */
+    private <T> T post(String path, MultiValueMap<String, Object> body, Class<T> type, String document) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         headers.set("X-Internal-Api-Key", internalApiKey);
-
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", toResource(file));
-
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
         try {
-            ParsedCvResponse response = restTemplate.postForObject(
-                    mlBaseUrl + "/parser/extract?llm=" + mode.apiValue(), requestEntity, ParsedCvResponse.class);
+            T response = restTemplate.postForObject(mlBaseUrl + path, requestEntity, type);
 
             if (response == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                        "Không nhận được phản hồi từ dịch vụ phân tích CV.");
+                        "Không nhận được phản hồi từ dịch vụ phân tích " + document + ".");
             }
             return response;
 
         } catch (HttpStatusCodeException ex) {
-            throw translate(ex.getStatusCode().value(), ex.getResponseBodyAsString());
+            throw translate(ex.getStatusCode().value(), ex.getResponseBodyAsString(), document);
         } catch (RestClientException ex) {
-            log.error("Lỗi khi gọi backend-ml /parser/extract", ex);
+            log.error("Lỗi khi gọi backend-ml {}", path, ex);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Không thể phân tích CV lúc này, vui lòng thử lại sau.", ex);
+                    "Không thể phân tích " + document + " lúc này, vui lòng thử lại sau.", ex);
         }
     }
 
@@ -87,17 +106,17 @@ public class MlCvParsingClient implements CvParsingPort {
      * lỗi phía hệ thống: đổi thành AiServiceException (503) để không lộ chi tiết và không làm frontend đăng xuất
      * người dùng (frontend xoá phiên khi gặp 401).
      */
-    RuntimeException translate(int status, String responseBody) {
+    RuntimeException translate(int status, String responseBody, String document) {
         if (status == 400 || status == 413 || status == 415 || status == 422) {
-            log.warn("backend-ml từ chối file CV: {} - {}", status, responseBody);
-            return new ResponseStatusException(HttpStatus.valueOf(status), extractDetailMessage(responseBody));
+            log.warn("backend-ml từ chối file {}: {} - {}", document, status, responseBody);
+            return new ResponseStatusException(HttpStatus.valueOf(status), extractDetailMessage(responseBody, document));
         }
-        log.error("backend-ml /parser/extract lỗi {}: {}", status, responseBody);
-        return new AiServiceException("Dịch vụ đọc CV đang gặp sự cố, vui lòng thử lại sau.");
+        log.error("backend-ml lỗi {} khi đọc {}: {}", status, document, responseBody);
+        return new AiServiceException("Dịch vụ đọc " + document + " đang gặp sự cố, vui lòng thử lại sau.");
     }
 
-    private String extractDetailMessage(String responseBody) {
-        String fallback = "Không thể phân tích file CV.";
+    private String extractDetailMessage(String responseBody, String document) {
+        String fallback = "Không thể phân tích file " + document + ".";
         try {
             JsonNode detail = objectMapper.readTree(responseBody).get("detail");
             // 422 của FastAPI có detail là mảng lỗi kiểm tra, không phải câu hiển thị được

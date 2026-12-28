@@ -254,6 +254,7 @@
 | Trang | Mô tả chức năng |
 |---|---|
 | **Dashboard** | Số tin đang mở, số đơn theo trạng thái trên toàn công ty và các đơn mới nhất. |
+| **Nhập JD Có Sẵn** | Khi đăng tin: dán nội dung JD hoặc tải file Word (.docx), PDF, ảnh; hệ thống điền sẵn tiêu đề, mô tả, yêu cầu, lương, địa điểm, hạn nộp... để nhà tuyển dụng xem lại rồi gửi duyệt. |
 | **Hồ Sơ Công Ty** | Logo, mô tả, website. Hồ sơ mới hoặc vừa sửa phải chờ admin duyệt; bị từ chối thì thấy lý do và gửi duyệt lại. Chỉ công ty đã duyệt mới đăng tin được. |
 | **Quản Lý Tin** | Lọc theo trạng thái, sửa tin (sửa nội dung thì tin quay về chờ duyệt), đóng tin, **gia hạn** tin đã duyệt (kể cả đã quá hạn, tối đa 365 ngày, không phải duyệt lại), xem lý do bị từ chối. |
 | **Đăng / Sửa Tin** | Soạn mô tả và yêu cầu bằng trình soạn thảo văn bản, nhập mức lương (khoảng số hoặc "thoả thuận"), địa điểm, hình thức và hạn nộp. Tin mới chờ admin duyệt. Số tin đang mở giới hạn theo gói. |

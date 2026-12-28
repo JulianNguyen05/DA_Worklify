@@ -265,7 +265,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 9. Lỗi đã kèm sẵn mã HTTP và thông điệp (vd MlCvParsingClient chuyển nguyên lỗi 413/415 của backend-ml:
-     * "File CV vượt quá 10MB"). Không bắt riêng thì rơi vào handler chung → 500.
+     * "File vượt quá 10MB"). Không bắt riêng thì rơi vào handler chung → 500.
      */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> handleResponseStatusException(ResponseStatusException ex) {

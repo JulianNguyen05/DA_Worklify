@@ -5,6 +5,8 @@ import com.worklify.application.common.dto.PageResponse;
 import com.worklify.application.job.dto.JobDeadlineExtendRequest;
 import com.worklify.application.job.dto.JobPostingRequest;
 import com.worklify.application.job.dto.JobPostingResponse;
+import com.worklify.application.job.dto.ParsedJdResponse;
+import com.worklify.application.job.service.JdImportService;
 import com.worklify.application.job.service.JobService;
 import com.worklify.domain.common.DomainPageable;
 import com.worklify.domain.common.SearchPageable;
@@ -13,8 +15,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.security.Principal;
 
@@ -28,6 +32,7 @@ public class JobController {
             "hasRole('EMPLOYER') and @accessControl.ownsCompany(#companyId, authentication.name)";
 
     private final JobService jobService;
+    private final JdImportService jdImportService;
 
     @PostMapping("/employers/{companyId}")
     @PreAuthorize(OWNS_COMPANY)
@@ -36,6 +41,15 @@ public class JobController {
             @PathVariable("companyId") Long companyId,
             @Valid @RequestBody JobPostingRequest request) {
         return ApiResponse.success(jobService.createJobPosting(companyId, request), "Đăng tin chờ duyệt thành công");
+    }
+
+    @PostMapping(value = "/import-jd", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('EMPLOYER')")
+    @Operation(summary = "Đọc JD có sẵn (chữ dán vào, hoặc file Word/PDF/ảnh) để điền sẵn form đăng tin — KHÔNG lưu vào DB")
+    public ApiResponse<ParsedJdResponse> importJd(
+            @RequestPart(name = "file", required = false) MultipartFile file,
+            @RequestParam(name = "text", required = false) String text) {
+        return ApiResponse.success(jdImportService.importJd(file, text), "Đã đọc JD");
     }
 
     @GetMapping("/search")

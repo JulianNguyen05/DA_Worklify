@@ -48,6 +48,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -84,6 +85,7 @@ class AuthorizationRulesTest {
     @MockBean DataSource dataSource;
     @MockBean ChatService chatService;
     @MockBean JobService jobService;
+    @MockBean com.worklify.application.job.service.JdImportService jdImportService;
     @MockBean com.worklify.application.notification.service.NotificationService notificationService;
 
     @MockBean com.worklify.application.jobapplication.service.InterviewService interviewService;
@@ -131,6 +133,14 @@ class AuthorizationRulesTest {
         String overview = "/api/v1/admin/reports/overview?from=2026-12-01&to=2026-12-31";
         mvc.perform(as("emp@x.test", get(overview))).andExpect(status().isForbidden());
         mvc.perform(as("admin@x.test", get(overview))).andExpect(status().isOk());
+    }
+
+    @Test
+    void onlyEmployersCanImportJobDescriptions() throws Exception {
+        String path = "/api/v1/jobs/import-jd";
+        mvc.perform(multipart(path).param("text", "x")).andExpect(status().isUnauthorized());
+        mvc.perform(as("cand@x.test", multipart(path).param("text", "x"))).andExpect(status().isForbidden());
+        mvc.perform(as("emp@x.test", multipart(path).param("text", "x"))).andExpect(status().isOk());
     }
 
     @Test
