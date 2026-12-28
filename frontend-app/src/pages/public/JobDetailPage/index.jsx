@@ -275,7 +275,7 @@ export default function JobDetailPage() {
 
       {/* ================= HEADER ================= */}
       <section className="page-container pt-8">
-        <PageBand>
+        <PageBand art={false}>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-4 sm:gap-5">
               <Avatar src={displayLogo} name={actualCompanyName} size="xl" square className="rounded-2xl" />

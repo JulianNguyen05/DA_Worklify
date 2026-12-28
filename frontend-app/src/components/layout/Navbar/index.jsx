@@ -14,7 +14,7 @@ import { getRole } from '@/features/auth/session';
 import { tx } from "@/i18n";
 
 /** Thanh điều hướng trên cùng cho khu vực public + ứng viên (MainLayout). */
-export default function Navbar({ onStage = false }) {
+export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -35,19 +35,19 @@ export default function Navbar({ onStage = false }) {
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
-    <header className={'dark home-stage sticky top-0 z-50 border-b border-white/10 bg-surface/95 backdrop-blur-md'}>
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-band/90 backdrop-blur-md">
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
         <nav className={cn('relative hidden flex-1 items-center gap-1', wide ? 'xl:flex' : 'lg:flex')}>
-          <ActivePill value={activePath} className="rounded-lg bg-white/12" />
+          <ActivePill value={activePath} className="rounded-full bg-slate-100" />
           {links.map((l) => (
             <Link
               key={l.path}
               to={l.path}
               data-active={activePath === l.path}
               className={cn(
-                'relative whitespace-nowrap rounded-lg py-2 text-sm font-medium transition-colors',
+                'relative whitespace-nowrap rounded-full py-2 text-sm font-medium transition-colors',
                 wide ? 'px-2.5' : 'px-3',
                 activePath === l.path ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900',
               )}
@@ -58,7 +58,7 @@ export default function Navbar({ onStage = false }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          {!onStage && <ThemeSwitcher className="hidden sm:inline-flex" />}
+          <ThemeSwitcher className="hidden sm:inline-flex" />
           <LanguageSwitcher className="hidden sm:inline-flex" />
           {!isAuthenticated ? (
             <>
@@ -88,7 +88,7 @@ export default function Navbar({ onStage = false }) {
       </div>
 
       {mobileOpen && (
-        <div className={cn('border-t border-slate-200 bg-surface animate-fade-in', wide ? 'xl:hidden' : 'lg:hidden')}>
+        <div className={cn('border-t border-slate-200 bg-band animate-fade-in', wide ? 'xl:hidden' : 'lg:hidden')}>
           <nav className="page-container grid gap-1 py-3">
             {links.map(({ name, path, icon: Icon }) => (
               <Link
@@ -104,7 +104,7 @@ export default function Navbar({ onStage = false }) {
               </Link>
             ))}
             <div className="mt-2 flex items-center gap-2 sm:hidden">
-              {!onStage && <ThemeSwitcher />}
+              <ThemeSwitcher />
               <LanguageSwitcher />
             </div>
             {!isAuthenticated && (

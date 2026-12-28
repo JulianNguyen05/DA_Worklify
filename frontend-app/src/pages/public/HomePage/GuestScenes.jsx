@@ -10,7 +10,7 @@ import { RisingWords, prefersReducedMotion, useReveal, useScrollScene } from './
 
 function Title({ children }) {
   return (
-    <h2 data-rise="" className="font-display text-3xl font-bold tracking-tight sm:text-5xl sm:leading-tight">
+    <h2 data-rise="" className="font-display text-3xl font-semibold tracking-tight sm:text-5xl sm:leading-tight">
       <RisingWords text={children} />
     </h2>
   );
@@ -37,21 +37,24 @@ function Industries() {
     animate(strokesOf(e.currentTarget), { draw: ['0 0', '0 1'], duration: 700, ease: 'inOut(3)', delay: stagger(60) });
   };
   return (
-    <section className="page-container py-20 lg:py-32">
-      <Title>{tx("Khám phá theo lĩnh vực")}</Title>
-      <div ref={grid} className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/12 lg:mt-14 lg:grid-cols-4">
-        {CATEGORIES.map(({ icon: Icon, label, industry }) => (
-          <button
-            key={industry}
-            type="button"
-            onPointerEnter={redraw}
-            onClick={() => navigate(`/jobs?industry=${encodeURIComponent(industry)}`)}
-            className="group flex min-h-44 flex-col justify-between bg-slate-950 p-5 text-left transition-colors duration-200 hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-none sm:min-h-56 sm:p-7"
-          >
-            <Icon className="h-12 w-12 text-accent-400 sm:h-16 sm:w-16" strokeWidth={1.25} />
-            <span data-label="" className="text-base font-semibold leading-snug sm:text-lg">{label}</span>
-          </button>
-        ))}
+    <section className="bg-band">
+      <div className="page-container py-20 lg:py-32">
+        <Title>{tx("Khám phá theo lĩnh vực")}</Title>
+        <div ref={grid} className="group/list mt-10 grid lg:mt-14 lg:grid-cols-2 lg:gap-x-16">
+          {CATEGORIES.map(({ icon: Icon, label, industry }) => (
+            <button
+              key={industry}
+              type="button"
+              onPointerEnter={redraw}
+              onClick={() => navigate(`/jobs?industry=${encodeURIComponent(industry)}`)}
+              className="group relative flex items-center gap-5 border-b border-slate-200 py-5 text-left transition-colors duration-200 focus-visible:text-brand-600 focus-visible:outline-none sm:gap-7 sm:py-7"
+            >
+              <Icon className="h-9 w-9 shrink-0 text-brand-600 sm:h-11 sm:w-11" strokeWidth={1.25} />
+              <span data-label="" className="font-display text-xl font-semibold leading-snug tracking-tight transition-colors duration-200 group-hover:text-brand-600 sm:text-3xl">{label}</span>
+              <span className="absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-linear-to-r from-accent-500 to-brand-600 transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -79,19 +82,19 @@ function Assistant() {
         <dl data-reveal="" className="mt-8 space-y-5">
           {AI_FEATURES.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex gap-4">
-              <Icon className="mt-0.5 h-6 w-6 shrink-0 text-accent-400" strokeWidth={1.5} aria-hidden="true" />
+              <Icon className="mt-0.5 h-6 w-6 shrink-0 text-brand-600" strokeWidth={1.5} aria-hidden="true" />
               <div>
                 <dt className="text-lg font-semibold">{title}</dt>
-                <dd className="mt-1 max-w-md leading-relaxed text-slate-300">{desc}</dd>
+                <dd className="mt-1 max-w-md leading-relaxed text-slate-600">{desc}</dd>
               </div>
             </div>
           ))}
         </dl>
       </div>
       <figure>
-        <div ref={paper} className="rounded-2xl bg-white p-6 text-slate-900 sm:p-9">
+        <div ref={paper} className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-raised sm:p-9">
           <p className="text-sm font-semibold text-brand-700">{tx("Kinh nghiệm")}</p>
-          <p className="mt-1 font-display text-xl font-bold">Java Backend Developer</p>
+          <p className="mt-1 font-display text-xl font-semibold">Java Backend Developer</p>
           <p data-part="before" className="mt-6 text-lg leading-relaxed" style={{ opacity: 0.45 }}>
             <span data-part="strike" className="bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_55%] bg-no-repeat" style={{ backgroundSize: '100% 2px' }}>
               {tx("Làm backend cho web bán hàng")}
@@ -111,7 +114,7 @@ function Assistant() {
             ))}
           </ul>
         </div>
-        <figcaption className="mt-3 text-center text-xs text-slate-300">{tx("Ví dụ minh hoạ")}</figcaption>
+        <figcaption className="mt-3 text-center text-xs text-slate-600">{tx("Ví dụ minh hoạ")}</figcaption>
       </figure>
     </section>
   );
@@ -144,22 +147,23 @@ function Employers() {
   const list = useRef(null);
   useScrollScene(list, buildRanking);
   return (
-    <section className="page-container grid items-center gap-12 pb-28 pt-20 lg:grid-cols-2 lg:gap-16 lg:py-32">
+    <section className="border-t border-slate-200 bg-band">
+      <div className="page-container grid items-center gap-12 pb-28 pt-20 lg:grid-cols-2 lg:gap-16 lg:py-32">
       <div className="lg:order-2">
         <Title>{tx("Tìm đúng người, nhanh hơn")}</Title>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-slate-300 sm:text-lg">
+        <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
           {tx("Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất.")}
         </p>
         <ul data-reveal="" className="mt-6 space-y-3">
           {EMPLOYER_POINTS.map((point) => (
-            <li key={point} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" aria-hidden="true" /> {point}</li>
+            <li key={point} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" /> {point}</li>
           ))}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/auth/register?role=employer" className={buttonClasses({ size: 'lg' })}>
             {tx("Đăng tin tuyển dụng")} <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link to="/companies" className={buttonClasses({ variant: 'outline', size: 'lg', className: 'border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white' })}>
+          <Link to="/companies" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
             <Building2 className="h-4 w-4" /> {tx("Xem các công ty")}
           </Link>
         </div>
@@ -167,19 +171,20 @@ function Employers() {
       <figure>
         <ol ref={list} className="space-y-3">
           {RANKED.map(({ name, score }, i) => (
-            <li key={name} className="relative rounded-2xl border border-white/12 bg-slate-900 px-5 py-4" style={{ zIndex: RANKED.length - i }}>
+            <li key={name} className="relative rounded-2xl border border-slate-200 bg-surface px-5 py-4 shadow-card" style={{ zIndex: RANKED.length - i }}>
               <div className="flex items-baseline justify-between">
                 <span className="text-lg font-semibold">{name}</span>
                 <span data-score="" className="font-display text-3xl font-bold tabular-nums">{score}</span>
               </div>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div data-bar="" className="h-full origin-left bg-linear-to-r from-brand-500 to-accent-400" style={{ transform: `scaleX(${score / 100})` }} />
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div data-bar="" className="h-full origin-left bg-linear-to-r from-accent-500 to-brand-600" style={{ transform: `scaleX(${score / 100})` }} />
               </div>
             </li>
           ))}
         </ol>
-        <figcaption className="mt-3 text-center text-xs text-slate-300">{tx("Ví dụ minh hoạ")}</figcaption>
+        <figcaption className="mt-3 text-center text-xs text-slate-600">{tx("Ví dụ minh hoạ")}</figcaption>
       </figure>
+      </div>
     </section>
   );
 }
@@ -189,7 +194,7 @@ export default function GuestScenes({ jobs, total, loading }) {
   const root = useRef(null);
   useReveal(root);
   return (
-    <div ref={root} className="theme-light isolate bg-slate-950 bg-[radial-gradient(ellipse_50%_16%_at_20%_36%,color-mix(in_oklab,var(--color-brand-600)_26%,transparent),transparent),radial-gradient(ellipse_50%_18%_at_85%_66%,color-mix(in_oklab,var(--color-accent-500)_18%,transparent),transparent),radial-gradient(ellipse_50%_14%_at_15%_90%,color-mix(in_oklab,var(--color-brand-600)_26%,transparent),transparent)] text-white">
+    <div ref={root} className="isolate">
       {(loading || jobs.length > 0) && <JobTrack jobs={jobs} total={total} loading={loading} />}
       <Industries />
       <Assistant />

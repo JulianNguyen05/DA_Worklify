@@ -28,8 +28,8 @@ const INTERVAL_LABEL = { DAY: tx("Theo ngày"), WEEK: tx("Theo tuần"), MONTH: 
 
 // Thuộc tính SVG của recharts không nhận biến CSS chắc chắn nên chọn màu theo giao diện
 const CHART = {
-  light: { bar: '#2563eb', grid: '#e9edf3', tick: '#56677f', cursor: 'rgba(100,116,139,0.10)' },
-  dark: { bar: '#3b82f6', grid: '#344158', tick: '#a4afc1', cursor: 'rgba(148,163,184,0.12)' },
+  light: { bar: '#1f45f5', grid: '#e9edf3', tick: '#56677f', cursor: 'rgba(100,116,139,0.10)' },
+  dark: { bar: '#5f7dff', grid: '#344158', tick: '#a4afc1', cursor: 'rgba(148,163,184,0.12)' },
 };
 
 function Change({ current, previous }) {

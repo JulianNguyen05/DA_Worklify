@@ -65,18 +65,18 @@ const wlBuilderStyles = `
     transition: border-color 0.2s ease;
   }
   .wl-title-input:hover { border-bottom-color: var(--color-slate-200); }
-  .wl-title-input:focus { border-bottom-color: #2563EB; outline: none; }
+  .wl-title-input:focus { border-bottom-color: var(--color-brand-600); outline: none; }
 
   .wl-dirty-badge { color: var(--color-amber-700); background: var(--color-amber-50); border: 1px solid var(--color-amber-200); }
 
   .wl-save-btn {
-    background: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
+    background: var(--color-brand-600);
     color: #fff;
-    box-shadow: 0 4px 14px rgba(37,99,235,0.28);
+    box-shadow: 0 4px 14px rgba(31,69,245,0.28);
     transition: all 0.2s ease;
   }
   .wl-save-btn:hover:not(:disabled) {
-    box-shadow: 0 6px 18px rgba(37,99,235,0.38);
+    box-shadow: 0 6px 18px rgba(31,69,245,0.38);
     transform: translateY(-1px);
   }
   .wl-save-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -96,7 +96,7 @@ const wlBuilderStyles = `
   .dark .wl-tab-btn.active { color: var(--color-brand-400); }
   .wl-tab-dot {
     position: absolute; left: 4px; width: 3px; height: 22px; border-radius: 4px;
-    background: linear-gradient(180deg, #2563EB, #14B8A6);
+    background: var(--color-brand-600);
     opacity: 0; transition: opacity 0.2s ease;
   }
   .wl-tab-btn.active .wl-tab-dot { opacity: 1; }
@@ -104,9 +104,9 @@ const wlBuilderStyles = `
   .wl-canvas { background: linear-gradient(160deg, var(--color-brand-100) 0%, var(--color-brand-100) 100%); }
 
   .wl-page-tag {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    background: var(--color-brand-600);
     color: #fff;
-    box-shadow: 0 4px 10px rgba(37,99,235,0.3);
+    box-shadow: 0 4px 10px rgba(31,69,245,0.3);
   }
 
   .wl-toast { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 12px; }
@@ -763,7 +763,7 @@ const CVBuilderPage = () => {
               ? "bg-red-500/95"
               : toast.type === "warning"
                 ? "bg-amber-500/95"
-                : "bg-gradient-to-r from-brand-600 to-accent-500"
+                : "bg-emerald-600"
           }`}
         >
           {toast.type === "success" && <CheckCircle2 size={20} />}

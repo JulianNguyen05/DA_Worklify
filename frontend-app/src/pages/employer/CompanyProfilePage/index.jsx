@@ -13,6 +13,7 @@ import { Field, FieldGrid, inputClass } from "@/components/candidate-profile/sha
 import {
   COMPANY_SIZES, CompanyLogo, INDUSTRY_SUGGESTIONS, companyCompleteness, companySizeLabel, hostOf, withProtocol,
 } from "@/components/company/companyMeta";
+import ThreadArt from "@/components/common/Threads/ThreadArt";
 import { cn } from "@/utils/cn";
 import { tx } from "@/i18n";
 
@@ -320,7 +321,7 @@ export default function CompanyProfilePage() {
           {!editing ? (
             <>
               <section className="card overflow-hidden">
-                <div className="ink-surface h-24 sm:h-28" />
+                <div className="relative h-24 overflow-hidden bg-brand-50 sm:h-28"><ThreadArt className="absolute inset-0 h-full w-full" /></div>
                 <div className="px-5 pb-6 sm:px-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <CompanyLogo company={view} className="-mt-12 h-24 w-24 sm:-mt-14 sm:h-28 sm:w-28" />

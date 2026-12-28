@@ -1,38 +1,48 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Logo from '../../common/Logo';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
 import ThemeSwitcher from '../../common/ThemeSwitcher';
+import ThreadCanvas, { createThreadView } from '../../common/Threads/ThreadCanvas';
+import { prefersReducedMotion } from '@/utils/motion';
 import { tx } from "@/i18n";
 
-const DialLoop = lazy(() => import('./DialLoop'));
+/** Chùm sợi bên trái: kéo ra khi mở trang, rồi siết và nới chậm. */
+function AuthThreads() {
+  const view = useRef(createThreadView());
+  const start = useRef(null);
+  const place = useCallback((w, h) => {
+    const now = performance.now();
+    start.current ??= now;
+    const t = (now - start.current) / 1000;
+    const calm = prefersReducedMotion();
+    Object.assign(view.current, {
+      grow: calm ? 1 : 1 - (1 - Math.min(1, t / 2.2)) ** 3,
+      tight: calm ? 0 : 0.28 - 0.28 * Math.cos(t * 0.35),
+      twist: 1.6 + (calm ? 0 : 0.5 * Math.sin(t * 0.22)),
+      pinch: [w * 0.52, h * 0.6],
+      fan: [h * 0.26, h * 0.34, h * 0.74, h * 0.52],
+    });
+  }, []);
+  return <ThreadCanvas view={view} onFrame={place} className="absolute inset-0" />;
+}
 
 export default function AuthLayout() {
-  // Panel bên trái chỉ hiện từ lg: màn hình nhỏ hơn thì khỏi tải đồng hồ
+  // Panel bên trái chỉ hiện từ lg: màn hình nhỏ hơn thì khỏi chạy WebGL
   const [wide] = useState(() => window.matchMedia?.('(min-width: 1024px)').matches);
   return (
     <div className="flex min-h-screen w-full bg-surface text-slate-900">
       {/* Panel thương hiệu (từ lg) */}
-      <div className="relative hidden w-[44%] max-w-[640px] flex-col justify-between overflow-hidden p-12 text-white lg:flex dark home-stage ink-surface">
-        <Logo inverted className="relative" />
-
-        <div className="relative">
-          <h1 className="title-mask font-display text-4xl font-bold leading-tight tracking-tight xl:text-5xl xl:leading-tight">
-            <span className="block">
-              {tx("Tìm đúng việc.")} <br />
-              <span className="text-accent-400">{tx("Tuyển đúng người.")}</span>
-            </span>
-          </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">
-            {tx("Worklify kết nối ứng viên và doanh nghiệp với công cụ đánh giá mức độ phù hợp dựa trên AI.")}
-          </p>
-          <div className="theme-light mx-auto mt-8 aspect-[760/680] w-full max-w-[min(30rem,52vh)]">
-            {wide && <Suspense fallback={null}><DialLoop /></Suspense>}
-          </div>
-          <p className="mt-3 text-center text-xs text-slate-500">{tx("Ví dụ minh hoạ")}</p>
-        </div>
-
-        <div className="relative flex items-center justify-between text-xs text-slate-500">
+      <div className="relative hidden w-[48%] flex-col overflow-hidden border-r border-slate-200/80 bg-brand-50 p-12 dark:bg-band lg:flex">
+        {wide && <AuthThreads />}
+        <Logo className="relative self-start" />
+        <h1 className="title-mask relative mt-[9vh] font-display text-5xl font-semibold leading-[1.1] tracking-tight xl:text-6xl xl:leading-[1.08]">
+          <span className="block">{tx("Tìm đúng việc.")}<br />{tx("Tuyển đúng người.")}</span>
+        </h1>
+        <p className="relative mt-5 max-w-md text-base leading-relaxed text-slate-600">
+          {tx("Worklify kết nối ứng viên và doanh nghiệp với công cụ đánh giá mức độ phù hợp dựa trên AI.")}
+        </p>
+        <div className="relative mt-auto flex items-center justify-between text-xs text-slate-500">
           <span>&copy; {new Date().getFullYear()} Worklify</span>
           <span>{tx("Đồ án môn học")}</span>
         </div>
@@ -48,7 +58,7 @@ export default function AuthLayout() {
           </div>
         </div>
         <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-          <div className="rise-in w-full max-w-[420px] rounded-2xl border border-slate-200 bg-surface p-6 shadow-card sm:p-8 lg:border-0 lg:p-0 lg:shadow-none">
+          <div className="rise-in w-full max-w-[420px] rounded-3xl border border-slate-200 bg-surface p-6 shadow-card sm:p-8 lg:border-0 lg:p-0 lg:shadow-none">
             <Outlet />
           </div>
         </div>

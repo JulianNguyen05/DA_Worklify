@@ -65,14 +65,14 @@
   --color-stone-800: #e3e8f0;
   --color-stone-900: #f1f5f9;
   --color-stone-950: #f8fafc;
-  --color-brand-50: color-mix(in oklab, #3b82f6 12%, #1b2537);
-  --color-brand-100: color-mix(in oklab, #3b82f6 20%, #1b2537);
-  --color-brand-200: color-mix(in oklab, #3b82f6 32%, #1b2537);
-  --color-brand-300: color-mix(in oklab, #60a5fa 55%, #1b2537);
-  --color-brand-700: #3b82f6;
-  --color-brand-800: #93c5fd;
-  --color-brand-900: #bfdbfe;
-  --color-brand-950: #dbeafe;
+  --color-brand-50: color-mix(in oklab, #3f66ff 12%, #1b2537);
+  --color-brand-100: color-mix(in oklab, #3f66ff 20%, #1b2537);
+  --color-brand-200: color-mix(in oklab, #3f66ff 32%, #1b2537);
+  --color-brand-300: color-mix(in oklab, #7c97ff 55%, #1b2537);
+  --color-brand-700: #3f66ff;
+  --color-brand-800: #a0b4ff;
+  --color-brand-900: #c6d2ff;
+  --color-brand-950: #e0e7ff;
   --color-red-50: color-mix(in oklab, oklch(63.7% 0.237 25.331) 12%, #1b2537);
   --color-red-100: color-mix(in oklab, oklch(63.7% 0.237 25.331) 20%, #1b2537);
   --color-red-200: color-mix(in oklab, oklch(63.7% 0.237 25.331) 32%, #1b2537);
@@ -272,14 +272,14 @@
   --color-stone-800: oklch(26.8% 0.007 34.298);
   --color-stone-900: oklch(21.6% 0.006 56.043);
   --color-stone-950: oklch(14.7% 0.004 49.25);
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
-  --color-brand-950: #172554;
+  --color-brand-50: #eff3ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c6d2ff;
+  --color-brand-300: #a0b4ff;
+  --color-brand-700: #1836cc;
+  --color-brand-800: #172fa3;
+  --color-brand-900: #182c80;
+  --color-brand-950: #101a4d;
   --color-red-50: oklch(97.1% 0.013 17.38);
   --color-red-100: oklch(93.6% 0.032 17.717);
   --color-red-200: oklch(88.5% 0.062 18.334);
@@ -478,12 +478,12 @@
   :where(.dark) .text-rose-600:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-rose-400); }
   :where(.dark) .text-rose-700:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-rose-400); }
   :where(.dark) .text-ink:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: var(--color-brand-400); }
-  :where(.dark) .hover\:text-brand-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
-  :where(.dark) .group-hover\:text-brand-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
-  :where(.dark) .hover\:text-brand-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
-  :where(.dark) .group-hover\:text-brand-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
-  :where(.dark) .hover\:text-brand-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
-  :where(.dark) .group-hover\:text-brand-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #93c5fd; }
+  :where(.dark) .hover\:text-brand-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
+  :where(.dark) .group-hover\:text-brand-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
+  :where(.dark) .hover\:text-brand-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
+  :where(.dark) .group-hover\:text-brand-600:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
+  :where(.dark) .hover\:text-brand-700:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
+  :where(.dark) .group-hover\:text-brand-700:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: #a0b4ff; }
   :where(.dark) .hover\:text-red-500:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
   :where(.dark) .group-hover\:text-red-500:is(:where(.group):hover *):not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }
   :where(.dark) .hover\:text-red-600:hover:not(:where(.theme-light, .theme-light *, .cv-paper-root, .cv-paper-root *, [class*="dark:text-"])) { color: oklch(80.8% 0.114 19.571); }

@@ -21,11 +21,11 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  xs: 'h-7 px-2.5 text-xs gap-1.5 rounded-md',
-  sm: 'h-8 px-3 text-sm gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-11 px-5 text-[15px] gap-2 rounded-lg',
-  icon: 'h-9 w-9 rounded-lg',
+  xs: 'h-7 px-2.5 text-xs gap-1.5 rounded-full',
+  sm: 'h-8 px-3.5 text-sm gap-1.5 rounded-full',
+  md: 'h-10 px-5 text-sm gap-2 rounded-full',
+  lg: 'h-12 px-6 text-[15px] gap-2 rounded-full',
+  icon: 'h-9 w-9 rounded-full',
 };
 
 /**

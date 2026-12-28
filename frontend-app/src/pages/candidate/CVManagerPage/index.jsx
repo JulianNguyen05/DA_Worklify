@@ -276,7 +276,7 @@ const styles = `
     text-align: center; cursor: pointer; transition: all 0.2s ease; background: var(--color-slate-50);
   }
   .wl-dropzone:hover { border-color: var(--color-brand-600); background: var(--color-brand-50); }
-  .wl-dropzone.has-file { border-color: var(--color-accent-500); background: var(--color-teal-50); }
+  .wl-dropzone.has-file { border-color: var(--color-emerald-500); background: var(--color-emerald-50); }
   .wl-dropzone-icon { font-size: 28px; margin-bottom: 8px; }
   .wl-dropzone-text { font-size: 13px; color: var(--color-slate-600); font-weight: 500; }
   .wl-dropzone-filename { font-size: 13px; color: var(--color-slate-900); font-weight: 700; margin-top: 4px; }
@@ -293,7 +293,7 @@ const styles = `
   }
   .wl-import-submit-btn {
     padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; color: white;
-    background: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-accent-500) 100%); border: none; cursor: pointer;
+    background: var(--color-brand-600); border: none; cursor: pointer;
     display: inline-flex; align-items: center; gap: 8px;
   }
   .wl-import-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
