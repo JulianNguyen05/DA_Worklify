@@ -300,11 +300,11 @@ export default function UserManagementPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 font-bold">
-                <th className="px-6 py-4 w-1/3">{tx("Thông tin định danh")}</th>
-                <th className="px-6 py-4">{tx("Phân quyền")}</th>
-                <th className="px-6 py-4">{tx("Gói")}</th>
-                <th className="px-6 py-4 text-center">{tx("Trạng thái")}</th>
-                <th className="px-6 py-4 text-right">{tx("Hành động")}</th>
+                <th className="px-4 py-4 w-1/3">{tx("Thông tin định danh")}</th>
+                <th className="px-4 py-4">{tx("Phân quyền")}</th>
+                <th className="px-4 py-4">{tx("Gói")}</th>
+                <th className="px-4 py-4 text-center">{tx("Trạng thái")}</th>
+                <th className="px-4 py-4 text-right">{tx("Hành động")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -312,7 +312,7 @@ export default function UserManagementPage() {
                 // Skeleton Loading
                 [...Array(5)].map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-slate-100 rounded-full"></div>
                         <div className="space-y-2">
@@ -321,13 +321,13 @@ export default function UserManagementPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="h-6 bg-slate-100 rounded-md w-24"></div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="h-5 bg-slate-100 rounded-full w-20 mx-auto"></div>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-4 text-right">
                       <div className="h-8 bg-slate-100 rounded-md w-24 ml-auto"></div>
                     </td>
                   </tr>
@@ -354,13 +354,13 @@ export default function UserManagementPage() {
                     key={user.id}
                     className="hover:bg-brand-50/30 transition-colors group"
                   >
-                    <td className="px-6 py-4">{renderIdentity(user)}</td>
-                    <td className="px-6 py-4">{renderRoleBadge(user.role)}</td>
-                    <td className="px-6 py-4">{renderPlan(user)}</td>
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-4 py-4">{renderIdentity(user)}</td>
+                    <td className="px-4 py-4">{renderRoleBadge(user.role)}</td>
+                    <td className="px-4 py-4">{renderPlan(user)}</td>
+                    <td className="px-4 py-4 text-center">
                       {renderStatusBadge(user.status)}
                     </td>
-                    <td className="px-6 py-4 text-right">{renderAction(user)}</td>
+                    <td className="px-4 py-4 text-right">{renderAction(user)}</td>
                   </tr>
                 ))
               )}

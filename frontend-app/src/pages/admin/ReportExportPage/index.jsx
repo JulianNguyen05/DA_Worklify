@@ -216,7 +216,7 @@ function ReportDetails({ period }) {
                     {formattedRows.slice(0, PREVIEW_LIMIT).map((row, i) => (
                       <tr key={report.rows[i].id ?? i} className="hover:bg-slate-50">
                         {config.columns.map((c, j) => (
-                          <td key={c.key} className={cn("whitespace-nowrap px-3 py-2 text-slate-700", c.align === "right" && "text-right tabular-nums")}>
+                          <td key={c.key} className={cn("px-3 py-2 text-slate-700", c.format && "whitespace-nowrap", c.align === "right" && "whitespace-nowrap text-right tabular-nums")}>
                             {String(c.preview ? c.preview(row[j]) : row[j])}
                           </td>
                         ))}
