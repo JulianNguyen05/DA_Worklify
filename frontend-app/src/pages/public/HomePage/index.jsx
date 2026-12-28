@@ -1,20 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  Search, MapPin, ArrowRight, Sparkles, FileText, Send, UserRound, Wallet,
+  MapPin, ArrowRight, Sparkles, FileText, Send, UserRound, Wallet,
   Code2, Megaphone, Palette, Landmark, ShoppingBag, Wrench, HeartPulse, GraduationCap,
   CheckCircle2, Target, Wand2, Building2, Briefcase,
 } from 'lucide-react';
 import jobService from '../../../features/job/jobService';
 import employerService from '../../../features/employer/employerService';
-import Button, { buttonClasses } from '../../../components/common/Button';
+import { buttonClasses } from '../../../components/common/Button';
 import Avatar from '../../../components/common/Avatar';
 import { Skeleton } from '../../../components/common/Spinner';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
 import { industryLabel } from "@/components/shared/jobLabels";
-
-const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Accountant', 'Sales'];
+import { isLoggedIn } from "@/features/auth/session";
+import GuestIntro from "./GuestIntro";
+import JobSearchForm, { PopularKeywords } from "./JobSearchForm";
+import { useReveal } from "./motion";
 
 // Ngành nghề: bấm vào sẽ lọc việc theo lĩnh vực của tin (job_postings.industry).
 // industry là giá trị gửi API (khớp JobIndustry ở backend), giữ tiếng Việt; chỉ nhãn được dịch.
@@ -60,7 +62,10 @@ function SectionHeading({ eyebrow, title, description, align = 'center' }) {
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useState({ keyword: '', location: '' });
+  // Khách chưa đăng nhập thấy phần mở đầu có chuyển động; người đã đăng nhập vào thẳng ô tìm việc
+  const [isGuest] = useState(() => !isLoggedIn());
+  const root = useRef(null);
+  useReveal(root, isGuest);
   const [latestJobs, setLatestJobs] = useState([]);
   const [counts, setCounts] = useState({ jobs: null, companies: null });
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
@@ -83,17 +88,12 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const query = new URLSearchParams(searchParams).toString();
-    navigate(`/jobs?${query}`);
-  };
-
-  const goKeyword = (k) => navigate(`/jobs?keyword=${encodeURIComponent(k)}`);
-
   return (
-    <div className="overflow-x-hidden">
+    <div ref={root} className="overflow-x-clip">
+      {isGuest && <GuestIntro counts={counts} />}
+
       {/* ── HERO ───────────────────────────────────────────── */}
+      {!isGuest && (
       <section className="relative overflow-hidden border-b border-slate-200 bg-surface">
         <div
           className="pointer-events-none absolute inset-0"
@@ -116,49 +116,11 @@ export default function HomePage() {
             {tx("Worklify kết nối ứng viên với doanh nghiệp đã xác minh, và cho bạn biết hồ sơ khớp bao nhiêu với từng vị trí trước khi ứng tuyển.")}
           </p>
 
-          <form
-            onSubmit={handleSearch}
-            className="card mx-auto mt-9 flex max-w-3xl flex-col gap-2 p-2 text-left md:flex-row md:items-center"
-          >
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-slate-50">
-              <Search className="h-[18px] w-[18px] shrink-0 text-slate-400" />
-              <input
-                type="text"
-                placeholder={tx("Chức danh, kỹ năng hoặc công ty...")}
-                value={searchParams.keyword}
-                onChange={(e) => setSearchParams((p) => ({ ...p, keyword: e.target.value }))}
-                className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
-              />
-            </label>
-            <div className="hidden h-6 w-px bg-slate-200 md:block" />
-            <label className="flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2 focus-within:bg-slate-50">
-              <MapPin className="h-[18px] w-[18px] shrink-0 text-slate-400" />
-              <input
-                type="text"
-                placeholder={tx("Địa điểm")}
-                value={searchParams.location}
-                onChange={(e) => setSearchParams((p) => ({ ...p, location: e.target.value }))}
-                className="w-full bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none"
-              />
-            </label>
-            <Button type="submit" size="lg" className="w-full md:w-auto">
-              <Search className="h-4 w-4" /> {tx("Tìm kiếm")}
-            </Button>
-          </form>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-slate-400">{tx("Phổ biến:")}</span>
-            {POPULAR_KEYWORDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => goKeyword(k)}
-                className="rounded-full border border-slate-200 bg-surface px-3 py-1 text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >
-                {k}
-              </button>
-            ))}
-          </div>
+          <JobSearchForm className="mx-auto mt-9 max-w-3xl" />
+          <PopularKeywords
+            className="mt-5 justify-center"
+            chipClassName="border-slate-200 bg-surface text-slate-600 hover:border-brand-300 hover:text-brand-700"
+          />
 
           <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-surface/70 py-4 backdrop-blur-sm">
             {/* dt đứng trước dd theo đúng ngữ nghĩa; flex-col-reverse giữ con số nằm trên nhãn */}
@@ -174,6 +136,7 @@ export default function HomePage() {
           </dl>
         </div>
       </section>
+      )}
 
       {/* ── VIỆC LÀM MỚI NHẤT ─────────────────────────────── */}
       <section className="page-container py-16 sm:py-20">
@@ -184,7 +147,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal="" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoadingJobs
             ? [0, 1, 2].map((i) => (
                 <div key={i} className="card space-y-3 p-5">
@@ -232,7 +195,7 @@ export default function HomePage() {
             title={tx("Khám phá theo lĩnh vực")}
             description={tx("Chọn một lĩnh vực để xem các vị trí đang tuyển.")}
           />
-          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div data-reveal="" className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {CATEGORIES.map(({ icon: Icon, label, industry }) => (
               <button
                 key={industry}
@@ -250,7 +213,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── QUY TRÌNH ─────────────────────────────────────── */}
+      {/* ── QUY TRÌNH: khách đã xem ở phần mở đầu ─────────────────────────────────────── */}
+      {!isGuest && (
       <section className="page-container py-16 sm:py-20">
         <SectionHeading eyebrow={tx("Quy trình")} title={tx("Bắt đầu chỉ trong 3 bước")} />
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
@@ -266,6 +230,7 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
+      )}
 
       {/* ── AI ─────────────────────────────────────────────── */}
       <section className="theme-light relative overflow-hidden bg-slate-950 text-white">
@@ -284,7 +249,7 @@ export default function HomePage() {
               {tx("Tạo tài khoản miễn phí")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-3">
+          <div data-reveal="" className="grid gap-3">
             {AI_FEATURES.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand-200">
@@ -310,7 +275,7 @@ export default function HomePage() {
               description={tx("Đăng tin, nhận hồ sơ và để AI giúp bạn ưu tiên những ứng viên phù hợp nhất.")}
               align="left"
             />
-            <ul className="mt-6 space-y-2.5">
+            <ul data-reveal="" className="mt-6 space-y-2.5">
               {EMPLOYER_POINTS.map((p) => (
                 <li key={p} className="flex items-start gap-2.5 text-sm text-slate-700">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {p}
@@ -328,7 +293,7 @@ export default function HomePage() {
           </div>
           <div className="hidden rounded-xl border border-slate-200 bg-slate-50 p-5 lg:block">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tx("Hồ sơ ứng tuyển · xếp theo AI")}</p>
-            <ul className="mt-4 space-y-2">
+            <ul data-reveal="" className="mt-4 space-y-2">
               {[[tx("Ứng viên A"), 86], [tx("Ứng viên B"), 72], [tx("Ứng viên C"), 48]].map(([name, score]) => (
                 <li key={name} className="card flex items-center gap-3 px-3 py-2.5">
                   <Avatar name={name.slice(-1)} size="sm" />
