@@ -36,13 +36,13 @@ export default function DashboardShell({ groups, workspaceLabel, homePath }) {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200/80 bg-surface lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 dark home-stage z-40 hidden w-64 border-r border-white/10 bg-surface lg:block">{sidebar}</aside>
 
       {/* Ngăn kéo mobile */}
       {drawerOpen && (
         <div className="fixed inset-0 z-[55] lg:hidden">
           <div className="absolute inset-0 bg-slate-900/40 dark:bg-black/60 animate-fade-in" onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface shadow-pop animate-pop-in">
+          <aside className="dark home-stage absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface shadow-pop animate-pop-in">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}

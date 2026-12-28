@@ -39,7 +39,7 @@ function UsageRow({ feature, limit, used }) {
       </div>
       {!unlimited && (
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div className={cn('h-full rounded-full', pct >= 100 ? 'bg-rose-500' : 'bg-brand-500')} style={{ width: `${pct}%` }} />
+          <div className={cn('h-full bar-in rounded-full', pct >= 100 ? 'bg-rose-500' : 'bg-brand-500')} style={{ width: `${pct}%` }} />
         </div>
       )}
     </div>
@@ -65,6 +65,7 @@ export default function MyPlanView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        overlap
         title={tx('Gói dịch vụ')}
         description={tx('Gói đang dùng, hạn mức và lịch sử thanh toán của bạn.')}
         actions={<Link to={pricingPath} className={buttonClasses()}><Crown className="h-4 w-4" /> {tx('Nâng cấp / Gia hạn')}</Link>}

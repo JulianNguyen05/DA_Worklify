@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import {
-  Users,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -22,6 +21,8 @@ const isPaidDowngrade = (edit) =>
   !!edit?.user?.planExpiresAt
   && new Date(edit.user.planExpiresAt) > new Date()
   && (TIER_RANK[edit.tier] ?? 0) < (TIER_RANK[edit.user.planTier] ?? 0);
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 
@@ -175,22 +176,13 @@ export default function UserManagementPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto pb-12 space-y-6">
+    <div className="space-y-6 pb-12">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-        <div className="relative z-10">
-          <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-3">
-            <Users className="w-7 h-7 text-brand-600" />
-            {tx("Quản lý Người dùng")}
-          </h1>
-          <p className="text-slate-500 mt-1 font-medium">
-            {tx("Giám sát tài khoản, phân quyền và xử lý vi phạm trên hệ thống.")}
-          </p>
-        </div>
-
-        {/* Search Bar */}
-        <div className="relative z-10 w-full md:w-auto">
-          <div className="relative flex items-center">
+      <PageHeader
+        title={tx("Quản lý Người dùng")}
+        description={tx("Giám sát tài khoản, phân quyền và xử lý vi phạm trên hệ thống.")}
+        actions={
+          <div className="relative flex w-full items-center md:w-auto">
             <Search className="w-5 h-5 text-slate-400 absolute left-3" />
             <input
               type="text"
@@ -200,8 +192,8 @@ export default function UserManagementPage() {
               className="field-input h-10 w-full pl-10 md:w-80"
             />
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {statusMsg.type && (
         <Toast
@@ -212,27 +204,13 @@ export default function UserManagementPage() {
       )}
 
       {/* Tabs Filter Section */}
-      <div className="flex overflow-x-auto border-b border-slate-200 custom-scrollbar">
-        <div className="flex gap-2 pb-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => { setActiveTab(tab.id); setPage(1); }}
-              className={`px-5 py-2.5 font-semibold text-sm whitespace-nowrap rounded-xl transition-all duration-200 ${ activeTab === tab.id ? "bg-brand-50 text-brand-700 border border-brand-200 shadow-sm" : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 border border-transparent" }`}
-            >
-              {tab.label}
-              {/* Tổng số kết quả của tab đang chọn (theo bộ lọc hiện tại) */}
-              {tab.id === activeTab && !isLoading && (
-                <span
-                  className={`ml-2 px-2 py-0.5 rounded-full text-xs bg-brand-200 text-brand-800`}
-                >
-                  {totalElements}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Số ở tab đang chọn: tổng kết quả theo bộ lọc hiện tại */}
+      <Tabs
+        variant="pills"
+        value={activeTab}
+        onChange={(value) => { setActiveTab(value); setPage(1); }}
+        items={tabs.map((t) => ({ value: t.id, label: t.label, count: t.id === activeTab && !isLoading ? totalElements : undefined }))}
+      />
 
       {/* Table Section */}
       <div className="card overflow-hidden">
@@ -307,7 +285,7 @@ export default function UserManagementPage() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-500 to-cyan-400 text-white flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
                           {(user.fullName || user.email)
                             .charAt(0)
                             .toUpperCase()}

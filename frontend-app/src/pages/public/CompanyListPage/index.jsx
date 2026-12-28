@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Building2, MapPin, Loader2, AlertTriangle, RotateCw } from 'lucide-react';
+import { Heart, Building2, MapPin, Loader2, RotateCw, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Input from '../../../components/common/Input';
+import PageHeader from '../../../components/common/PageHeader';
 import Button from '../../../components/common/Button';
 import EmptyState from '../../../components/common/EmptyState';
 import employerService from '../../../features/employer/employerService';
@@ -80,23 +81,19 @@ export default function CompanyListPage() {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-16">
-      <div className="max-w-6xl mx-auto py-12 px-4 space-y-10">
-        
-        {/* Header Section */}
-        <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">{tx("Khám phá doanh nghiệp")}</h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">{tx("Tìm hiểu văn hóa công ty, môi trường làm việc và các cơ hội nghề nghiệp hấp dẫn nhất.")}</p>
-          
-          <div className="max-w-xl mx-auto mt-8 relative">
-            <Input 
+    <div className="page-container space-y-8 pb-16 pt-8">
+        <PageHeader
+          title={tx("Khám phá doanh nghiệp")}
+          description={tx("Tìm hiểu văn hóa công ty, môi trường làm việc và các cơ hội nghề nghiệp hấp dẫn nhất.")}
+          actions={<div className="w-full sm:w-80">
+            <Input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder={tx("Tìm kiếm tên công ty...")} 
-              className="py-3 px-5 shadow-sm rounded-xl text-lg"
+              aria-label={tx("Tìm kiếm tên công ty...")}
             />
-          </div>
-        </div>
+          </div>}
+        />
 
         {/* Danh sách Công ty */}
         {isLoading ? (
@@ -113,12 +110,12 @@ export default function CompanyListPage() {
             action={<Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}><RotateCw className="h-4 w-4" />{tx("Thử lại")}</Button>}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {companies.map(company => (
               <Link 
                 key={company.id} 
                 to={`/companies/${company.id}`} 
-                className="card p-6 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col h-full relative overflow-hidden"
+                className="card card-hover p-6 group flex flex-col h-full relative overflow-hidden"
               >
                 {/* Nút Like góc phải trên */}
                 <button
@@ -130,7 +127,8 @@ export default function CompanyListPage() {
                   className="absolute top-6 right-6 flex items-center gap-1.5 bg-slate-50 hover:bg-rose-50 px-2.5 py-1.5 rounded-full border border-slate-100 transition-colors z-10"
                 >
                   <Heart 
-                    className={`w-4 h-4 ${company.isLiked ? 'fill-rose-500 text-rose-500' : 'text-slate-400 group-hover:text-rose-500'}`} 
+                    key={String(!!company.isLiked)}
+                    className={`w-4 h-4 ${company.isLiked ? 'pop fill-rose-500 text-rose-500' : 'text-slate-400 group-hover:text-rose-500'}`} 
                   />
                   <span className={`text-xs font-bold ${company.isLiked ? 'text-rose-600' : 'text-slate-500'}`}>
                     {company.likeCount || 0}
@@ -185,7 +183,6 @@ export default function CompanyListPage() {
         {!isLoading && !loadError && totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} className="justify-center" />
         )}
-      </div>
     </div>
   );
 }

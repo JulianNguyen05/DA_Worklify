@@ -71,7 +71,9 @@ export function setTheme(value) {
   } catch {
     /* localStorage bị chặn: vẫn áp dụng cho lần xem này */
   }
-  emit();
+  // Chuyển mờ cả trang nếu trình duyệt hỗ trợ; tắt chuyển động thì CSS bỏ hiệu ứng (motion.css)
+  if (typeof document !== 'undefined' && document.startViewTransition) document.startViewTransition(emit);
+  else emit();
 }
 
 // Theo hệ thống: đổi theo khi người dùng đổi chế độ sáng/tối của máy.

@@ -250,9 +250,9 @@ const MyApplicationsPage = () => {
 
   return (
     <div className="page-container py-8">
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="space-y-5">
       <PageHeader
-        eyebrow={tx("Ứng tuyển")}
+        overlap
         title={tx("Lịch sử ứng tuyển")}
         description={tx("Theo dõi tiến trình và trạng thái các đơn ứng tuyển của bạn.")}
         actions={!isLoading && <span className="text-sm text-slate-500">{filteredData.length} {tx("kết quả")}</span>}

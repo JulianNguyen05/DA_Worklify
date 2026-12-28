@@ -5,6 +5,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "./styles/theme-dark.css";
+@import "./styles/motion.css";
 
 /* Giao diện tối theo class .dark trên <html> (đặt bởi src/theme/index.js và script trong index.html) */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -53,6 +54,9 @@
   --color-accent-400: #2dd4bf;
   --color-accent-500: #14b8a6;
   --color-accent-600: #0d9488;
+
+  /* Xanh đêm: khung app (thanh trên, sidebar, chân trang, dải đầu trang) và trang chủ của khách */
+  --color-ink-950: oklch(12.9% 0.042 264.695);
 
   /* Nền thẻ/khung nhập: trắng ở giao diện sáng, xanh đen ở giao diện tối (html.dark bên dưới).
      Thành phần mới nên dùng bg-surface thay cho bg-white. */
@@ -177,14 +181,16 @@
 @utility card-hover {
   transition: border-color 150ms, box-shadow 150ms, transform 150ms;
   &:hover {
-    border-color: var(--color-slate-300);
+    border-color: var(--color-brand-300);
     box-shadow: var(--shadow-raised);
+    transform: translateY(-2px);
   }
 }
 
-/* Thanh trên và chân trang ở trang chủ của khách: đi cùng class .dark, nền trùng màu nền trang */
+/* Khung xanh đêm ở cả hai giao diện (thanh trên, sidebar, chân trang, dải đầu trang): luôn đi cùng class .dark */
 @utility home-stage {
-  --color-surface: oklch(12.9% 0.042 264.695);
+  --color-surface: var(--color-ink-950);
+  color-scheme: dark;
   color: var(--color-slate-900);
 }
 

@@ -8,6 +8,8 @@ import Modal from "../../../components/common/Modal";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { formatDateTime as formatDateTimeShared } from '@/utils/formatDate';
@@ -241,14 +243,14 @@ const SuggestionModerationPage = () => {
             <button
               onClick={() => handleApprove(row)}
               disabled={isProcessing}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg disabled:opacity-50"
+              className="flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg disabled:opacity-50"
             >
               <Check size={14} /> {isAdded(row) ? tx("Giữ") : tx("Duyệt")}
             </button>
             <button
               onClick={() => openRejectModal(row)}
               disabled={isProcessing}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg disabled:opacity-50"
+              className="flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg disabled:opacity-50"
             >
               <X size={14} /> {isAdded(row) ? tx("Gộp / Gỡ") : tx("Từ chối")}
             </button>
@@ -260,14 +262,10 @@ const SuggestionModerationPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-          {tx("Kiểm duyệt Kỹ năng / Ngôn ngữ")}
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {tx("Kỹ năng mới do ứng viên thêm được dùng ngay; admin giữ lại, gộp vào kỹ năng có sẵn hoặc gỡ bỏ. Ngôn ngữ mới chỉ được thêm khi admin duyệt.")}
-        </p>
-      </div>
+      <PageHeader
+        title={tx("Kiểm duyệt Kỹ năng / Ngôn ngữ")}
+        description={tx("Kỹ năng mới do ứng viên thêm được dùng ngay; admin giữ lại, gộp vào kỹ năng có sẵn hoặc gỡ bỏ. Ngôn ngữ mới chỉ được thêm khi admin duyệt.")}
+      />
 
       {toast.show && (
         <Toast
@@ -277,19 +275,9 @@ const SuggestionModerationPage = () => {
         />
       )}
 
-      <div className="card p-2 inline-flex gap-1">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => { setStatusFilter(tab.value); setCurrentPage(1); }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${ statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50" }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs variant="pills" items={STATUS_TABS} value={statusFilter} onChange={(value) => { setStatusFilter(value); setCurrentPage(1); }} />
 
-      <div className="card p-4">
+      <div className="card overflow-hidden pb-4">
         <Table
           columns={columns}
           data={suggestions}

@@ -15,6 +15,8 @@ import Toast from "../../../components/common/Toast";
 import Table from "../../../components/common/Table";
 import Pagination from "../../../components/common/Pagination";
 import Modal from "../../../components/common/Modal";
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 import { getFileUrl } from "@/utils/fileUrl";
 import { companySizeLabel } from "@/components/company/companyMeta";
@@ -222,17 +224,12 @@ export default function CompanyModerationPage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto pb-10">
+    <div className="pb-10">
       {/* Header Section */}
-      <div className="mb-8">
-        <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2 mb-2">
-          <ShieldCheck className="w-7 h-7 text-brand-600" />
-          {tx("Kiểm Duyệt Doanh Nghiệp")}
-        </h1>
-        <p className="text-slate-500 text-sm">
-          {tx("Quản lý và phê duyệt hồ sơ đăng ký từ các nhà tuyển dụng mới trên hệ thống.")}
-        </p>
-      </div>
+      <PageHeader
+        title={tx("Kiểm Duyệt Doanh Nghiệp")}
+        description={tx("Quản lý và phê duyệt hồ sơ đăng ký từ các nhà tuyển dụng mới trên hệ thống.")}
+      />
 
       {statusMsg.type && (
         <div className="mb-6">
@@ -240,17 +237,7 @@ export default function CompanyModerationPage() {
         </div>
       )}
 
-      <div className="card p-2 inline-flex gap-1 mb-4">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${statusFilter === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <div className="mb-4"><Tabs variant="pills" items={STATUS_TABS} value={statusFilter} onChange={(value) => { setStatusFilter(value); setPage(1); }} /></div>
 
       {/* Main Table Section */}
       <div className="card overflow-hidden">

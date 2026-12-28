@@ -3,6 +3,7 @@ import authService from '../../../features/auth/authService';
 import MfaSettingsCard from '../../../components/shared/MfaSettingsCard';
 import LanguageSettingsCard from '../../../components/shared/LanguageSettingsCard';
 import ThemeSettingsCard from '../../../components/shared/ThemeSettingsCard';
+import PageHeader from "@/components/common/PageHeader";
 import { tx } from "@/i18n";
 
 export default function SettingsPage() {
@@ -62,11 +63,10 @@ export default function SettingsPage() {
     ];
 
     return (
-        <div className="settings-page mx-auto my-10 max-w-[600px] space-y-6">
+        <div className="page-container py-8">
+            <PageHeader overlap title={tx("Cài đặt")} description={tx("Mật khẩu, xác thực 2 lớp, ngôn ngữ và giao diện.")} />
+            <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <div className="card p-6">
-                <h2 className="mb-5 border-b border-slate-200 pb-3 text-xl font-bold text-slate-900">
-                    {tx("Cài đặt bảo mật")}
-                </h2>
 
                 <div className="change-password-section">
                     <h3 className="mb-4 text-lg font-semibold text-slate-800">{tx("Đổi mật khẩu")}</h3>
@@ -110,6 +110,7 @@ export default function SettingsPage() {
 
             {/* Giao diện sáng / tối */}
             <ThemeSettingsCard />
+            </div>
         </div>
     );
 }

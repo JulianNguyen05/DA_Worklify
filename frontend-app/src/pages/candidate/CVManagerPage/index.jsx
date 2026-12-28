@@ -2,181 +2,26 @@ import { notifyPlanChanged, usePlan, UNLIMITED } from '@/features/subscription/p
 import React, { useState, useEffect, useRef } from "react";
 import UploadedCvList from "./UploadedCvList";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowUpRight, Clock, FileDown, FileText, FileUp, LayoutTemplate, Pencil, Plus, Sparkles, Trash2, Upload,
-} from "lucide-react";
+import { Clock, FileDown, FileText, FileUp, LayoutTemplate, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import Modal from "../../../components/common/Modal";
 import Toast from "../../../components/common/Toast";
 import candidateService from "../../../features/candidate/candidateService";
 import authService from "../../../features/auth/authService";
 import { TEMPLATE_LIST } from "../../../components/cv-builder/templates/registry";
 import { importCvFile, isAcceptedCvFile, CV_FILE_ACCEPT } from "@/features/candidate/importCvFile";
+import PageHeader from "@/components/common/PageHeader";
+import StatCard from "@/components/common/StatCard";
+import { buttonClasses } from "@/components/common/Button";
 import { tx } from "@/i18n";
 import cvFileService, { useCvThumbnail } from "@/features/files/cvFileService";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { formatDate, formatDayMonth } from '@/utils/formatDate';
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-  .wl-manager * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-
-  .wl-manager {
-    min-height: 100vh;
-    background: var(--color-slate-50);
-    padding-bottom: 64px;
-  }
-  .wl-wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-
-  /* Hero: banner gradient tối ở cả hai chế độ (khối có class theme-light để giữ bảng màu gốc) */
-  .wl-hero {
-    background: linear-gradient(120deg, var(--color-brand-800) 0%, var(--color-brand-600) 50%, var(--color-accent-600) 100%);
-    padding: 40px 0 92px;
-    position: relative;
-    overflow: hidden;
-    color: white;
-  }
-  .wl-hero::before {
-    content: '';
-    position: absolute;
-    top: -120px; right: -80px;
-    width: 380px; height: 380px;
-    background: color-mix(in oklab, white 7%, transparent);
-    border-radius: 50%;
-  }
-  .wl-hero-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 40px;
-    align-items: center;
-  }
-  .wl-hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: color-mix(in oklab, white 14%, transparent);
-    border: 1px solid color-mix(in oklab, white 24%, transparent);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  .wl-hero h1 {
-    font-size: 32px;
-    font-weight: 800;
-    margin: 0 0 8px;
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-    color: white;
-  }
-  .wl-hero-sub {
-    color: color-mix(in oklab, white 82%, transparent);
-    font-size: 15px;
-    margin: 0;
-    max-width: 520px;
-    line-height: 1.6;
-  }
-  .wl-hero-actions {
-    margin-top: 26px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .wl-btn-primary, .wl-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-    white-space: nowrap;
-  }
-  .wl-btn-primary {
-    background: white;
-    color: var(--color-brand-700);
-    font-weight: 700;
-    padding: 11px 20px;
-    border: none;
-    box-shadow: 0 6px 18px -6px rgb(15 23 42 / 0.45);
-  }
-  .wl-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -8px rgb(15 23 42 / 0.5); }
-  .wl-btn-secondary {
-    background: color-mix(in oklab, white 10%, transparent);
-    color: white;
-    font-weight: 600;
-    padding: 10px 16px;
-    border: 1px solid color-mix(in oklab, white 30%, transparent);
-  }
-  .wl-btn-secondary:hover { background: color-mix(in oklab, white 18%, transparent); }
-  .wl-btn-secondary:disabled { opacity: 0.6; cursor: wait; }
-
-  /* Ô hạn mức trong hero */
-  .wl-quota {
-    background: color-mix(in oklab, white 12%, transparent);
-    border: 1px solid color-mix(in oklab, white 22%, transparent);
-    border-radius: 16px;
-    padding: 20px 22px;
-    backdrop-filter: blur(6px);
-  }
-  .wl-quota-label {
-    font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-    color: color-mix(in oklab, white 78%, transparent);
-  }
-  .wl-quota-num { font-size: 34px; font-weight: 800; line-height: 1.1; margin-top: 6px; color: white; }
-  .wl-quota-num small { font-size: 16px; font-weight: 600; color: color-mix(in oklab, white 72%, transparent); }
-  .wl-quota-bar {
-    height: 6px; border-radius: 999px; margin: 12px 0 10px;
-    background: color-mix(in oklab, white 22%, transparent); overflow: hidden;
-  }
-  .wl-quota-bar > span { display: block; height: 100%; border-radius: inherit; background: white; }
-  .wl-quota-bar.full > span { background: var(--color-amber-300); }
-  .wl-quota-foot {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 13px; color: color-mix(in oklab, white 82%, transparent);
-  }
-  .wl-quota-foot a {
-    display: inline-flex; align-items: center; gap: 3px;
-    color: white; font-weight: 700; text-decoration: none;
-  }
-  .wl-quota-foot a:hover { text-decoration: underline; }
-
-  /* Thống kê: hàng thẻ nổi đè lên mép dưới hero */
-  .wl-stats {
-    position: relative;
-    z-index: 2;
-    margin-top: -56px;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .wl-stat {
-    display: flex; align-items: center; gap: 14px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-slate-200);
-    border-radius: 14px;
-    padding: 16px 18px;
-    box-shadow: var(--shadow-raised);
-  }
-  .wl-stat-icon {
-    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .wl-stat-icon.brand { background: var(--color-brand-50); color: var(--color-brand-600); }
-  .wl-stat-icon.rose { background: var(--color-rose-50); color: var(--color-rose-600); }
-  .wl-stat-icon.emerald { background: var(--color-emerald-50); color: var(--color-emerald-600); }
-  .wl-stat-icon.amber { background: var(--color-amber-50); color: var(--color-amber-600); }
-  .wl-stat-num { font-size: 22px; font-weight: 800; color: var(--color-slate-900); line-height: 1.1; }
-  .wl-stat-label { font-size: 13px; color: var(--color-slate-500); font-weight: 500; margin-top: 2px; }
+  .wl-manager * { box-sizing: border-box; }
 
   /* Nội dung */
-  .wl-body { padding-top: 40px; }
+  .wl-body { padding-top: 40px; padding-bottom: 32px; }
   .wl-section + .wl-section { margin-top: 44px; }
   .wl-section-head {
     display: flex;
@@ -397,20 +242,8 @@ const styles = `
 
   /* Responsive */
   @media (max-width: 960px) {
-    .wl-hero-grid { grid-template-columns: 1fr; gap: 24px; }
-    .wl-quota { max-width: 420px; }
-    .wl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
-    .wl-wrap { padding: 0 16px; }
-    .wl-hero { padding: 28px 0 80px; }
-    .wl-hero h1 { font-size: 25px; }
-    .wl-hero-actions > * { flex: 1 1 auto; justify-content: center; }
-    .wl-stats { gap: 10px; }
-    .wl-stat { padding: 12px; gap: 10px; }
-    .wl-stat-icon { width: 34px; height: 34px; }
-    .wl-stat-num { font-size: 18px; }
-    .wl-stat-label { font-size: 12px; }
     .wl-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
     .wl-card-thumb { height: 200px; padding: 12px 12px 0; }
     .wl-new-card { min-height: 260px; }
@@ -865,97 +698,49 @@ const CVManagerPage = () => {
           onChange={handleUploadCv}
         />
 
-        {/* Hero */}
-        <div className="wl-hero theme-light">
-          <div className="wl-wrap wl-hero-grid">
-            <div>
-              <div className="wl-hero-badge">
-                <Sparkles size={13} /> {tx("CV của tôi")}
-              </div>
-              <h1>{tx("Hồ sơ CV của bạn")}</h1>
-              <p className="wl-hero-sub">
-                {tx("Tạo, chỉnh sửa và quản lý CV chuyên nghiệp ngay trên Worklify.")}
-              </p>
-              <div className="wl-hero-actions">
-                <button type="button" className="wl-btn-primary" onClick={goTemplates}>
-                  <Plus size={17} /> {tx("Tạo CV mới")}
+        <div className="page-container pt-8">
+          <PageHeader
+            overlap
+            title={tx("Hồ sơ CV của bạn")}
+            description={tx("Tạo, chỉnh sửa và quản lý CV chuyên nghiệp ngay trên Worklify.")}
+            actions={
+              <>
+                <button type="button" className={buttonClasses({ variant: 'outline' })} onClick={openImport}>
+                  <FileUp className="h-4 w-4" /> {tx("Nhập CV từ file")}
                 </button>
-                <button type="button" className="wl-btn-secondary" onClick={openImport}>
-                  <FileUp size={16} /> {tx("Nhập CV từ file")}
+                <button type="button" className={buttonClasses({ variant: 'outline' })} onClick={openUpload} disabled={isUploading}>
+                  <Upload className="h-4 w-4" /> {isUploading ? tx("Đang tải lên...") : tx("Tải CV có sẵn (PDF)")}
                 </button>
-                <button
-                  type="button"
-                  className="wl-btn-secondary"
-                  onClick={openUpload}
-                  disabled={isUploading}
-                >
-                  <Upload size={16} /> {isUploading ? tx("Đang tải lên...") : tx("Tải CV có sẵn (PDF)")}
+                <button type="button" className={buttonClasses()} onClick={goTemplates}>
+                  <Plus className="h-4 w-4" /> {tx("Tạo CV mới")}
                 </button>
-              </div>
-            </div>
+              </>
+            }
+          />
 
-            <div className="wl-quota">
-              <div className="wl-quota-label">{tx("Số CV lưu được")}</div>
-              <div className="wl-quota-num">
-                {cvUsed}
-                {limited && <small> / {cvLimit}</small>}
-              </div>
+          <div className="relative mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div className="card p-5">
+              <p className="text-sm font-medium text-slate-500">{tx("Số CV lưu được")}</p>
+              <p className="mt-1 font-display text-3xl font-bold tracking-tight tabular-nums text-slate-900">
+                {cvUsed}{limited && <small className="text-lg text-slate-500"> / {cvLimit}</small>}
+              </p>
               {limited && (
-                <div className={`wl-quota-bar${quotaFull ? " full" : ""}`}>
-                  <span style={{ width: `${quotaPercent}%` }} />
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className={`bar-in h-full rounded-full ${quotaFull ? "bg-amber-500" : "bg-brand-500"}`} style={{ width: `${quotaPercent}%` }} />
                 </div>
               )}
-              <div className="wl-quota-foot" style={limited ? undefined : { marginTop: 10 }}>
-                <span>
-                  {!limited
-                    ? tx("Không giới hạn số CV")
-                    : quotaFull
-                      ? tx("Đã dùng hết số CV của gói")
-                      : tx("Còn {{n}} CV có thể tạo", { n: cvLimit - cvUsed })}
-                </span>
-                {limited && (
-                  <Link to="/pricing">
-                    {tx("Nâng cấp")} <ArrowUpRight size={14} />
-                  </Link>
-                )}
-              </div>
+              <p className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500">
+                {!limited
+                  ? tx("Không giới hạn số CV")
+                  : quotaFull
+                    ? tx("Đã dùng hết số CV của gói")
+                    : tx("Còn {{n}} CV có thể tạo", { n: cvLimit - cvUsed })}
+                {limited && <Link to="/pricing" className="font-semibold text-brand-600 hover:underline">{tx("Nâng cấp")}</Link>}
+              </p>
             </div>
-          </div>
-        </div>
-
-        <div className="wl-wrap">
-          {/* Thống kê */}
-          <div className="wl-stats">
-            <div className="wl-stat">
-              <div className="wl-stat-icon brand"><LayoutTemplate size={19} /></div>
-              <div>
-                <div className="wl-stat-num">{isFetching ? "…" : generatedCvs.length}</div>
-                <div className="wl-stat-label">{tx("CV tạo trên Worklify")}</div>
-              </div>
-            </div>
-            <div className="wl-stat">
-              <div className="wl-stat-icon rose"><FileText size={19} /></div>
-              <div>
-                <div className="wl-stat-num">{isFetching ? "…" : uploadedCvs.length}</div>
-                <div className="wl-stat-label">{tx("CV tải lên")}</div>
-              </div>
-            </div>
-            <div className="wl-stat">
-              <div className="wl-stat-icon emerald"><FileDown size={19} /></div>
-              <div>
-                <div className="wl-stat-num">
-                  {isFetching ? "…" : generatedCvs.filter((cv) => cv.digitalPdfPath).length}
-                </div>
-                <div className="wl-stat-label">{tx("Có PDF số")}</div>
-              </div>
-            </div>
-            <div className="wl-stat">
-              <div className="wl-stat-icon amber"><Clock size={19} /></div>
-              <div>
-                <div className="wl-stat-num">{isFetching ? "…" : lastUpdated}</div>
-                <div className="wl-stat-label">{tx("Cập nhật gần nhất")}</div>
-              </div>
-            </div>
+            <StatCard label={tx("CV tạo trên Worklify")} value={isFetching ? "…" : generatedCvs.length} hint={`${generatedCvs.filter((cv) => cv.digitalPdfPath).length} ${tx("Có PDF số")}`} icon={LayoutTemplate} tone="brand" />
+            <StatCard label={tx("CV tải lên")} value={isFetching ? "…" : uploadedCvs.length} icon={FileText} tone="rose" />
+            <StatCard label={tx("Cập nhật gần nhất")} value={isFetching ? "…" : lastUpdated} icon={Clock} tone="amber" />
           </div>
 
           <div className="wl-body">

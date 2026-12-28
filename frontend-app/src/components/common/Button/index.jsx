@@ -35,7 +35,7 @@ const SIZES = {
 export function buttonClasses({ variant = 'primary', size = 'md', className } = {}) {
   return cn(
     'inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap select-none',
-    'transition-colors duration-150 focus:outline-none focus-visible:ring-4',
+    'transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-4',
     'disabled:pointer-events-none disabled:opacity-50',
     SIZES[size] || SIZES.md,
     VARIANTS[variant] || VARIANTS.primary,

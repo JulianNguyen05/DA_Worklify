@@ -10,6 +10,7 @@ import {
 import Avatar from '../../common/Avatar';
 import { BLOCK_META, BLOCK_ICON } from '../shared/blockConfig';
 import { getFileUrl } from '../../../utils/fileUrl';
+import { useShell } from '@/components/common/PageBand';
 import { tx } from '@/i18n';
 import { safeUrl } from '@/utils/safeUrl';
 
@@ -433,22 +434,25 @@ export default function ProfileView({ profileData, layout, isOwner = false, onSt
   const latestJob = itemsOf('EXPERIENCE').find((e) => e.isCurrent) || itemsOf('EXPERIENCE')[0];
   const hasAnyContent = (showInfo && profile.summary) || mainBlocks.length > 0 || sideBlocks.length > 0;
 
+  // Trang của ứng viên đã có dải đầu trang nên bỏ bìa; NTD xem hồ sơ thì giữ bìa
+  const cover = useShell() !== 'main';
+
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
+    <div className={cover ? 'mx-auto w-full max-w-6xl space-y-5' : 'relative mt-4 space-y-5'}>
       {/* ── Đầu trang ─────────────────────────────────────── */}
       <section className="card overflow-hidden">
-        <div className="theme-light h-24 bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 sm:h-28" />
-        <div className="px-5 pb-6 sm:px-8">
+        {cover && <div className="ink-surface h-24 sm:h-28" />}
+        <div className={cover ? 'px-5 pb-6 sm:px-8' : 'p-5 sm:p-8'}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
             <Avatar
               src={showAvatar && profile.avatarUrl ? getFileUrl(profile.avatarUrl) : null}
               name={profile.fullName}
-              className="-mt-12 h-24 w-24 text-3xl ring-4 ring-[var(--color-surface)] sm:-mt-14 sm:h-28 sm:w-28"
+              className={`h-24 w-24 text-3xl ring-4 ring-[var(--color-surface)] sm:h-28 sm:w-28 ${cover ? '-mt-12 sm:-mt-14' : ''}`}
             />
             <div className="min-w-0 flex-1 sm:pt-4">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 {profile.fullName || tx('Ứng viên ẩn danh')}
-              </h1>
+              </h2>
               {profile.headline && <p className="mt-1 text-base text-slate-600">{profile.headline}</p>}
               {latestJob && (
                 <p className="mt-1 text-sm text-slate-500">

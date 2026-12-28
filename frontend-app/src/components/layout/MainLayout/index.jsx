@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../Navbar';
 import Logo from '../../common/Logo';
-import { cn } from "@/utils/cn";
+import { ShellContext } from '../../common/PageBand';
 import { isLoggedIn } from "@/features/auth/session";
 import { tx } from "@/i18n";
 
@@ -26,17 +26,17 @@ const FOOTER_COLUMNS = [
 ];
 
 export default function MainLayout() {
-  // Trang chủ của khách luôn nền tối, nên thanh trên và chân trang cũng theo (.home-stage trong index.css)
+  // Trang chủ của khách luôn tối: ẩn nút đổi giao diện vì bấm không thấy gì thay đổi
   const onStage = useLocation().pathname === '/' && !isLoggedIn();
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <Navbar onStage={onStage} />
 
-      <main className="flex-grow">
-        <Outlet />
+      <main className="isolate flex-grow overflow-x-clip">
+        <ShellContext.Provider value="main"><Outlet /></ShellContext.Provider>
       </main>
 
-      <footer className={cn('border-t border-slate-200 bg-surface', onStage && 'dark home-stage')}>
+      <footer className="dark home-stage border-t border-white/10 bg-surface">
         <div className="page-container grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div className="max-w-sm">
             <Logo />

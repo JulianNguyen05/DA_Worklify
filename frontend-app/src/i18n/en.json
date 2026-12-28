@@ -1659,5 +1659,8 @@
   "Làm backend cho web bán hàng": "Did backend work for a shopping site",
   "Xây dựng REST API đơn hàng bằng Spring Boot và MySQL cho web bán hàng": "Built the order REST API with Spring Boot and MySQL for a shopping site",
   "Khớp thêm với yêu cầu của tin": "Now matches these job requirements",
-  "Ứng viên D": "Candidate D"
+  "Ứng viên D": "Candidate D",
+  "Mật khẩu, xác thực 2 lớp, ngôn ngữ và giao diện.": "Password, two-factor authentication, language and appearance.",
+  "Nhà tuyển dụng và AI chấm điểm đều đọc hồ sơ này.": "Both employers and the AI scoring read this profile.",
+  "Tin mới và tin vừa sửa chờ duyệt trước khi hiện công khai.": "New and edited job posts wait for approval before going public."
 }

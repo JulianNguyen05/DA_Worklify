@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight,
-  Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw, Layers, GraduationCap
-} from 'lucide-react';
+import { MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight, Send, Heart, CheckCircle2, AlertCircle, Sparkles, RefreshCw, Layers, GraduationCap } from 'lucide-react';
 import DOMPurify from 'dompurify';
 
 import jobService from '../../../features/job/jobService';
@@ -15,6 +12,7 @@ import Button from '../../../components/common/Button';
 import Modal from '../../../components/common/Modal';
 import Toast from '../../../components/common/Toast';
 import Card from '../../../components/common/Card';
+import PageBand from '../../../components/common/PageBand';
 import Avatar from '../../../components/common/Avatar';
 import Select from '../../../components/common/Select';
 import Textarea from '../../../components/common/Textarea';
@@ -276,13 +274,13 @@ export default function JobDetailPage() {
       )}
 
       {/* ================= HEADER ================= */}
-      <section className="border-b border-slate-200 bg-surface">
-        <div className="page-container py-8">
+      <section className="page-container pt-8">
+        <PageBand>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-4 sm:gap-5">
               <Avatar src={displayLogo} name={actualCompanyName} size="xl" square className="rounded-2xl" />
               <div className="min-w-0">
-                <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">{job.title}</h1>
+                <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{job.title}</h1>
                 <button
                   type="button"
                   onClick={() => navigate(companyPath)}
@@ -315,7 +313,7 @@ export default function JobDetailPage() {
                 disabled={isEmployerOrAdmin}
                 className={isSaved ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-50' : ''}
               >
-                <Heart className={`h-[18px] w-[18px] ${isSaved ? 'fill-rose-500' : ''}`} />
+                <Heart key={String(isSaved)} className={`h-[18px] w-[18px] ${isSaved ? 'pop fill-rose-500' : ''}`} />
                 <span className="hidden sm:inline">{isSaved ? tx("Đã lưu tin") : tx("Lưu tin")}</span>
               </Button>
               {alreadyApplied ? (
@@ -345,7 +343,7 @@ export default function JobDetailPage() {
               )}
             </div>
           </div>
-        </div>
+        </PageBand>
       </section>
 
       {/* ================= NỘI DUNG ================= */}
@@ -376,7 +374,7 @@ export default function JobDetailPage() {
           {/* AI MATCHING: chỉ hiện cho khách và ứng viên (nhà tuyển dụng/admin không có hồ sơ ứng viên) */}
           {(!currentUser || currentUser.role === 'CANDIDATE') && (
             <Card className="overflow-hidden">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand-50 to-surface px-5 py-4">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <h3 className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
                     <Sparkles className="h-4 w-4" />

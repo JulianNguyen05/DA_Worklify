@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import employerService from "../../../features/employer/employerService";
 import cvFileService from "@/features/files/cvFileService";
 import authService from "../../../features/auth/authService";
-import Button from "../../../components/common/Button";
+import Button, { buttonClasses } from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import {
   ArrowLeft,
@@ -181,7 +181,7 @@ export default function ApplicationDetailPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-10">
+    <div className="space-y-6 pb-10">
       {statusMsg.message && (
         <Toast
           type={statusMsg.type}
@@ -204,10 +204,7 @@ export default function ApplicationDetailPage() {
             <ArrowLeft className="w-4 h-4" /> {tx("Quay lại danh sách")}
           </button>
 
-          <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
-            <div className="p-2 bg-brand-50 rounded-full text-brand-600">
-              <User className="w-6 h-6" />
-            </div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]">
             {application.candidateName ||
               tx("Ứng viên ID: {{v0}}", { v0: application.candidateId })}
           </h1>
@@ -223,7 +220,7 @@ export default function ApplicationDetailPage() {
           {/* Nút xem hồ sơ đầy đủ của ứng viên */}
           <button
             onClick={handleViewProfile}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-surface text-brand-600 border-2 border-brand-100 hover:bg-brand-50 hover:border-brand-300 rounded-xl text-sm font-bold transition-colors"
+            className={buttonClasses({ variant: "outline", className: "mt-4" })}
           >
             <User className="w-4 h-4" /> {tx("Xem hồ sơ ứng viên")}
           </button>

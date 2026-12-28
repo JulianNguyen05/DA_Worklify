@@ -9,6 +9,7 @@ import { isLoggedIn } from "@/features/auth/session";
 import jobService from "../../../features/job/jobService";
 import employerService from "../../../features/employer/employerService";
 import JobCard from "../../../components/shared/JobCard";
+import PageBand from "../../../components/common/PageBand";
 import { tx } from "@/i18n";
 import { WORK_TYPE_LABEL } from "@/components/shared/jobLabels";
 import { CompanyLogo, companySizeLabel, hostOf, withProtocol } from "@/components/company/companyMeta";
@@ -17,7 +18,7 @@ const PAGE_SIZE = 10;
 
 function Skeleton() {
   return (
-    <div className="mx-auto max-w-6xl animate-pulse px-4 py-6 sm:px-6">
+    <div className="page-container animate-pulse py-8">
       <div className="card overflow-hidden">
         <div className="h-36 bg-slate-200" />
         <div className="flex gap-5 px-6 pb-6">
@@ -163,21 +164,18 @@ export default function CompanyDetailPage() {
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-      <Link to="/companies" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-600">
+    <div className="page-container space-y-6 py-8">
+      <PageBand>
+      <Link to="/companies" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> {tx("Danh sách công ty")}
       </Link>
 
       {/* ── Đầu trang ─────────────────────────────── */}
-      <section className="card overflow-hidden">
-        <div className="theme-light relative h-28 overflow-hidden bg-gradient-to-r from-brand-700 via-brand-500 to-accent-500 sm:h-36">
-          <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
-          <div className="absolute right-40 top-10 h-32 w-32 rounded-full bg-white/10" />
-        </div>
-        <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-start sm:gap-6 sm:px-8">
-          <CompanyLogo company={company} className="-mt-12 h-24 w-24 sm:-mt-14 sm:h-28 sm:w-28" />
-          <div className="min-w-0 flex-1 sm:pt-5">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+      <section>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <CompanyLogo company={company} className="h-20 w-20 sm:h-24 sm:w-24" />
+          <div className="min-w-0 flex-1">
+            <h1 className="flex flex-wrap items-center gap-2.5 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               <span className="min-w-0 break-words">{company.companyName}</span>
               {verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
@@ -207,7 +205,7 @@ export default function CompanyDetailPage() {
               )}
             </div>
           </div>
-          <div className="flex shrink-0 gap-2 sm:pt-5">
+          <div className="flex shrink-0 gap-2">
             <button
               type="button"
               onClick={handleLike}
@@ -219,7 +217,7 @@ export default function CompanyDetailPage() {
                   : "border-slate-200 bg-surface text-slate-700 hover:border-rose-300 hover:text-rose-600"
               }`}
             >
-              <Heart className={`h-4 w-4 ${company.isLiked ? "fill-current" : ""}`} />
+              <Heart key={String(!!company.isLiked)} className={`h-4 w-4 ${company.isLiked ? "pop fill-current" : ""}`} />
               {company.isLiked ? tx("Đã thích") : tx("Thích")}
             </button>
             <button
@@ -234,6 +232,7 @@ export default function CompanyDetailPage() {
           </div>
         </div>
       </section>
+      </PageBand>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── Cột chính ─────────────────────────────── */}

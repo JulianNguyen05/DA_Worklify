@@ -1,10 +1,11 @@
 import { getRole } from '@/features/auth/session';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, CreditCard, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, ShieldAlert, XCircle } from 'lucide-react';
 import subscriptionService from '@/features/subscription/subscriptionService';
 import { TIER_LABEL, formatVnd, formatDate, notifyPlanChanged } from '@/features/subscription/planMeta';
 import Button, { buttonClasses } from '@/components/common/Button';
+import PageHeader from '@/components/common/PageHeader';
 import Spinner from '@/components/common/Spinner';
 import { tx } from '@/i18n';
 
@@ -51,17 +52,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12">
-      <div className="card p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-            <CreditCard className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">{tx('Thanh toán')}</h1>
-            <p className="text-sm text-slate-500">{tx('Mã đơn')} #{id}</p>
-          </div>
-        </div>
+    <div className="mx-auto max-w-lg px-4 py-10">
+      <PageHeader overlap title={tx('Thanh toán')} description={`${tx('Mã đơn')} #${id}`} />
+      <div className="card mt-6 p-6 sm:p-8">
 
         {error && (
           <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>

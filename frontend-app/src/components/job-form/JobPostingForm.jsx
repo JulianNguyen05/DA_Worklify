@@ -400,7 +400,7 @@ export default function JobPostingForm({ initialData = EMPTY_JOB, company, mode 
               <span className="text-sm font-semibold text-brand-600">{done}/{checks.length}</span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(done / checks.length) * 100}%` }} />
+              <div className="h-full bar-in rounded-full bg-brand-500 transition-all" style={{ width: `${(done / checks.length) * 100}%` }} />
             </div>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs xl:grid-cols-1">
               {checks.map((c) => (

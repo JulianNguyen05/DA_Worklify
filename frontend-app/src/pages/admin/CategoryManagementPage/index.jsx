@@ -3,6 +3,8 @@ import { Check, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import Button from "../../../components/common/Button";
 import Toast from "../../../components/common/Toast";
 import adminService from "../../../features/admin/adminService";
+import PageHeader from "@/components/common/PageHeader";
+import Tabs from "@/components/common/Tabs";
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 
@@ -98,14 +100,10 @@ export default function CategoryManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-          {tx("Quản lý danh mục")}
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {tx("Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng.")}
-        </p>
-      </div>
+      <PageHeader
+        title={tx("Quản lý danh mục")}
+        description={tx("Kỹ năng và ngôn ngữ mà ứng viên chọn khi khai báo hồ sơ. Đổi tên sẽ áp dụng cho mọi hồ sơ đang dùng; chỉ xóa được giá trị chưa có hồ sơ nào dùng.")}
+      />
 
       {statusMsg.type && (
         <Toast
@@ -115,17 +113,7 @@ export default function CategoryManagementPage() {
         />
       )}
 
-      <div className="card p-2 inline-flex gap-1">
-        {TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => switchTab(tab.value)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${type === tab.value ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs variant="pills" items={TABS} value={type} onChange={switchTab} />
 
       <div className="card p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3">

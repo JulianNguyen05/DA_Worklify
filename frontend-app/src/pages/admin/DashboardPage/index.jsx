@@ -15,21 +15,12 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import {
-  Users,
-  Building2,
-  Briefcase,
-  FileText,
-  TrendingUp,
-  TrendingDown,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  ArrowRight,
-  ShieldCheck,
-} from "lucide-react";
+import { Users, Building2, Briefcase, Clock, CheckCircle, AlertCircle, ArrowRight } from "lucide-react";
 import adminService from "../../../features/admin/adminService";
 import Toast from "../../../components/common/Toast";
+import PageHeader from "@/components/common/PageHeader";
+import StatCard from "@/components/common/StatCard";
+import { buttonClasses } from "@/components/common/Button";
 import { tx, locale } from "@/i18n";
 import { useTheme } from "@/theme";
 import { formatDate } from '@/utils/formatDate';
@@ -106,74 +97,34 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
-      {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="space-y-6 pb-12">
+      <PageHeader
+        title={tx("Trung tâm quản trị")}
+        description={tx("Giám sát toàn diện hệ thống tuyển dụng Worklify")}
+        actions={
+          <>
+            <Link to="/admin/reports" className={buttonClasses({ variant: "outline" })}>{tx("Báo cáo & thống kê")}</Link>
+            <Link to="/admin/jobs-moderation" className={buttonClasses()}>{tx("Duyệt tin ngay")} <ArrowRight className="w-4 h-4" /></Link>
+          </>
+        }
+      />
 
-        <div className="relative z-10">
-          <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-brand-600" />
-            {tx("Trung tâm quản trị")}
-          </h1>
-          <p className="text-slate-500 font-medium mt-1">
-            {tx("Giám sát toàn diện hệ thống tuyển dụng Worklify")}
-          </p>
-        </div>
-
-        <div className="relative z-10 flex gap-3">
-          <Link
-            to="/admin/reports"
-            className="card px-5 py-2.5 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-all"
-          >
-            {tx("Báo cáo & thống kê")}
-          </Link>
-          <Link
-            to="/admin/jobs-moderation"
-            className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center gap-2"
-          >
-            {tx("Duyệt tin ngay")} <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* STATS OVERVIEW CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
-          isLoading={isLoading}
-          title={tx("Tổng Ứng viên")}
-          value={stats?.totalCandidates ?? 0}
-          trend={tx("{{n}} đơn ứng tuyển / 7 ngày", { n: stats?.newApplicationsLast7Days ?? 0 })}
-          isTrendUp={(stats?.newApplicationsLast7Days ?? 0) > 0 ? true : null}
-          icon={<Users className="w-6 h-6 text-brand-600" />}
-          colorClass="bg-brand-50"
+          label={tx("Tổng Ứng viên")} value={isLoading ? "…" : stats?.totalCandidates ?? 0} icon={Users} tone="brand" to="/admin/users"
+          hint={tx("{{n}} đơn ứng tuyển / 7 ngày", { n: stats?.newApplicationsLast7Days ?? 0 })}
         />
         <StatCard
-          isLoading={isLoading}
-          title={tx("Tổng Doanh nghiệp")}
-          value={stats?.totalCompanies ?? 0}
-          trend={stats?.pendingCompanies ? tx("{{n}} hồ sơ chờ duyệt", { n: stats.pendingCompanies }) : null}
-          isTrendUp={null}
-          icon={<Building2 className="w-6 h-6 text-emerald-600" />}
-          colorClass="bg-emerald-50"
+          label={tx("Tổng Doanh nghiệp")} value={isLoading ? "…" : stats?.totalCompanies ?? 0} icon={Building2} tone="emerald" to="/admin/company-moderation"
+          hint={stats?.pendingCompanies ? tx("{{n}} hồ sơ chờ duyệt", { n: stats.pendingCompanies }) : null}
         />
         <StatCard
-          isLoading={isLoading}
-          title={tx("Việc làm đang mở")}
-          value={stats?.activeJobs ?? 0}
-          trend={tx("{{n}} tin mới / 7 ngày", { n: stats?.newJobsLast7Days ?? 0 })}
-          isTrendUp={(stats?.newJobsLast7Days ?? 0) > 0 ? true : null}
-          icon={<Briefcase className="w-6 h-6 text-purple-600" />}
-          colorClass="bg-purple-50"
+          label={tx("Việc làm đang mở")} value={isLoading ? "…" : stats?.activeJobs ?? 0} icon={Briefcase} tone="violet"
+          hint={tx("{{n}} tin mới / 7 ngày", { n: stats?.newJobsLast7Days ?? 0 })}
         />
         <StatCard
-          isLoading={isLoading}
-          title={tx("Tin chờ duyệt")}
-          value={stats?.pendingJobs ?? 0}
-          trend={stats?.pendingJobs ? tx("Cần xử lý gấp") : null}
-          isTrendUp={null}
-          highlight={(stats?.pendingJobs ?? 0) > 0}
-          icon={<Clock className="w-6 h-6 text-amber-600" />}
-          colorClass="bg-amber-50"
+          label={tx("Tin chờ duyệt")} value={isLoading ? "…" : stats?.pendingJobs ?? 0} icon={Clock} tone="amber" to="/admin/jobs-moderation"
+          hint={stats?.pendingJobs ? tx("Cần xử lý gấp") : null}
         />
       </div>
 
@@ -414,7 +365,7 @@ export default function AdminDashboardPage() {
                     <td className="px-6 py-4 text-right">
                       <Link
                         to={`/admin/jobs-moderation?jobId=${job.id}`}
-                        className="card inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-brand-600 hover:bg-brand-50 hover:border-brand-200 transition-all"
+                        className={buttonClasses({ variant: "outline", size: "sm" })}
                       >
                         {tx("Kiểm duyệt")}
                       </Link>
@@ -434,52 +385,6 @@ export default function AdminDashboardPage() {
 // SUB-COMPONENTS
 // ──────────────────────────────────────────────
 
-const StatCard = ({
-  title,
-  value,
-  icon,
-  colorClass,
-  trend,
-  isTrendUp,
-  highlight,
-  isLoading,
-}) => (
-  <div
-    className={`p-6 rounded-3xl border transition-all duration-300 hover:shadow-md relative overflow-hidden group ${highlight ? "bg-amber-50 border-amber-200 shadow-sm" : "bg-surface border-slate-100"}`}
-  >
-    {highlight && (
-      <div className="absolute top-0 right-0 w-2 h-full bg-amber-400" />
-    )}
-
-    <div className="flex justify-between items-start mb-4">
-      <div
-        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${colorClass}`}
-      >
-        {icon}
-      </div>
-      {trend && (
-        <span
-          className={`text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 ${ isTrendUp === true ? "text-emerald-700 bg-emerald-100" : isTrendUp === false ? "text-rose-700 bg-rose-100" : "text-amber-700 bg-amber-100/50" }`}
-        >
-          {isTrendUp === true && <TrendingUp className="w-3 h-3" />}
-          {isTrendUp === false && <TrendingDown className="w-3 h-3" />}
-          {trend}
-        </span>
-      )}
-    </div>
-
-    <div>
-      {isLoading ? (
-        <div className="h-8 w-24 bg-slate-100 animate-pulse rounded-md mb-2" />
-      ) : (
-        <h3 className="text-3xl font-bold text-slate-900 tracking-tight">
-          {value}
-        </h3>
-      )}
-      <p className="text-sm font-semibold text-slate-500 mt-1">{title}</p>
-    </div>
-  </div>
-);
 
 // Nhãn + màu cho JobStatus trả về từ backend
 const JOB_STATUS_LABELS = {

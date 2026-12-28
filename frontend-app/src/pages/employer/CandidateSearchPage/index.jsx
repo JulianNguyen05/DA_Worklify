@@ -11,7 +11,6 @@ import {
   Mail,
   Phone,
   Loader2,
-  Sparkles,
 } from "lucide-react";
 import employerService from "../../../features/employer/employerService";
 import cvFileService from "@/features/files/cvFileService";
@@ -146,7 +145,7 @@ export default function CandidateSearchPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <div className="space-y-6 pb-12">
       {statusMsg.message && (
         <Toast
           type={statusMsg.type}
@@ -155,16 +154,15 @@ export default function CandidateSearchPage() {
         />
       )}
 
-      {/* HEADER & THANH TÌM KIẾM — đồng bộ gradient Worklify #2563EB → #14B8A6 */}
-      <div className="theme-light bg-gradient-to-r from-brand-600 to-accent-500 dark:from-brand-800 dark:to-accent-600 rounded-3xl p-8 sm:p-12 text-white shadow-raised relative overflow-hidden">
-        <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+      {/* HEADER & THANH TÌM KIẾM */}
+      <div className="dark home-stage ink-surface relative overflow-hidden rounded-2xl p-6 sm:p-10">
+        <span className="band-ring band-ring-sm" aria-hidden="true" />
 
         <div className="relative z-10 max-w-3xl">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-4 flex items-center gap-3">
-            <Sparkles className="w-8 h-8 text-white" />
-            {tx("Tìm kiếm nhân tài")}
+          <h1 className="title-mask font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <span className="block">{tx("Tìm kiếm nhân tài")}</span>
           </h1>
-          <p className="text-white/85 text-lg mb-8">
+          <p className="mb-6 mt-2 text-slate-600">
             {tx("Khám phá kho dữ liệu hàng ngàn ứng viên chất lượng cao, phù hợp với mọi vị trí mà doanh nghiệp bạn đang tìm kiếm.")}
           </p>
 
@@ -181,13 +179,13 @@ export default function CandidateSearchPage() {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={tx("Nhập kỹ năng, chức danh, ngôn ngữ lập trình...")}
-                className="block w-full pl-11 pr-4 py-4 rounded-xl border-0 bg-surface text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-accent-500/40 transition-shadow text-lg shadow-sm"
+                className="block h-12 w-full rounded-xl border border-white/15 bg-white/[0.07] pl-11 pr-4 text-slate-900 placeholder-slate-400 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-surface hover:bg-slate-50 text-brand-600 font-bold px-8 py-4 rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
+              className={buttonClasses({ size: "lg", className: "h-12 rounded-xl px-8" })}
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

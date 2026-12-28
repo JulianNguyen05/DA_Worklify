@@ -8,7 +8,7 @@ export default function EmptyState({ icon: Icon = Inbox, title = tx("Chưa có d
   const toneClass =
     tone === 'danger' ? 'bg-rose-50 text-rose-500 ring-rose-50/60' : 'bg-slate-100 text-slate-500 ring-slate-50';
   return (
-    <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
+    <div className={cn('rise-in flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
       <div className={cn('mb-4 flex h-12 w-12 items-center justify-center rounded-full ring-8', toneClass)}>
         <Icon className="h-5 w-5" />
       </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import CountUp from '../CountUp';
 
 const TONES = {
   brand: 'bg-brand-50 text-brand-600',
@@ -25,7 +26,7 @@ export default function StatCard({ label, value, hint, icon: Icon, tone = 'brand
           </span>
         )}
       </div>
-      <p className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums"><CountUp value={value} /></p>
       {(hint || to) && (
         <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
           {hint}

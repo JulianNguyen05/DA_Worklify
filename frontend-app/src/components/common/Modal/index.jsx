@@ -1,8 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { prefersReducedMotion } from '@/utils/motion';
 import { tx } from "@/i18n";
+
+const CLOSE_MS = 150;
 
 const SIZES = {
   auto: 'sm:w-auto sm:min-w-[440px] max-w-[95vw]',
@@ -18,7 +21,22 @@ const SIZES = {
  * trang tự thêm padding). Thêm: description, footer, size, closeOnBackdrop.
  * Esc để đóng; khoá cuộn trang khi mở.
  */
-export default function Modal({ isOpen, onClose, title, description, children, footer, size = 'auto', closeOnBackdrop = false, className }) {
+export default function Modal({ isOpen, onClose, closeOnBackdrop = false, ...content }) {
+  // Lúc đóng, trang thường xoá luôn dữ liệu của hộp thoại: giữ nội dung lần cuối để mờ dần thay vì chớp trống
+  const shown = useRef(content);
+  if (isOpen) shown.current = content;
+  const [closing, setClosing] = useState(false);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    setClosing(!isOpen && !prefersReducedMotion());
+  }
+  useEffect(() => {
+    if (!closing) return undefined;
+    const timer = setTimeout(() => setClosing(false), CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [closing]);
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => {
@@ -33,20 +51,26 @@ export default function Modal({ isOpen, onClose, title, description, children, f
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !closing) return null;
+  const { title, description, children, footer, size = 'auto', className } = shown.current;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 dark:bg-black/60 p-0 backdrop-blur-[2px] animate-fade-in sm:items-center sm:p-4"
+      inert={closing ? '' : undefined}
+      className={cn(
+        'fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 dark:bg-black/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4',
+        closing ? 'pointer-events-none opacity-0 transition-opacity duration-150' : 'animate-fade-in',
+      )}
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose?.();
       }}
     >
       <div
-        role="dialog"
+        role={closing ? undefined : 'dialog'}
         aria-modal="true"
         className={cn(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-pop animate-pop-in sm:max-h-[90vh] sm:rounded-xl',
+          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-pop sm:max-h-[90vh] sm:rounded-xl',
+          closing ? 'translate-y-2 scale-[0.98] transition-transform duration-150' : 'animate-pop-in',
           SIZES[size] || SIZES.auto,
           className,
         )}
