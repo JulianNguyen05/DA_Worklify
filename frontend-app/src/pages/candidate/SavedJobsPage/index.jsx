@@ -60,7 +60,7 @@ export default function SavedJobsPage() {
         <PageHeader
           title={tx("Việc làm đã lưu")}
           description={tx("Những tin bạn đã lưu để xem lại và ứng tuyển sau.")}
-          actions={!isLoading && <span className="text-sm text-slate-500">{tx("{{n}} tin", { n: totalElements })}</span>}
+          count={isLoading ? null : totalElements}
         />
 
         {isLoading ? (

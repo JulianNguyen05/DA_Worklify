@@ -19,7 +19,7 @@ import Pagination from "../../../components/common/Pagination";
 import { Crown } from "lucide-react";
 import { usePlan, hasFeature } from "@/features/subscription/planMeta";
 import { buttonClasses } from "../../../components/common/Button";
-import ThreadArt from "@/components/common/Threads/ThreadArt";
+import BrandArt from "@/components/common/BrandArt";
 import { tx } from "@/i18n";
 
 const PAGE_SIZE = 20;
@@ -157,7 +157,7 @@ export default function CandidateSearchPage() {
 
       {/* HEADER & THANH TÌM KIẾM */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-band p-6 sm:p-10">
-        <ThreadArt className="absolute inset-y-0 right-0 hidden h-full w-[62%] opacity-70 md:block" />
+        <BrandArt className="hidden md:block" />
 
         <div className="relative z-10 max-w-3xl">
           <h1 className="title-mask font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">

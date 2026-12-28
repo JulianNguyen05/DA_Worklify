@@ -256,7 +256,7 @@ const MyApplicationsPage = () => {
         overlap
         title={tx("Lịch sử ứng tuyển")}
         description={tx("Theo dõi tiến trình và trạng thái các đơn ứng tuyển của bạn.")}
-        actions={!isLoading && <span className="text-sm text-slate-500">{filteredData.length} {tx("kết quả")}</span>}
+        count={isLoading ? null : applications.length}
       />
 
       {!isLoading && applications.length > 0 && <StatsBar applications={applications} />}
@@ -282,6 +282,10 @@ const MyApplicationsPage = () => {
           <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4" /> {error}</span>
           <Button size="xs" variant="danger-outline" onClick={fetchApplications}>{tx("Thử lại")}</Button>
         </div>
+      )}
+
+      {!isLoading && isFiltered && filteredData.length > 0 && (
+        <p className="text-sm text-slate-600" role="status">{filteredData.length} {tx("kết quả")}</p>
       )}
 
       <div className="flex flex-col gap-3">

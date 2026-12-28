@@ -11,7 +11,7 @@ import Avatar from '../../common/Avatar';
 import { BLOCK_META, BLOCK_ICON } from '../shared/blockConfig';
 import { getFileUrl } from '../../../utils/fileUrl';
 import { useShell } from '@/components/common/PageBand';
-import ThreadArt from '@/components/common/Threads/ThreadArt';
+import BrandArt from '@/components/common/BrandArt';
 import { tx } from '@/i18n';
 import { safeUrl } from '@/utils/safeUrl';
 
@@ -442,7 +442,7 @@ export default function ProfileView({ profileData, layout, isOwner = false, onSt
     <div className={cover ? 'mx-auto w-full max-w-6xl space-y-5' : 'relative mt-4 space-y-5'}>
       {/* ── Đầu trang ─────────────────────────────────────── */}
       <section className="card overflow-hidden">
-        {cover && <div className="relative h-24 overflow-hidden bg-brand-50 sm:h-28"><ThreadArt className="absolute inset-0 h-full w-full" /></div>}
+        {cover && <div className="relative h-24 overflow-hidden bg-brand-50 sm:h-28"><BrandArt /></div>}
         <div className={cover ? 'px-5 pb-6 sm:px-8' : 'p-5 sm:p-8'}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
             <Avatar

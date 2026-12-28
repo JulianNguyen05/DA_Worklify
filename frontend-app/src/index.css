@@ -116,6 +116,9 @@
     color-scheme: light;
     --thread-warm: #ff5c1f;
     --thread-cool: #1f45f5;
+    /* Màu đặc nhạt (không dùng opacity) để hai dải đè nhau không bị sẫm */
+    --brand-art-warm: #ffe9e1;
+    --brand-art-cool: #e2e7fe;
   }
 
   /* Giấy CV giữ font cũ: đổi sẽ làm khác file PDF */
@@ -143,6 +146,8 @@
     --color-band: #0c1220;
     --thread-warm: #ff8a5c;
     --thread-cool: #7c97ff;
+    --brand-art-warm: #33252a;
+    --brand-art-cool: #1e2745;
     --color-surface: #1b2537; /* khớp SURFACE trong scripts/gen-dark-theme.mjs */
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);

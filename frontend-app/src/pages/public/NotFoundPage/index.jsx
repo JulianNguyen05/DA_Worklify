@@ -1,16 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '@/components/common/Logo';
-import ThreadArt from '@/components/common/Threads/ThreadArt';
+import BrandArt from '@/components/common/BrandArt';
 import { buttonClasses } from '@/components/common/Button';
 import { tx } from "@/i18n";
 
 export default function NotFoundPage() {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-band px-6 py-6 text-slate-900">
-      <ThreadArt align="xMid" className="absolute inset-x-0 -bottom-[8vh] -z-10 h-[46vh] w-full" />
+      <BrandArt whole className="-z-10 hidden md:block" />
       <Logo className="self-start" />
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center pb-[30vh] pt-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center py-8">
         <p className="title-mask font-display text-[clamp(7rem,26vw,18rem)] font-bold leading-[0.85] tracking-tighter" aria-hidden="true">
           <span className="block">404</span>
         </p>
