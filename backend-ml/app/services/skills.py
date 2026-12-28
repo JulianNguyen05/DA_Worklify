@@ -36,6 +36,9 @@ DEFAULT_SKILLS = [
     "Machine Learning", "Deep Learning", "PyTorch", "TensorFlow", "Pandas", "NumPy",
     # Quy trình
     "Agile", "Scrum", "Unit Test", "JUnit",
+    # Marketing & thiết kế
+    "SEO", "Content Marketing", "Google Ads", "Facebook Ads", "Google Analytics", "Email Marketing", "Social Media",
+    "Copywriting", "Canva", "Photoshop", "Figma",
 ]
 
 _MAX_NGRAM = 3

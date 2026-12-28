@@ -58,7 +58,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Mở tin **Senior Java Developer (Microservices)** (id do seed in ra) → **Xem mức độ phù hợp** | Điểm khoảng **51/100**: ngữ nghĩa 45%, kỹ năng 40%, kinh nghiệm 15%. Chỉ ra kỹ năng còn thiếu: Microservices, PostgreSQL, Kubernetes… |
 | So sánh: mở tin **Backend Developer (Java Spring Boot)** | Cùng ứng viên được khoảng **79** điểm vì đúng chuyên môn → mô hình phân biệt được mức độ hợp. |
 | Quay lại tin Senior → **Xem nên học gì để hợp việc này** (mở **Bản đồ kỹ năng** `/candidate/skill-map`) | Lộ trình tới tin Senior: 5 kỹ năng, kỹ năng nhiều tin khác cũng cần học trước, điểm từ 51 lên khoảng 71. Hệ thống nói thẳng là học đủ vẫn chưa tới 75. |
-| Ở mục **Nên học gì tiếp**, bấm **Thử** Kubernetes | Việc phù hợp cao từ 6 lên 7 trong 27 tin đang mở, điểm mọi tin đổi ngay. Chỉ là thử, hồ sơ không bị sửa; số liệu tính trên tin của Worklify, không phải cả thị trường. |
+| Ở mục **Nên học gì tiếp**, bấm **Thử** Kubernetes | Việc phù hợp cao từ 6 lên 7 trong 30 tin đang mở, điểm mọi tin đổi ngay. Chỉ là thử, hồ sơ không bị sửa; số liệu tính trên tin của Worklify, không phải cả thị trường. |
 | Quay lại tin Senior → **Nhờ AI gợi ý sửa hồ sơ** | LLM chạy trên máy (Ollama, qwen2.5:3b), dữ liệu không ra ngoài. Mất 25–60 giây: trong lúc chờ giải thích quy trình *đánh giá → đề xuất → tự sửa phần bịa → kiểm chứng lại điểm*. |
 | Bấm **Áp dụng** một gợi ý → xem lại điểm | Gợi ý được ghi vào hồ sơ, điểm phù hợp tăng. Agent không bịa kỹ năng ứng viên không có. |
 | **Ứng tuyển** tin Senior, chọn CV có sẵn | Đơn mới ở trạng thái *Chờ phản hồi*. |

@@ -45,6 +45,8 @@ const SKILLS = [
   'HTML/CSS', 'Node.js', 'Express', 'MongoDB', 'Python', 'SQL', 'Pandas', 'Power BI', 'Excel', 'Statistics',
   'CI/CD', 'Jenkins', 'Terraform', 'Nginx', 'MISA', 'General Accounting', 'Tax Reporting', 'Sales Consulting',
   'Negotiation', 'CRM', 'Customer Care', 'Agile', 'Scrum',
+  'SEO', 'Content Marketing', 'Google Ads', 'Facebook Ads', 'Google Analytics', 'Email Marketing', 'Social Media',
+  'Copywriting', 'Canva', 'Photoshop', 'Figma',
 ];
 
 // Tên tiếng Việt mà bản seed cũ đã ghi vào danh mục dùng chung (không bị xoá khi --reset): đổi tên tại chỗ để hồ sơ đang
@@ -100,6 +102,9 @@ const MARKET_COMPANIES = [
       marketJob('cp-sre', 'Site Reliability Engineer', '35 - 50', 'HN', 'FULL_TIME', IT,
         'Operate Kubernetes clusters on AWS, automate infrastructure and improve monitoring and incident response.',
         ['At least 3 years of experience with Kubernetes and Docker', 'AWS, Linux and Terraform', 'Builds CI/CD pipelines with Jenkins', 'Python for automation']),
+      marketJob('cp-marketing', 'Digital Marketing Specialist', '15 - 25', 'HCM', 'FULL_TIME', 'Marketing - Truyền thông',
+        'Plan and run online campaigns that bring new clients to our software services, and report the results every month.',
+        ['At least 2 years of experience in digital marketing', 'Google Ads and Facebook Ads', 'SEO and Google Analytics', 'Email Marketing is a plus']),
     ],
   },
   {
@@ -125,6 +130,9 @@ const MARKET_COMPANIES = [
       marketJob('ml-care', 'Clinic Customer Success Executive', '11 - 18', 'HN', 'FULL_TIME', 'Kinh doanh - Bán hàng',
         'Advise clinics on using the software, renew contracts and take care of business customers.',
         ['At least 1 year of experience in Customer Care', 'Uses a CRM every day', 'Negotiation skills', 'Excel']),
+      marketJob('ml-content', 'Content Marketing Executive', '11 - 17', 'HN', 'FULL_TIME', 'Marketing - Truyền thông',
+        'Write health articles and social posts that help clinics reach patients, together with doctors who check every fact.',
+        ['At least 1 year of experience in Content Marketing', 'Copywriting and SEO', 'Social Media', 'Canva or Photoshop']),
     ],
   },
   {
@@ -150,6 +158,9 @@ const MARKET_COMPANIES = [
       marketJob('gr-sales', 'Logistics Sales Executive', '12 - 22', 'HCM', 'FULL_TIME', 'Kinh doanh - Bán hàng',
         'Find business customers that ship every day, advise them on delivery packages and negotiate contracts.',
         ['At least 1 year of experience in Sales Consulting', 'Negotiation', 'CRM and Excel', 'Customer Care']),
+      marketJob('gr-marketing', 'Marketing Executive (Brand)', '12 - 18', 'HCM', 'FULL_TIME', 'Marketing - Truyền thông',
+        'Promote the delivery brand to online shops, run promotions and work with the sales team on customer events.',
+        ['At least 1 year of experience in marketing', 'Facebook Ads and Social Media', 'Content Marketing', 'Canva', 'Google Analytics is a plus']),
       marketJob('gr-intern', 'Java Backend Intern', '4 - 6', 'HCM', 'INTERNSHIP', IT,
         'Join the backend team, write simple REST APIs with Spring Boot and learn how orders are processed.',
         ['Final-year student who knows Java', 'SQL basics and Git', 'Spring Boot is a plus']),
@@ -779,7 +790,7 @@ async function main() {
   const demoJobIds = ids(sql(`SELECT id FROM job_postings WHERE company_id IN (${companyIds.join(',')}) ORDER BY id;`));
   demoJobIds.forEach((id, i) => {
     const pending = Object.values(jobIds).includes(id) ? 0 : 1; // tin kiểm duyệt (tạo sau) đăng gần đây
-    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(Math.max(1, 29 - i), i % 9)} WHERE id = ${id};`);
+    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(Math.max(1, 31 - i), i % 9)} WHERE id = ${id};`);
   });
   const demoAppIds = Object.values(applicationIds).sort((a, b) => a - b);
   demoAppIds.forEach((id, i) => sql(`UPDATE applications SET applied_at = ${daysAgo(6 - (i % 7), 1 + (i % 10))} WHERE id = ${id};`));

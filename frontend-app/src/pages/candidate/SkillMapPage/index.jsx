@@ -178,11 +178,12 @@ export default function SkillMapPage() {
         />
         <StatCard
           label={tx("Việc phù hợp trung bình (50–74)")} value={`${projected.medium}/${jobs.length}`} icon={Gauge} tone="amber"
-          hint={projected.medium === now.medium ? tx("cần thêm vài kỹ năng để lên mức cao") : tx("hiện tại {{n}}", { n: now.medium })}
+          hint={projected.medium !== now.medium ? tx("hiện tại {{n}}", { n: now.medium })
+            : now.medium > 0 ? tx("cần thêm vài kỹ năng để lên mức cao") : tx("tin đang mở trên Worklify")}
         />
         <StatCard
-          label={tx("Điểm trung bình các tin gần hồ sơ")} value={round(projected.nearAverage)} icon={TrendingUp} tone="brand"
-          hint={change(projected.nearAverage, now.nearAverage) || tx("tính trên {{n}} tin", { n: now.nearCount })}
+          label={tx("Điểm trung bình các tin gần hồ sơ")} value={now.nearCount ? round(projected.nearAverage) : '–'} icon={TrendingUp} tone="brand"
+          hint={now.nearCount === 0 ? tx("chưa có tin nào gần hồ sơ") : change(projected.nearAverage, now.nearAverage) || tx("tính trên {{n}} tin", { n: now.nearCount })}
         />
       </section>
 
@@ -259,7 +260,19 @@ export default function SkillMapPage() {
               </p>
             </div>
           )}
-          {suggestions.length === 0 ? (
+          {now.nearCount === 0 ? (
+            <EmptyState
+              icon={Briefcase}
+              title={tx("Chưa có tin nào gần với nghề của bạn")}
+              description={tx("Các tin đang mở đều khác khá xa hồ sơ nên chưa gợi ý được kỹ năng. Nếu muốn chuyển nghề, hãy chọn một tin và bấm Đặt làm mục tiêu. Nếu hồ sơ còn sơ sài, bổ sung kỹ năng và kinh nghiệm để so chính xác hơn.")}
+              action={(
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Link to="/jobs" className={buttonClasses({ variant: 'outline', size: 'sm' })}>{tx("Tìm việc làm")}</Link>
+                  <Link to="/candidate/profile" className={buttonClasses({ variant: 'outline', size: 'sm' })}>{tx("Cập nhật hồ sơ")}</Link>
+                </div>
+              )}
+            />
+          ) : suggestions.length === 0 ? (
             <EmptyState icon={Check} title={tx("Không còn kỹ năng nào thiếu")} description={tx("Các tin gần hồ sơ của bạn không yêu cầu thêm kỹ năng nào khác.")} />
           ) : (
             <ul className="divide-y divide-slate-100">
