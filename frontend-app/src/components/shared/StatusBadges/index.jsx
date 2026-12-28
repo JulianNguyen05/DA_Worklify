@@ -9,7 +9,7 @@ export const JOB_STATUS = {
   PENDING: { label: tx("Chờ duyệt"), variant: 'warning' },
   CLOSED: { label: tx("Đã đóng"), variant: 'neutral' },
   EXPIRED: { label: tx("Hết hạn"), variant: 'neutral' },
-  REJECTED: { label: tx("Từ chối"), variant: 'danger' },
+  REJECTED: { label: tx("Bị từ chối"), variant: 'danger' },
 };
 
 export const APP_STATUS = {
@@ -18,7 +18,7 @@ export const APP_STATUS = {
   REVIEWING: { label: tx("Đang xem xét"), variant: 'info' },
   INTERVIEW_SCHEDULED: { label: tx("Phỏng vấn"), variant: 'purple' },
   ACCEPTED: { label: tx("Đã duyệt"), variant: 'success' },
-  REJECTED: { label: tx("Từ chối"), variant: 'danger' },
+  REJECTED: { label: tx("Bị từ chối"), variant: 'danger' },
   WITHDRAWN: { label: tx("Đã rút"), variant: 'neutral' },
 };
 

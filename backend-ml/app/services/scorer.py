@@ -126,6 +126,7 @@ class CvJdScorer:
     @staticmethod
     def _explain(score: float, satisfied: int, missing: list[str],
                  required_years: float | None, cv_years: float) -> str:
+        # Đổi câu chữ ở đây thì cập nhật EXPLANATION_EN trong frontend (components/shared/MatchScore)
         level = "cao" if score >= 75 else "trung bình" if score >= 50 else "thấp"
         sentences = [f"Mức độ phù hợp {level} ({score:g}/100)."]
 

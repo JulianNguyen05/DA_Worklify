@@ -2,7 +2,7 @@
 
 Demo khoảng 15–20 phút, đi theo một câu chuyện tuyển dụng hoàn chỉnh: **ứng viên tìm việc → AI chấm điểm và gợi ý sửa
 hồ sơ → ứng tuyển → nhà tuyển dụng xếp hạng bằng AI và xử lý đơn → admin kiểm duyệt và xem báo cáo → gói trả phí**.
-Mọi dữ liệu dùng trong kịch bản do `backend-core/scripts/seed-demo-data.mjs` tạo sẵn.
+Mọi dữ liệu dùng trong kịch bản do `backend-core/scripts/seed-demo-data.mjs` tạo sẵn, nội dung bằng tiếng Anh.
 
 ## 1. Chuẩn bị (trước giờ demo 10 phút)
 
@@ -44,7 +44,7 @@ Mật khẩu chung: **`Demo@123456`**
 | Trang chủ `/` | Số liệu thật lấy từ DB (số tin, công ty), tin mới nhất. |
 | Bấm ô ngành **Công nghệ thông tin** ở trang chủ | Lọc theo lĩnh vực của tin (danh sách cố định), không đoán theo từ khoá. |
 | **Việc làm** → lọc *Hồ Chí Minh*, lương từ 20 triệu | Tìm kiếm và lọc chạy ở server, có phân trang. |
-| Mở **Công ty CP Công nghệ FinNova** | Trang công ty: huy hiệu đã xác minh, 4 lượt thích, danh sách tin đang tuyển. |
+| Mở **FinNova Technology JSC** | Trang công ty: huy hiệu đã xác minh, 4 lượt thích, danh sách tin đang tuyển. |
 | Bấm **Thích** khi chưa đăng nhập | Chuyển sang trang đăng nhập, đăng nhập xong quay lại đúng trang. |
 | Đổi giao diện **Tối** và ngôn ngữ **EN** ở thanh trên | Hỗ trợ sáng/tối và song ngữ; đổi lại *Tiếng Việt* trước khi qua cảnh sau. |
 
@@ -55,8 +55,8 @@ Mật khẩu chung: **`Demo@123456`**
 | Thao tác | Điểm cần nói |
 |---|---|
 | **Hồ sơ** `/candidate/profile` | Hồ sơ đầy đủ; bấm **Chỉnh sửa** để sửa trực tiếp, kéo thả và thu gọn các mục. |
-| Mở tin **Senior Java Developer (Microservices)** (id do seed in ra) → **Xem mức độ phù hợp** | Điểm khoảng **63/100**: ngữ nghĩa 45%, kỹ năng 40%, kinh nghiệm 15%. Chỉ ra kỹ năng còn thiếu: Microservices, PostgreSQL, Kubernetes… |
-| So sánh: mở tin **Backend Developer (Java Spring Boot)** | Cùng ứng viên được **90** điểm vì đúng chuyên môn → mô hình phân biệt được mức độ hợp. |
+| Mở tin **Senior Java Developer (Microservices)** (id do seed in ra) → **Xem mức độ phù hợp** | Điểm khoảng **51/100**: ngữ nghĩa 45%, kỹ năng 40%, kinh nghiệm 15%. Chỉ ra kỹ năng còn thiếu: Microservices, PostgreSQL, Kubernetes… |
+| So sánh: mở tin **Backend Developer (Java Spring Boot)** | Cùng ứng viên được khoảng **79** điểm vì đúng chuyên môn → mô hình phân biệt được mức độ hợp. |
 | Quay lại tin Senior → **Nhờ AI gợi ý sửa hồ sơ** | LLM chạy trên máy (Ollama, qwen2.5:3b), dữ liệu không ra ngoài. Mất 25–60 giây: trong lúc chờ giải thích quy trình *đánh giá → đề xuất → tự sửa phần bịa → kiểm chứng lại điểm*. |
 | Bấm **Áp dụng** một gợi ý → xem lại điểm | Gợi ý được ghi vào hồ sơ, điểm phù hợp tăng. Agent không bịa kỹ năng ứng viên không có. |
 | **Ứng tuyển** tin Senior, chọn CV có sẵn | Đơn mới ở trạng thái *Chờ phản hồi*. |
@@ -70,8 +70,8 @@ Mật khẩu chung: **`Demo@123456`**
 | Thao tác | Điểm cần nói |
 |---|---|
 | **Tổng quan** `/employer/dashboard` | Số tin, số đơn theo trạng thái, đơn mới nhất. |
-| **Hồ sơ ứng tuyển** → tin **Backend Developer** → **Xếp hạng bằng AI** | 6 ứng viên được xếp từ rất hợp (Minh ~90) tới không hợp (kế toán, DevOps). Giúp NTD lọc hồ sơ nhanh. |
-| Mở đơn của **Nguyễn Văn Minh** → xem CV PDF | File CV chỉ người có quyền mới mở được (không có link công khai). |
+| **Hồ sơ ứng tuyển** → tin **Backend Developer** → **Xếp hạng bằng AI** | 6 ứng viên được xếp từ rất hợp (Minh ~75) tới không hợp (kế toán, DevOps). Giúp NTD lọc hồ sơ nhanh. |
+| Mở đơn của **Minh Nguyen** → xem CV PDF | File CV chỉ người có quyền mới mở được (không có link công khai). |
 | Đổi trạng thái → **Đã xem** → **Mời phỏng vấn**, chọn ngày giờ và hình thức → **Gửi lịch phỏng vấn** | Quy trình trạng thái chặt (không nhảy cóc). Lịch có giờ, địa điểm hoặc link rõ ràng thay vì gõ vào lời nhắn. |
 | Tab **Mailpit** | Email mời phỏng vấn đến ngay, có đủ thời gian, địa điểm, lời nhắn. |
 | Cửa sổ ứng viên Minh → tải lại **Đơn ứng tuyển** | Thấy lịch phỏng vấn, bấm **Xác nhận tham gia** hoặc **Xin đổi lịch**; chuông của NTD báo lại trong 30 giây. Hệ thống tự nhắc cả hai bên trước 24 giờ. |
@@ -84,8 +84,8 @@ Mật khẩu chung: **`Demo@123456`**
 | Thao tác | Điểm cần nói |
 |---|---|
 | **Bảng điều khiển** `/admin/dashboard` | Biểu đồ tin và đơn 7 ngày gần nhất, phân bố trạng thái tin. |
-| **Kiểm duyệt › Tin tuyển dụng** → duyệt tin vừa đăng ở cảnh 3 | Từ chối thì bắt buộc nhập lý do; NTD nhận email. Có sẵn 1 tin lừa đảo (*Cộng tác viên online 50 triệu*) đã bị từ chối làm ví dụ. |
-| **Kiểm duyệt › Doanh nghiệp** | 2 công ty chờ duyệt (Xanh Việt, EduStar); công ty chưa duyệt không đăng tin được. |
+| **Kiểm duyệt › Tin tuyển dụng** → duyệt tin vừa đăng ở cảnh 3 | Từ chối thì bắt buộc nhập lý do; NTD nhận email. Có sẵn 1 tin lừa đảo (*ONLINE COLLABORATOR - EARN 50 MILLION VND/MONTH*) đã bị từ chối làm ví dụ. |
+| **Kiểm duyệt › Doanh nghiệp** | 2 công ty chờ duyệt (Xanh Viet, EduStar); công ty chưa duyệt không đăng tin được. |
 | **Kiểm duyệt › Kỹ năng & ngôn ngữ** | Hậu kiểm: ứng viên tự thêm kỹ năng mới (Golang, Next.js, NestJS), admin *Giữ* hoặc *Gộp / Gỡ*. |
 | **Tài khoản** → tìm `spam` | Tài khoản bị khoá; khoá NTD thì công ty và tin của họ biến khỏi trang công khai. Cột *Gói* để cấp/thu hồi gói. |
 | **Báo cáo & thống kê** `/admin/reports` → bấm ô *Doanh thu*, đổi *7 ngày* / *30 ngày* → cuộn xuống **Tải CSV (Excel)** | Mở ra có số liệu ngay, so với kỳ trước; hiệu quả tuyển dụng, doanh thu theo gói, công ty và lĩnh vực nhận nhiều đơn nhất. CSV mở được bằng Excel (có dấu tiếng Việt), hoặc in PDF. |

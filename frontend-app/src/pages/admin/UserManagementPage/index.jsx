@@ -27,6 +27,9 @@ import { confirmDialog } from '@/components/common/ConfirmDialog';
 
 const PAGE_SIZE = 20;
 
+// Backend trả chữ này khi tài khoản chưa có tên
+const NO_NAME = "Chưa cập nhật tên";
+
 export default function UserManagementPage() {
   const [users, setUsers] = useState([]);
   // Phân trang + lọc ở server; page bắt đầu từ 1 như Pagination
@@ -159,7 +162,7 @@ export default function UserManagementPage() {
     }
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-        <ShieldCheck className="w-3 h-3" /> {tx("Hoạt động")}
+        <ShieldCheck className="w-3 h-3" /> {tx("Đang hoạt động")}
       </span>
     );
   };
@@ -311,7 +314,7 @@ export default function UserManagementPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-bold text-slate-900 truncate group-hover:text-brand-600 transition-colors">
-                            {user.fullName || tx("Chưa cập nhật tên")}
+                            {!user.fullName || user.fullName === NO_NAME ? tx("Chưa cập nhật tên") : user.fullName}
                           </p>
                           <p className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
                             <Mail className="w-3 h-3 flex-shrink-0" />

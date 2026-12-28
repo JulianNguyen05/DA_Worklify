@@ -310,7 +310,7 @@ export default function CandidateSearchPage() {
                       {candidate.gender && (
                         <span className="flex items-center gap-1">
                           <User className="w-3.5 h-3.5" />{" "}
-                          {candidate.gender === "MALE" ? tx("Nam") : tx("Nữ")}
+                          {tx(candidate.gender)}
                         </span>
                       )}
                     </div>

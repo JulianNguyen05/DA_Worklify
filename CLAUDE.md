@@ -12,7 +12,7 @@ Worklify: nền tảng tuyển dụng việc làm với 3 vai trò `CANDIDATE`, 
 - `monitoring/`: cấu hình Prometheus (`prometheus.yml`, cảnh báo `alerts.yml`) và Grafana (nguồn dữ liệu, dashboard `worklify.json`), chỉ có trong compose gốc dưới profile `monitoring` (`docker compose --profile monitoring up -d`; Grafana 3000, Prometheus 9090).
 - `backend-core/docker-compose.yml`: hạ tầng cho dev (MySQL 3307, phpMyAdmin 8089, Mailpit SMTP 1025 / giao diện 8025, RabbitMQ 5672 / giao diện quản trị 15672) và `include` `backend-ml/docker-compose.yml` (backend-ml 8000, Ollama 11434 — lần đầu phải `docker compose exec ollama ollama pull qwen2.5:3b`). Đây là file dùng khi chạy backend trên IDE. backend-ml chỉ được định nghĩa ở `backend-ml/docker-compose.yml`, sửa ở đó.
 - `worklify_db.sql`, `backend-core/init.sql`: schema + dữ liệu mẫu.
-- `backend-core/scripts/`: `seed-demo-data.mjs` tạo dữ liệu demo qua API (3 công ty, 7 tin đang mở, 8 ứng viên, 17 đơn ở nhiều trạng thái, gói dịch vụ, admin demo; tài khoản `@demo.worklify.test`; `--reset` xoá rồi tạo lại), `clean-demo-data.sql` xoá dữ liệu đó. Xem `backend-core/scripts/README.md`; kịch bản demo theo vai trò ở `DEMO.md`.
+- `backend-core/scripts/`: `seed-demo-data.mjs` tạo dữ liệu demo qua API (3 công ty, 7 tin đang mở, 8 ứng viên, 17 đơn ở nhiều trạng thái; nội dung tiếng Anh, giá trị chọn từ danh sách cố định vẫn lưu tiếng Việt, gói dịch vụ, admin demo; tài khoản `@demo.worklify.test`; `--reset` xoá rồi tạo lại), `clean-demo-data.sql` xoá dữ liệu đó. Xem `backend-core/scripts/README.md`; kịch bản demo theo vai trò ở `DEMO.md`.
 
 ## Lệnh thường dùng
 
