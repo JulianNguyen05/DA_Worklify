@@ -169,7 +169,7 @@ export default function EmployerDashboardPage() {
                     <span className="text-sm font-semibold text-emerald-700 sm:w-32 sm:text-right">
                       {job.salaryRange || job.salary_range || tx("Thỏa thuận")}
                     </span>
-                    <div className="sm:w-24 sm:text-right">
+                    <div className="sm:w-32 sm:shrink-0 sm:text-right">
                       <JobStatusBadge status={job.status} />
                     </div>
                   </Link>

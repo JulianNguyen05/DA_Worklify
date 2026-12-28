@@ -174,15 +174,13 @@ const SuggestionModerationPage = () => {
       header: tx("Loại"),
       accessor: "requestType",
       render: (row) => (
-        <Badge variant={REQUEST_TYPE_BADGE[row.requestType]}>
-          {isAdded(row) ? tx("Ứng viên đã thêm") : REQUEST_TYPE_LABEL[row.requestType]}
-        </Badge>
+        <div>
+          <Badge variant={REQUEST_TYPE_BADGE[row.requestType]}>
+            {isAdded(row) ? tx("Ứng viên đã thêm") : REQUEST_TYPE_LABEL[row.requestType]}
+          </Badge>
+          <p className="mt-1 text-xs text-slate-500">{TYPE_LABEL[row.type] || row.type}</p>
+        </div>
       ),
-    },
-    {
-      header: tx("Danh mục"),
-      accessor: "type",
-      render: (row) => TYPE_LABEL[row.type] || row.type,
     },
     {
       header: tx("Nội dung đề xuất"),
@@ -216,6 +214,7 @@ const SuggestionModerationPage = () => {
     { header: tx("Ngày gửi"), render: (row) => formatDateTime(row.createdAt) },
     {
       header: tx("Trạng thái"),
+      onlyReviewed: true, // tab Chờ duyệt thì dòng nào cũng cùng trạng thái
       render: (row) => (
         <div>
           <Badge variant={STATUS_BADGE[row.status]}>
@@ -234,6 +233,7 @@ const SuggestionModerationPage = () => {
     },
     {
       header: tx("Hành động"),
+      onlyPending: true,
       className: "text-right",
       render: (row) => {
         if (row.status !== "PENDING") return null;
@@ -258,7 +258,7 @@ const SuggestionModerationPage = () => {
         );
       },
     },
-  ];
+  ].filter((c) => (statusFilter === "PENDING" ? !c.onlyReviewed : !c.onlyPending));
 
   return (
     <div className="space-y-6">
@@ -297,7 +297,7 @@ const SuggestionModerationPage = () => {
         onClose={() => setRejectTarget(null)}
         title={rejectTarget && isAdded(rejectTarget) ? tx("Gộp hoặc gỡ kỹ năng") : tx("Từ chối đề xuất")}
       >
-        <div className="p-5 min-w-[380px] max-w-[480px]">
+        <div className="p-5 sm:min-w-[380px] max-w-[480px]">
           {rejectTarget && isAdded(rejectTarget) ? (
             <div className="mb-3 space-y-2">
               <p className="text-sm text-slate-600">
