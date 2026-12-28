@@ -50,9 +50,18 @@ describe('suggestSkills', () => {
   });
 });
 
-it('hồ sơ chưa gần tin nào thì vẫn gợi ý theo vài tin điểm cao nhất', () => {
-  const far = [job(1, 10, 5, [req('A')]), job(2, 30, 5, [req('B')]), job(3, 20, 5, [req('C')]), job(4, 5, 5, [req('D')])];
-  expect(nearJobs(far).map((j) => j.id)).toEqual([2, 3, 1]);
+it('làm marketing mà mọi tin đều là IT: không khuyên học kỹ năng IT, nhưng vẫn xem được lộ trình tới tin tự chọn', () => {
+  const far = [job(1, 15, 10, [req('Java'), req('Docker')]), job(2, 15, 10, [req('Docker'), req('AWS')]), job(3, 38, 10, [req('ReactJS')])];
+  expect(nearJobs(far)).toEqual([]);
+  expect(suggestSkills(far, learn())).toEqual([]);
+  expect(suggestSkills(far, learn('ReactJS'))).toEqual([]);
+  expect(summarize(far, learn())).toMatchObject({ nearCount: 0, nearAverage: 0 });
+  expect(goalPath(far[0], far).steps.map((s) => [s.skill, s.otherJobs])).toEqual([['Java', 0], ['Docker', 1]]);
+});
+
+it('chỉ có một tin gần thì chỉ gợi ý theo tin đó', () => {
+  const few = [job(1, 50, 10, [req('Power BI')]), job(2, 25, 10, [req('CRM')])];
+  expect(suggestSkills(few, learn()).map((s) => s.skill)).toEqual(['Power BI']);
 });
 
 it('summarize đếm tin theo mức và điểm trung bình của tin gần hồ sơ', () => {

@@ -11,7 +11,6 @@ export const MEDIUM_SCORE = 50;
 
 // Gợi ý kỹ năng chỉ dựa trên các tin gần với hồ sơ: kế toán không nên được khuyên học Docker vì có nhiều tin IT
 const NEAR_SCORE = 40;
-const MIN_NEAR_JOBS = 3;
 
 const isMet = (requirement, learned) => requirement.met || requirement.skills.some((s) => learned.has(s));
 
@@ -26,12 +25,11 @@ export function projectedScore(job, learned) {
 /** Các yêu cầu còn thiếu của một tin, tính cả kỹ năng đang thử. */
 export const missingRequirements = (job, learned) => job.match.requirements.filter((r) => !isMet(r, learned));
 
-/** Tin gần với hồ sơ hiện tại; quá ít thì lấy vài tin điểm cao nhất. */
-export function nearJobs(jobs) {
-  const near = jobs.filter((j) => j.match.score >= NEAR_SCORE);
-  if (near.length >= MIN_NEAR_JOBS) return near;
-  return [...jobs].sort((a, b) => b.match.score - a.match.score).slice(0, MIN_NEAR_JOBS);
-}
+/**
+ * Tin gần với hồ sơ hiện tại. Có thể rỗng (làm marketing mà mọi tin đều là IT): khi đó không gợi ý gì, thay vì khuyên học
+ * theo nghề khác. Muốn chuyển nghề thì tự chọn tin mục tiêu (goalPath).
+ */
+export const nearJobs = (jobs) => jobs.filter((j) => j.match.score >= NEAR_SCORE);
 
 export function summarize(jobs, learned) {
   const scores = jobs.map((j) => projectedScore(j, learned));
@@ -80,7 +78,9 @@ export function suggestSkills(jobs, learned) {
  */
 export function goalPath(goal, jobs) {
   const none = new Set();
-  const others = nearJobs(jobs).filter((j) => j.id !== goal.id);
+  const near = nearJobs(jobs);
+  // Chuyển nghề (chưa có tin nào gần hồ sơ): đếm trên mọi tin, nhưng giữ thứ tự của tin vì kỹ năng chính thường nêu trước
+  const others = (near.length ? near : jobs).filter((j) => j.id !== goal.id);
   const demand = (skill) => others.filter((j) => missingRequirements(j, none).some((r) => r.skills.includes(skill))).length;
 
   const steps = missingRequirements(goal, none)
@@ -88,7 +88,7 @@ export function goalPath(goal, jobs) {
       const [skill, ...alternatives] = [...r.skills].sort((a, b) => demand(b) - demand(a));
       return { skill, alternatives, otherJobs: demand(skill) };
     })
-    .sort((a, b) => b.otherJobs - a.otherJobs);
+    .sort((a, b) => (near.length ? b.otherJobs - a.otherJobs : 0));
 
   const learned = new Set();
   for (const step of steps) {

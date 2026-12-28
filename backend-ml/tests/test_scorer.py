@@ -173,3 +173,12 @@ def test_skill_map_api(monkeypatch):
         assert {"score", "baseScore", "pointsPerRequirement", "requirements"} == item.keys()
         assert item["requirements"][0] == {"skills": ["Java"], "met": True}
         assert client.post("/scoring/skill-map", json={"cv": {"text": "Java"}, "jds": []}).status_code == 422
+
+
+def test_marketing_skills_are_recognized(scorer):
+    jd = JdInput(text="Tuyển Marketing Executive: SEO, Google Ads hoặc Facebook Ads, Content Marketing, Canva")
+    marketer = CvInput(text="Chuyên viên marketing", skills=["SEO", "Facebook Ads"])
+    item = scorer.skill_map(marketer, [jd])[0]
+    assert [(r.skills, r.met) for r in item.requirements] == [
+        (["SEO"], True), (["Google Ads", "Facebook Ads"], True), (["Content Marketing"], False), (["Canva"], False),
+    ]
