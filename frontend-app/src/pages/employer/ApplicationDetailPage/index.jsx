@@ -34,7 +34,7 @@ import InterviewFormModal from '@/components/shared/InterviewFormModal';
 
 const NEXT_ACTION_LONG_LABEL = {
   REVIEWED: tx("Đánh dấu đã xem"),
-  INTERVIEW_SCHEDULED: tx("Mời phỏng vấn"),
+  INTERVIEW_SCHEDULED: tx("Phỏng vấn"),
   ACCEPTED: tx("Nhận ứng viên"),
   REJECTED: tx("Loại hồ sơ"),
 };

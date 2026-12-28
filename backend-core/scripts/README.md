@@ -12,16 +12,20 @@ node scripts/seed-demo-data.mjs http://localhost:8082   # backend ở cổng kh�
 node scripts/seed-demo-data.mjs --reset                 # xoá dữ liệu demo cũ rồi tạo lại (~40 giây)
 ```
 
+Nội dung demo viết bằng tiếng Anh. Các giá trị chọn từ danh sách cố định (lĩnh vực của tin, giới tính, mức độ kỹ năng/ngoại ngữ)
+vẫn lưu tiếng Việt vì code lọc theo chúng; giao diện EN tự dịch. Thông báo do backend sinh trong lúc seed được đổi sang tiếng Anh ở
+cuối script. Kỹ năng/ngôn ngữ tiếng Việt của bản seed cũ được đổi tên tại chỗ.
+
 Script tạo:
 
 - Danh mục 42 kỹ năng (bảng `reference_values`, loại `SKILL`).
-- 3 công ty đã được duyệt với 7 tin đang mở (Backend, Frontend, Data Analyst, DevOps, Kế toán, Kinh doanh, và
+- 3 công ty đã được duyệt với 7 tin đang mở (Backend, Frontend, Data Analyst, DevOps, General Accountant, B2B Sales, và
   Senior Java Developer chưa ai ứng tuyển để demo trực tiếp).
 - 8 ứng viên có hồ sơ đầy đủ (giới thiệu, kinh nghiệm, dự án, học vấn, kỹ năng) và một CV tạo bằng trình tạo CV.
 - 17 đơn ứng tuyển, cố ý có cả ứng viên hợp và không hợp với tin để thử chức năng chấm điểm/xếp hạng AI.
 - Danh mục 6 ngôn ngữ (loại `LANGUAGE`), ứng viên có khai báo ngoại ngữ.
 - Dữ liệu cho trang quản trị:
-  - 2 công ty chờ duyệt (Xanh Việt, EduStar) và 1 công ty bị từ chối có lý do (Nhanh 24h).
+  - 2 công ty chờ duyệt (Xanh Viet, EduStar) và 1 công ty bị từ chối có lý do (Nhanh 24h).
   - 4 tin chờ duyệt, 1 tin bị từ chối có lý do, 1 tin đã đóng (của các công ty đã duyệt).
   - Trang kiểm duyệt Kỹ năng/Ngôn ngữ: 3 kỹ năng ứng viên tự thêm đang chờ hậu kiểm (Golang, Next.js, NestJS),
     1 đề xuất ngôn ngữ chờ duyệt, 1 kỹ năng đã giữ lại, 1 kỹ năng đã bị gỡ.
@@ -29,7 +33,7 @@ Script tạo:
 - Cho kịch bản demo (`DEMO.md` ở gốc repo):
   - 9 đơn đã qua các trạng thái (Đã xem, Mời phỏng vấn, Trúng tuyển, Từ chối) kèm lời nhắn; đơn Minh → Backend
     để PENDING cho nhà tuyển dụng xử lý trực tiếp.
-  - Gói mua qua checkout giả lập: FinNova Pro, Sao Mai Premium, Minh Pro, Thảo Premium. DataViet để Free (bị khoá
+  - Gói mua qua checkout giả lập: FinNova Pro, Sao Mai Premium, Minh Pro, Thao Premium. DataViet để Free (bị khoá
     AI xếp hạng); Lan Free và đã dùng hết lượt AI gợi ý tháng này.
   - Tin đã lưu, lượt thích công ty; ngày tạo tài khoản/tin/đơn rải trong 30 ngày để biểu đồ admin có số liệu.
   - Gọi chấm điểm một lần và nạp LLM vào Ollama (`OLLAMA_URL`, mặc định `http://localhost:11434`) để lần bấm
@@ -46,7 +50,7 @@ Mật khẩu chung cho mọi tài khoản demo: **`Demo@123456`**
 | Admin | `admin@demo.worklify.test` | Quản trị viên demo |
 | Nhà tuyển dụng | `hr.finnova@demo.worklify.test` | FinNova: Backend, Frontend, Senior Java; gói Pro |
 | Nhà tuyển dụng | `talent.dataviet@demo.worklify.test` | DataViet: Data Analyst, DevOps; gói Free |
-| Nhà tuyển dụng | `tuyendung.saomai@demo.worklify.test` | Sao Mai: Kế toán, Kinh doanh; gói Premium |
+| Nhà tuyển dụng | `tuyendung.saomai@demo.worklify.test` | Sao Mai: General Accountant, B2B Sales; gói Premium |
 | Ứng viên | `minh.nguyen@demo.worklify.test` | Backend Java 3 năm; gói Pro |
 | Ứng viên | `lan.tran@demo.worklify.test` | Fresher Java; hết lượt AI gợi ý |
 | Ứng viên | `huy.le@demo.worklify.test` | Frontend ReactJS |

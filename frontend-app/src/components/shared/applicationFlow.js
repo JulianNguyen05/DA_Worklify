@@ -5,9 +5,9 @@ import { tx } from "@/i18n";
 export const APPLICATION_STATUS_LABEL = {
   PENDING: tx("Chờ duyệt"),
   REVIEWED: tx("Đã xem"),
-  INTERVIEW_SCHEDULED: tx("Mời phỏng vấn"),
+  INTERVIEW_SCHEDULED: tx("Phỏng vấn"),
   ACCEPTED: tx("Trúng tuyển"),
-  REJECTED: tx("Từ chối"),
+  REJECTED: tx("Bị từ chối"),
   WITHDRAWN: tx("Đã rút"),
 };
 
@@ -25,7 +25,7 @@ export const STATUS_ACTIONS = {
   REVIEWED: { label: tx("Đã xem"), variant: 'outline' },
   INTERVIEW_SCHEDULED: { label: tx("Mời phỏng vấn"), variant: 'primary' },
   ACCEPTED: { label: tx("Nhận"), variant: 'success' },
-  REJECTED: { label: tx("Loại"), variant: 'danger-outline' },
+  REJECTED: { label: tx("Từ chối"), variant: 'danger-outline' },
 };
 
 /** Các trạng thái được chuyển tới tiếp theo; ưu tiên danh sách backend trả về. */

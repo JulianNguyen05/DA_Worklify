@@ -19,7 +19,7 @@ import ReportOverview from "./ReportOverview";
 import { PRESETS, presetRange } from "./reportPeriods";
 
 const ROLE_LABEL = { CANDIDATE: tx("Ứng viên"), EMPLOYER: tx("Nhà tuyển dụng"), ADMIN: tx("Quản trị viên") };
-const USER_STATUS_LABEL = { ACTIVE: tx("Hoạt động"), BANNED: tx("Bị khoá"), INACTIVE: tx("Chưa kích hoạt") };
+const USER_STATUS_LABEL = { ACTIVE: tx("Đang hoạt động"), BANNED: tx("Bị khoá"), INACTIVE: tx("Chưa kích hoạt") };
 
 const formatDateTime = (v) => formatDateTimeShared(v);
 

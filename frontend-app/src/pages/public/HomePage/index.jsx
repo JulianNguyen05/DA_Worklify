@@ -14,7 +14,7 @@ import { getFileUrl } from '../../../utils/fileUrl';
 import { tx } from "@/i18n";
 import { industryLabel } from "@/components/shared/jobLabels";
 
-const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Kế toán', 'Kinh doanh'];
+const POPULAR_KEYWORDS = ['Java', 'ReactJS', 'Data Analyst', 'DevOps', 'Accountant', 'Sales'];
 
 // Ngành nghề: bấm vào sẽ lọc việc theo lĩnh vực của tin (job_postings.industry).
 // industry là giá trị gửi API (khớp JobIndustry ở backend), giữ tiếng Việt; chỉ nhãn được dịch.

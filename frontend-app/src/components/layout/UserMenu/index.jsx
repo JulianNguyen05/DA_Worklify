@@ -30,7 +30,9 @@ export default function UserMenu({ compact = false }) {
 
   const currentUser = authService.getCurrentUser();
   const role = getRole() || '';
-  const displayName = currentUser?.fullName || currentUser?.email?.split('@')[0] || tx("bạn");
+  // Tên tài khoản admin do backend đặt cố định bằng tiếng Việt
+  const fullName = currentUser?.fullName === "Ban Quản Trị" ? tx("Ban Quản Trị") : currentUser?.fullName;
+  const displayName = fullName || currentUser?.email?.split('@')[0] || tx("bạn");
 
   useEffect(() => {
     const onDown = (e) => {

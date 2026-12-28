@@ -31,7 +31,7 @@ const STATUS_CONFIG = {
   REVIEWED: { label: tx("Đã xem"), icon: Eye, tone: 'text-sky-600 bg-sky-50' },
   INTERVIEW_SCHEDULED: { label: tx("Phỏng vấn"), icon: Users, tone: 'text-violet-600 bg-violet-50' },
   ACCEPTED: { label: tx("Trúng tuyển"), icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-50' },
-  REJECTED: { label: tx("Từ chối"), icon: XCircle, tone: 'text-rose-600 bg-rose-50' },
+  REJECTED: { label: tx("Bị từ chối"), icon: XCircle, tone: 'text-rose-600 bg-rose-50' },
   // Đơn đã rút vẫn giữ trong lịch sử; NTD không còn thấy đơn này
   WITHDRAWN: { label: tx("Đã rút"), icon: Undo2, tone: 'text-slate-600 bg-slate-100' },
 };

@@ -42,70 +42,85 @@ const MYSQL = {
 const SKILLS = [
   'Java', 'Spring Boot', 'Hibernate', 'MySQL', 'PostgreSQL', 'Redis', 'Docker', 'Kubernetes', 'AWS', 'Linux',
   'Git', 'RESTful API', 'Microservices', 'JUnit', 'JavaScript', 'TypeScript', 'ReactJS', 'Redux', 'TailwindCSS',
-  'HTML/CSS', 'Node.js', 'Express', 'MongoDB', 'Python', 'SQL', 'Pandas', 'Power BI', 'Excel', 'Thống kê',
-  'CI/CD', 'Jenkins', 'Terraform', 'Nginx', 'MISA', 'Kế toán tổng hợp', 'Báo cáo thuế', 'Tư vấn bán hàng',
-  'Đàm phán', 'CRM', 'Chăm sóc khách hàng', 'Agile', 'Scrum',
+  'HTML/CSS', 'Node.js', 'Express', 'MongoDB', 'Python', 'SQL', 'Pandas', 'Power BI', 'Excel', 'Statistics',
+  'CI/CD', 'Jenkins', 'Terraform', 'Nginx', 'MISA', 'General Accounting', 'Tax Reporting', 'Sales Consulting',
+  'Negotiation', 'CRM', 'Customer Care', 'Agile', 'Scrum',
 ];
 
+// Tên tiếng Việt mà bản seed cũ đã ghi vào danh mục dùng chung (không bị xoá khi --reset): đổi tên tại chỗ để hồ sơ đang
+// dùng vẫn giữ kỹ năng / ngôn ngữ đó.
+const RENAMED_REFERENCE_VALUES = {
+  SKILL: {
+    'Thống kê': 'Statistics', 'Kế toán tổng hợp': 'General Accounting', 'Báo cáo thuế': 'Tax Reporting',
+    'Tư vấn bán hàng': 'Sales Consulting', 'Đàm phán': 'Negotiation', 'Chăm sóc khách hàng': 'Customer Care',
+  },
+  LANGUAGE: {
+    'Tiếng Anh': 'English', 'Tiếng Nhật': 'Japanese', 'Tiếng Hàn': 'Korean', 'Tiếng Trung': 'Chinese',
+    'Tiếng Pháp': 'French', 'Tiếng Đức': 'German',
+  },
+};
+
+// Nội dung demo viết bằng tiếng Anh. Riêng các giá trị chọn từ danh sách cố định (industry của tin, gender, mức độ kỹ
+// năng / ngoại ngữ) phải giữ tiếng Việt vì code lọc và so khớp theo chúng; giao diện dịch lúc hiển thị.
 const COMPANIES = [
   {
-    key: 'finnova', email: `hr.finnova@${DOMAIN}`, name: 'Công ty CP Công nghệ FinNova',
+    key: 'finnova', email: `hr.finnova@${DOMAIN}`, name: 'FinNova Technology JSC',
     website: 'https://finnova.example',
-    description: 'Công ty fintech phát triển ví điện tử và nền tảng thanh toán cho doanh nghiệp vừa và nhỏ. Sản phẩm của FinNova xử lý hơn 2 triệu giao dịch mỗi tháng cho hơn 5.000 cửa hàng bán lẻ, chuỗi F&B và doanh nghiệp dịch vụ trên toàn quốc. Đội ngũ kỹ thuật làm việc theo Scrum, review code chéo và được cấp ngân sách học tập hằng năm.',
-    industry: 'Fintech', companySize: '100-499', foundedYear: 2016, address: 'Tầng 8, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
+    description: 'A fintech company building an e-wallet and a payment platform for small and medium-sized businesses. FinNova processes over 2 million transactions a month for more than 5,000 retail stores, F&B chains and service businesses nationwide. Our engineering team works in Scrum, reviews each other\'s code and has a yearly learning budget.',
+    industry: 'Fintech', companySize: '100-499', foundedYear: 2016, address: '8th Floor, 12 Nguyen Hue, District 1, Ho Chi Minh City',
     jobs: [
       {
-        key: 'backend', title: 'Backend Developer (Java Spring Boot)', salaryRange: '20 - 30 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-        description: '<p>Phát triển và vận hành các dịch vụ thanh toán: xây dựng REST API, xử lý giao dịch, tối ưu hiệu năng truy vấn cơ sở dữ liệu.</p><p>Làm việc theo Scrum cùng đội sản phẩm và QA.</p>',
-        requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm Java, Spring Boot</li><li>Thành thạo MySQL hoặc PostgreSQL, hiểu về transaction</li><li>Có kinh nghiệm Docker, Git</li><li>Biết Redis, Microservices là lợi thế</li></ul>',
+        key: 'backend', title: 'Backend Developer (Java Spring Boot)', salaryRange: '20 - 30 million VND', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+        description: '<p>Build and operate payment services: design REST APIs, process transactions and tune database query performance.</p><p>Work in Scrum with the product and QA teams.</p>',
+        requirements: '<ul><li>At least 2 years of experience with Java and Spring Boot</li><li>Proficient in MySQL or PostgreSQL, solid understanding of transactions</li><li>Hands-on experience with Docker and Git</li><li>Redis and Microservices are a plus</li></ul>',
       },
       {
-        key: 'frontend', title: 'Frontend Developer (ReactJS)', salaryRange: '15 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-        description: '<p>Xây dựng giao diện ví điện tử và trang quản trị cho doanh nghiệp, phối hợp với backend để tích hợp API.</p>',
-        requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm ReactJS, JavaScript/TypeScript</li><li>Thành thạo HTML/CSS, TailwindCSS</li><li>Biết Redux, làm việc với RESTful API</li></ul>',
+        key: 'frontend', title: 'Frontend Developer (ReactJS)', salaryRange: '15 - 25 million VND', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+        description: '<p>Build the e-wallet interface and the business admin portal, and work with the backend team on API integration.</p>',
+        requirements: '<ul><li>At least 1 year of experience with ReactJS and JavaScript/TypeScript</li><li>Proficient in HTML/CSS and TailwindCSS</li><li>Familiar with Redux and RESTful API integration</li></ul>',
       },
       {
         // Tin dành cho phần demo trực tiếp: chưa ai ứng tuyển, Minh hợp một phần (thiếu Microservices, Kubernetes, PostgreSQL)
-        key: 'senior', title: 'Senior Java Developer (Microservices)', salaryRange: '30 - 45 triệu', salaryMin: 30, salaryMax: 45,
-        location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-        description: '<p>Thiết kế và phát triển hệ thống thanh toán theo kiến trúc Microservices, xử lý hàng triệu giao dịch mỗi ngày.</p><p>Hướng dẫn kỹ thuật cho các bạn junior, review code và tham gia thiết kế hệ thống.</p>',
-        requirements: '<ul><li>Tối thiểu 3 năm kinh nghiệm Java, Spring Boot</li><li>Kinh nghiệm thiết kế Microservices, RESTful API</li><li>Thành thạo PostgreSQL, Redis; hiểu về transaction và khoá</li><li>Đã triển khai ứng dụng trên Docker, Kubernetes</li><li>Biết CI/CD, AWS là lợi thế</li></ul>',
+        key: 'senior', title: 'Senior Java Developer (Microservices)', salaryRange: '30 - 45 million VND',
+        location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+        description: '<p>Design and develop a Microservices payment system that handles millions of transactions a day.</p><p>Mentor junior developers, review code and take part in system design.</p>',
+        requirements: '<ul><li>At least 3 years of experience with Java and Spring Boot</li><li>Experience designing Microservices and RESTful API</li><li>Proficient in PostgreSQL and Redis; understands transactions and locking</li><li>Has deployed applications on Docker and Kubernetes</li><li>CI/CD and AWS are a plus</li></ul>',
       },
     ],
   },
   {
-    key: 'dataviet', email: `talent.dataviet@${DOMAIN}`, name: 'Công ty TNHH Giải pháp Dữ liệu DataViet',
+    key: 'dataviet', email: `talent.dataviet@${DOMAIN}`, name: 'DataViet Data Solutions Co., Ltd.',
     website: 'https://dataviet.example',
-    description: 'Cung cấp giải pháp phân tích dữ liệu và hạ tầng đám mây cho ngành bán lẻ. DataViet xây dựng kho dữ liệu, dashboard doanh thu và mô hình dự báo nhu cầu cho các chuỗi siêu thị, nhà thuốc và thương hiệu thời trang. Nhân viên được làm việc hybrid 2 ngày/tuần và tham gia dự án với khách hàng quốc tế.',
-    industry: 'Công nghệ thông tin', companySize: '50-99', foundedYear: 2019, address: '25 Duy Tân, Quận Cầu Giấy, Hà Nội',
+    description: 'We provide data analytics and cloud infrastructure for the retail industry. DataViet builds data warehouses, revenue dashboards and demand forecasting models for supermarket chains, pharmacies and fashion brands. Employees work hybrid two days a week and join projects with international clients.',
+    industry: 'Information Technology', companySize: '50-99', foundedYear: 2019, address: '25 Duy Tan, Cau Giay District, Ha Noi',
     jobs: [
       {
-        key: 'data', title: 'Data Analyst', salaryRange: '15 - 22 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-        description: '<p>Phân tích dữ liệu bán hàng, xây dựng dashboard báo cáo cho khách hàng bán lẻ, đề xuất cải thiện doanh thu.</p>',
-        requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm SQL, Python (Pandas)</li><li>Thành thạo Power BI hoặc công cụ BI tương đương</li><li>Nắm vững thống kê cơ bản, Excel nâng cao</li></ul>',
+        key: 'data', title: 'Data Analyst', salaryRange: '15 - 22 million VND', location: 'Ha Noi', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+        description: '<p>Analyse sales data, build reporting dashboards for retail clients and recommend ways to grow revenue.</p>',
+        requirements: '<ul><li>At least 1 year of experience with SQL and Python (Pandas)</li><li>Proficient in Power BI or an equivalent BI tool</li><li>Good grasp of basic Statistics and advanced Excel</li></ul>',
       },
       {
-        key: 'devops', title: 'DevOps Engineer', salaryRange: '25 - 35 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-        description: '<p>Vận hành hạ tầng AWS, xây dựng pipeline CI/CD, giám sát và tối ưu chi phí hệ thống.</p>',
-        requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm Docker, Kubernetes</li><li>Kinh nghiệm AWS, Linux, Nginx</li><li>Biết Terraform, Jenkins là lợi thế</li></ul>',
+        key: 'devops', title: 'DevOps Engineer', salaryRange: '25 - 35 million VND', location: 'Ha Noi', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+        description: '<p>Operate AWS infrastructure, build CI/CD pipelines, monitor systems and optimise their cost.</p>',
+        requirements: '<ul><li>At least 2 years of experience with Docker and Kubernetes</li><li>Experience with AWS, Linux and Nginx</li><li>Terraform and Jenkins are a plus</li></ul>',
       },
     ],
   },
   {
-    key: 'saomai', email: `tuyendung.saomai@${DOMAIN}`, name: 'Công ty TNHH Thương mại Sao Mai',
+    key: 'saomai', email: `tuyendung.saomai@${DOMAIN}`, name: 'Sao Mai Trading Co., Ltd.',
     website: 'https://saomai.example',
-    description: 'Doanh nghiệp phân phối thiết bị văn phòng tại khu vực phía Nam. Sao Mai là đại lý chính thức của nhiều hãng máy in, máy photocopy và nội thất văn phòng, phục vụ hơn 1.200 khách hàng doanh nghiệp. Công ty có chế độ hoa hồng theo doanh số, du lịch hằng năm và lộ trình thăng tiến rõ ràng.',
-    industry: 'Bán lẻ', companySize: '50-99', foundedYear: 2008, address: '88 Cộng Hoà, Quận Tân Bình, TP. Hồ Chí Minh',
+    description: 'A distributor of office equipment in southern Vietnam. Sao Mai is an authorised dealer for many printer, photocopier and office furniture brands, serving more than 1,200 business customers. We offer sales commission, a yearly company trip and a clear career path.',
+    industry: 'Retail', companySize: '50-99', foundedYear: 2008, address: '88 Cong Hoa, Tan Binh District, Ho Chi Minh City',
     jobs: [
       {
-        key: 'accountant', title: 'Kế toán tổng hợp', salaryRange: '12 - 16 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Kế toán - Kiểm toán',
-        description: '<p>Hạch toán sổ sách, lập báo cáo tài chính và báo cáo thuế hằng tháng, quản lý công nợ.</p>',
-        requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm kế toán tổng hợp</li><li>Thành thạo MISA, Excel</li><li>Nắm vững quy định về báo cáo thuế</li></ul>',
+        key: 'accountant', title: 'General Accountant', salaryRange: '12 - 16 million VND', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Kế toán - Kiểm toán',
+        description: '<p>Keep the books, prepare financial statements and monthly tax reports, and manage receivables and payables.</p>',
+        requirements: '<ul><li>At least 2 years of experience in General Accounting</li><li>Proficient in MISA and Excel</li><li>Solid knowledge of Tax Reporting regulations</li></ul>',
       },
       {
-        key: 'sales', title: 'Nhân viên kinh doanh B2B', salaryRange: '10 - 20 triệu + hoa hồng', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Kinh doanh - Bán hàng',
-        description: '<p>Tìm kiếm khách hàng doanh nghiệp, tư vấn giải pháp thiết bị văn phòng, chăm sóc khách hàng sau bán.</p>',
-        requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm tư vấn bán hàng</li><li>Kỹ năng đàm phán, sử dụng CRM</li><li>Chủ động, chịu được áp lực doanh số</li></ul>',
+        key: 'sales', title: 'B2B Sales Executive', salaryRange: '10 - 20 million VND + commission', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Kinh doanh - Bán hàng',
+        description: '<p>Find business customers, advise them on office equipment solutions and provide after-sales Customer Care.</p>',
+        requirements: '<ul><li>At least 1 year of experience in Sales Consulting</li><li>Negotiation skills and experience using a CRM</li><li>Proactive and comfortable with sales targets</li></ul>',
       },
     ],
   },
@@ -113,112 +128,112 @@ const COMPANIES = [
 
 const CANDIDATES = [
   {
-    key: 'minh', email: `minh.nguyen@${DOMAIN}`, fullName: 'Nguyễn Văn Minh', headline: 'Backend Developer - Java Spring Boot',
-    gender: 'Nam', dob: '1999-03-14', phone: '0901000001', address: 'TP. Thủ Đức, Hồ Chí Minh',
-    summary: 'Backend Developer 3 năm kinh nghiệm xây dựng REST API bằng Java Spring Boot cho hệ thống thương mại điện tử. Có kinh nghiệm tối ưu truy vấn MySQL và triển khai bằng Docker.',
+    key: 'minh', email: `minh.nguyen@${DOMAIN}`, fullName: 'Minh Nguyen', headline: 'Backend Developer - Java Spring Boot',
+    gender: 'Nam', dob: '1999-03-14', phone: '0901000001', address: 'Thu Duc City, Ho Chi Minh City',
+    summary: 'Backend Developer with 3 years of experience building REST APIs in Java Spring Boot for e-commerce systems. Experienced in tuning MySQL queries and deploying with Docker.',
     skills: ['Java', 'Spring Boot', 'MySQL', 'Docker', 'Git', 'Redis', 'RESTful API'],
     experiences: [
-      { companyName: 'Công ty Phần mềm TechWave', position: 'Backend Developer', startDate: '2022-08-01', description: '- Phát triển REST API quản lý đơn hàng và thanh toán bằng Java Spring Boot\n- Tối ưu truy vấn MySQL, giảm 40% thời gian phản hồi API báo cáo\n- Đóng gói dịch vụ bằng Docker, dùng Redis làm cache' },
-      { companyName: 'Công ty Giải pháp Số ABC', position: 'Thực tập sinh Java', startDate: '2021-06-01', endDate: '2022-07-31', description: '- Viết API CRUD với Spring Boot, Hibernate\n- Viết unit test với JUnit' },
+      { companyName: 'TechWave Software', position: 'Backend Developer', startDate: '2022-08-01', description: '- Built REST APIs for order management and payments with Java Spring Boot\n- Tuned MySQL queries, cutting reporting API response time by 40%\n- Packaged services with Docker and used Redis for caching' },
+      { companyName: 'ABC Digital Solutions', position: 'Java Intern', startDate: '2021-06-01', endDate: '2022-07-31', description: '- Wrote CRUD APIs with Spring Boot and Hibernate\n- Wrote unit tests with JUnit' },
     ],
-    projects: [{ projectName: 'Hệ thống đặt vé xe khách', role: 'Backend', techStack: 'Java, Spring Boot, MySQL', description: 'Xây dựng API đặt vé, giữ chỗ và thanh toán; xử lý tranh chấp ghế bằng khoá lạc quan.' }],
-    education: { schoolName: 'Đại học Bách khoa TP.HCM', major: 'Khoa học Máy tính', degree: 'Kỹ sư', startDate: '2017-09-01', endDate: '2021-09-01' },
+    projects: [{ projectName: 'Bus ticket booking system', role: 'Backend', techStack: 'Java, Spring Boot, MySQL', description: 'Built APIs for booking, seat holding and payment; resolved seat conflicts with optimistic locking.' }],
+    education: { schoolName: 'Ho Chi Minh City University of Technology', major: 'Computer Science', degree: 'Engineer', startDate: '2017-09-01', endDate: '2021-09-01' },
     applyTo: ['backend', 'devops', 'data'],
   },
   {
-    key: 'lan', email: `lan.tran@${DOMAIN}`, fullName: 'Trần Thị Lan', headline: 'Fresher Java Developer',
-    gender: 'Nữ', dob: '2002-11-02', phone: '0901000002', address: 'Quận 7, Hồ Chí Minh',
-    summary: 'Sinh viên mới tốt nghiệp ngành Công nghệ Thông tin, có 6 tháng thực tập phát triển backend Java. Mong muốn phát triển lâu dài ở vị trí Backend Developer.',
+    key: 'lan', email: `lan.tran@${DOMAIN}`, fullName: 'Lan Tran', headline: 'Fresher Java Developer',
+    gender: 'Nữ', dob: '2002-11-02', phone: '0901000002', address: 'District 7, Ho Chi Minh City',
+    summary: 'Recent Information Technology graduate with a 6-month Java backend internship. Looking to grow long term as a Backend Developer.',
     skills: ['Java', 'Spring Boot', 'MySQL', 'Git'],
     experiences: [
-      { companyName: 'Công ty Phần mềm Sóng Việt', position: 'Thực tập sinh Backend', startDate: '2024-01-01', endDate: '2024-06-30', description: '- Viết API quản lý sản phẩm bằng Spring Boot\n- Thiết kế bảng MySQL cho module kho' },
+      { companyName: 'Song Viet Software', position: 'Backend Intern', startDate: '2024-01-01', endDate: '2024-06-30', description: '- Wrote product management APIs with Spring Boot\n- Designed MySQL tables for the inventory module' },
     ],
-    projects: [{ projectName: 'Website quản lý thư viện', role: 'Fullstack (đồ án tốt nghiệp)', techStack: 'Java, Spring Boot, MySQL', description: 'Quản lý mượn trả sách, nhắc hạn qua email, phân quyền thủ thư và bạn đọc.' }],
-    education: { schoolName: 'Đại học Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', degree: 'Cử nhân', startDate: '2020-09-01', endDate: '2024-09-01' },
+    projects: [{ projectName: 'Library management website', role: 'Fullstack (graduation project)', techStack: 'Java, Spring Boot, MySQL', description: 'Manages book loans and returns, sends due-date reminders by email and separates librarian and reader permissions.' }],
+    education: { schoolName: 'University of Information Technology', major: 'Software Engineering', degree: 'Bachelor', startDate: '2020-09-01', endDate: '2024-09-01' },
     applyTo: ['backend', 'frontend'],
   },
   {
-    key: 'huy', email: `huy.le@${DOMAIN}`, fullName: 'Lê Quang Huy', headline: 'Frontend Developer - ReactJS',
-    gender: 'Nam', dob: '2000-07-21', phone: '0901000003', address: 'Quận Bình Thạnh, Hồ Chí Minh',
-    summary: 'Frontend Developer 2 năm kinh nghiệm ReactJS và TypeScript, chú trọng trải nghiệm người dùng và hiệu năng giao diện.',
+    key: 'huy', email: `huy.le@${DOMAIN}`, fullName: 'Huy Le', headline: 'Frontend Developer - ReactJS',
+    gender: 'Nam', dob: '2000-07-21', phone: '0901000003', address: 'Binh Thanh District, Ho Chi Minh City',
+    summary: 'Frontend Developer with 2 years of experience in ReactJS and TypeScript, focused on user experience and interface performance.',
     skills: ['ReactJS', 'TypeScript', 'JavaScript', 'TailwindCSS', 'Redux', 'HTML/CSS', 'Git'],
     experiences: [
-      { companyName: 'Công ty Sáng tạo Số Pixel', position: 'Frontend Developer', startDate: '2023-02-01', description: '- Xây dựng trang quản trị bán hàng bằng ReactJS, TypeScript, Redux\n- Chuyển giao diện sang TailwindCSS, giảm 30% dung lượng CSS\n- Tích hợp RESTful API, xử lý phân trang và lọc dữ liệu' },
+      { companyName: 'Pixel Digital Creative', position: 'Frontend Developer', startDate: '2023-02-01', description: '- Built a sales admin portal with ReactJS, TypeScript and Redux\n- Migrated the interface to TailwindCSS, reducing CSS size by 30%\n- Integrated RESTful API endpoints with pagination and filtering' },
     ],
-    projects: [{ projectName: 'Ứng dụng quản lý chi tiêu', role: 'Frontend', techStack: 'ReactJS, TypeScript, TailwindCSS', description: 'Biểu đồ thu chi theo tháng, hỗ trợ chế độ tối, chạy tốt trên di động.' }],
-    education: { schoolName: 'Đại học Khoa học Tự nhiên TP.HCM', major: 'Công nghệ Thông tin', degree: 'Cử nhân', startDate: '2018-09-01', endDate: '2022-09-01' },
+    projects: [{ projectName: 'Expense tracking app', role: 'Frontend', techStack: 'ReactJS, TypeScript, TailwindCSS', description: 'Monthly income and expense charts, dark mode support, works well on mobile.' }],
+    education: { schoolName: 'Ho Chi Minh City University of Science', major: 'Information Technology', degree: 'Bachelor', startDate: '2018-09-01', endDate: '2022-09-01' },
     applyTo: ['frontend', 'backend'],
   },
   {
-    key: 'thao', email: `thao.pham@${DOMAIN}`, fullName: 'Phạm Thu Thảo', headline: 'Fullstack Developer - Node.js, ReactJS',
-    gender: 'Nữ', dob: '1998-12-05', phone: '0901000004', address: 'Quận 3, Hồ Chí Minh',
-    summary: 'Fullstack Developer 3 năm kinh nghiệm với Node.js, Express và ReactJS, từng xây dựng nhiều hệ thống quản lý cho doanh nghiệp vừa và nhỏ.',
+    key: 'thao', email: `thao.pham@${DOMAIN}`, fullName: 'Thao Pham', headline: 'Fullstack Developer - Node.js, ReactJS',
+    gender: 'Nữ', dob: '1998-12-05', phone: '0901000004', address: 'District 3, Ho Chi Minh City',
+    summary: 'Fullstack Developer with 3 years of experience in Node.js, Express and ReactJS, having built several management systems for small and medium-sized businesses.',
     skills: ['Node.js', 'Express', 'ReactJS', 'JavaScript', 'MongoDB', 'MySQL', 'Docker', 'Git'],
     experiences: [
-      { companyName: 'Công ty Phần mềm Mekong Soft', position: 'Fullstack Developer', startDate: '2021-09-01', description: '- Phát triển REST API bằng Node.js, Express, MongoDB\n- Xây dựng giao diện quản trị bằng ReactJS\n- Triển khai ứng dụng bằng Docker lên server Linux' },
+      { companyName: 'Mekong Soft', position: 'Fullstack Developer', startDate: '2021-09-01', description: '- Developed REST APIs with Node.js, Express and MongoDB\n- Built the admin interface with ReactJS\n- Deployed applications with Docker on Linux servers' },
     ],
-    projects: [{ projectName: 'Hệ thống đặt lịch phòng khám', role: 'Fullstack', techStack: 'Node.js, ReactJS, MySQL', description: 'Đặt lịch khám trực tuyến, nhắc lịch qua SMS, quản lý hồ sơ bệnh nhân.' }],
-    education: { schoolName: 'Đại học Cần Thơ', major: 'Hệ thống Thông tin', degree: 'Kỹ sư', startDate: '2016-09-01', endDate: '2021-06-01' },
+    projects: [{ projectName: 'Clinic appointment system', role: 'Fullstack', techStack: 'Node.js, ReactJS, MySQL', description: 'Online appointment booking, SMS reminders and patient record management.' }],
+    education: { schoolName: 'Can Tho University', major: 'Information Systems', degree: 'Engineer', startDate: '2016-09-01', endDate: '2021-06-01' },
     applyTo: ['backend', 'frontend'],
   },
   {
-    key: 'nam', email: `nam.vo@${DOMAIN}`, fullName: 'Võ Hoàng Nam', headline: 'Data Analyst',
-    gender: 'Nam', dob: '2000-04-18', phone: '0901000005', address: 'Quận Cầu Giấy, Hà Nội',
-    summary: 'Data Analyst 2 năm kinh nghiệm phân tích dữ liệu bán lẻ bằng SQL, Python và Power BI, giúp đội kinh doanh ra quyết định dựa trên số liệu.',
-    skills: ['SQL', 'Python', 'Pandas', 'Power BI', 'Excel', 'Thống kê'],
+    key: 'nam', email: `nam.vo@${DOMAIN}`, fullName: 'Nam Vo', headline: 'Data Analyst',
+    gender: 'Nam', dob: '2000-04-18', phone: '0901000005', address: 'Cau Giay District, Ha Noi',
+    summary: 'Data Analyst with 2 years of experience analysing retail data with SQL, Python and Power BI, helping sales teams make data-driven decisions.',
+    skills: ['SQL', 'Python', 'Pandas', 'Power BI', 'Excel', 'Statistics'],
     experiences: [
-      { companyName: 'Chuỗi Siêu thị Xanh', position: 'Data Analyst', startDate: '2023-01-01', description: '- Viết truy vấn SQL tổng hợp doanh thu theo cửa hàng và ngành hàng\n- Làm sạch dữ liệu bằng Python, Pandas\n- Xây dựng dashboard Power BI theo dõi tồn kho hằng ngày' },
+      { companyName: 'Green Supermarket Chain', position: 'Data Analyst', startDate: '2023-01-01', description: '- Wrote SQL queries to aggregate revenue by store and category\n- Cleaned data with Python and Pandas\n- Built Power BI dashboards to track inventory daily' },
     ],
-    projects: [{ projectName: 'Phân tích giỏ hàng', role: 'Cá nhân', techStack: 'Python, Pandas, SQL', description: 'Tìm các nhóm sản phẩm hay được mua cùng nhau để gợi ý trưng bày.' }],
-    education: { schoolName: 'Đại học Kinh tế Quốc dân', major: 'Toán Kinh tế', degree: 'Cử nhân', startDate: '2018-09-01', endDate: '2022-06-01' },
+    projects: [{ projectName: 'Market basket analysis', role: 'Individual', techStack: 'Python, Pandas, SQL', description: 'Found groups of products often bought together to suggest shelf placement.' }],
+    education: { schoolName: 'National Economics University', major: 'Mathematical Economics', degree: 'Bachelor', startDate: '2018-09-01', endDate: '2022-06-01' },
     applyTo: ['data'],
   },
   {
-    key: 'tuan', email: `tuan.dang@${DOMAIN}`, fullName: 'Đặng Minh Tuấn', headline: 'DevOps Engineer',
-    gender: 'Nam', dob: '1997-09-09', phone: '0901000006', address: 'Quận Đống Đa, Hà Nội',
-    summary: 'DevOps Engineer 4 năm kinh nghiệm vận hành hạ tầng AWS và Kubernetes, xây dựng pipeline CI/CD tự động cho nhiều đội phát triển.',
+    key: 'tuan', email: `tuan.dang@${DOMAIN}`, fullName: 'Tuan Dang', headline: 'DevOps Engineer',
+    gender: 'Nam', dob: '1997-09-09', phone: '0901000006', address: 'Dong Da District, Ha Noi',
+    summary: 'DevOps Engineer with 4 years of experience operating AWS and Kubernetes infrastructure and building automated CI/CD pipelines for multiple development teams.',
     skills: ['Docker', 'Kubernetes', 'AWS', 'Linux', 'Terraform', 'Jenkins', 'CI/CD', 'Nginx'],
     experiences: [
-      { companyName: 'Công ty Dịch vụ Đám mây CloudX', position: 'DevOps Engineer', startDate: '2021-03-01', description: '- Vận hành cụm Kubernetes trên AWS cho hơn 30 dịch vụ\n- Viết Terraform quản lý hạ tầng, dựng pipeline CI/CD bằng Jenkins\n- Cấu hình Nginx, giám sát hệ thống và xử lý sự cố' },
+      { companyName: 'CloudX Cloud Services', position: 'DevOps Engineer', startDate: '2021-03-01', description: '- Operated a Kubernetes cluster on AWS for more than 30 services\n- Managed infrastructure with Terraform and built CI/CD pipelines with Jenkins\n- Configured Nginx, monitored systems and handled incidents' },
     ],
-    projects: [{ projectName: 'Chuyển hạ tầng lên Kubernetes', role: 'DevOps', techStack: 'Docker, Kubernetes, AWS', description: 'Chuyển 12 dịch vụ từ máy ảo sang Kubernetes, giảm 25% chi phí hạ tầng.' }],
-    education: { schoolName: 'Học viện Công nghệ Bưu chính Viễn thông', major: 'Mạng máy tính', degree: 'Kỹ sư', startDate: '2015-09-01', endDate: '2020-06-01' },
+    projects: [{ projectName: 'Kubernetes migration', role: 'DevOps', techStack: 'Docker, Kubernetes, AWS', description: 'Moved 12 services from virtual machines to Kubernetes, reducing infrastructure cost by 25%.' }],
+    education: { schoolName: 'Posts and Telecommunications Institute of Technology', major: 'Computer Networks', degree: 'Engineer', startDate: '2015-09-01', endDate: '2020-06-01' },
     applyTo: ['devops', 'backend'],
   },
   {
-    key: 'mai', email: `mai.bui@${DOMAIN}`, fullName: 'Bùi Ngọc Mai', headline: 'Kế toán tổng hợp',
-    gender: 'Nữ', dob: '1996-02-27', phone: '0901000007', address: 'Quận Tân Bình, Hồ Chí Minh',
-    summary: 'Kế toán tổng hợp 5 năm kinh nghiệm, thành thạo MISA và Excel, nắm vững quy trình lập báo cáo tài chính và báo cáo thuế.',
-    skills: ['Kế toán tổng hợp', 'Báo cáo thuế', 'MISA', 'Excel'],
+    key: 'mai', email: `mai.bui@${DOMAIN}`, fullName: 'Mai Bui', headline: 'General Accountant',
+    gender: 'Nữ', dob: '1996-02-27', phone: '0901000007', address: 'Tan Binh District, Ho Chi Minh City',
+    summary: 'General Accountant with 5 years of experience, proficient in MISA and Excel, with a solid command of financial statements and tax reporting.',
+    skills: ['General Accounting', 'Tax Reporting', 'MISA', 'Excel'],
     experiences: [
-      { companyName: 'Công ty CP Xây dựng Hưng Thịnh', position: 'Kế toán tổng hợp', startDate: '2020-05-01', description: '- Hạch toán sổ sách, lập báo cáo tài chính quý và năm\n- Lập và nộp báo cáo thuế GTGT, TNDN hằng tháng\n- Quản lý công nợ phải thu, phải trả' },
+      { companyName: 'Hung Thinh Construction JSC', position: 'General Accountant', startDate: '2020-05-01', description: '- Kept the books and prepared quarterly and annual financial statements\n- Prepared and filed monthly VAT and corporate income tax reports\n- Managed receivables and payables' },
     ],
     projects: [],
-    education: { schoolName: 'Đại học Kinh tế TP.HCM', major: 'Kế toán', degree: 'Cử nhân', startDate: '2014-09-01', endDate: '2018-06-01' },
+    education: { schoolName: 'University of Economics Ho Chi Minh City', major: 'Accounting', degree: 'Bachelor', startDate: '2014-09-01', endDate: '2018-06-01' },
     applyTo: ['accountant', 'data', 'backend'],
   },
   {
-    key: 'khoa', email: `khoa.ho@${DOMAIN}`, fullName: 'Hồ Đăng Khoa', headline: 'Nhân viên kinh doanh',
-    gender: 'Nam', dob: '1998-06-30', phone: '0901000008', address: 'Quận 10, Hồ Chí Minh',
-    summary: 'Nhân viên kinh doanh 3 năm kinh nghiệm bán hàng B2B, giỏi đàm phán và chăm sóc khách hàng doanh nghiệp.',
-    skills: ['Tư vấn bán hàng', 'Đàm phán', 'CRM', 'Chăm sóc khách hàng'],
+    key: 'khoa', email: `khoa.ho@${DOMAIN}`, fullName: 'Khoa Ho', headline: 'Sales Executive',
+    gender: 'Nam', dob: '1998-06-30', phone: '0901000008', address: 'District 10, Ho Chi Minh City',
+    summary: 'Sales Executive with 3 years of B2B sales experience, skilled in negotiation and business customer care.',
+    skills: ['Sales Consulting', 'Negotiation', 'CRM', 'Customer Care'],
     experiences: [
-      { companyName: 'Công ty TNHH Thiết bị Văn phòng Á Châu', position: 'Nhân viên kinh doanh', startDate: '2021-07-01', description: '- Tìm kiếm và tư vấn khách hàng doanh nghiệp về máy in, máy photocopy\n- Đàm phán hợp đồng, đạt 120% chỉ tiêu doanh số năm 2023\n- Quản lý khách hàng trên CRM, chăm sóc sau bán' },
+      { companyName: 'Asia Office Equipment Co., Ltd.', position: 'Sales Executive', startDate: '2021-07-01', description: '- Found and advised business customers on printers and photocopiers\n- Negotiated contracts, reaching 120% of the 2023 sales target\n- Managed customers in a CRM and provided after-sales care' },
     ],
     projects: [],
-    education: { schoolName: 'Đại học Tài chính - Marketing', major: 'Quản trị Kinh doanh', degree: 'Cử nhân', startDate: '2016-09-01', endDate: '2020-06-01' },
+    education: { schoolName: 'University of Finance - Marketing', major: 'Business Administration', degree: 'Bachelor', startDate: '2016-09-01', endDate: '2020-06-01' },
     applyTo: ['sales', 'accountant'],
   },
 ];
 
-const LANGUAGES = ['Tiếng Anh', 'Tiếng Nhật', 'Tiếng Hàn', 'Tiếng Trung', 'Tiếng Pháp', 'Tiếng Đức'];
+const LANGUAGES = ['English', 'Japanese', 'Korean', 'Chinese', 'French', 'German'];
 
-// Ngoại ngữ của ứng viên (mặc định Tiếng Anh trung cấp), để trang Quản lý danh mục có số hồ sơ đang dùng
+// Ngoại ngữ của ứng viên (mặc định English trung cấp), để trang Quản lý danh mục có số hồ sơ đang dùng
 const CANDIDATE_LANGUAGES = {
-  minh: [['Tiếng Anh', 'Thành thạo'], ['Tiếng Nhật', 'Cơ bản']],
-  huy: [['Tiếng Anh', 'Thành thạo'], ['Tiếng Hàn', 'Trung cấp']],
-  nam: [['Tiếng Anh', 'Trung cấp'], ['Tiếng Trung', 'Cơ bản']],
-  tuan: [['Tiếng Anh', 'Thành thạo']],
+  minh: [['English', 'Thành thạo'], ['Japanese', 'Cơ bản']],
+  huy: [['English', 'Thành thạo'], ['Korean', 'Trung cấp']],
+  nam: [['English', 'Trung cấp'], ['Chinese', 'Cơ bản']],
+  tuan: [['English', 'Thành thạo']],
 };
 for (const c of CANDIDATES) c.languages = CANDIDATE_LANGUAGES[c.key];
 
@@ -227,56 +242,56 @@ for (const c of CANDIDATES) c.languages = CANDIDATE_LANGUAGES[c.key];
 /** Công ty mới đăng ký: chờ duyệt, hoặc đã bị từ chối (có lý do). */
 const MODERATION_COMPANIES = [
   {
-    email: `hr.xanhviet@${DOMAIN}`, name: 'Công ty TNHH Nông sản Xanh Việt', website: 'https://xanhviet.example',
-    description: 'Thu mua và xuất khẩu nông sản sạch (cà phê, hồ tiêu, điều) sang thị trường châu Âu và Nhật Bản.',
-    industry: 'Sản xuất', companySize: '10-49', foundedYear: 2020, address: '45 Lê Duẩn, TP. Buôn Ma Thuột, Đắk Lắk',
+    email: `hr.xanhviet@${DOMAIN}`, name: 'Xanh Viet Agricultural Products Co., Ltd.', website: 'https://xanhviet.example',
+    description: 'Sources and exports clean agricultural products (coffee, pepper, cashew) to Europe and Japan.',
+    industry: 'Manufacturing', companySize: '10-49', foundedYear: 2020, address: '45 Le Duan, Buon Ma Thuot City, Dak Lak',
   },
   {
-    email: `tuyendung.edustar@${DOMAIN}`, name: 'Công ty CP Giáo dục EduStar', website: 'https://edustar.example',
-    description: 'Hệ thống trung tâm tiếng Anh và kỹ năng cho học sinh tại Hà Nội, Đà Nẵng và TP.HCM.',
-    industry: 'Giáo dục - Đào tạo', companySize: '100-499', foundedYear: 2014, address: '120 Nguyễn Văn Linh, Quận Hải Châu, Đà Nẵng',
+    email: `tuyendung.edustar@${DOMAIN}`, name: 'EduStar Education JSC', website: 'https://edustar.example',
+    description: 'A network of English and life-skills centres for school students in Ha Noi, Da Nang and Ho Chi Minh City.',
+    industry: 'Education & Training', companySize: '100-499', foundedYear: 2014, address: '120 Nguyen Van Linh, Hai Chau District, Da Nang',
   },
   {
-    email: `lienhe.nhanh24h@${DOMAIN}`, name: 'Dịch vụ Nhanh 24h', website: '',
-    description: 'Việc nhẹ lương cao, làm tại nhà.',
-    rejectionReason: 'Thông tin doanh nghiệp chưa đầy đủ: thiếu tên pháp lý, website và mô tả hoạt động kinh doanh rõ ràng. Vui lòng bổ sung rồi gửi duyệt lại.',
+    email: `lienhe.nhanh24h@${DOMAIN}`, name: 'Nhanh 24h Services', website: '',
+    description: 'Easy work, high pay, work from home.',
+    rejectionReason: 'Business information is incomplete: the legal name, website and a clear description of business activities are missing. Please add them and submit again.',
   },
 ];
 
 /** Tin của các công ty đã duyệt: mặc định chờ duyệt (PENDING). */
 const MODERATION_JOBS = [
   {
-    company: 'finnova', title: 'QA/Tester (Manual & Automation)', salaryRange: '12 - 18 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-    description: '<p>Kiểm thử ví điện tử trên web và di động, viết test case, xây dựng bộ kiểm thử tự động cho các luồng thanh toán.</p>',
-    requirements: '<ul><li>Tối thiểu 1 năm kinh nghiệm kiểm thử phần mềm</li><li>Biết Selenium hoặc Playwright là lợi thế</li></ul>',
+    company: 'finnova', title: 'QA/Tester (Manual & Automation)', salaryRange: '12 - 18 million VND', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+    description: '<p>Test the e-wallet on web and mobile, write test cases and build an automated test suite for payment flows.</p>',
+    requirements: '<ul><li>At least 1 year of software testing experience</li><li>Selenium or Playwright is a plus</li></ul>',
   },
   {
-    company: 'dataviet', title: 'Data Engineer', salaryRange: '22 - 32 triệu', location: 'Hà Nội', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-    description: '<p>Xây dựng pipeline thu thập và xử lý dữ liệu bán lẻ, quản lý kho dữ liệu cho đội phân tích.</p>',
-    requirements: '<ul><li>Thành thạo SQL, Python</li><li>Kinh nghiệm Airflow, Spark là lợi thế</li></ul>',
+    company: 'dataviet', title: 'Data Engineer', salaryRange: '22 - 32 million VND', location: 'Ha Noi', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+    description: '<p>Build pipelines to collect and process retail data and manage the data warehouse for the analytics team.</p>',
+    requirements: '<ul><li>Proficient in SQL and Python</li><li>Experience with Airflow or Spark is a plus</li></ul>',
   },
   {
-    company: 'saomai', title: 'Thực tập sinh Marketing', salaryRange: '3 - 5 triệu', location: 'Hồ Chí Minh', workType: 'INTERNSHIP', industry: 'Marketing - Truyền thông',
-    description: '<p>Hỗ trợ lên nội dung fanpage, chạy quảng cáo và tổ chức sự kiện giới thiệu sản phẩm.</p>',
-    requirements: '<ul><li>Sinh viên năm 3, 4 ngành Marketing, Truyền thông</li><li>Làm việc tối thiểu 4 buổi/tuần</li></ul>',
+    company: 'saomai', title: 'Marketing Intern', salaryRange: '3 - 5 million VND', location: 'Ho Chi Minh City', workType: 'INTERNSHIP', industry: 'Marketing - Truyền thông',
+    description: '<p>Help plan fanpage content, run ads and organise product launch events.</p>',
+    requirements: '<ul><li>Third- or fourth-year student in Marketing or Communications</li><li>Available at least 4 half-days a week</li></ul>',
   },
   {
     // Lương theo giờ: không quy ra triệu/tháng nên không có salaryMin/salaryMax (không lọt vào bộ lọc lương)
-    company: 'saomai', title: 'Nhân viên giao hàng bán thời gian', salaryRange: '25.000đ/giờ', location: 'Hồ Chí Minh', workType: 'PART_TIME', industry: 'Logistics - Vận tải',
-    description: '<p>Giao thiết bị văn phòng cho khách hàng trong nội thành, ca sáng hoặc ca chiều.</p>',
-    requirements: '<ul><li>Có xe máy, bằng lái A1</li><li>Thông thạo đường TP.HCM</li></ul>',
+    company: 'saomai', title: 'Part-time Delivery Staff', salaryRange: '25,000 VND/hour', location: 'Ho Chi Minh City', workType: 'PART_TIME', industry: 'Logistics - Vận tải',
+    description: '<p>Deliver office equipment to customers in the inner city, morning or afternoon shift.</p>',
+    requirements: '<ul><li>Own a motorbike and hold an A1 licence</li><li>Know the streets of Ho Chi Minh City well</li></ul>',
   },
   {
-    company: 'saomai', title: 'CỘNG TÁC VIÊN ONLINE - THU NHẬP 50 TRIỆU/THÁNG', salaryRange: 'Thoả thuận', location: 'Toàn quốc', workType: 'PART_TIME', industry: 'Kinh doanh - Bán hàng',
-    description: '<p>Làm tại nhà, không cần kinh nghiệm, chỉ cần điện thoại. Đóng phí giữ chỗ 500.000đ.</p>',
-    requirements: '<ul><li>Không yêu cầu</li></ul>',
+    company: 'saomai', title: 'ONLINE COLLABORATOR - EARN 50 MILLION VND/MONTH', salaryRange: 'Negotiable', location: 'Nationwide', workType: 'PART_TIME', industry: 'Kinh doanh - Bán hàng',
+    description: '<p>Work from home, no experience needed, just a phone. Pay a 500,000 VND deposit to hold your place.</p>',
+    requirements: '<ul><li>None</li></ul>',
     status: 'REJECTED',
-    rejectionReason: 'Nội dung tin có dấu hiệu lừa đảo (thu phí giữ chỗ, thu nhập phi thực tế) và không khớp với lĩnh vực của công ty.',
+    rejectionReason: 'The posting shows signs of a scam (deposit fee, unrealistic income) and does not match the company\'s line of business.',
   },
   {
-    company: 'finnova', title: 'Business Analyst (đã tuyển đủ)', salaryRange: '18 - 25 triệu', location: 'Hồ Chí Minh', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
-    description: '<p>Phân tích yêu cầu nghiệp vụ thanh toán, viết tài liệu đặc tả cho đội phát triển.</p>',
-    requirements: '<ul><li>Tối thiểu 2 năm kinh nghiệm BA mảng tài chính</li></ul>',
+    company: 'finnova', title: 'Business Analyst (position filled)', salaryRange: '18 - 25 million VND', location: 'Ho Chi Minh City', workType: 'FULL_TIME', industry: 'Công nghệ thông tin',
+    description: '<p>Analyse payment business requirements and write specifications for the development team.</p>',
+    requirements: '<ul><li>At least 2 years of BA experience in finance</li></ul>',
     status: 'CLOSED',
   },
 ];
@@ -289,15 +304,15 @@ const SUGGESTIONS = [
   { by: 'minh', type: 'SKILL', name: 'Golang' },
   { by: 'huy', type: 'SKILL', name: 'Next.js' },
   { by: 'thao', type: 'SKILL', name: 'NestJS' },
-  { by: 'nam', type: 'LANGUAGE', name: 'Tiếng Tây Ban Nha' },
+  { by: 'nam', type: 'LANGUAGE', name: 'Spanish' },
   { by: 'tuan', type: 'SKILL', name: 'Ansible', status: 'APPROVED' },
-  { by: 'khoa', type: 'SKILL', name: 'Bán hàng giỏi', status: 'REJECTED', note: "Tên quá chung chung, đã có kỹ năng 'Tư vấn bán hàng'." },
+  { by: 'khoa', type: 'SKILL', name: 'Good at selling', status: 'REJECTED', note: "Too generic; the skill 'Sales Consulting' already exists." },
 ];
 
-const BANNED = { email: `spam.account@${DOMAIN}`, fullName: 'Tài khoản Spam' };
+const BANNED = { email: `spam.account@${DOMAIN}`, fullName: 'Spam Account' };
 
 /** Admin của bộ demo (API không cho đăng ký ADMIN: đăng ký ứng viên rồi đổi vai trò trong DB). */
-const DEMO_ADMIN = { email: `admin@${DOMAIN}`, fullName: 'Quản trị viên Demo' };
+const DEMO_ADMIN = { email: `admin@${DOMAIN}`, fullName: 'Demo Administrator' };
 
 // --- Dữ liệu cho kịch bản demo (xem DEMO.md ở gốc repo) ---------------------
 
@@ -313,15 +328,15 @@ function interviewDate(days) {
 }
 
 const STATUS_FLOWS = [
-  { app: 'thao:backend', steps: [['REVIEWED', 'Hồ sơ của bạn đã được bộ phận kỹ thuật xem, chúng tôi sẽ liên hệ trong tuần này.']] },
-  { app: 'lan:backend', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 4, time: '09:00', durationMinutes: 90, mode: 'ONSITE', location: 'Văn phòng FinNova, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', note: 'Phỏng vấn kỹ thuật với trưởng nhóm backend. Vui lòng mang theo laptop.' }]], reply: 'CONFIRM' },
-  { app: 'huy:backend', steps: [['REJECTED', 'Cảm ơn bạn đã quan tâm. Vị trí này cần kinh nghiệm Java backend, chúng tôi sẽ lưu hồ sơ cho vị trí Frontend phù hợp hơn.']] },
-  { app: 'minh:devops', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 5, time: '14:00', durationMinutes: 60, mode: 'ONLINE', location: 'https://meet.google.com/', note: 'Phỏng vấn với trưởng nhóm hạ tầng, trao đổi về Docker và CI/CD.' }]] },
-  { app: 'minh:data', steps: [['REJECTED', 'Rất tiếc, vị trí cần kinh nghiệm Power BI và phân tích dữ liệu bán lẻ.']] },
-  { app: 'nam:data', steps: [['REVIEWED', ''], ['ACCEPTED', 'Chúc mừng bạn đã trúng tuyển! Phòng nhân sự sẽ gửi thư mời nhận việc, dự kiến bắt đầu từ ngày 05/01.']] },
-  { app: 'tuan:devops', steps: [['REVIEWED', 'Hồ sơ rất phù hợp, đang chờ trưởng nhóm hạ tầng xem.']] },
-  { app: 'mai:accountant', steps: [['REVIEWED', ''], ['ACCEPTED', 'Chúc mừng bạn! Vui lòng mang hồ sơ gốc tới văn phòng vào sáng thứ Hai.']] },
-  { app: 'khoa:sales', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 3, time: '10:00', durationMinutes: 45, mode: 'PHONE', note: 'Trưởng phòng kinh doanh sẽ gọi cho bạn.' }]], reply: 'REQUEST_CHANGE', message: 'Buổi sáng hôm đó em có lịch thi, anh/chị cho em dời sang buổi chiều được không ạ?' },
+  { app: 'thao:backend', steps: [['REVIEWED', 'Our engineering team has reviewed your application and will contact you this week.']] },
+  { app: 'lan:backend', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 4, time: '09:00', durationMinutes: 90, mode: 'ONSITE', location: 'FinNova office, 12 Nguyen Hue, District 1, Ho Chi Minh City', note: 'Technical interview with the backend team lead. Please bring your laptop.' }]], reply: 'CONFIRM' },
+  { app: 'huy:backend', steps: [['REJECTED', 'Thank you for your interest. This role needs Java backend experience; we will keep your profile for a more suitable Frontend position.']] },
+  { app: 'minh:devops', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 5, time: '14:00', durationMinutes: 60, mode: 'ONLINE', location: 'https://meet.google.com/', note: 'Interview with the infrastructure team lead about Docker and CI/CD.' }]] },
+  { app: 'minh:data', steps: [['REJECTED', 'Unfortunately, this role requires experience with Power BI and retail data analysis.']] },
+  { app: 'nam:data', steps: [['REVIEWED', ''], ['ACCEPTED', 'Congratulations, you got the job! HR will send your offer letter; the expected start date is 5 January.']] },
+  { app: 'tuan:devops', steps: [['REVIEWED', 'A very strong match; waiting for the infrastructure team lead to review it.']] },
+  { app: 'mai:accountant', steps: [['REVIEWED', ''], ['ACCEPTED', 'Congratulations! Please bring your original documents to the office on Monday morning.']] },
+  { app: 'khoa:sales', steps: [['REVIEWED', ''], ['INTERVIEW', { days: 3, time: '10:00', durationMinutes: 45, mode: 'PHONE', note: 'The sales manager will call you.' }]], reply: 'REQUEST_CHANGE', message: 'I have an exam that morning. Could we move the interview to the afternoon?' },
 ];
 
 /** Tin đã lưu và công ty đã thích (số lượt thích hiện ở trang công ty). */
@@ -378,6 +393,12 @@ const companyPayload = (co) => ({
   industry: co.industry, companySize: co.companySize, foundedYear: co.foundedYear, address: co.address,
 });
 
+/** '20 - 30 million VND' → { salaryMin: 20, salaryMax: 30 } để tin lọc được theo lương; dạng khác (theo giờ, thoả thuận) → {}. */
+function salaryBounds(salaryRange) {
+  const m = salaryRange.match(/^(\d+) - (\d+) million VND/);
+  return m ? { salaryMin: Number(m[1]), salaryMax: Number(m[2]) } : {};
+}
+
 async function registerAndLogin(email, role, fullName, companyName) {
   await call('POST', '/auth/register', { email, password: DEMO_PASSWORD, role, fullName, companyName });
   const auth = await call('POST', '/auth/login', { email, password: DEMO_PASSWORD });
@@ -391,13 +412,15 @@ function buildCvJson(c) {
       avatar: { url: '' },
       personalInfo: { fullName: c.fullName, jobTitle: c.headline },
       contactInfo: [
-        { label: 'Ngày sinh', value: c.dob.split('-').reverse().join('/') },
-        { label: 'Giới tính', value: c.gender },
-        { label: 'Số điện thoại', value: c.phone },
+        { label: 'Date of birth', value: c.dob.split('-').reverse().join('/') },
+        { label: 'Gender', value: c.gender === 'Nam' ? 'Male' : 'Female' },
+        { label: 'Phone', value: c.phone },
         { label: 'Email', value: c.email },
-        { label: 'Địa chỉ', value: c.address },
+        { label: 'Address', value: c.address },
       ],
-      sectionTitles: { objective: 'MỤC TIÊU NGHỀ NGHIỆP' },
+      sectionTitles: {
+        objective: 'CAREER OBJECTIVE', experience: 'WORK EXPERIENCE', projects: 'PROJECTS', skills: 'SKILLS', education: 'EDUCATION',
+      },
       objective: [{ description: c.summary }],
       education: [{
         school: c.education.schoolName, major: c.education.major, gpa: '',
@@ -405,7 +428,7 @@ function buildCvJson(c) {
       }],
       experience: c.experiences.map((e) => ({
         company: e.companyName, role: e.position, description: e.description,
-        duration: `${e.startDate.slice(5, 7)}/${e.startDate.slice(0, 4)} - ${e.endDate ? `${e.endDate.slice(5, 7)}/${e.endDate.slice(0, 4)}` : 'Hiện tại'}`,
+        duration: `${e.startDate.slice(5, 7)}/${e.startDate.slice(0, 4)} - ${e.endDate ? `${e.endDate.slice(5, 7)}/${e.endDate.slice(0, 4)}` : 'Present'}`,
       })),
       projects: c.projects.map((p) => ({ name: p.projectName, role: p.role, duration: '', description: p.description })),
       skills: c.skills.map((s) => ({ name: s, description: '' })),
@@ -426,6 +449,25 @@ function buildCvJson(c) {
 // Chạy
 // ---------------------------------------------------------------------------
 
+// Cụm từ trong thông báo của backend, xếp cụm dài trước. Đổi câu chữ ở backend thì cập nhật ở đây.
+const NOTIFICATION_PHRASES = [
+  ['Hồ sơ mới cho tin "', 'New application for "'],
+  ['Mời phỏng vấn "', 'Interview invitation for "'],
+  ['Hồ sơ "', 'Your application for "'],
+  ['" đã được nhà tuyển dụng xem', '" has been viewed'],
+  ['" chưa phù hợp lần này', '" was not selected this time'],
+  ['" đã được chấp nhận', '" has been accepted'],
+  [' đã xác nhận phỏng vấn', ' confirmed the interview'],
+  [' xin đổi lịch phỏng vấn', ' asked to reschedule the interview'],
+  [' vừa ứng tuyển.', ' just applied.'],
+  ['Lời nhắn: ', 'Message: '],
+  ['Vị trí "', 'Position "'],
+  [', tại văn phòng: ', ', on-site: '],
+  [', trực tuyến: ', ', online: '],
+  [', qua điện thoại', ', by phone'],
+  ['Thứ Hai', 'Monday'], ['Thứ Ba', 'Tuesday'], ['Thứ Tư', 'Wednesday'], ['Thứ Năm', 'Thursday'], ['Thứ Sáu', 'Friday'],
+];
+
 async function main() {
   console.log(`API: ${API} | DB: ${MYSQL.container}/${MYSQL.db}`);
 
@@ -442,6 +484,11 @@ async function main() {
   }
 
   // 1. Danh mục kỹ năng (ứng viên chỉ chọn được kỹ năng đã có trong danh mục)
+  for (const [type, names] of Object.entries(RENAMED_REFERENCE_VALUES)) {
+    for (const [from, to] of Object.entries(names)) {
+      sql(`UPDATE IGNORE reference_values SET name = '${esc(to)}' WHERE type = '${type}' AND name = '${esc(from)}';`);
+    }
+  }
   sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ${SKILLS.map((s) => `('SKILL','${esc(s)}')`).join(',')};`);
   sql(`INSERT IGNORE INTO reference_values (type, name) VALUES ${LANGUAGES.map((s) => `('LANGUAGE','${esc(s)}')`).join(',')};`);
   const languageIds = Object.fromEntries(sql(`SELECT name, id FROM reference_values WHERE type = 'LANGUAGE';`)
@@ -468,7 +515,7 @@ async function main() {
     for (const job of co.jobs) {
       const created = await call('POST', `/jobs/employers/${profile.id}`, {
         title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
-        salaryMin: job.salaryMin, salaryMax: job.salaryMax,
+        ...salaryBounds(job.salaryRange),
         location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
       }, token);
       jobIds[job.key] = created.id;
@@ -501,14 +548,15 @@ async function main() {
       await call('POST', `/candidates/${userId}/skills`, { skillName: skill, level: 'Trung bình' }, token);
     }
     const cv = await call('POST', `/candidates/${userId}/cvs/generated`, { rawText: buildCvJson(c) }, token);
+    await call('PUT', `/candidates/${userId}/cvs/${cv.id}/rename?newName=${encodeURIComponent(`${c.fullName} - CV`)}`, undefined, token);
     for (const jobKey of c.applyTo) {
       const application = await call('POST', `/applications/candidates/${userId}`, {
-        jobId: jobIds[jobKey], cvId: cv.id, coverLetter: `Kính gửi nhà tuyển dụng, tôi là ${c.fullName}, mong muốn ứng tuyển vị trí này.`,
+        jobId: jobIds[jobKey], cvId: cv.id, coverLetter: `Dear hiring manager, my name is ${c.fullName} and I would like to apply for this position.`,
       }, token);
       applicationIds[`${c.key}:${jobKey}`] = application.id;
       applications++;
     }
-    for (const [i, lang] of (c.languages || [['Tiếng Anh', 'Trung cấp']]).entries()) {
+    for (const [i, lang] of (c.languages || [['English', 'Trung cấp']]).entries()) {
       await call('POST', `/candidates/${userId}/languages`, { languageId: languageIds[lang[0]], proficiency: lang[1], displayOrder: i }, token);
     }
     candidateAuth[c.key] = { token, userId };
@@ -536,7 +584,7 @@ async function main() {
     const owner = companyAuth[job.company];
     const created = await call('POST', `/jobs/employers/${owner.companyId}`, {
       title: job.title, description: job.description, requirements: job.requirements, salaryRange: job.salaryRange,
-      location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
+      ...salaryBounds(job.salaryRange), location: job.location, workType: job.workType, industry: job.industry, expiresAt: '2027-06-30T23:59:00',
     }, owner.token);
     if (job.status === 'REJECTED') {
       sql(`UPDATE job_postings SET status='REJECTED', rejection_reason='${esc(job.rejectionReason)}' WHERE id = ${created.id};`);
@@ -642,7 +690,13 @@ async function main() {
   sql(`UPDATE applications SET applied_at = ${daysAgo(0)} WHERE id = ${applicationIds['minh:backend']};`);
   console.log('✓ Ngày tạo tài khoản, tin, đơn rải trong 30 ngày gần đây');
 
-  // 5e. Làm nóng AI: tải mô hình chấm điểm và LLM vào bộ nhớ để lần bấm đầu khi demo không phải chờ lâu
+  // 5e. Thông báo do backend sinh ra là tiếng Việt: đổi các thông báo vừa tạo sang tiếng Anh cho khớp nội dung demo
+  // (thông báo phát sinh sau này vẫn theo ngôn ngữ của backend)
+  const translate = (column) => NOTIFICATION_PHRASES.reduce((expr, [vi, en]) => `REPLACE(${expr}, '${esc(vi)}', '${esc(en)}')`, column);
+  sql(`UPDATE notifications SET title = ${translate('title')}, message = ${translate('message')} WHERE user_id IN (${demoUserIds.join(',')});`);
+  console.log('✓ Thông báo mẫu bằng tiếng Anh');
+
+  // 5f. Làm nóng AI: tải mô hình chấm điểm và LLM vào bộ nhớ để lần bấm đầu khi demo không phải chờ lâu
   try {
     await call('GET', `/matching/jobs/${jobIds.senior}/me`, undefined, candidateAuth.minh.token);
     console.log('✓ Đã làm nóng mô hình chấm điểm');

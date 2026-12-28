@@ -1,6 +1,21 @@
 import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { tx } from "@/i18n";
+import { tx, lang } from "@/i18n";
+
+// Câu giải thích do backend-ml dựng theo mẫu cố định (scorer.py, _explain) bằng tiếng Việt; giao diện tiếng Anh đổi theo mẫu đó.
+const EXPLANATION_EN = [
+  [/Mức độ phù hợp cao \(([\d.]+)\/100\)\./, 'High match ($1/100).'],
+  [/Mức độ phù hợp trung bình \(([\d.]+)\/100\)\./, 'Fair match ($1/100).'],
+  [/Mức độ phù hợp thấp \(([\d.]+)\/100\)\./, 'Low match ($1/100).'],
+  [/CV đáp ứng (\d+)\/(\d+) yêu cầu kỹ năng của JD\./, 'The CV meets $1 of $2 skill requirements.'],
+  [/ và (\d+) kỹ năng khác\./, ' and $1 more.'],
+  [/Còn thiếu: /, 'Missing: '],
+  [/Kinh nghiệm ([\d.]+) năm, đạt yêu cầu tối thiểu ([\d.]+) năm\./, '$1 years of experience, meeting the $2-year minimum.'],
+  [/Kinh nghiệm ([\d.]+) năm, chưa đạt yêu cầu tối thiểu ([\d.]+) năm\./, '$1 years of experience, below the $2-year minimum.'],
+];
+
+export const explanationText = (text, language = lang) =>
+  (language === 'en' ? EXPLANATION_EN.reduce((out, [pattern, en]) => out.replace(pattern, en), text || '') : text);
 
 // Mức điểm -> màu và nhãn, dùng chung cho badge và thẻ chi tiết
 export const getMatchLevel = (score) => {
@@ -67,7 +82,7 @@ export function MatchScoreCard({ match, compact = false }) {
         <ScoreRing score={match.score} size={compact ? 72 : 88} />
         <div className="min-w-0">
           <p className={`text-sm font-semibold ${level.text}`}>{level.label}</p>
-          <p className="text-sm text-slate-600 leading-snug mt-1">{match.explanation}</p>
+          <p className="text-sm text-slate-600 leading-snug mt-1">{explanationText(match.explanation)}</p>
         </div>
       </div>
 
