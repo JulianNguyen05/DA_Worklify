@@ -182,6 +182,12 @@
   }
 }
 
+/* Thanh trên và chân trang ở trang chủ của khách: đi cùng class .dark, nền trùng màu nền trang */
+@utility home-stage {
+  --color-surface: oklch(12.9% 0.042 264.695);
+  color: var(--color-slate-900);
+}
+
 @utility page-container {
   width: 100%;
   max-width: 80rem;

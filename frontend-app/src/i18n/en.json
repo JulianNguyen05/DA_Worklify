@@ -1654,5 +1654,10 @@
   "Biết nên học gì": "Know what to learn",
   "Bản đồ kỹ năng cho biết học thêm kỹ năng nào thì điểm tăng bao nhiêu và mở ra thêm việc nào.": "The skill map shows how much each new skill raises your score and which jobs it opens up.",
   "Ví dụ minh hoạ": "Illustrative example",
-  "Cuộn để xem": "Scroll to see how"
+  "Cuộn để xem": "Scroll to see how",
+  "Xem tất cả việc làm": "View all jobs",
+  "Làm backend cho web bán hàng": "Did backend work for a shopping site",
+  "Xây dựng REST API đơn hàng bằng Spring Boot và MySQL cho web bán hàng": "Built the order REST API with Spring Boot and MySQL for a shopping site",
+  "Khớp thêm với yêu cầu của tin": "Now matches these job requirements",
+  "Ứng viên D": "Candidate D"
 }

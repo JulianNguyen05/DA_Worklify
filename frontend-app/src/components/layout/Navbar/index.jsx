@@ -13,7 +13,7 @@ import { getRole } from '@/features/auth/session';
 import { tx } from "@/i18n";
 
 /** Thanh điều hướng trên cùng cho khu vực public + ứng viên (MainLayout). */
-export default function Navbar() {
+export default function Navbar({ onStage = false }) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -34,7 +34,7 @@ export default function Navbar() {
   const logoTo = isAuthenticated && ROLE_HOME[role] ? ROLE_HOME[role] : '/';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-surface/95 backdrop-blur-md">
+    <header className={cn('sticky top-0 z-50 border-b border-slate-200/80 bg-surface/95 backdrop-blur-md', onStage && 'dark home-stage')}>
       <div className="page-container flex h-16 items-center gap-6">
         <Logo to={logoTo} />
 
@@ -55,7 +55,7 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <ThemeSwitcher className="hidden sm:inline-flex" />
+          {!onStage && <ThemeSwitcher className="hidden sm:inline-flex" />}
           <LanguageSwitcher className="hidden sm:inline-flex" />
           {!isAuthenticated ? (
             <>
@@ -101,7 +101,7 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="mt-2 flex items-center gap-2 sm:hidden">
-              <ThemeSwitcher />
+              {!onStage && <ThemeSwitcher />}
               <LanguageSwitcher />
             </div>
             {!isAuthenticated && (

@@ -1,7 +1,9 @@
 import React from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../Navbar';
 import Logo from '../../common/Logo';
+import { cn } from "@/utils/cn";
+import { isLoggedIn } from "@/features/auth/session";
 import { tx } from "@/i18n";
 
 const FOOTER_COLUMNS = [
@@ -24,15 +26,17 @@ const FOOTER_COLUMNS = [
 ];
 
 export default function MainLayout() {
+  // Trang chủ của khách luôn nền tối, nên thanh trên và chân trang cũng theo (.home-stage trong index.css)
+  const onStage = useLocation().pathname === '/' && !isLoggedIn();
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <Navbar />
+      <Navbar onStage={onStage} />
 
       <main className="flex-grow">
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-surface">
+      <footer className={cn('border-t border-slate-200 bg-surface', onStage && 'dark home-stage')}>
         <div className="page-container grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div className="max-w-sm">
             <Logo />
