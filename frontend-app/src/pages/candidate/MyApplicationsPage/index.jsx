@@ -21,6 +21,7 @@ import {
 import { tx } from "@/i18n";
 import { confirmDialog } from '@/components/common/ConfirmDialog';
 import { cn } from '@/utils/cn';
+import { getFileUrl } from '@/utils/fileUrl';
 import { formatDate } from '@/utils/formatDate';
 import InterviewReply from '@/components/shared/InterviewReply';
 
@@ -73,7 +74,7 @@ const ApplicationCard = ({ app, onWithdraw, isWithdrawing, onUpdated, focused })
     <Link to={`/jobs/${app.jobId}`} className="group flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
-        <Avatar src={app.companyLogo} name={app.companyName} size="lg" square className="rounded-xl" />
+        <Avatar src={app.companyLogo ? getFileUrl(app.companyLogo) : null} name={app.companyName} size="lg" square className="rounded-xl" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">
             {app.jobTitle || tx("Vị trí không xác định")}

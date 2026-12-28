@@ -28,9 +28,11 @@ The data below comes from the demo script, so you can reproduce every screen you
 
 ### Candidate
 
-| AI match score | CV builder |
+| Jobs sorted by match score | Why a job got its score |
 |---|---|
-| <img src="demo_images/ai_match_score.png" alt="AI match score on a job page"/> | <img src="demo_images/cv_builder_page.png" alt="CV builder"/> |
+| <img src="demo_images/jobs_by_match.png" alt="Job list sorted by match score with the job open beside it"/> | <img src="demo_images/ai_match_score.png" alt="AI match score on a job page"/> |
+| **CV builder** | **Saved CVs** |
+| <img src="demo_images/cv_builder_page.png" alt="CV builder"/> | <img src="demo_images/cv_manager_page.png" alt="Saved CVs with previews"/> |
 | **Chatbot searching live jobs** | **Applications and interview invitations** |
 | <img src="demo_images/chatbot.png" alt="Worklify Assistant chatbot"/> | <img src="demo_images/my_applications_page.png" alt="Application history"/> |
 
@@ -49,9 +51,11 @@ The data below comes from the demo script, so you can reproduce every screen you
 
 ### Employer
 
-| Applicants ranked by AI | Job form filled from an existing JD |
+| Applicants ranked by AI | Applicants on a drag-and-drop board |
 |---|---|
-| <img src="demo_images/application_list_page.png" alt="Applicants ranked by AI"/> | <img src="demo_images/job_create_page.png" alt="Job form filled from a job description"/> |
+| <img src="demo_images/application_list_page.png" alt="Applicants ranked by AI"/> | <img src="demo_images/application_board.png" alt="Applicants on a drag-and-drop board"/> |
+| **CV read on the application page** | **Job form filled from an existing JD** |
+| <img src="demo_images/application_detail_page.png" alt="CV shown on the application page"/> | <img src="demo_images/job_create_page.png" alt="Job form filled from a job description"/> |
 
 <details>
 <summary>More employer screens</summary>
