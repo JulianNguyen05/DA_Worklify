@@ -1,7 +1,7 @@
 import { getRole } from '@/features/auth/session';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, UserRound, Building2, Settings, LayoutDashboard, Crown } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound, Building2, Settings, LayoutDashboard, Crown, GraduationCap } from 'lucide-react';
 import authService from '../../../features/auth/authService';
 import Avatar from '../../common/Avatar';
 import { ROLE_HOME, ROLE_LABEL } from '../navConfig';
@@ -11,6 +11,7 @@ import { tx } from "@/i18n";
 const ROLE_ITEMS = {
   CANDIDATE: [
     { name: tx("Hồ sơ của tôi"), path: '/candidate/profile', icon: UserRound },
+    { name: tx("Bản đồ kỹ năng"), path: '/candidate/skill-map', icon: GraduationCap },
     { name: tx("Gói dịch vụ"), path: '/candidate/plan', icon: Crown },
     { name: tx("Cài đặt tài khoản"), path: '/candidate/settings', icon: Settings },
   ],

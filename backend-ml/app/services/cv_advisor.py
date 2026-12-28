@@ -192,7 +192,7 @@ class CvAdvisor:
         current = self._scorer.score_batch(request.jd, [base_cv])[0]
 
         # Kỹ năng ứng viên thật sự có: khai báo + đã nhắc tới trong hồ sơ hiện tại
-        skill_map = self._scorer.skill_map(extra=[*request.skills, *request.jd.required_skills])
+        skill_map = self._scorer.skill_dictionary(extra=[*request.skills, *request.jd.required_skills])
         known_names = list(dict.fromkeys([*request.skills, *find_skills(base_cv.text, skill_map)]))
         known_keys = {normalize_skill(s) for s in known_names}
         forbidden = [s for s in current.missing_skills if normalize_skill(s) not in known_keys]

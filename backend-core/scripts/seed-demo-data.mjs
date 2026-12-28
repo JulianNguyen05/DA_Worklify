@@ -62,7 +62,103 @@ const RENAMED_REFERENCE_VALUES = {
 
 // Nội dung demo viết bằng tiếng Anh. Riêng các giá trị chọn từ danh sách cố định (industry của tin, gender, mức độ kỹ
 // năng / ngoại ngữ) phải giữ tiếng Việt vì code lọc và so khớp theo chúng; giao diện dịch lúc hiển thị.
+/**
+ * Tin mẫu làm đầy thị trường: Bản đồ kỹ năng (/candidate/skill-map) cần nhiều tin cùng ngành để "học X thì mở thêm mấy
+ * việc" có ý nghĩa. Không ai ứng tuyển vào các tin này. Đặt trước 3 công ty của kịch bản để 7 tin kịch bản vẫn mới nhất.
+ */
+const marketJob = (key, title, salary, city, workType, industry, description, requirements) => ({
+  key, title, workType, industry, salaryRange: `${salary} million VND`,
+  location: city === 'HCM' ? 'Ho Chi Minh City' : 'Ha Noi',
+  description: `<p>${description}</p>`,
+  requirements: `<ul>${requirements.map((r) => `<li>${r}</li>`).join('')}</ul>`,
+});
+const IT = 'Công nghệ thông tin';
+const MARKET_COMPANIES = [
+  {
+    key: 'cloudpeak', email: `careers.cloudpeak@${DOMAIN}`, name: 'CloudPeak Software JSC', website: 'https://cloudpeak.example',
+    description: 'A software outsourcing company building e-commerce, booking and logistics platforms for clients in Japan, Singapore and Australia. Teams of six to ten people own a product from design to operation.',
+    industry: 'Information Technology', companySize: '100-499', foundedYear: 2014, address: '35 Ton Duc Thang, District 1, Ho Chi Minh City',
+    jobs: [
+      marketJob('cp-java', 'Java Developer (E-commerce)', '22 - 32', 'HCM', 'FULL_TIME', IT,
+        'Build REST APIs in Java Spring Boot for order management, inventory and payments of an e-commerce platform.',
+        ['At least 2 years of experience with Java and Spring Boot', 'Proficient in MySQL and Redis', 'Has deployed services with Docker and Kubernetes', 'Experience with Microservices']),
+      marketJob('cp-cloud', 'Backend Engineer (Java, Cloud)', '28 - 40', 'HCM', 'FULL_TIME', IT,
+        'Develop backend services in Java Spring Boot running on AWS for a booking platform, and tune queries and response time.',
+        ['At least 3 years of experience with Java and Spring Boot', 'Experience with AWS or Azure', 'Docker, Kubernetes and CI/CD', 'PostgreSQL or MySQL']),
+      marketJob('cp-junior', 'Junior Java Developer', '10 - 15', 'HCM', 'FULL_TIME', IT,
+        'Write REST APIs with Spring Boot, fix bugs and write tests together with a senior backend developer.',
+        ['6 months of internship or 1 year of experience with Java and Spring Boot', 'Knows MySQL and Git', 'Docker and JUnit are a plus']),
+      marketJob('cp-react', 'Frontend Developer (ReactJS, Next.js)', '18 - 28', 'HCM', 'FULL_TIME', IT,
+        'Build storefront and admin interfaces with ReactJS and TypeScript, focused on user experience and performance.',
+        ['At least 2 years of experience with ReactJS and TypeScript', 'Experience with Next.js', 'Writes a Unit Test for each component', 'TailwindCSS and Git']),
+      marketJob('cp-fullstack', 'Fullstack Developer (Node.js, ReactJS)', '22 - 35', 'HCM', 'FULL_TIME', IT,
+        'Develop REST APIs with Node.js and build the admin interface with ReactJS for a logistics platform.',
+        ['At least 2 years of experience with Node.js and ReactJS', 'Proficient in TypeScript', 'MongoDB or PostgreSQL', 'Docker and AWS']),
+      marketJob('cp-node', 'Node.js Backend Developer', '18 - 28', 'HCM', 'REMOTE', IT,
+        'Build REST APIs and background jobs with Node.js for a booking platform used in three countries.',
+        ['At least 2 years of experience with Node.js', 'NestJS or Express', 'TypeScript and PostgreSQL', 'Docker and Redis']),
+      marketJob('cp-sre', 'Site Reliability Engineer', '35 - 50', 'HN', 'FULL_TIME', IT,
+        'Operate Kubernetes clusters on AWS, automate infrastructure and improve monitoring and incident response.',
+        ['At least 3 years of experience with Kubernetes and Docker', 'AWS, Linux and Terraform', 'Builds CI/CD pipelines with Jenkins', 'Python for automation']),
+    ],
+  },
+  {
+    key: 'medlink', email: `jobs.medlink@${DOMAIN}`, name: 'MedLink Health Technology Co., Ltd.', website: 'https://medlink.example',
+    description: 'We build hospital management, appointment booking and electronic medical record software used by more than 80 clinics. Our products handle patient data, so quality and security come first.',
+    industry: 'Healthcare', companySize: '50-99', foundedYear: 2018, address: '102 Tran Phu, Ha Dong District, Ha Noi',
+    jobs: [
+      marketJob('ml-java', 'Java Backend Developer (Medical Records)', '20 - 30', 'HN', 'FULL_TIME', IT,
+        'Design REST APIs and database tables for electronic medical records with Java Spring Boot.',
+        ['At least 2 years of experience with Java and Spring Boot', 'Proficient in PostgreSQL and Hibernate', 'RESTful API design', 'Docker and Kubernetes are a plus']),
+      marketJob('ml-platform', 'Platform Engineer (Java, Kubernetes)', '30 - 45', 'HN', 'FULL_TIME', IT,
+        'Build shared Java Spring Boot libraries and run Microservices for hospital software on Kubernetes.',
+        ['At least 3 years of experience with Java', 'Microservices, Docker and Kubernetes', 'CI/CD with Jenkins', 'Redis']),
+      marketJob('ml-fresher', 'Fresher Backend Developer', '8 - 12', 'HN', 'FULL_TIME', IT,
+        'Learn from a mentor and write REST APIs with Java Spring Boot for the clinic appointment system.',
+        ['Recent graduate in Information Technology who knows Java', 'Spring Boot and MySQL basics', 'Git', 'Docker is a plus']),
+      marketJob('ml-react', 'ReactJS Developer', '15 - 24', 'HN', 'FULL_TIME', IT,
+        'Build the doctor portal and patient app interface with ReactJS and integrate REST APIs.',
+        ['At least 1 year of experience with ReactJS', 'TypeScript and Redux', 'Unit Test for the main screens', 'HTML/CSS']),
+      marketJob('ml-data', 'Healthcare Data Analyst', '16 - 25', 'HN', 'FULL_TIME', IT,
+        'Analyse clinic operation data, build Power BI dashboards and explain the findings to doctors and managers.',
+        ['At least 1 year of experience with SQL and Power BI', 'Python (Pandas)', 'Statistics', 'Machine Learning is a plus']),
+      marketJob('ml-care', 'Clinic Customer Success Executive', '11 - 18', 'HN', 'FULL_TIME', 'Kinh doanh - Bán hàng',
+        'Advise clinics on using the software, renew contracts and take care of business customers.',
+        ['At least 1 year of experience in Customer Care', 'Uses a CRM every day', 'Negotiation skills', 'Excel']),
+    ],
+  },
+  {
+    key: 'greenroute', email: `hr.greenroute@${DOMAIN}`, name: 'GreenRoute Logistics JSC', website: 'https://greenroute.example',
+    description: 'A delivery and warehousing company with its own technology team. GreenRoute moves 60,000 parcels a day across 40 provinces and is moving its fleet to electric vehicles.',
+    industry: 'Logistics', companySize: '500-999', foundedYear: 2012, address: '210 Vo Van Kiet, Binh Tan District, Ho Chi Minh City',
+    jobs: [
+      marketJob('gr-java', 'Backend Developer (Java, Order Tracking)', '20 - 30', 'HCM', 'FULL_TIME', IT,
+        'Build REST APIs for order tracking and route planning with Java Spring Boot, handling peak traffic in sale seasons.',
+        ['At least 2 years of experience with Java and Spring Boot', 'MySQL, Redis and Docker', 'Microservices', 'AWS']),
+      marketJob('gr-devops', 'DevOps Engineer', '25 - 38', 'HCM', 'FULL_TIME', IT,
+        'Run the infrastructure of the tracking system, build CI/CD pipelines and reduce cloud cost.',
+        ['At least 2 years of experience with Docker and Linux', 'Kubernetes and AWS', 'CI/CD with Jenkins', 'Nginx']),
+      marketJob('gr-bi', 'BI Analyst (Operations)', '15 - 23', 'HCM', 'FULL_TIME', IT,
+        'Build Power BI dashboards on delivery time and warehouse performance, and write SQL queries for the operations team.',
+        ['At least 1 year of experience with SQL and Power BI', 'Advanced Excel', 'Python and AWS are a plus']),
+      marketJob('gr-frontend', 'Frontend Developer (Customer Portal)', '15 - 25', 'HCM', 'FULL_TIME', IT,
+        'Build the parcel tracking portal with ReactJS so that customers can follow an order in real time.',
+        ['At least 1 year of experience with ReactJS or Vue', 'JavaScript or TypeScript', 'TailwindCSS and HTML/CSS', 'Next.js']),
+      marketJob('gr-accountant', 'Accountant (Receivables)', '11 - 15', 'HCM', 'FULL_TIME', 'Kế toán - Kiểm toán',
+        'Track receivables of business customers, reconcile cash on delivery and support monthly tax reports.',
+        ['At least 1 year of experience in General Accounting', 'MISA and Excel', 'Tax Reporting', 'Power BI is a plus']),
+      marketJob('gr-sales', 'Logistics Sales Executive', '12 - 22', 'HCM', 'FULL_TIME', 'Kinh doanh - Bán hàng',
+        'Find business customers that ship every day, advise them on delivery packages and negotiate contracts.',
+        ['At least 1 year of experience in Sales Consulting', 'Negotiation', 'CRM and Excel', 'Customer Care']),
+      marketJob('gr-intern', 'Java Backend Intern', '4 - 6', 'HCM', 'INTERNSHIP', IT,
+        'Join the backend team, write simple REST APIs with Spring Boot and learn how orders are processed.',
+        ['Final-year student who knows Java', 'SQL basics and Git', 'Spring Boot is a plus']),
+    ],
+  },
+];
+
 const COMPANIES = [
+  ...MARKET_COMPANIES,
   {
     key: 'finnova', email: `hr.finnova@${DOMAIN}`, name: 'FinNova Technology JSC',
     website: 'https://finnova.example',
@@ -351,6 +447,7 @@ const COMPANY_LIKES = { minh: ['finnova'], lan: ['finnova'], huy: ['finnova'], t
 const PURCHASES = [
   { who: 'finnova', tier: 'PRO', months: 3 },
   { who: 'saomai', tier: 'PREMIUM', months: 12 },
+  ...MARKET_COMPANIES.map((c) => ({ who: c.key, tier: 'PRO', months: 1 })),
   { who: 'minh', tier: 'PRO', months: 1 },
   { who: 'thao', tier: 'PREMIUM', months: 3 },
 ];
@@ -678,11 +775,11 @@ async function main() {
   const daysAgo = (n, h = 0) => `DATE_SUB(UTC_TIMESTAMP(6), INTERVAL ${n * 24 + h} HOUR)`;
   const ids = (rows) => rows.trim().split('\n').filter(Boolean).map(Number);
   const demoUserIds = ids(sql(`SELECT id FROM users WHERE email LIKE '%@${DOMAIN}' ORDER BY id;`));
-  demoUserIds.forEach((id, i) => sql(`UPDATE users SET created_at = ${daysAgo(30 - Math.min(i * 2, 28), i % 9)} WHERE id = ${id};`));
+  demoUserIds.forEach((id, i) => sql(`UPDATE users SET created_at = ${daysAgo(30 - Math.round((i * 28) / demoUserIds.length), i % 9)} WHERE id = ${id};`));
   const demoJobIds = ids(sql(`SELECT id FROM job_postings WHERE company_id IN (${companyIds.join(',')}) ORDER BY id;`));
   demoJobIds.forEach((id, i) => {
     const pending = Object.values(jobIds).includes(id) ? 0 : 1; // tin kiểm duyệt (tạo sau) đăng gần đây
-    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(20 - i * 2, i)} WHERE id = ${id};`);
+    sql(`UPDATE job_postings SET created_at = ${pending ? daysAgo(i % 3, 1 + (i % 5)) : daysAgo(Math.max(1, 29 - i), i % 9)} WHERE id = ${id};`);
   });
   const demoAppIds = Object.values(applicationIds).sort((a, b) => a - b);
   demoAppIds.forEach((id, i) => sql(`UPDATE applications SET applied_at = ${daysAgo(6 - (i % 7), 1 + (i % 10))} WHERE id = ${id};`));

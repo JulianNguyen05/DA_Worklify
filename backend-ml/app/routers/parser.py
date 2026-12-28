@@ -47,7 +47,7 @@ def extract_cv(
                                               "LLM (chậm, 30-120 giây); off: chỉ dùng bộ luật"),
 ) -> ParsedCvResponse:
     text, used_ocr = _read_upload(file, extract_text)
-    dictionary = request.app.state.scorer.skill_map()
+    dictionary = request.app.state.scorer.skill_dictionary()
     result = parse_cv(text, dictionary, used_ocr)
     # Lỗi LLM không làm hỏng request: refine trả nguyên kết quả bộ luật kèm cảnh báo
     result = request.app.state.cv_llm_extractor.refine(result, text, llm)
@@ -69,7 +69,7 @@ def extract_jd(
         text, used_ocr = _read_upload(file, extract_jd_text)
     if not text or len(text.strip()) < MIN_JD_CHARS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nội dung quá ngắn để đọc thành tin tuyển dụng.")
-    dictionary = request.app.state.scorer.skill_map()
+    dictionary = request.app.state.scorer.skill_dictionary()
     result = parse_jd(text, dictionary, used_ocr)
     result = request.app.state.jd_llm_sectioner.refine(result, text, dictionary, used_ocr)
     logger.info("Đọc JD: %d ký tự, OCR=%s, cách đọc=%s, %d cảnh báo",

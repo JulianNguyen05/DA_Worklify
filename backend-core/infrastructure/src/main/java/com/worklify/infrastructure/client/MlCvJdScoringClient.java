@@ -5,6 +5,8 @@ import com.worklify.application.matching.dto.CvJdBatchRequest;
 import com.worklify.application.matching.dto.CvJdBatchResponse;
 import com.worklify.application.matching.dto.CvJdScoreRequest;
 import com.worklify.application.matching.dto.CvJdScoreResponse;
+import com.worklify.application.matching.dto.SkillMapScore;
+import com.worklify.application.matching.dto.SkillMapScoreRequest;
 import com.worklify.application.matching.port.CvJdScoringPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -56,6 +58,18 @@ public class MlCvJdScoringClient implements CvJdScoringPort {
             throw new AiServiceException("Dịch vụ AI trả về kết quả chấm điểm không đầy đủ.");
         }
         return response.getResults();
+    }
+
+    @Override
+    public List<SkillMapScore> scoreSkillMap(SkillMapScoreRequest request) {
+        SkillMapResult response = post("/scoring/skill-map", request, SkillMapResult.class);
+        if (response.results() == null || response.results().size() != request.getJds().size()) {
+            throw new AiServiceException("Dịch vụ AI trả về bản đồ kỹ năng không đầy đủ.");
+        }
+        return response.results();
+    }
+
+    private record SkillMapResult(List<SkillMapScore> results) {
     }
 
     private <T> T post(String path, Object body, Class<T> responseType) {

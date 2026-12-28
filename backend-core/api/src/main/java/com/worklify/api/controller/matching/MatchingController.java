@@ -5,6 +5,7 @@ import com.worklify.application.matching.dto.ApplicationMatchResponse;
 import com.worklify.application.matching.dto.ApplyCvSuggestionRequest;
 import com.worklify.application.matching.dto.CvAdviceResponse;
 import com.worklify.application.matching.dto.CvJdScoreResponse;
+import com.worklify.application.matching.dto.SkillMapResponse;
 import com.worklify.application.matching.service.MatchingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,6 +40,13 @@ public class MatchingController {
     public ApiResponse<CvJdScoreResponse> scoreMyProfileForJob(
             @PathVariable("jobId") Long jobId, Principal principal) {
         return ApiResponse.success(matchingService.scoreCandidateForJob(principal.getName(), jobId));
+    }
+
+    @GetMapping("/me/skill-map")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    @Operation(summary = "Bản đồ kỹ năng: điểm của hồ sơ với các tin đang mở và yêu cầu kỹ năng từng tin")
+    public ApiResponse<SkillMapResponse> getMySkillMap(Principal principal) {
+        return ApiResponse.success(matchingService.getSkillMap(principal.getName()));
     }
 
     @GetMapping("/jobs/{jobId}/applications")

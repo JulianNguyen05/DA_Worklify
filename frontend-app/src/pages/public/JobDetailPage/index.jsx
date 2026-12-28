@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   MapPin, Wallet, Briefcase, Clock, Calendar, ArrowRight,
-  Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw, Layers
+  Building2, Send, Heart, CheckCircle2, AlertCircle, Loader2, Sparkles, RefreshCw, Layers, GraduationCap
 } from 'lucide-react';
 import DOMPurify from 'dompurify';
 
@@ -404,6 +404,9 @@ export default function JobDetailPage() {
                       <Sparkles className="h-4 w-4 text-brand-600" /> {tx("Nhờ AI gợi ý sửa hồ sơ")}
                     </Button>
                     <PlanQuotaHint feature="AI_ADVICE_PER_MONTH" className="mt-2 text-center" />
+                    <Link to={`/candidate/skill-map?goal=${id}`} className="mt-3 flex items-center justify-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700">
+                      <GraduationCap className="h-4 w-4" /> {tx("Xem nên học gì để hợp việc này")}
+                    </Link>
                   </>
                 ) : (
                   <>

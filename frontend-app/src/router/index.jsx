@@ -62,6 +62,7 @@ export const router = createBrowserRouter([
               { path: "candidate/cv-builder/:id", ...page(() => import("../pages/candidate/CVBuilderPage"), tx("Trình tạo CV")) },
               { path: "candidate/applications", ...page(() => import("../pages/candidate/MyApplicationsPage"), tx("Việc đã ứng tuyển")) },
               { path: "candidate/calendar", ...page(() => import("../pages/candidate/CalendarPage"), tx("Lịch")) },
+              { path: "candidate/skill-map", ...page(() => import("../pages/candidate/SkillMapPage"), tx("Bản đồ kỹ năng")) },
               { path: "candidate/saved-jobs", ...page(() => import("../pages/candidate/SavedJobsPage"), tx("Việc đã lưu")) },
               { path: "candidate/profile", ...page(() => import("../pages/candidate/ProfilePage"), tx("Hồ sơ của tôi")) },
               { path: "candidate/settings", ...page(() => import("../pages/candidate/SettingsPage"), tx("Cài đặt")) },

@@ -11,7 +11,7 @@ const MD_LINK_RE = /\[([^\]\n]+)\]\((\/[^)\s]*)\)/g;
 const KNOWN_ROUTES = [
   /^\/jobs$/, /^\/jobs\/\d+$/, /^\/companies$/, /^\/companies\/\d+$/, /^\/pricing$/,
   /^\/auth\/(?:login|register|forgot-password)$/,
-  /^\/candidate\/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|saved-jobs|profile|settings|plan)$/,
+  /^\/candidate\/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|skill-map|saved-jobs|profile|settings|plan)$/,
   /^\/employer\/(?:dashboard|profile|jobs|jobs\/create|applications|calendar|candidates\/search|settings|plan)$/,
 ];
 

@@ -402,7 +402,7 @@ class ChatAgent:
 KNOWN_ROUTES = [re.compile(p) for p in (
     r"^/jobs$", r"^/jobs/\d+$", r"^/companies$", r"^/companies/\d+$", r"^/pricing$",
     r"^/auth/(?:login|register|forgot-password)$",
-    r"^/candidate/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|saved-jobs|profile|settings|plan)$",
+    r"^/candidate/(?:dashboard|cv-manager|cv-templates|cv-builder|applications|calendar|skill-map|saved-jobs|profile|settings|plan)$",
     r"^/employer/(?:dashboard|profile|jobs|jobs/create|applications|calendar|candidates/search|settings|plan)$",
 )]
 _MD_LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]*)\)")

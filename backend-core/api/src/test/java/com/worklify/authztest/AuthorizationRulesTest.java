@@ -65,6 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         FileController.class, HealthController.class, ChatController.class, JobController.class,
         com.worklify.api.controller.notification.NotificationController.class,
         com.worklify.api.controller.calendar.CalendarController.class,
+        com.worklify.api.controller.matching.MatchingController.class,
         com.worklify.api.controller.jobapplication.InterviewController.class})
 class AuthorizationRulesTest {
 
@@ -90,6 +91,7 @@ class AuthorizationRulesTest {
 
     @MockBean com.worklify.application.jobapplication.service.InterviewService interviewService;
     @MockBean com.worklify.application.calendar.service.CalendarService calendarService;
+    @MockBean com.worklify.application.matching.service.MatchingService matchingService;
 
     @BeforeEach
     void tokens() throws Exception {
@@ -192,6 +194,17 @@ class AuthorizationRulesTest {
         when(accessControl.isSelf(7L, "cand@x.test")).thenReturn(false);
         mvc.perform(as("cand@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isForbidden());
         mvc.perform(as("admin@x.test", get("/api/v1/candidates/7/profile/full"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void skillMapOnlyForLoggedInCandidate() throws Exception {
+        mvc.perform(get("/api/v1/matching/me/skill-map")).andExpect(status().isUnauthorized());
+        mvc.perform(as("emp@x.test", get("/api/v1/matching/me/skill-map"))).andExpect(status().isForbidden());
+        mvc.perform(as("admin@x.test", get("/api/v1/matching/me/skill-map"))).andExpect(status().isForbidden());
+        verifyNoInteractions(matchingService);
+
+        mvc.perform(as("cand@x.test", get("/api/v1/matching/me/skill-map"))).andExpect(status().isOk());
+        verify(matchingService).getSkillMap("cand@x.test");
     }
 
     @Test

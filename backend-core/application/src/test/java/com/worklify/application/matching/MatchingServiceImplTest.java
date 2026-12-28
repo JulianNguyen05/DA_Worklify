@@ -6,6 +6,8 @@ import com.worklify.application.candidate.service.CandidateService;
 import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.worklify.application.matching.dto.ApplicationMatchResponse;
 import com.worklify.application.matching.dto.CvJdScoreResponse;
+import com.worklify.application.matching.dto.SkillMapResponse;
+import com.worklify.application.matching.dto.SkillMapScore;
 import com.worklify.application.matching.port.CvAdvicePort;
 import com.worklify.application.matching.port.CvJdScoringPort;
 import com.worklify.application.matching.service.impl.MatchingServiceImpl;
@@ -95,6 +97,41 @@ class MatchingServiceImplTest {
         assertThatThrownBy(() -> service.scoreCandidateForJob("cand@x.test", 36L))
                 .isInstanceOf(ResourceNotFoundException.class);
         verifyNoInteractions(cvJdScoringPort, cvAdvicePort);
+    }
+
+    @Test
+    void banDoKyNangGhepDiemVoiDungTinVaCongTy() {
+        when(candidateService.getFullProfile(3L)).thenReturn(CandidateProfileFullResponse.builder()
+                .profile(CandidateProfileResponse.builder().headline("Java Developer").build()).build());
+        JobPosting java = JobPosting.builder().id(1L).companyId(10L).title("Java").description("Spring Boot").build();
+        JobPosting data = JobPosting.builder().id(2L).companyId(11L).title("Data").description("Python").build();
+        when(jobPostingRepository.searchOpenJobs(any(), any(), any())).thenReturn(new DomainPage<>(List.of(java, data), 250, 3, 0, 100));
+        when(companyProfileRepository.findAllByIds(any()))
+                .thenReturn(Map.of(10L, CompanyProfile.builder().id(10L).companyName("FinNova").build()));
+        when(cvJdScoringPort.scoreSkillMap(any())).thenReturn(List.of(
+                SkillMapScore.builder().score(80).build(), SkillMapScore.builder().score(20).build()));
+
+        SkillMapResponse map = service.getSkillMap("cand@x.test");
+
+        assertThat(map.getTotalOpenJobs()).isEqualTo(250);
+        assertThat(map.getJobs()).extracting(SkillMapResponse.Job::getId).containsExactly(1L, 2L);
+        assertThat(map.getJobs()).extracting(j -> j.getMatch().getScore()).containsExactly(80.0, 20.0);
+        // Thiếu hồ sơ công ty thì bỏ trống tên, không làm hỏng cả trang
+        assertThat(map.getJobs()).extracting(SkillMapResponse.Job::getCompanyName).containsExactly("FinNova", null);
+        verify(jobPostingRepository, never()).findById(anyLong());
+        verifyNoInteractions(planGuard);
+    }
+
+    @Test
+    void banDoKyNangCanHoSoCoNoiDungVaCoTinDangMo() {
+        when(candidateService.getFullProfile(3L)).thenReturn(CandidateProfileFullResponse.builder().build());
+        assertThatThrownBy(() -> service.getSkillMap("cand@x.test")).isInstanceOf(IllegalArgumentException.class);
+
+        when(candidateService.getFullProfile(3L)).thenReturn(CandidateProfileFullResponse.builder()
+                .profile(CandidateProfileResponse.builder().headline("Java Developer").build()).build());
+        when(jobPostingRepository.searchOpenJobs(any(), any(), any())).thenReturn(new DomainPage<>(List.of(), 0, 0, 0, 100));
+        assertThat(service.getSkillMap("cand@x.test").getJobs()).isEmpty();
+        verifyNoInteractions(cvJdScoringPort);
     }
 
     @Test

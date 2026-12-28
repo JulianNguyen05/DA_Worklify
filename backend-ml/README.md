@@ -14,6 +14,7 @@ Frontend ──► backend-core (Spring, :8080) ──HTTP──► backend-ml (
 | GET | `/health` | Trạng thái và model đang dùng |
 | POST | `/scoring/cv-jd` | Chấm điểm mức độ phù hợp CV–JD (cần API key) |
 | POST | `/scoring/cv-jd/batch` | Chấm nhiều CV với cùng một JD, JD chỉ embed một lần (cần API key) |
+| POST | `/scoring/skill-map` | Chấm một CV với nhiều JD, kèm từng yêu cầu kỹ năng đã đạt hay chưa (cần API key) |
 | POST | `/agent/cv-advice` | Agent gợi ý viết lại CV cho sát JD, dùng LLM qua Ollama (cần API key) |
 | POST | `/agent/chat/analyze` | Chatbot bước 1: đọc ý định và bộ lọc tìm việc từ câu hỏi, theo luật, không gọi LLM (cần API key) |
 | POST | `/agent/chat/reply` | Chatbot bước 2: LLM viết câu trả lời, trả về dần dạng NDJSON (cần API key) |
