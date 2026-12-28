@@ -142,9 +142,11 @@ export default function ApplicationListPage() {
     activeJobButton.current?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   }, [activeJobId, isLoadingJobs]);
 
+  // Điểm chấm cho cả tin nên giữ lại khi đổi trang hoặc đổi kiểu xem, chỉ bỏ khi sang tin khác
+  useEffect(() => { setMatchByAppId(null); }, [activeJobId]);
+
   useEffect(() => {
     if (!activeJobId) return undefined;
-    setMatchByAppId(null);
     setExpandedAppId(null);
     let cancelled = false;
 
