@@ -23,7 +23,6 @@ import com.worklify.application.matching.dto.CvJdScoreRequest;
 import com.worklify.application.matching.dto.CvJdScoreResponse;
 import com.worklify.application.matching.dto.SkillMapResponse;
 import com.worklify.application.matching.dto.SkillMapScore;
-import com.worklify.application.matching.dto.SkillMapScoreRequest;
 import com.worklify.application.matching.port.CvAdvicePort;
 import com.worklify.application.matching.port.CvJdScoringPort;
 import com.worklify.application.matching.service.MatchingService;
@@ -39,7 +38,6 @@ import com.worklify.domain.employer.model.CompanyProfile;
 import com.worklify.domain.employer.repository.CompanyProfileRepository;
 import com.worklify.domain.job.model.JobPosting;
 import com.worklify.domain.job.model.JobSearchFilter;
-import com.worklify.domain.job.model.JobStatus;
 import com.worklify.domain.job.repository.JobPostingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -96,6 +94,7 @@ public class MatchingServiceImpl implements MatchingService {
     private final CompanyProfileRepository companyProfileRepository;
     private final UserRepository userRepository;
     private final CvJdScoringPort cvJdScoringPort;
+    private final JobScoreCache jobScoreCache;
     private final com.worklify.application.subscription.PlanGuard planGuard;
     private final CvDocumentRepository cvDocumentRepository;
 
@@ -126,8 +125,7 @@ public class MatchingServiceImpl implements MatchingService {
             return SkillMapResponse.builder().totalOpenJobs(0).jobs(List.of()).build();
         }
 
-        List<SkillMapScore> scores = cvJdScoringPort.scoreSkillMap(
-                SkillMapScoreRequest.builder().cv(cv).jds(jobs.stream().map(MatchInputs::toJdInput).toList()).build());
+        List<SkillMapScore> scores = jobScoreCache.score(cvJdScoringPort, cv, jobs);
         java.util.Map<Long, CompanyProfile> companies = companyProfileRepository.findAllByIds(
                 jobs.stream().map(JobPosting::getCompanyId).collect(Collectors.toSet()));
 
@@ -403,11 +401,11 @@ public class MatchingServiceImpl implements MatchingService {
 
     /**
      * Tin mà ứng viên được chấm điểm / nhờ AI gợi ý: phải đang công khai như ở trang chi tiết tin
-     * (ACTIVE hoặc CLOSED, công ty không bị từ chối, chủ tin không bị khoá). Tin chờ duyệt / bị từ chối trả 404 để không lộ nội dung JD.
+     * ({@link JobPosting#isPubliclyViewable}, công ty không bị từ chối, chủ tin không bị khoá). Tin chờ duyệt / bị từ chối trả 404 để không lộ nội dung JD.
      */
     private JobPosting findPublicJob(Long jobId) {
         JobPosting job = findJob(jobId);
-        boolean publiclyVisible = (job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED)
+        boolean publiclyVisible = job.isPubliclyViewable()
                 && !companyProfileRepository.isHiddenFromPublic(job.getCompanyId());
         if (!publiclyVisible) {
             throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");

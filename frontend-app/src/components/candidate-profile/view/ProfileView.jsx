@@ -448,7 +448,7 @@ export default function ProfileView({ profileData, layout, isOwner = false, onSt
             <Avatar
               src={showAvatar && profile.avatarUrl ? getFileUrl(profile.avatarUrl) : null}
               name={profile.fullName}
-              className={`h-24 w-24 text-3xl ring-4 ring-[var(--color-surface)] sm:h-28 sm:w-28 ${cover ? '-mt-12 sm:-mt-14' : ''}`}
+              className={`h-24 w-24 text-3xl ring-4 ring-[var(--color-surface)] sm:h-28 sm:w-28 ${cover ? 'relative -mt-12 sm:-mt-14' : ''}`}
             />
             <div className="min-w-0 flex-1 sm:pt-4">
               <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

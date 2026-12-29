@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public class SavedJobResponse {
     private Long id;
     private Long candidateId;
+    private Long jobId;
+    /** null khi tin không còn xem được (đã xoá, đang chờ duyệt lại, bị từ chối hoặc công ty bị ẩn). */
     private JobPostingResponse job;
     private LocalDateTime savedAt;
 }

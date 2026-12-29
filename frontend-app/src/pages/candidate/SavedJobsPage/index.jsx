@@ -92,7 +92,7 @@ export default function SavedJobsPage() {
                   {saved.job ? (
                     <JobCard job={saved.job} />
                   ) : (
-                    <div className="card p-5 text-sm text-slate-500">{tx("Tin tuyển dụng này không còn tồn tại.")}</div>
+                    <div className="card p-5 text-sm text-slate-500">{tx("Tin này hiện không còn hiển thị (đã gỡ hoặc đang chờ duyệt lại).")}</div>
                   )}
                   {saved.job && saved.job.openForApplications === false && (
                     <p className="mt-1 px-1 text-xs font-medium text-amber-700">{tx("Tin đã đóng hoặc hết hạn nộp hồ sơ.")}</p>
@@ -101,9 +101,8 @@ export default function SavedJobsPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  isLoading={removingId === (saved.job?.id ?? saved.id)}
-                  onClick={() => handleUnsave(saved.job?.id)}
-                  disabled={!saved.job}
+                  isLoading={removingId === saved.jobId}
+                  onClick={() => handleUnsave(saved.jobId)}
                   className="self-end sm:self-center"
                 >
                   <HeartOff className="h-4 w-4" /> {tx("Bỏ lưu")}

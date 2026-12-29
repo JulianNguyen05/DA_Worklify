@@ -124,7 +124,10 @@ public class Interview {
         }
         String text = limited(newNote, MAX_TEXT_LENGTH, "Lời nhắn");
 
-        boolean sameSlot = time.equals(this.scheduledAt) && newMode == this.mode
+        // Địa chỉ khác hoặc buổi hẹn dài hơn thì ứng viên có thể không tới được: phải xác nhận lại. Link và lời nhắn thì không.
+        boolean samePlace = newMode != InterviewMode.ONSITE || place.equalsIgnoreCase(this.location);
+        boolean sameSlot = time.equals(this.scheduledAt) && newMode == this.mode && samePlace
+                && duration <= this.durationMinutes
                 && this.status != InterviewStatus.CHANGE_REQUESTED;
         this.scheduledAt = time;
         this.durationMinutes = duration;

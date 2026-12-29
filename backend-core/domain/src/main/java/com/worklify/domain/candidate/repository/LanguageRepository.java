@@ -15,4 +15,7 @@ public interface LanguageRepository {
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);
     long countByLanguageId(Long languageId);
+
+    /** Số hồ sơ dùng từng ngoại ngữ, một truy vấn; ngoại ngữ chưa ai dùng thì không có trong Map. */
+    java.util.Map<Long, Long> countAllByLanguage();
 }

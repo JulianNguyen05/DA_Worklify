@@ -63,4 +63,10 @@ public class LanguageRepositoryAdapter implements LanguageRepository {
     public long countByLanguageId(Long languageId) {
         return jpaRepository.countByLanguageId(languageId);
     }
+
+    @Override
+    public java.util.Map<Long, Long> countAllByLanguage() {
+        return jpaRepository.countAllByLanguage().stream()
+                .collect(java.util.stream.Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+    }
 }

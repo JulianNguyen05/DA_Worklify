@@ -48,6 +48,38 @@ class JobPostingTest {
     }
 
     @Test
+    void tinDongKhiChuaDuocDuyetThiKhongCongKhai() {
+        JobPosting pending = newJob(null, 10, 20);
+        pending.closeJob();
+        assertThat(pending.isPubliclyViewable()).isFalse();
+
+        JobPosting rejected = newJob(null, 10, 20);
+        rejected.reject("Thu phí ứng viên");
+        rejected.closeJob();
+        assertThat(rejected.isPubliclyViewable()).isFalse();
+
+        JobPosting edited = newJob(null, 10, 20);
+        edited.publish();
+        assertThat(edited.isPubliclyViewable()).isTrue();
+        edited.updateDetails("Nội dung mới", "Mô tả", "Yêu cầu", null, 20, 30, "Hà Nội", "FULL_TIME", IN_30_DAYS);
+        edited.closeJob();
+        assertThat(edited.isPubliclyViewable()).isFalse();
+
+        JobPosting approved = newJob(null, 10, 20);
+        approved.publish();
+        approved.closeJob();
+        assertThat(approved.isPubliclyViewable()).isTrue();
+    }
+
+    @Test
+    void khongDuyetTinDaQuaHanNop() {
+        JobPosting job = JobPosting.builder().id(1L).title("T").status(JobStatus.PENDING)
+                .expiresAt(LocalDateTime.now().minusMinutes(1)).build();
+        assertThatThrownBy(job::publish).isInstanceOf(IllegalStateException.class).hasMessageContaining("quá hạn");
+        assertThat(job.getStatus()).isEqualTo(JobStatus.PENDING);
+    }
+
+    @Test
     void suaTinDaDuyetThiPhaiDuyetLai() {
         JobPosting job = newJob(null, 10, 20);
         job.publish();

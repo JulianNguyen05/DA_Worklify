@@ -37,6 +37,11 @@ public interface CompanyProfileJpaRepository extends JpaRepository<CompanyProfil
             "OR EXISTS (SELECT 1 FROM UserJpaEntity u WHERE u.id = c.userId AND u.status = com.worklify.domain.auth.model.UserStatus.BANNED))")
     boolean isHiddenFromPublic(@org.springframework.data.repository.query.Param("companyId") Long companyId);
 
+    @Query("SELECT c.id FROM CompanyProfileJpaEntity c WHERE c.id IN :ids " +
+            "AND (c.verificationStatus = com.worklify.domain.employer.model.VerificationStatus.REJECTED " +
+            "OR EXISTS (SELECT 1 FROM UserJpaEntity u WHERE u.id = c.userId AND u.status = com.worklify.domain.auth.model.UserStatus.BANNED))")
+    List<Long> findHiddenFromPublic(@Param("ids") java.util.Collection<Long> ids);
+
     @org.springframework.data.jpa.repository.Query("SELECT c FROM CompanyProfileJpaEntity c WHERE c.verificationStatus = :status " +
             "AND (:keyword IS NULL OR LOWER(c.companyName) LIKE :keyword ESCAPE '!') " +
             "AND NOT EXISTS (SELECT 1 FROM UserJpaEntity bu WHERE bu.id = c.userId AND bu.status = com.worklify.domain.auth.model.UserStatus.BANNED) " +

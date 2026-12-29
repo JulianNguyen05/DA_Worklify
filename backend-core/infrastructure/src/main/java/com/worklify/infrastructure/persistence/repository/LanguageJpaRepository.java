@@ -13,4 +13,7 @@ public interface LanguageJpaRepository extends JpaRepository<LanguageJpaEntity, 
     void deleteByCandidateId(Long candidateId);
     boolean existsByLanguageId(Long languageId);
     long countByLanguageId(Long languageId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT l.languageId, COUNT(l) FROM LanguageJpaEntity l GROUP BY l.languageId")
+    java.util.List<Object[]> countAllByLanguage();
 }

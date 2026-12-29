@@ -74,9 +74,14 @@ export default function JobPreview({ job, score, saved, onSavedChange }) {
           <Avatar src={job.logoUrl ? getFileUrl(job.logoUrl) : null} name={companyName} size="xl" square className="rounded-2xl" />
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-slate-900">{job.title}</h2>
-            <Link to={`/companies/${job.companyId}`} className="mt-1 inline-block text-sm font-medium text-slate-600 hover:text-brand-700">
-              {companyName}
-            </Link>
+            {/* Công ty đang chờ duyệt lại hồ sơ thì trang công ty tạm ẩn: không dẫn tới trang 404 */}
+            {job.companyPageAvailable === false ? (
+              <p className="mt-1 text-sm font-medium text-slate-600">{companyName}</p>
+            ) : (
+              <Link to={`/companies/${job.companyId}`} className="mt-1 inline-block text-sm font-medium text-slate-600 hover:text-brand-700">
+                {companyName}
+              </Link>
+            )}
           </div>
         </div>
         <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm text-slate-600 xl:grid-cols-2">

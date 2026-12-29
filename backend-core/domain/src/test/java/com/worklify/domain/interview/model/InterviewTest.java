@@ -54,6 +54,21 @@ class InterviewTest {
     }
 
     @Test
+    void doiDiaChiHoacKeoDaiBuoiHenThiPhaiXacNhanLai() {
+        Interview i = Interview.schedule(1L, NOW.plusDays(3), 30, InterviewMode.ONSITE, "1 Lê Lợi, Quận 1", null, NOW);
+        i.confirm(null, NOW);
+        i.reschedule(NOW.plusDays(3), 30, InterviewMode.ONSITE, " 1 Lê Lợi, Quận 1 ", "Mang laptop", NOW);
+        assertThat(i.getStatus()).isEqualTo(InterviewStatus.CONFIRMED);
+
+        i.reschedule(NOW.plusDays(3), 30, InterviewMode.ONSITE, "99 Cầu Giấy, Hà Nội", null, NOW);
+        assertThat(i.getStatus()).isEqualTo(InterviewStatus.PROPOSED);
+
+        i.confirm(null, NOW);
+        i.reschedule(NOW.plusDays(3), 240, InterviewMode.ONSITE, "99 Cầu Giấy, Hà Nội", null, NOW);
+        assertThat(i.getStatus()).isEqualTo(InterviewStatus.PROPOSED);
+    }
+
+    @Test
     void xinDoiLichPhaiCoLyDoVaTatNhacLich() {
         Interview i = online(NOW.plusDays(3));
         i.confirm(null, NOW);

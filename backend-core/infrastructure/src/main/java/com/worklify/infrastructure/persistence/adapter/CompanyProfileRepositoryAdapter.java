@@ -55,6 +55,11 @@ public class CompanyProfileRepositoryAdapter implements CompanyProfileRepository
     }
 
     @Override
+    public java.util.Set<Long> findHiddenFromPublic(java.util.Collection<Long> ids) {
+        return ids.isEmpty() ? java.util.Set.of() : java.util.Set.copyOf(jpaRepository.findHiddenFromPublic(ids));
+    }
+
+    @Override
     public java.util.Map<Long, String> findCompanyNamesByUserIds(java.util.Collection<Long> userIds) {
         if (userIds == null || userIds.isEmpty()) return java.util.Map.of();
         java.util.Map<Long, String> out = new java.util.HashMap<>();

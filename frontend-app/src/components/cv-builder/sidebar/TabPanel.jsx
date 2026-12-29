@@ -100,9 +100,9 @@ const TabPanel = ({
 
   return (
     <div
-      className={`transition-all duration-300 ${isPanelOpen ? "w-[320px] ml-4 my-4 mr-4" : "w-0 overflow-hidden"}`}
+      className={`transition-all duration-300 ${isPanelOpen ? "absolute inset-y-0 left-[72px] right-0 z-30 m-2 md:static md:z-auto md:m-4 md:w-[320px]" : "w-0 overflow-hidden"}`}
     >
-      <div className="w-[320px] h-full bg-surface rounded-2xl shadow-lg border border-slate-100 flex flex-col overflow-hidden">
+      <div className="w-full md:w-[320px] h-full bg-surface rounded-2xl shadow-lg border border-slate-100 flex flex-col overflow-hidden">
         <div className="flex justify-between items-center p-4 border-b border-slate-100 sticky top-0 bg-surface/90 backdrop-blur-sm z-10">
           <h3 className="font-bold text-[15px] text-slate-800">
             {activeTab === "design" && tx("Thiết kế & Bố cục")}
@@ -111,6 +111,7 @@ const TabPanel = ({
           </h3>
           <button
             onClick={() => setIsPanelOpen(false)}
+            aria-label={tx("Đóng")}
             className="p-1.5 hover:bg-brand-50 hover:text-brand-600 rounded-full text-slate-400 transition-colors"
           >
             <X size={16} />
