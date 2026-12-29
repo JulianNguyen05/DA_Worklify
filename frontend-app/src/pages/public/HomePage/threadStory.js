@@ -13,22 +13,27 @@ export const POINTS_PER_SKILL = 12;
 export const STOPS = [0, 0.42, 0.62, 0.82, 1];
 
 export function threadStory(p) {
+  // Mỗi bó sợi mọc từ hồ sơ sang tin: 0 = chưa có gì (không vẽ), 1 = đã nối
   const links = SKILLS.map((_, i) => (i < KNOWN
-    ? 0.1 + 0.9 * smooth(0.46 + i * 0.03, 0.55 + i * 0.03, p)
-    : 0.34 + 0.66 * smooth(0.67 + (i - KNOWN) * 0.06, 0.76 + (i - KNOWN) * 0.06, p)));
-  const done = links.map((link, i) => clamp01((link - (i < KNOWN ? 0.1 : 0.34)) / (i < KNOWN ? 0.9 : 0.66)));
-  const known = done.slice(0, KNOWN).reduce((a, b) => a + b, 0) / KNOWN;
-  const learned = done.slice(KNOWN).reduce((a, b) => a + b, 0);
+    ? smooth(0.5 + i * 0.02, 0.57 + i * 0.02, p)
+    : smooth(0.69 + (i - KNOWN) * 0.05, 0.76 + (i - KNOWN) * 0.05, p)));
+  const known = links.slice(0, KNOWN).reduce((x, y) => x + y, 0) / KNOWN;
+  const learned = links.slice(KNOWN).reduce((x, y) => x + y, 0);
   return {
     hero: 1 - smooth(0.05, 0.16, p),
     tight: 0.85 * smooth(0.04, 0.2, p),
-    rows: smooth(0.2, 0.38, p),
-    labels: smooth(0.33, 0.4, p),
+    // Chùm sợi đầu trang rút dần vào giữa rồi biến mất, nhường chỗ cho các tấm thẻ
+    rows: smooth(0.1, 0.25, p),
+    profile: smooth(0.18, 0.27, p),
+    // Kỹ năng đã có hiện dần trong hồ sơ; kỹ năng học thêm hiện ngay trước khi sợi nối đi
+    own: SKILLS.map((_, i) => (i < KNOWN ? smooth(0.23 + i * 0.03, 0.28 + i * 0.03, p) : smooth(0.66 + (i - KNOWN) * 0.05, 0.7 + (i - KNOWN) * 0.05, p))),
+    // Các tờ CV của bước 1 nhường chỗ cho tin tuyển dụng của bước 2
+    sheets: smooth(0.25, 0.35, p) * (1 - smooth(0.43, 0.465, p)),
+    job: smooth(0.465, 0.52, p),
     links,
-    done,
-    scoreShown: smooth(0.46, 0.5, p),
+    scoreShown: smooth(0.5, 0.54, p),
     score: Math.round(SCORE_NOW * known + POINTS_PER_SKILL * learned),
-    step: p < 0.24 ? -1 : p < 0.45 ? 0 : p < 0.65 ? 1 : p < 0.86 ? 2 : 3,
+    step: p < 0.18 ? -1 : p < 0.45 ? 0 : p < 0.65 ? 1 : p < 0.86 ? 2 : 3,
   };
 }
 
