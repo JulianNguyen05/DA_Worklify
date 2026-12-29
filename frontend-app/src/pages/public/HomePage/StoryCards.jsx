@@ -6,6 +6,8 @@ import { KNOWN, POINTS_PER_SKILL, RIGHT_ROW, SKILLS } from './threadStory';
 
 // Các tấm thẻ trong câu chuyện ở đầu trang chủ. Hai thẻ có số hàng và đầu thẻ cao bằng nhau để sợi nối đúng hàng.
 const REQUIREMENTS = SKILLS.map((_, row) => SKILLS[RIGHT_ROW.indexOf(row)]);
+/** Một người dùng cho cả thẻ hồ sơ và ba tờ CV: các tờ đều lấy từ cùng một hồ sơ. */
+const NAME = 'Julian Nguyen';
 const CARD = 'relative flex h-full w-[42%] flex-col rounded-xl border border-slate-200 bg-surface shadow-raised sm:w-[36%] sm:rounded-2xl lg:w-[23rem]';
 const HEAD = 'flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 px-3 sm:h-[4.5rem] sm:px-5 [@media(max-height:46rem)]:sm:h-14';
 const ROW = 'relative flex min-h-0 items-center gap-2 px-3 font-display text-sm font-semibold sm:px-5 sm:text-lg lg:text-xl';
@@ -19,7 +21,7 @@ export function ProfileCard() {
   return (
     <div data-profile="" className={CARD}>
       <div className={HEAD}>
-        <span aria-hidden="true" className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-100 font-display font-semibold text-orange-700 sm:grid">M</span>
+        <span aria-hidden="true" className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-100 font-display font-semibold text-orange-700 sm:grid">{NAME[0]}</span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold sm:text-base">{tx("Hồ sơ của bạn")}</p>
           <p className="hidden truncate text-sm text-slate-500 sm:block">Java Developer</p>
@@ -78,15 +80,15 @@ const Lines = ({ widths, className = 'bg-slate-200' }) => widths.map((w, i) => (
 ));
 const Known = ({ className }) => SKILLS.slice(0, KNOWN).map((skill) => <span key={skill} className={cn('block truncate text-[0.72em] font-semibold leading-tight', className)}>{skill}</span>);
 
-const SHEET = 'absolute top-1/2 aspect-[1/1.414] overflow-hidden rounded-md bg-white shadow-raised ring-1 ring-slate-200';
+const SHEET = 'relative aspect-[1/1.414] shrink-0 overflow-hidden rounded-md bg-white shadow-raised ring-1 ring-slate-200';
 
 /** Ba tờ CV từ cùng một hồ sơ (vẽ bằng HTML, không kéo mã của trình tạo CV vào trang chủ). */
 export function CvSheets() {
   return (
-    <div data-sheets="" aria-hidden="true" className="theme-light absolute inset-y-0 right-0 w-[50%] text-[clamp(0.5rem,1.9svh,1rem)] sm:w-[56%] lg:w-[46rem]" style={{ visibility: 'hidden' }}>
-      <div data-sheet="" className={cn(SHEET, 'left-0 hidden h-[84%] lg:block')}>
+    <div data-sheets="" aria-hidden="true" className="theme-light absolute inset-y-0 right-0 flex w-[50%] items-center justify-end text-[clamp(0.5rem,1.9svh,1rem)] sm:w-[56%] lg:w-[calc(100%-26rem)] lg:justify-center" style={{ visibility: 'hidden' }}>
+      <div data-sheet="" className={cn(SHEET, 'hidden h-[84%] lg:block')}>
         <div className="space-y-[0.5em] p-[1.2em]">
-          <span className="block text-center font-serif text-[1.15em] font-semibold text-slate-900">Minh Nguyen</span>
+          <span className="block text-center font-serif text-[1.15em] font-semibold text-slate-900">{NAME}</span>
           <span className="mx-auto block h-px w-full bg-slate-800" />
           <Lines widths={[100, 92, 70]} />
           <span className="block h-px w-full bg-slate-300" />
@@ -95,9 +97,9 @@ export function CvSheets() {
           <Lines widths={[96, 88, 100, 62]} />
         </div>
       </div>
-      <div data-sheet="" className={cn(SHEET, 'left-0 hidden h-full sm:left-[6%] sm:block lg:left-[31%]')}>
+      <div data-sheet="" className={cn(SHEET, 'hidden sm:block sm:h-[82%] lg:-ml-4 lg:h-full')}>
         <div className="space-y-[0.35em] bg-brand-600 p-[1.2em]">
-          <span className="block font-display text-[1.25em] font-semibold text-white">Minh Nguyen</span>
+          <span className="block font-display text-[1.25em] font-semibold text-white">{NAME}</span>
           <span className="block text-[0.75em] text-white">Java Developer</span>
         </div>
         <div className="space-y-[0.6em] p-[1.2em]">
@@ -109,14 +111,14 @@ export function CvSheets() {
           <Lines widths={[98, 86, 100, 58]} />
         </div>
       </div>
-      <div data-sheet="" className={cn(SHEET, 'right-0 flex w-[84%] sm:right-[2%] sm:h-[84%] sm:w-auto')}>
-        <div className="w-1/2 space-y-[0.55em] bg-slate-900 p-[0.5em] sm:w-[38%] sm:p-[0.9em]">
+      <div data-sheet="" className={cn(SHEET, 'flex w-[84%] sm:-ml-[28%] sm:h-[70%] sm:w-auto lg:-ml-4 lg:h-[84%]')}>
+        <div className="w-1/2 space-y-[0.55em] bg-slate-900 p-[0.5em] sm:w-[42%] sm:p-[0.7em]">
           <span className="block aspect-square w-[62%] rounded-full bg-slate-600" />
           <Lines widths={[80, 60]} className="bg-slate-500" />
-          <Known className="text-[0.62em] text-white sm:text-[0.72em]" />
+          <Known className="text-[0.62em] text-white" />
         </div>
         <div className="min-w-0 flex-1 space-y-[0.6em] p-[0.5em] sm:p-[1em]">
-          <span className="block font-display text-[0.8em] font-semibold leading-tight text-slate-900 sm:text-[1em]">Minh Nguyen</span>
+          <span className="block font-display text-[0.8em] font-semibold leading-tight text-slate-900 sm:text-[1em]">{NAME}</span>
           <Lines widths={[50]} className="bg-accent-500" />
           <Lines widths={[100, 90, 74]} />
           <Lines widths={[42]} className="bg-accent-500" />

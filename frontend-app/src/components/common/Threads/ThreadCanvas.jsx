@@ -4,7 +4,7 @@ import { prefersReducedMotion } from '@/utils/motion';
 import { FRAGMENT, VERTEX } from './threadShader';
 
 const SEGMENTS = 88;
-const UNIFORMS = ['uSize', 'uTime', 'uGrow', 'uRows', 'uTwist', 'uTight', 'uPinch', 'uFan', 'uGrid', 'uLink', 'uWidth', 'uWarm', 'uCool', 'uAlpha', 'uGlow'];
+const UNIFORMS = ['uSize', 'uTime', 'uGrow', 'uRows', 'uTwist', 'uTight', 'uPinch', 'uFan', 'uGrid', 'uHub', 'uLink', 'uWidth', 'uWarm', 'uCool', 'uAlpha', 'uGlow'];
 // packed: bớt sáng khi sợi dồn thành bó (nền tối cộng sáng nên dễ cháy trắng)
 const PALETTE = {
   light: { warm: [1, 0.36, 0.12], cool: [0.1, 0.24, 0.96], alpha: 0.62, packed: 0, glow: 0 },
@@ -73,6 +73,7 @@ function createRenderer(canvas, count) {
       gl.uniform2f(u.uPinch, ...view.pinch);
       gl.uniform4f(u.uFan, ...view.fan);
       gl.uniform4f(u.uGrid, ...view.grid);
+      gl.uniform2f(u.uHub, ...view.hub);
       gl.uniform1fv(u.uLink, view.links);
       gl.uniform1f(u.uWidth, view.width);
       gl.uniform3f(u.uWarm, ...look.warm);
@@ -88,7 +89,7 @@ function createRenderer(canvas, count) {
 /** Trạng thái đầu của chùm sợi; trang sở hữu object này và sửa trực tiếp, canvas đọc lại mỗi khung hình. */
 export const createThreadView = () => ({
   grow: 1, rows: 0, twist: 1.5, tight: 0, width: 1.05,
-  pinch: [0, 0], fan: [0, 0, 0, 0], grid: [0, 1, 0, 0], links: [0, 0, 0, 0, 0],
+  pinch: [0, 0], fan: [0, 0, 0, 0], grid: [0, 1, 0, 0], hub: [0, 0], links: [0, 0, 0, 0, 0],
 });
 
 /**
