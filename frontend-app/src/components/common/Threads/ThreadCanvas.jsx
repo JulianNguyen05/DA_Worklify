@@ -8,7 +8,7 @@ const UNIFORMS = ['uSize', 'uTime', 'uGrow', 'uRows', 'uTwist', 'uTight', 'uPinc
 // packed: bớt sáng khi sợi dồn thành bó (nền tối cộng sáng nên dễ cháy trắng)
 const PALETTE = {
   light: { warm: [1, 0.36, 0.12], cool: [0.1, 0.24, 0.96], alpha: 0.62, packed: 0, glow: 0 },
-  dark: { warm: [1, 0.5, 0.26], cool: [0.36, 0.5, 1], alpha: 0.5, packed: 0.78, glow: 1 },
+  dark: { warm: [1, 0.5, 0.26], cool: [0.36, 0.5, 1], alpha: 0.5, packed: 0.68, glow: 1 },
 };
 
 /** Giả ngẫu nhiên cố định: mỗi lần mở trang chùm sợi giống nhau. */

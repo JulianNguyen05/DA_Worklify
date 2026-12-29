@@ -1,5 +1,6 @@
 // Shader của ThreadCanvas. Toạ độ tính bằng px CSS để khớp với nhãn HTML đặt chồng lên.
-// Hình A: chùm sợi xoè ở hai đầu, bện lại ở điểm thắt. Hình B: 5 bó sợi nối từng hàng bên trái với một hàng bên phải.
+// Hình A (uRows < 1): chùm sợi xoè ở hai đầu, bện lại ở điểm thắt; uRows tăng thì rút về điểm thắt rồi tan.
+// Hình B (uRows = 1): 5 bó sợi mọc từ từng hàng bên trái sang một hàng bên phải theo uLink.
 export const VERTEX = `#version 300 es
 precision highp float;
 in vec2 aStrip;   // x: vị trí dọc sợi 0..1, y: mép -1/+1
@@ -31,24 +32,17 @@ vec3 fan(float t) {
 }
 vec3 rows(float t) {
   int g = int(aGroup);
-  // Đầu còn buông thì mỗi sợi dài ngắn khác nhau, nối xong thì bằng nhau
-  float link = uLink[g] * mix(mix(.45, 1.15, fract(aSeed.x * 7.3)), 1., smoothstep(.6, 1., uLink[g]));
-  // Kỹ năng còn thiếu: sợi buông từ phía tin tuyển dụng, chưa với tới hồ sơ
-  float known = step(aGroup, 2.5);
-  float s = mix(1. - t * link, t * link, known);
+  float link = uLink[g];
+  float s = t * link;
   float x = mix(uGrid.x, uGrid.y, s);
-  float y = uGrid.z + uGrid.w * mix(aGroup, RIGHT[g], smoothstep(0.08, .92, s));
-  float loose = (1. - link) * t * t;
-  float ph = aSeed.x * TAU + x * .035 + uTime * .5;
-  y += (3.5 + 26. * loose) * mix(.4, 1., aSeed.y) * sin(ph) + loose * 34. + sin(uTime * .8 + aGroup) * 5. * loose;
+  float y = uGrid.z + uGrid.w * mix(aGroup, RIGHT[g], smoothstep(.08, .92, s));
+  // Bện chặt ở hai đầu nối, nở nhẹ ở giữa; đầu đang mọc luôn chụm lại thành mũi nhọn, không xoè ra
+  float body = smoothstep(0., .16, s) * smoothstep(0., .16, link - s);
+  float ph = aSeed.x * TAU + x * .03 - uTime * .7;
+  y += (.6 + 8. * body) * mix(.35, 1., aSeed.y) * sin(ph);
   return vec3(x, y, cos(ph));
 }
-vec3 at(float t) {
-  float m = smoothstep(aSeed.y * .35, aSeed.y * .35 + .65, uRows);
-  // Bó còn thiếu vẽ từ phải sang trái: đảo chiều hình A để điểm đầu trùng nhau khi chuyển hình
-  float ta = mix(1. - t, t, step(aGroup, 2.5));
-  return mix(fan(ta), rows(t), m);
-}
+vec3 at(float t) { return uRows < 1. ? fan(t) : rows(t); }
 void main() {
   float t = aStrip.x;
   vec3 p = at(t);
@@ -59,11 +53,13 @@ void main() {
   vEdge = aStrip.y * (w + 1.) / w;
   float across = smoothstep(uPinch.x - uSize.x * .1, uPinch.x + uSize.x * .1, p.x);
   float inRow = smoothstep(uGrid.x, uGrid.y, p.x);
-  vTone = mix(across, inRow, uRows);
+  vTone = uRows < 1. ? across : inRow;
   float from = p.x / uSize.x;
   float grown = smoothstep(0., .06, uGrow * 1.12 - from - aSeed.y * .06);
-  float loose = uRows * (1. - smoothstep(.85, 1., uLink[int(aGroup)]));
-  grown *= 1. - loose * smoothstep(.45, 1., t);
+  // Chùm sợi rút về điểm thắt; ở hình B thì bó chưa mọc không vẽ gì
+  float reach = (1. - uRows) * uSize.x;
+  if (uRows < 1.) grown *= mix(1., (1. - smoothstep(reach * .55, reach, abs(p.x - uPinch.x))) * (1. - smoothstep(.7, 1., uRows)), step(.001, uRows));
+  else grown *= smoothstep(0., .04, uLink[int(aGroup)]);
   vAlpha = grown * mix(.28, 1., p.z * .5 + .5) * mix(.45, 1., aSeed.w);
 }`;
 
