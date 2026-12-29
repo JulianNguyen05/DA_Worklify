@@ -11,6 +11,7 @@ uniform float uTime, uGrow, uRows, uTwist, uTight;
 uniform vec2 uPinch;      // điểm thắt (px)
 uniform vec4 uFan;        // bán kính trái, bán kính phải, tâm y trái, tâm y phải (px)
 uniform vec4 uGrid;       // x trái, x phải, y hàng đầu, khoảng cách hàng (px)
+uniform vec2 uHub;        // chỗ các bó chụm lại ở giữa: y (px), độ chụm 0..1 (0 = không chụm)
 uniform float uLink[5];
 uniform float uWidth;
 out float vEdge; out float vTone; out float vAlpha;
@@ -36,6 +37,7 @@ vec3 rows(float t) {
   float s = t * link;
   float x = mix(uGrid.x, uGrid.y, s);
   float y = uGrid.z + uGrid.w * mix(aGroup, RIGHT[g], smoothstep(.08, .92, s));
+  y = mix(y, uHub.x, uHub.y * smoothstep(0., .42, s) * smoothstep(0., .42, 1. - s));
   // Bện chặt ở hai đầu nối, nở nhẹ ở giữa; đầu đang mọc luôn chụm lại thành mũi nhọn, không xoè ra
   float body = smoothstep(0., .16, s) * smoothstep(0., .16, link - s);
   float ph = aSeed.x * TAU + x * .03 - uTime * .7;

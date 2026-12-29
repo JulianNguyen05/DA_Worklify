@@ -60,6 +60,7 @@ export default function GuestIntro({ counts }) {
       width: wide ? 1.1 : s.rows < 1 ? 0.85 : 0.55, // khoảng nối trên điện thoại rất ngắn, sợi dày sẽ dồn thành vệt trắng
       pinch: towards(wide ? [w * 0.62, top + free * 0.32] : [w * 0.5, top + free * 0.5]),
       fan: wide ? [free * 0.42, h * 0.42, top + free * 0.68, h * 0.42] : [free * 0.34, free * 0.42, top + free * 0.6, top + free * 0.42],
+      hub: [middle[1], w >= 640 ? 0.8 : 0], // mọi sợi đều chạy qua vòng điểm; điện thoại không có vòng ở giữa
       grid: [
         grid.offsetLeft + profile.offsetLeft + profile.offsetWidth,
         grid.offsetLeft + job.offsetLeft,
@@ -105,7 +106,7 @@ export default function GuestIntro({ counts }) {
       show(sheets, s.sheets);
       papers.forEach((el, i) => {
         // Các tờ CV xoè ra từ phía thẻ hồ sơ
-        el.style.transform = `translate(${(s.sheets - 1) * (60 + i * 70)}px, -50%) rotate(${(i - 1) * 5 * s.sheets}deg)`;
+        el.style.transform = `translateX(${(s.sheets - 1) * (60 + i * 70)}px) rotate(${(i - 1) * 5 * s.sheets}deg)`;
       });
       show(job, s.job);
       job.style.transform = `translateX(${(1 - s.job) * 80}px)`;
@@ -225,7 +226,7 @@ export default function GuestIntro({ counts }) {
             </svg>
             <p>
               <span data-number="" className="block font-display text-5xl font-semibold leading-none tracking-tighter tabular-nums sm:text-6xl lg:text-[5.5rem] [@media(max-height:46rem)]:lg:text-7xl">0</span>
-              <span className="mt-1 block text-xs text-slate-600 lg:text-base">{tx("điểm phù hợp / 100")}</span>
+              <span className="mt-1 block text-xs text-slate-600 lg:text-base [@media(max-height:46rem)]:lg:text-xs">{tx("điểm phù hợp / 100")}</span>
             </p>
           </div>
           <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs text-slate-500">{tx("Ví dụ minh hoạ")}</p>
