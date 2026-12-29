@@ -130,7 +130,8 @@ const CVBuilderPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("layout");
-  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  // Màn hình hẹp: bảng tuỳ chỉnh nằm đè lên trang CV nên lúc đầu đóng lại
+  const [isPanelOpen, setIsPanelOpen] = useState(() => window.innerWidth >= 768);
   const [activeDragId, setActiveDragId] = useState(null);
   const [selectedSection, setSelectedSection] = useState(null);
 
@@ -771,34 +772,35 @@ const CVBuilderPage = () => {
         </div>
       )}
 
-      <header className="wl-builder-header h-14 flex items-center justify-between px-4 shadow-sm z-20">
-        <div className="flex items-center gap-4">
+      <header className="wl-builder-header h-14 flex items-center justify-between gap-2 px-2 sm:px-4 shadow-sm z-20">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
           <button
             onClick={handleGoBack}
-            className="wl-back-btn flex items-center justify-center w-9 h-9 rounded-full"
+            className="wl-back-btn flex shrink-0 items-center justify-center w-9 h-9 rounded-full"
             title={tx("Quay lại danh sách CV")}
           >
             <ArrowLeft size={20} />
           </button>
-          <div className="h-6 w-px bg-slate-200"></div>
-          <div className="flex items-center gap-3">
+          <div className="hidden h-6 w-px bg-slate-200 sm:block"></div>
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <input
               type="text"
               value={cvTitle}
               onChange={(e) => setCvTitle(e.target.value)}
-              className="wl-title-input font-bold text-lg bg-transparent px-1 py-1 w-64"
+              className="wl-title-input font-bold text-lg bg-transparent px-1 py-1 w-64 min-w-0 shrink"
               placeholder={tx("Nhập tên CV...")}
               title={tx("Nhấn để đổi tên CV")}
             />
             {isDirty && (
-              <span className="wl-dirty-badge text-xs font-medium italic px-2 py-1 rounded-full">
+              <span className="wl-dirty-badge hidden shrink-0 whitespace-nowrap text-xs font-medium italic px-2 py-1 rounded-full lg:inline">
                 {tx("*Chưa lưu")}
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Màn hình hẹp chỉ hiện biểu tượng cho hai nút phụ để nút Lưu luôn nằm trong màn hình */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Đọc CV có sẵn (PDF hoặc ảnh) bằng backend-ml rồi điền vào trình tạo CV để người dùng sửa lại */}
           <input
             ref={cvUploadInputRef}
@@ -814,28 +816,30 @@ const CVBuilderPage = () => {
             onClick={() => cvUploadInputRef.current?.click()}
             disabled={uiState.isExtracting}
             title={tx("Đọc CV có sẵn (PDF hoặc ảnh) và điền vào mẫu này")}
-            className="flex items-center gap-2 px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
+            aria-label={tx("Nhập từ CV có sẵn")}
+            className="flex items-center gap-2 px-2.5 py-2 lg:px-4 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
           >
             {uiState.isExtracting ? (
               <Loader size={18} className="animate-spin" />
             ) : (
               <FileUp size={18} />
             )}
-            {uiState.isExtracting ? tx("Đang đọc CV...") : tx("Nhập từ CV có sẵn")}
+            <span className="hidden lg:inline">{uiState.isExtracting ? tx("Đang đọc CV...") : tx("Nhập từ CV có sẵn")}</span>
           </button>
 
           <button
             onClick={() => setIsPreviewOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg text-sm font-semibold transition-colors"
+            aria-label={tx("Xem trước")}
+            className="flex items-center gap-2 px-2.5 py-2 lg:px-4 text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg text-sm font-semibold transition-colors"
           >
             <Eye size={18} />
-            {tx("Xem trước")}
+            <span className="hidden lg:inline">{tx("Xem trước")}</span>
           </button>
 
           <button
             onClick={handleSaveCv}
             disabled={uiState.isSaving || (!isDirty && !!cvId)}
-            className="wl-save-btn px-5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
+            className="wl-save-btn whitespace-nowrap px-3 py-2 sm:px-5 rounded-lg text-sm font-semibold flex items-center gap-2"
           >
             {uiState.isSaving && <Loader className="w-4 h-4 animate-spin" />}
             {uiState.isSaving
@@ -860,13 +864,13 @@ const CVBuilderPage = () => {
       )}
 
       <div className="flex flex-1 overflow-hidden relative">
-        <div className="wl-sidebar w-[150px] z-20 shadow-sm flex flex-col items-center py-4 gap-3">
+        <div className="wl-sidebar w-[72px] shrink-0 md:w-[150px] z-20 shadow-sm flex flex-col items-center py-4 gap-3">
           <button
             onClick={() => {
               setActiveTab("design");
               setIsPanelOpen(true);
             }}
-            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-[110px] ${activeTab === "design" && isPanelOpen ? "active" : ""}`}
+            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-16 md:w-[110px] ${activeTab === "design" && isPanelOpen ? "active" : ""}`}
           >
             <span className="wl-tab-dot" />
             <Palette size={20} />
@@ -879,7 +883,7 @@ const CVBuilderPage = () => {
               setActiveTab("layout");
               setIsPanelOpen(true);
             }}
-            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-[110px] ${activeTab === "layout" && isPanelOpen ? "active" : ""}`}
+            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-16 md:w-[110px] ${activeTab === "layout" && isPanelOpen ? "active" : ""}`}
           >
             <span className="wl-tab-dot" />
             <LayoutList size={20} />
@@ -890,7 +894,7 @@ const CVBuilderPage = () => {
               setActiveTab("template");
               setIsPanelOpen(true);
             }}
-            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-[110px] ${activeTab === "template" && isPanelOpen ? "active" : ""}`}
+            className={`wl-tab-btn p-3 rounded-lg flex flex-col items-center w-16 md:w-[110px] ${activeTab === "template" && isPanelOpen ? "active" : ""}`}
           >
             <span className="wl-tab-dot" />
             <LayoutTemplate size={20} />
@@ -926,8 +930,9 @@ const CVBuilderPage = () => {
         </DndContext>
 
         <div
-          className="wl-canvas flex-1 overflow-y-auto relative flex justify-center py-10 transition-all"
-          style={{ marginLeft: isPanelOpen ? "10px" : "0" }}
+          className="wl-canvas min-w-0 flex-1 overflow-auto relative flex justify-center py-10 transition-all"
+          // "safe": trang CV rộng hơn màn hình thì bắt đầu từ mép trái, không thì phần bên trái không cuộn tới được
+          style={{ marginLeft: isPanelOpen ? "10px" : "0", justifyContent: "safe center" }}
           onClick={() => {
             setSelectedSection(null);
           }}

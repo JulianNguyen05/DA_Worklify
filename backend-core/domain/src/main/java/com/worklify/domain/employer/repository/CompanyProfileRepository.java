@@ -25,6 +25,9 @@ public interface CompanyProfileRepository {
      * không hiện công khai và không nhận hồ sơ. Công ty đang chờ duyệt lại vẫn giữ tin đã duyệt.
      */
     boolean isHiddenFromPublic(Long companyId);
+
+    /** Những công ty trong ids đang bị ẩn với người ngoài (cùng luật isHiddenFromPublic), một truy vấn. */
+    java.util.Set<Long> findHiddenFromPublic(java.util.Collection<Long> ids);
     java.util.Map<Long, String> findCompanyNamesByUserIds(java.util.Collection<Long> userIds);
     /** Công ty theo id, một truy vấn cho cả trang. Danh sách rỗng → map rỗng, không truy vấn. */
     java.util.Map<Long, CompanyProfile> findAllByIds(java.util.Collection<Long> ids);

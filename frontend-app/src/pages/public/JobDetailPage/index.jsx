@@ -238,6 +238,9 @@ export default function JobDetailPage() {
   const actualCreatedAt = job.createdAt || job.created_at;
   const companyPath = `/companies/${job.companyId || job.company_id || job.company?.id}`;
 
+  // Công ty đang chờ duyệt lại hồ sơ thì trang công ty tạm ẩn: không dẫn tới trang 404
+  const companyPageAvailable = job.companyPageAvailable !== false;
+
   let displayLogo = null;
   if (actualLogoUrl) {
     displayLogo = getFileUrl(actualLogoUrl);
@@ -276,7 +279,8 @@ export default function JobDetailPage() {
                 <button
                   type="button"
                   onClick={() => navigate(companyPath)}
-                  className="mt-1.5 text-left text-[15px] font-medium text-slate-600 hover:text-brand-700"
+                  disabled={!companyPageAvailable}
+                  className="mt-1.5 text-left text-[15px] font-medium text-slate-600 enabled:hover:text-brand-700"
                 >
                   {actualCompanyName}
                 </button>
@@ -454,9 +458,11 @@ export default function JobDetailPage() {
                 <p className="text-xs text-slate-500">{tx("Được đăng bởi")}</p>
                 <p className="truncate text-sm font-semibold text-slate-900">{actualCompanyName}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => navigate(companyPath)}>
-                {tx("Xem")} <ArrowRight className="h-4 w-4" />
-              </Button>
+              {companyPageAvailable && (
+                <Button variant="ghost" size="sm" onClick={() => navigate(companyPath)}>
+                  {tx("Xem")} <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           </Card>
         </div>

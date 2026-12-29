@@ -343,11 +343,15 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private ReferenceValueAdminResponse toAdminResponse(ReferenceValue value) {
+        return toAdminResponse(value, usageCount(value));
+    }
+
+    private static ReferenceValueAdminResponse toAdminResponse(ReferenceValue value, long usageCount) {
         return ReferenceValueAdminResponse.builder()
                 .id(value.getId())
                 .type(value.getType())
                 .name(value.getName())
-                .usageCount(usageCount(value))
+                .usageCount(usageCount)
                 .build();
     }
 
@@ -355,9 +359,12 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     public List<ReferenceValueAdminResponse> getReferenceValues(String type, String keyword) {
         String normalized = requireSupportedType(type);
+        // Đếm cả danh mục trong một truy vấn thay vì một truy vấn mỗi giá trị
+        java.util.Map<Long, Long> usage = ReferenceValueType.SKILL.equals(normalized)
+                ? candidateSkillRepository.countAllBySkill() : languageRepository.countAllByLanguage();
         return referenceValueRepository.searchByTypeAndKeyword(normalized, keyword == null ? "" : keyword.trim()).stream()
                 .sorted(java.util.Comparator.comparing(ReferenceValue::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toAdminResponse)
+                .map(value -> toAdminResponse(value, usage.getOrDefault(value.getId(), 0L)))
                 .toList();
     }
 

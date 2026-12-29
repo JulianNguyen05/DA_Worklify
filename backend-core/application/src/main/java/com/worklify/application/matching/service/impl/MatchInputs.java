@@ -88,14 +88,26 @@ public final class MatchInputs {
     /** Tổng số năm kinh nghiệm (không trừ các khoảng thời gian chồng lấn), làm tròn 1 chữ số. */
     public static Double totalYearsOfExperience(List<ExperienceResponse> experiences) {
         long months = 0;
-        for (ExperienceResponse e : nullSafe(experiences)) {
-            if (e.getStartDate() == null) {
+        LocalDate from = null;
+        LocalDate to = null;
+        // Gộp các khoảng chồng nhau: hai việc làm song song trong 2 năm là 2 năm kinh nghiệm, không phải 4
+        for (ExperienceResponse e : nullSafe(experiences).stream().filter(x -> x.getStartDate() != null)
+                .sorted(java.util.Comparator.comparing(ExperienceResponse::getStartDate)).toList()) {
+            LocalDate end = (e.isCurrent() || e.getEndDate() == null) ? LocalDate.now() : e.getEndDate();
+            if (from != null && !e.getStartDate().isAfter(to)) {
+                to = end.isAfter(to) ? end : to;
                 continue;
             }
-            LocalDate end = (e.isCurrent() || e.getEndDate() == null) ? LocalDate.now() : e.getEndDate();
-            months += Math.max(0, ChronoUnit.MONTHS.between(e.getStartDate(), end));
+            months += monthsBetween(from, to);
+            from = e.getStartDate();
+            to = end;
         }
+        months += monthsBetween(from, to);
         return Math.round(months / 12.0 * 10) / 10.0;
+    }
+
+    private static long monthsBetween(LocalDate from, LocalDate to) {
+        return from == null ? 0 : Math.max(0, ChronoUnit.MONTHS.between(from, to));
     }
 
     static <T> List<T> nullSafe(List<T> list) {

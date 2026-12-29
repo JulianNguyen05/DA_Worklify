@@ -19,6 +19,7 @@ import com.worklify.application.common.exception.ForbiddenOperationException;
 import com.worklify.application.common.exception.ResourceNotFoundException;
 import com.worklify.application.job.dto.JobPostingResponse;
 import com.worklify.application.job.service.JobService;
+import com.worklify.application.matching.service.impl.MatchInputs;
 import com.worklify.application.subscription.PlanFeature;
 import com.worklify.application.subscription.PlanGuard;
 import com.worklify.domain.auth.model.Role;
@@ -41,9 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -465,13 +464,8 @@ public class ChatServiceImpl implements ChatService {
     }
 
     private static Double totalYears(List<ExperienceResponse> experiences) {
-        long months = 0;
-        for (ExperienceResponse e : nullSafe(experiences)) {
-            if (e.getStartDate() == null) continue;
-            LocalDate end = (e.isCurrent() || e.getEndDate() == null) ? LocalDate.now() : e.getEndDate();
-            months += Math.max(0, ChronoUnit.MONTHS.between(e.getStartDate(), end));
-        }
-        return months == 0 ? null : Math.round(months / 12.0 * 10) / 10.0;
+        double years = MatchInputs.totalYearsOfExperience(experiences);
+        return years == 0 ? null : years;
     }
 
     private static <T> List<T> nullSafe(List<T> list) {

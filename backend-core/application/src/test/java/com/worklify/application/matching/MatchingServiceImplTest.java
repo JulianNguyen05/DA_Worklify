@@ -61,6 +61,7 @@ class MatchingServiceImplTest {
     @Mock CvJdScoringPort cvJdScoringPort;
     @Mock PlanGuard planGuard;
     @Mock com.worklify.domain.candidate.repository.CvDocumentRepository cvDocumentRepository;
+    @org.mockito.Spy com.worklify.application.matching.service.impl.JobScoreCache jobScoreCache;
     @InjectMocks MatchingServiceImpl service;
 
     @BeforeEach
@@ -91,6 +92,11 @@ class MatchingServiceImplTest {
         assertThatThrownBy(() -> service.adviseCandidateForJob("cand@x.test", 35L))
                 .isInstanceOf(ResourceNotFoundException.class);
 
+        // Tin đóng khi chưa được duyệt cũng vậy
+        givenJob(37L, JobStatus.CLOSED);
+        assertThatThrownBy(() -> service.scoreCandidateForJob("cand@x.test", 37L))
+                .isInstanceOf(ResourceNotFoundException.class);
+
         // Tin của nhà tuyển dụng bị khoá cũng ẩn như ở trang chi tiết
         givenJob(36L, JobStatus.ACTIVE);
         when(companyProfileRepository.isHiddenFromPublic(10L)).thenReturn(true);
@@ -118,6 +124,10 @@ class MatchingServiceImplTest {
         assertThat(map.getJobs()).extracting(j -> j.getMatch().getScore()).containsExactly(80.0, 20.0);
         // Thiếu hồ sơ công ty thì bỏ trống tên, không làm hỏng cả trang
         assertThat(map.getJobs()).extracting(SkillMapResponse.Job::getCompanyName).containsExactly("FinNova", null);
+
+        // Mở lại trang khi hồ sơ và tin không đổi: không chấm lại
+        assertThat(service.getSkillMap("cand@x.test").getJobs()).isEqualTo(map.getJobs());
+        verify(cvJdScoringPort, times(1)).scoreSkillMap(any());
         verify(jobPostingRepository, never()).findById(anyLong());
         verifyNoInteractions(planGuard);
     }

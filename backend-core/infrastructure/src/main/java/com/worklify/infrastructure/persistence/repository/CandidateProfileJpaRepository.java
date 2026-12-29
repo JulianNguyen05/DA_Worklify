@@ -29,6 +29,7 @@ public interface CandidateProfileJpaRepository extends JpaRepository<CandidatePr
             "AND u.status <> com.worklify.domain.auth.model.UserStatus.BANNED " +
             "AND (:keyword IS NULL " +
             "OR LOWER(c.fullName) LIKE :keyword ESCAPE '!' " +
+            "OR LOWER(c.headline) LIKE :keyword ESCAPE '!' " +
             "OR LOWER(c.summary) LIKE :keyword ESCAPE '!' " +
             "OR LOWER(s.name) LIKE :keyword ESCAPE '!') " +
             "ORDER BY c.id DESC")

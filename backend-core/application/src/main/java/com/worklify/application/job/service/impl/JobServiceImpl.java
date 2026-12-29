@@ -177,15 +177,19 @@ public class JobServiceImpl implements JobService {
         JobPosting job = jobPostingRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng"));
 
-        // Tin ACTIVE/CLOSED ai cũng xem được (tin đã đóng vẫn giữ link cho ứng viên đã nộp);
-        // tin chờ duyệt hoặc bị từ chối chỉ chủ tin và admin xem được.
-        // Tin của công ty bị từ chối hoặc của nhà tuyển dụng bị khoá cũng ẩn với người ngoài.
-        boolean publiclyVisible = (job.getStatus() == JobStatus.ACTIVE || job.getStatus() == JobStatus.CLOSED)
+        JobPostingResponse response = mapToResponse(job);
+        if (isAdmin(viewerEmail) || accessControlService.ownsJob(jobId, viewerEmail)) {
+            return response;
+        }
+        // Người ngoài chỉ xem được tin đang hiển thị, hoặc đã đóng sau khi được duyệt (ứng viên đã nộp vẫn xem được tin
+        // đã đóng). Tin của công ty bị từ chối hoặc của nhà tuyển dụng bị khoá cũng ẩn.
+        boolean visible = (job.isPubliclyViewable() || (job.getStatus() == JobStatus.CLOSED && hasApplied(jobId, viewerEmail)))
                 && !companyProfileRepository.isHiddenFromPublic(job.getCompanyId());
-        if (!publiclyVisible && !isAdmin(viewerEmail) && !accessControlService.ownsJob(jobId, viewerEmail)) {
+        if (!visible) {
             throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
         }
-        return mapToResponse(job);
+        response.setRejectionReason(null); // trao đổi giữa admin và nhà tuyển dụng
+        return response;
     }
 
     @Override
@@ -242,20 +246,26 @@ public class JobServiceImpl implements JobService {
     @Transactional(readOnly = true)
     public PageResponse<SavedJobResponse> getSavedJobsByCandidate(Long candidateId, DomainPageable pageable) {
         DomainPage<SavedJob> page = savedJobRepository.findByCandidateId(candidateId, pageable);
-        // Lấy tin và công ty của cả trang bằng 2 truy vấn thay vì 2 truy vấn cho mỗi tin đã lưu
+        // Lấy tin và công ty của cả trang bằng vài truy vấn thay vì 2 truy vấn cho mỗi tin đã lưu
         java.util.Map<Long, JobPosting> jobs = jobPostingRepository.findAllByIds(
                 page.getContent().stream().map(SavedJob::getJobId).collect(Collectors.toSet()));
         java.util.Map<Long, CompanyProfile> companies = companiesOf(jobs.values());
+        java.util.Set<Long> hiddenCompanies = companies.isEmpty() ? java.util.Set.of()
+                : companyProfileRepository.findHiddenFromPublic(companies.keySet());
 
         return PageResponse.<SavedJobResponse>builder()
                 .content(page.getContent().stream()
                         .map(saved -> {
+                            // Cùng luật với trang chi tiết tin: NTD sửa tin đã lưu thì nội dung mới chưa duyệt không lộ ra đây
                             JobPosting job = jobs.get(saved.getJobId());
-                            JobPostingResponse jobResponse = job == null ? null
-                                    : mapToResponse(job, companies.get(job.getCompanyId()));
+                            boolean visible = job != null && job.isPubliclyViewable()
+                                    && !hiddenCompanies.contains(job.getCompanyId());
+                            JobPostingResponse jobResponse = visible
+                                    ? mapToResponse(job, companies.get(job.getCompanyId())) : null;
                             return SavedJobResponse.builder()
                                     .id(saved.getId())
                                     .candidateId(saved.getCandidateId())
+                                    .jobId(saved.getJobId())
                                     .job(jobResponse)
                                     .savedAt(saved.getSavedAt())
                                     .build();
@@ -294,6 +304,12 @@ public class JobServiceImpl implements JobService {
         return job;
     }
 
+    private boolean hasApplied(Long jobId, String email) {
+        return email != null && userRepository.findByEmail(email)
+                .flatMap(u -> applicationRepository.findLatestByCandidateIdAndJobId(u.getId(), jobId))
+                .isPresent();
+    }
+
     private boolean isAdmin(String email) {
         return email != null && userRepository.findByEmail(email)
                 .map(u -> u.getRole() == Role.ADMIN)
@@ -318,6 +334,7 @@ public class JobServiceImpl implements JobService {
                 .companyId(job.getCompanyId())
                 .companyName(companyName)
                 .logoUrl(logoUrl)
+                .companyPageAvailable(companyProfile != null && companyProfile.isApproved())
                 .title(job.getTitle())
                 .description(job.getDescription())
                 .requirements(job.getRequirements())

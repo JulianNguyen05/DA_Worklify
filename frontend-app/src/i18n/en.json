@@ -569,7 +569,7 @@
   "Tin tuyển dụng": "Job postings",
   "Tin tuyển dụng chờ duyệt": "Job postings awaiting approval",
   "Tin tuyển dụng gần đây": "Recent job postings",
-  "Tin tuyển dụng này không còn tồn tại.": "This job posting no longer exists.",
+  "Tin này hiện không còn hiển thị (đã gỡ hoặc đang chờ duyệt lại).": "This job is no longer shown (removed or awaiting re-approval).",
   "Tin đang hiển thị công khai": "Publicly visible jobs",
   "Tin đang hoạt động": "Active jobs",
   "Tin đã đóng hoặc hết hạn nộp hồ sơ.": "This job is closed or past its deadline.",

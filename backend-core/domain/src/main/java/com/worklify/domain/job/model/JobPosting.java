@@ -91,6 +91,11 @@ public class JobPosting {
         if (this.status != JobStatus.PENDING) {
             throw new IllegalStateException("Chỉ có thể duyệt tin đang ở trạng thái PENDING.");
         }
+        // Duyệt xong tin cũng không hiện với ai, trong khi NTD nhận thông báo "đang hiển thị với ứng viên"
+        if (this.expiresAt != null && !this.expiresAt.isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException("Tin đã quá hạn nộp hồ sơ nên không duyệt được."
+                    + " Hãy từ chối và ghi lý do để nhà tuyển dụng đặt hạn nộp mới.");
+        }
         this.status = JobStatus.ACTIVE;
         this.rejectionReason = null;
         this.approvedAt = LocalDateTime.now();
@@ -181,6 +186,14 @@ public class JobPosting {
     public boolean countsTowardOpenLimit(LocalDateTime now) {
         return (status == JobStatus.PENDING || status == JobStatus.ACTIVE)
                 && (expiresAt == null || expiresAt.isAfter(now));
+    }
+
+    /**
+     * Nội dung tin được xem công khai: đang hiển thị, hoặc đã đóng sau khi được duyệt (giữ link cũ). Tin đóng khi đang
+     * chờ duyệt / bị từ chối thì chưa ai kiểm duyệt nội dung, không được công khai.
+     */
+    public boolean isPubliclyViewable() {
+        return this.status == JobStatus.ACTIVE || (this.status == JobStatus.CLOSED && this.approvedAt != null);
     }
 
     /** Tin đang mở (đã duyệt) và chưa quá hạn nộp. */

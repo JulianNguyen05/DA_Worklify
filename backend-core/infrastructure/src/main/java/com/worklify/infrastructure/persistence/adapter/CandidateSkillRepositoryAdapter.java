@@ -67,6 +67,12 @@ public class CandidateSkillRepositoryAdapter implements CandidateSkillRepository
     }
 
     @Override
+    public java.util.Map<Long, Long> countAllBySkill() {
+        return jpaRepository.countAllBySkill().stream()
+                .collect(java.util.stream.Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+    }
+
+    @Override
     public List<CandidateSkill> findBySkillId(Long skillId) {
         return jpaRepository.findBySkillId(skillId).stream()
                 .map(mapper::toDomain)

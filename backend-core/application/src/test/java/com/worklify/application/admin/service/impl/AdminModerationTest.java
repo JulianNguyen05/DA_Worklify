@@ -68,6 +68,17 @@ class AdminModerationTest {
     }
 
     @Test
+    void danhMucDemLuotDungBangMotTruyVan() {
+        when(referenceValueRepository.searchByTypeAndKeyword("SKILL", "")).thenReturn(java.util.List.of(
+                ReferenceValue.restore(9L, "SKILL", "Java"), ReferenceValue.restore(10L, "SKILL", "Ansible")));
+        when(candidateSkillRepository.countAllBySkill()).thenReturn(java.util.Map.of(9L, 4L));
+
+        assertThat(service.getReferenceValues("SKILL", null))
+                .extracting(v -> v.getName() + "=" + v.getUsageCount()).containsExactly("Ansible=0", "Java=4");
+        verify(candidateSkillRepository, never()).countBySkillId(any());
+    }
+
+    @Test
     void khongXoaKyNangDangDuocDung() {
         when(referenceValueRepository.findById(9L))
                 .thenReturn(Optional.of(ReferenceValue.restore(9L, "SKILL", "Java")));

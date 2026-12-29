@@ -15,6 +15,9 @@ public interface CandidateSkillRepository {
     void deleteByCandidateId(Long candidateId);
     boolean existsBySkillId(Long skillId);
     long countBySkillId(Long skillId);
+
+    /** Số hồ sơ dùng từng kỹ năng, một truy vấn; kỹ năng chưa ai dùng thì không có trong Map. */
+    java.util.Map<Long, Long> countAllBySkill();
     List<CandidateSkill> findBySkillId(Long skillId);
     List<CandidateSkill> saveAll(List<CandidateSkill> candidateSkills);
 }
