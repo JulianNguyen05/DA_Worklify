@@ -21,7 +21,7 @@ Từ khoá: account login sign in register sign up password forgot reset change 
 Quên mật khẩu: bấm "Quên mật khẩu" ở trang đăng nhập, nhập email để nhận link đặt lại (hiệu lực 30 phút, dùng một lần).
 Trang Cài đặt: ứng viên ở /candidate/settings, nhà tuyển dụng ở /employer/settings (cũng mở được từ menu tên tài khoản góc trên bên phải).
 Trang Cài đặt có các nhóm: Bảo mật (đổi mật khẩu, bật/tắt xác thực hai lớp), Thông báo (báo việc hợp, chỉ ứng viên), Hiển thị (ngôn ngữ Việt/Anh, giao diện sáng/tối).
-Xác thực hai lớp (MFA): bật ở mục "Xác thực 2 lớp (MFA)" trong trang Cài đặt. Khi đăng nhập, Worklify gửi mã 6 số qua email (không dùng số điện thoại), nhập mã để vào. Tắt MFA phải nhập lại mật khẩu.
+Xác thực hai lớp (MFA): bật ở mục "Xác thực 2 lớp (MFA)" trong trang Cài đặt. Khi đăng nhập, Worklify gửi mã 6 số qua email (không dùng số điện thoại), nhập mã để vào. Bật hoặc tắt MFA đều phải nhập lại mật khẩu.
 Đăng nhập sai mật khẩu 5 lần trong 15 phút thì tài khoản bị tạm chặn đăng nhập, chờ rồi thử lại.
 
 ## [all] Chatbot Worklify

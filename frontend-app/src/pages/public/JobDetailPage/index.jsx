@@ -48,6 +48,7 @@ export default function JobDetailPage() {
   const [statusMsg, setStatusMsg] = useState({ type: null, message: '' });
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [notFoundMessage, setNotFoundMessage] = useState('');
   // 'none' | 'applied' | 'reapply' (đơn gần nhất đã rút / bị từ chối) | 'maxed' (đã nộp đủ số lần)
   const [applyState, setApplyState] = useState({ state: 'none', attempts: 0 });
   const alreadyApplied = applyState.state === 'applied';
@@ -129,8 +130,10 @@ export default function JobDetailPage() {
       const res = await jobService.getJobDetail(id);
       if (currentIdRef.current === id) setJob(res.data);
     } catch (error) {
-      console.error(error);
-      if (currentIdRef.current === id) setJob(null);
+      if (currentIdRef.current === id) {
+        setJob(null);
+        setNotFoundMessage(error.response?.data?.message || '');
+      }
     } finally {
       if (currentIdRef.current === id) setIsLoading(false);
     }
@@ -212,7 +215,7 @@ export default function JobDetailPage() {
     return (
       <div className="page-container py-16">
         <Card>
-          <EmptyState icon={Briefcase} title={tx("Không tìm thấy công việc này!")} description={tx("Tin có thể đã bị gỡ hoặc hết hạn.")} />
+          <EmptyState icon={Briefcase} title={tx("Không xem được tin này")} description={(applyState.state !== "none" && notFoundMessage) || tx("Tin có thể đã bị gỡ hoặc hết hạn.")} />
         </Card>
       </div>
     );
@@ -307,6 +310,7 @@ export default function JobDetailPage() {
                 size="lg"
                 isLoading={isSaving}
                 disabled={isEmployerOrAdmin}
+                aria-label={isSaved ? tx("Đã lưu tin") : tx("Lưu tin")}
                 className={isSaved ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-50' : ''}
               >
                 <Heart key={String(isSaved)} className={`h-[18px] w-[18px] ${isSaved ? 'pop fill-rose-500' : ''}`} />

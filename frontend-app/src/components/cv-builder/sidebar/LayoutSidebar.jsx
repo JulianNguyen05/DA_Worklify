@@ -80,8 +80,8 @@ const LayoutSidebar = ({ layout, onChangeRatio, primaryColor, onAddRow, onDelete
       <div className="flex justify-center mb-8">
         <button 
           onClick={onAddRow}
-          className="flex items-center gap-2 px-4 py-2 border border-dashed rounded-xl transition-all hover:shadow-sm"
-          style={{ borderColor: primaryColor, color: primaryColor }}
+          className="flex items-center gap-2 px-4 py-2 border border-dashed rounded-xl text-slate-700 transition-all hover:shadow-sm"
+          style={{ borderColor: primaryColor }}
         >
           <Plus size={16} /> 
           <span className="text-sm font-semibold">{tx("Thêm hàng mới")}</span>
@@ -133,6 +133,7 @@ const RowBlock = ({ row, rowIndex, isLastRow, onChangeRatio, primaryColor, onDel
 
         <select 
           value={row.ratio}
+          aria-label={tx("Tỉ lệ cột")}
           onChange={(e) => onChangeRatio(row.id, e.target.value)}
           className="min-w-0 max-w-[55%] truncate text-xs border border-slate-300 p-1.5 rounded-md bg-surface text-slate-700 outline-none focus:ring-2 focus:ring-brand-600/40 focus:border-brand-600 cursor-pointer transition-all"
         >

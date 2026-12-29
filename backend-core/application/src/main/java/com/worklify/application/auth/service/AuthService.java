@@ -10,9 +10,9 @@ public interface AuthService {
     /** Bước 2 của đăng nhập có MFA: đổi mfaToken + mã 6 số lấy accessToken. */
     AuthResponse verifyMfa(MfaVerifyRequest request);
 
-    void enableMfa(Long userId);
+    void enableMfa(Long userId, ConfirmPasswordRequest request);
 
-    void disableMfa(Long userId, DisableMfaRequest request);
+    void disableMfa(Long userId, ConfirmPasswordRequest request);
 
     /** Gửi link đặt lại mật khẩu qua email (luôn "thành công" để không lộ email nào có tài khoản). */
     void forgotPassword(String email);

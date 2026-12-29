@@ -211,15 +211,46 @@ class AuthServiceImplTest {
     @Test
     void tatMfaPhaiDungMatKhau() {
         user.enableMfa();
-        DisableMfaRequest wrong = new DisableMfaRequest();
+        ConfirmPasswordRequest wrong = new ConfirmPasswordRequest();
         wrong.setPassword("sai");
         assertThatThrownBy(() -> service.disableMfa(7L, wrong)).hasMessageContaining("không chính xác");
         assertThat(user.isMfaEnabled()).isTrue();
 
-        DisableMfaRequest ok = new DisableMfaRequest();
+        ConfirmPasswordRequest ok = new ConfirmPasswordRequest();
         ok.setPassword(PASSWORD);
         service.disableMfa(7L, ok);
         assertThat(user.isMfaEnabled()).isFalse();
+    }
+
+    @Test
+    void batMfaPhaiDungMatKhau() {
+        ConfirmPasswordRequest r = new ConfirmPasswordRequest();
+        r.setPassword("sai");
+        assertThatThrownBy(() -> service.enableMfa(7L, r)).hasMessageContaining("không chính xác");
+        assertThat(user.isMfaEnabled()).isFalse();
+
+        r.setPassword(PASSWORD);
+        service.enableMfa(7L, r);
+        assertThat(user.isMfaEnabled()).isTrue();
+    }
+
+    @Test
+    void doanMatKhauHienTaiKhiDaDangNhapCungBiChan() {
+        ChangePasswordRequest change = new ChangePasswordRequest();
+        change.setOldPassword("sai");
+        change.setNewPassword("MatKhauMoi123");
+        ConfirmPasswordRequest confirm = new ConfirmPasswordRequest();
+        confirm.setPassword("sai");
+        for (int i = 0; i < 3; i++) {
+            assertThatThrownBy(() -> service.changePassword(7L, change)).hasMessageContaining("không chính xác");
+        }
+        // Đổi chỗ thử sang tắt MFA vẫn tính chung
+        for (int i = 0; i < 2; i++) {
+            assertThatThrownBy(() -> service.disableMfa(7L, confirm)).hasMessageContaining("không chính xác");
+        }
+        change.setOldPassword(PASSWORD);
+        assertThatThrownBy(() -> service.changePassword(7L, change))
+                .isInstanceOf(com.worklify.application.common.exception.TooManyRequestsException.class);
     }
 
     // ------------------------------------------------------------ quên / đặt lại mật khẩu

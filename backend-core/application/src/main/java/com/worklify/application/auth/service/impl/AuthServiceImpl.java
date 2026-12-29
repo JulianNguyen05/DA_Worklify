@@ -244,25 +244,35 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void enableMfa(Long userId) {
+    public void enableMfa(Long userId, ConfirmPasswordRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
+        // Bật hay tắt đều đổi cách đăng nhập: hỏi lại mật khẩu, tránh ai đó dùng máy đang đăng nhập sẵn
+        requireCurrentPassword(user, request.getPassword());
         user.enableMfa();
         userRepository.save(user);
     }
 
     @Override
     @Transactional
-    public void disableMfa(Long userId, DisableMfaRequest request) {
+    public void disableMfa(Long userId, ConfirmPasswordRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
-        // Tắt lớp bảo vệ phải xác nhận lại mật khẩu, tránh trường hợp ai đó dùng máy đang đăng nhập sẵn
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
-        }
+        requireCurrentPassword(user, request.getPassword());
         user.disableMfa();
         userRepository.save(user);
         oneTimeCodeRepository.invalidateActive(userId, OneTimeCodePurpose.LOGIN_MFA, LocalDateTime.now());
+    }
+
+    /** Người đang đăng nhập nhập lại mật khẩu; sai nhiều lần thì chặn, dùng chung bộ đếm với đăng nhập. */
+    private void requireCurrentPassword(User user, String password) {
+        String email = user.getEmail().value();
+        loginAttemptGuard.checkAllowed(email);
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            loginAttemptGuard.recordFailure(email);
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
+        }
+        loginAttemptGuard.reset(email);
     }
 
     // =====================================================================
@@ -329,9 +339,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại trên hệ thống."));
 
         PasswordPolicy.check(request.getNewPassword(), user.getEmail().value());
-        if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
-            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
-        }
+        requireCurrentPassword(user, request.getOldPassword());
         if (request.getNewPassword().equals(request.getOldPassword())) {
             throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
         }

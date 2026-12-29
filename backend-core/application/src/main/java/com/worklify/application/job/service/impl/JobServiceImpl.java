@@ -183,9 +183,14 @@ public class JobServiceImpl implements JobService {
         }
         // Người ngoài chỉ xem được tin đang hiển thị, hoặc đã đóng sau khi được duyệt (ứng viên đã nộp vẫn xem được tin
         // đã đóng). Tin của công ty bị từ chối hoặc của nhà tuyển dụng bị khoá cũng ẩn.
-        boolean visible = (job.isPubliclyViewable() || (job.getStatus() == JobStatus.CLOSED && hasApplied(jobId, viewerEmail)))
-                && !companyProfileRepository.isHiddenFromPublic(job.getCompanyId());
+        boolean companyHidden = companyProfileRepository.isHiddenFromPublic(job.getCompanyId());
+        boolean applied = !job.isPubliclyViewable() && !companyHidden && hasApplied(jobId, viewerEmail);
+        boolean visible = !companyHidden && (job.isPubliclyViewable() || (job.getStatus() == JobStatus.CLOSED && applied));
         if (!visible) {
+            if (applied) { // nội dung mới chưa duyệt nên không cho xem, nhưng nói rõ để ứng viên không tưởng mất đơn
+                throw new ResourceNotFoundException(
+                        "Nhà tuyển dụng đang cập nhật tin này nên tin tạm ẩn. Hồ sơ bạn đã nộp vẫn được giữ.");
+            }
             throw new ResourceNotFoundException("Không tìm thấy tin tuyển dụng");
         }
         response.setRejectionReason(null); // trao đổi giữa admin và nhà tuyển dụng

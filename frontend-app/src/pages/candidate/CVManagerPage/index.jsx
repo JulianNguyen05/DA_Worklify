@@ -194,6 +194,7 @@ const styles = `
     font-size: 13px; font-weight: 600; color: var(--color-brand-600);
     display: inline-flex; align-items: center; gap: 6px;
   }
+  .dark .wl-new-card .wl-link-btn { color: var(--color-brand-400); }
   .wl-new-card .wl-link-btn:hover { text-decoration: underline; }
   .wl-solid-btn {
     display: inline-flex; align-items: center; gap: 7px;

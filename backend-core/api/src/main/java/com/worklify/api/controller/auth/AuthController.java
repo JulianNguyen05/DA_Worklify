@@ -42,9 +42,10 @@ public class AuthController {
 
     @PostMapping("/{userId}/mfa/enable")
     @PreAuthorize("isAuthenticated() and @accessControl.isSelf(#userId, authentication.name)")
-    @Operation(summary = "Bật xác thực 2 lớp: từ lần đăng nhập sau phải nhập mã gửi qua email")
-    public ApiResponse<Void> enableMfa(@PathVariable("userId") Long userId) {
-        authService.enableMfa(userId);
+    @Operation(summary = "Bật xác thực 2 lớp: từ lần đăng nhập sau phải nhập mã gửi qua email (phải nhập lại mật khẩu)")
+    public ApiResponse<Void> enableMfa(@PathVariable("userId") Long userId,
+                                       @Valid @RequestBody ConfirmPasswordRequest request) {
+        authService.enableMfa(userId, request);
         return ApiResponse.success(null, "Đã bật xác thực 2 lớp. Lần đăng nhập sau bạn sẽ nhận mã qua email.");
     }
 
@@ -52,7 +53,7 @@ public class AuthController {
     @PreAuthorize("isAuthenticated() and @accessControl.isSelf(#userId, authentication.name)")
     @Operation(summary = "Tắt xác thực 2 lớp (phải nhập lại mật khẩu)")
     public ApiResponse<Void> disableMfa(@PathVariable("userId") Long userId,
-                                        @Valid @RequestBody DisableMfaRequest request) {
+                                        @Valid @RequestBody ConfirmPasswordRequest request) {
         authService.disableMfa(userId, request);
         return ApiResponse.success(null, "Đã tắt xác thực 2 lớp.");
     }

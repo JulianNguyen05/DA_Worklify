@@ -246,26 +246,22 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     public PageResponse<SuggestionResponse> getSuggestions(SuggestionStatus status, DomainPageable pageable) {
         SuggestionStatus effectiveStatus = status != null ? status : SuggestionStatus.PENDING;
-        java.util.Map<Long, String[]> requesters = new java.util.HashMap<>();
-        return toPageResponse(referenceValueSuggestionRepository.findByStatus(effectiveStatus, pageable), s -> {
+        var page = referenceValueSuggestionRepository.findByStatus(effectiveStatus, pageable);
+        // Email và tên người gửi của cả trang, mỗi loại một truy vấn
+        java.util.Set<Long> requesterIds = page.getContent().stream().map(s -> s.getRequestedByUserId())
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        var users = userRepository.findAllByIds(requesterIds);
+        var names = candidateProfileRepository.findFullNamesByUserIds(requesterIds);
+        return toPageResponse(page, s -> {
             SuggestionResponse response = mapToSuggestionResponse(s);
-            String[] who = requesters.computeIfAbsent(s.getRequestedByUserId(), this::describeUser);
-            response.setRequesterEmail(who[0]);
-            response.setRequesterName(who[1]);
+            Long requesterId = s.getRequestedByUserId();
+            if (requesterId != null) {
+                var user = users.get(requesterId);
+                response.setRequesterEmail(user != null && user.getEmail() != null ? user.getEmail().value() : null);
+                response.setRequesterName(names.get(requesterId));
+            }
             return response;
         });
-    }
-
-    /** [email, tên hiển thị] của người dùng, dùng để admin biết ai gửi đề xuất. */
-    private String[] describeUser(Long userId) {
-        if (userId == null) return new String[]{null, null};
-        String email = userRepository.findById(userId)
-                .map(u -> u.getEmail() != null ? u.getEmail().value() : null)
-                .orElse(null);
-        String name = candidateProfileRepository.findByUserId(userId)
-                .map(c -> c.getFullName())
-                .orElse(null);
-        return new String[]{email, name};
     }
 
     @Override
