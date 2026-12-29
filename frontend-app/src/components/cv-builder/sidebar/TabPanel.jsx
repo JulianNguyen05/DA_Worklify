@@ -210,6 +210,7 @@ const TabPanel = ({
                 </label>
                 <select
                   value={cvData.settings.font}
+                  aria-label={tx("Font chữ toàn CV")}
                   onChange={(e) => handleFontChange(e.target.value)}
                   className="w-full p-2.5 border rounded-lg bg-surface text-sm focus:ring-1 focus:ring-brand-600 outline-none mb-4"
                 >

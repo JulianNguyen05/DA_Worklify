@@ -98,7 +98,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
                 dangerouslySetInnerHTML={renderHtml(description)}
               />
             ) : (
-              <p className="text-sm text-slate-300 italic">{tx("Chưa có nội dung...")}</p>
+              <p className="text-sm text-slate-500 italic">{tx("Chưa có nội dung...")}</p>
             )}
           </div>
 
@@ -110,7 +110,7 @@ export default function JobPreviewCard({ formData, companyName, logoUrl }) {
                 dangerouslySetInnerHTML={renderHtml(requirements)}
               />
             ) : (
-              <p className="text-sm text-slate-300 italic">{tx("Chưa có nội dung...")}</p>
+              <p className="text-sm text-slate-500 italic">{tx("Chưa có nội dung...")}</p>
             )}
           </div>
         </div>

@@ -65,9 +65,9 @@ const authService = {
     return response.data;
   },
 
-  enableMfa: async (userId) => {
+  enableMfa: async (userId, password) => {
     // Gọi API: http://localhost:8080/api/v1/auth/{userId}/mfa/enable
-    const response = await axiosClient.post(`/auth/${userId}/mfa/enable`);
+    const response = await axiosClient.post(`/auth/${userId}/mfa/enable`, { password });
     return response.data;
   }
 };

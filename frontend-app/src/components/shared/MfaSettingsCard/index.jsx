@@ -8,26 +8,29 @@ import { tx } from "@/i18n";
 
 /**
  * Bật / tắt xác thực 2 lớp. Khi bật, mỗi lần đăng nhập (sau khi nhập đúng mật khẩu) hệ thống gửi
- * mã 6 số qua email; phải nhập mã mới vào được. Tắt phải nhập lại mật khẩu.
+ * mã 6 số qua email; phải nhập mã mới vào được. Bật hay tắt đều phải nhập lại mật khẩu.
  * Trạng thái đọc từ phiên đăng nhập (AuthResponse.mfaEnabled).
  */
 export default function MfaSettingsCard() {
   const currentUser = authService.getCurrentUser();
   const [enabled, setEnabled] = useState(Boolean(currentUser?.mfaEnabled));
-  const [confirmingDisable, setConfirmingDisable] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
 
   const errorMessage = (err, fallback) => err?.response?.data?.message || fallback;
 
-  const handleEnable = async () => {
+  const handleEnable = async (e) => {
+    e.preventDefault();
     setIsLoading(true);
     setStatus(null);
     try {
-      const res = await authService.enableMfa(currentUser.userId);
+      const res = await authService.enableMfa(currentUser.userId, password);
       authService.setMfaEnabledInSession(true);
       setEnabled(true);
+      setConfirming(false);
+      setPassword('');
       setStatus({ type: 'success', message: res?.message || tx("Đã bật xác thực 2 lớp.") });
     } catch (err) {
       setStatus({ type: 'error', message: errorMessage(err, tx("Không bật được xác thực 2 lớp lúc này.")) });
@@ -44,7 +47,7 @@ export default function MfaSettingsCard() {
       await authService.disableMfa(currentUser.userId, password);
       authService.setMfaEnabledInSession(false);
       setEnabled(false);
-      setConfirmingDisable(false);
+      setConfirming(false);
       setPassword('');
       setStatus({ type: 'success', message: tx("Đã tắt xác thực 2 lớp.") });
     } catch (err) {
@@ -74,7 +77,7 @@ export default function MfaSettingsCard() {
             <ShieldCheck className="w-5 h-5" />
             {tx("Đang bật: mỗi lần đăng nhập cần mã gửi qua email")}
           </div>
-          {confirmingDisable ? (
+          {confirming ? (
             <form onSubmit={handleDisable} className="space-y-3">
               <Input
                 label={tx("Nhập mật khẩu hiện tại để tắt")}
@@ -87,20 +90,38 @@ export default function MfaSettingsCard() {
                 <Button type="submit" variant="danger-outline" isLoading={isLoading}>
                   {tx("Xác nhận tắt")}
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => { setConfirmingDisable(false); setPassword(''); }}>
+                <Button type="button" variant="ghost" onClick={() => { setConfirming(false); setPassword(''); }}>
                   {tx("Huỷ")}
                 </Button>
               </div>
             </form>
           ) : (
-            <Button variant="outline" onClick={() => setConfirmingDisable(true)}>
+            <Button variant="outline" onClick={() => setConfirming(true)}>
               <ShieldOff className="w-4 h-4" />
               {tx("Tắt xác thực 2 lớp")}
             </Button>
           )}
         </>
+      ) : confirming ? (
+        <form onSubmit={handleEnable} className="space-y-3">
+          <Input
+            label={tx("Nhập mật khẩu hiện tại để bật")}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <div className="flex gap-2">
+            <Button type="submit" isLoading={isLoading}>
+              {tx("Xác nhận bật")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => { setConfirming(false); setPassword(''); }}>
+              {tx("Huỷ")}
+            </Button>
+          </div>
+        </form>
       ) : (
-        <Button onClick={handleEnable} isLoading={isLoading}>
+        <Button onClick={() => setConfirming(true)}>
           <ShieldCheck className="w-4 h-4" />
           {tx("Bật xác thực 2 lớp")}
         </Button>

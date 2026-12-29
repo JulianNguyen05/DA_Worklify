@@ -59,6 +59,13 @@ class GlobalExceptionHandlerTest {
         assertThat(messages(e)).containsExactly("GPA không được âm");
     }
 
+    @Test
+    void danhSachBoCucCoPhanTuTrongLaLoiNhapLieu() {
+        var r = new com.worklify.application.candidate.dto.ProfileLayoutReorderRequest();
+        r.setItems(java.util.Collections.singletonList(null));
+        assertThat(messages(r)).containsExactly("Danh sách block có phần tử trống");
+    }
+
     private java.util.List<String> messages(Object dto) {
         return validator.validate(dto).stream().map(v -> v.getMessage()).toList();
     }

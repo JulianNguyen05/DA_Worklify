@@ -20,7 +20,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange, clas
 
   return (
     <nav className={cn('mt-6 flex items-center justify-between gap-2 sm:justify-center', className)} aria-label={tx("Phân trang")}>
-      <button type="button" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1} className={navBtn}>
+      <button type="button" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1} aria-label={tx("Trang trước")} className={navBtn}>
         <ChevronLeft className="h-4 w-4" />
         <span className="hidden sm:inline">{tx("Trước")}</span>
       </button>
@@ -51,7 +51,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange, clas
         {tx("Trang {{current}}/{{total}}", { current: currentPage, total: totalPages })}
       </span>
 
-      <button type="button" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages} className={navBtn}>
+      <button type="button" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages} aria-label={tx("Trang sau")} className={navBtn}>
         <span className="hidden sm:inline">{tx("Sau")}</span>
         <ChevronRight className="h-4 w-4" />
       </button>

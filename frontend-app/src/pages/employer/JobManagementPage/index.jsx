@@ -272,7 +272,7 @@ export default function JobManagementPage() {
                           </svg>
                           {job.location}
                         </span>
-                        <span className="text-slate-300">•</span>
+                        <span aria-hidden="true" className="text-slate-400">•</span>
                         <span>{formatWorkType(job.workType)}</span>
                       </div>
                     </td>

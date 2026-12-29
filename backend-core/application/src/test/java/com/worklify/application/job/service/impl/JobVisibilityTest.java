@@ -111,6 +111,15 @@ class JobVisibilityTest {
     }
 
     @Test
+    void ungVienDaNopDuocBaoRoKhiTinDangDuyetLai() {
+        job(JobStatus.PENDING, null);
+        assertThatThrownBy(() -> jobService.getJobForViewer(100L, CANDIDATE)).hasMessage("Không tìm thấy tin tuyển dụng");
+        when(applicationRepository.findLatestByCandidateIdAndJobId(7L, 100L)).thenReturn(Optional.of(mock(Application.class)));
+        assertThatThrownBy(() -> jobService.getJobForViewer(100L, CANDIDATE))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("đang cập nhật tin này");
+    }
+
+    @Test
     void tinDaLuuDangChoDuyetLaiThiGiauNoiDungNhungVanBoLuuDuoc() {
         job(JobStatus.PENDING, null);
         assertThat(saved().getJob()).isNull();

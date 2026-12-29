@@ -53,6 +53,8 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         if (request.getJobId() == null || request.getCvId() == null) {
             throw new IllegalArgumentException("Vui lòng chọn tin tuyển dụng và CV để ứng tuyển.");
         }
+        // Khoá tin trước mọi truy vấn khác: tin bị đóng/sửa/ẩn đúng lúc nộp thì đơn không lọt vào
+        jobPostingRepository.lockById(request.getJobId());
         JobPosting jobPosting = jobPostingRepository.findById(request.getJobId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng tương ứng"));
 

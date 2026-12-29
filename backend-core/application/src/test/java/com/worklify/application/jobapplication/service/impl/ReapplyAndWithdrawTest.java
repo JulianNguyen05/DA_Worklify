@@ -83,6 +83,15 @@ class ReapplyAndWithdrawTest {
     }
 
     @Test
+    void khoaTinTruocKhiDocTrangThaiNenTinVuaDongKhongNhanDon() {
+        service.applyJob(CANDIDATE, request());
+        var order = org.mockito.Mockito.inOrder(jobPostingRepository, applicationRepository);
+        order.verify(jobPostingRepository).lockById(JOB);
+        order.verify(jobPostingRepository).findById(JOB);
+        order.verify(applicationRepository).save(any());
+    }
+
+    @Test
     void donGanNhatConDangXuLyThiKhongNopLaiDuoc() {
         when(applicationRepository.findLatestByCandidateIdAndJobId(CANDIDATE, JOB))
                 .thenReturn(Optional.of(previous(ApplicationStatus.REVIEWED, 1)));
